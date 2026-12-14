@@ -44,7 +44,46 @@ Subscribe to `route_timeline/subscribe` before requesting `route_timeline/day` w
 event names a date to reload. The response maps entity IDs to segments. Times are Unix seconds, distances are metres and
 coordinates use longitude first.
 
+## Dashboard card
+
+Run `npm ci` and `npm run build` in `frontend`. Copy the contents of `dist`, including the `assets` directory, to
+`www/route-timeline` under the Home Assistant configuration directory. Add
+`/local/route-timeline/route-timeline-card.js` as a JavaScript module in the dashboard resources. The worker loads
+relative to that file.
+
+```yaml
+type: custom:route-timeline-card
+days: 3
+reverse_timeline_order: true
+show_zones: true
+entities:
+  - entity: person.demo
+    name: Sam
+    color: '#147d83'
+  - entity: device_tracker.demo_van
+    name: Van
+    color: '#ad4c25'
+```
+
+Omit `entities` to show every configured track. This list filters the display only. Select a day to see up to 30
+calendar days ending on that date. Select a row to fit the map to a trip or stop. A missing map leaves the timeline
+available.
+
+![Two synthetic tracks on a local test map](frontend/e2e/card.spec.ts-snapshots/timeline-wide-linux.png)
+
+The map uses the Home Assistant map tile proxy. To add satellite imagery, supply `satellite_tile_url` with `{z}`, `{x}`
+and `{y}` placeholders and set `satellite_attribution` as required by the provider. When enabled, the provider receives
+tile requests for the visible area.
+
+Zone names take priority. For other stops the card uses the place sensor. If you set `google_places: true`, the card
+first sends the centre of each displayed unzoned stop to the optional `google_places/nearby` integration for lookup.
+That service can send coordinates to Google and incur charges. Leave the option off to keep place naming local.
+
 ## Development
 
 Use `tox run -e dev` to create the development environment and `tox` to run the tests, type checker and linters. Tests
 use synthetic data. Keep location histories, credentials and local configurations outside this repository.
+
+In `frontend`, run `npm run lint`, `npm test` and `npm run build`. Install Chromium with
+`npx playwright install chromium --only-shell` and run `npm run e2e` against the built files. Browser tests serve a
+generated street grid and intercept all tile requests.
