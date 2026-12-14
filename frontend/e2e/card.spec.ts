@@ -222,5 +222,6 @@ test("browse synthetic history", async ({ page }) => {
     card.remove();
   });
   await expect.poll(() => calls.at(-1)).toBe("disconnect");
+  await page.unrouteAll({ behavior: "wait" });
   expect(errors).toEqual([]);
 });
