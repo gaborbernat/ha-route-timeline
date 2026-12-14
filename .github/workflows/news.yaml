@@ -26,5 +26,17 @@ jobs:
         with:
           groups: release-news
           venv: ${{ runner.temp }}/release-tools
+      - name: Allow the locked Nab release through the seven-day cutoff
+        id: nab
+        run: |
+          if grep -Fxq 'nab-version = "0.0.34"' pylock.toml; then
+            {
+              echo 'cutoffs<<EOF'
+              printf '%s=2026-12-14T03:33:00Z\n' nab nab-{candidates,index,markersets,project,provider,resolver}
+              echo EOF
+            } >> "$GITHUB_OUTPUT"
+          fi
       - name: 🔍 Validate changelog fragments
         uses: tox-dev/github-workflows/validate-news@6.9.0
+        with:
+          exclude-newer-package: ${{ steps.nab.outputs.cutoffs }}
