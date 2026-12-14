@@ -163,9 +163,8 @@ allowlist_externals = [ "npm" ]
 
 [env.dev]
 description = "dev environment with all deps at {envdir}"
-base_python = [ "3.14" ]
 package = "editable"
-dependency_groups = [ "dev", "ha" ]
+dependency_groups = [ "dev" ]
 commands = [
   [ "uv", "pip", "tree" ],
   [ "python", "-c", "import sys; print(sys.executable)" ],
@@ -173,8 +172,14 @@ commands = [
 
 [env.ha]
 description = "check the integration against the assembled HACS archive"
-base_python = [ "3.14" ]
-dependency_groups = [ "ha", "test", "type" ]
+deps = [
+  "covdefaults>=2.3",
+  "home-assistant-frontend==20260930.5",
+  "pytest-homeassistant-custom-component==0.13.375",
+  "pytest-mock>=3.17",
+  "ty>=1.4",
+]
+dependency_groups = []
 change_dir = "{tox_root}/build"
 commands = [
   [ "ty", "check", "--output-format", "concise", "--error-on-warning", "custom_components", "{tox_root}/tests/ha" ],
@@ -194,3 +199,7 @@ commands = [
     "{tox_root}/tests/ha",
   ],
 ]
+
+[env.ha314]
+base_python = [ "3.14" ]
+base = [ "ha", "env_run_base" ]

@@ -41,6 +41,10 @@ Home Assistant Community Store (HACS).
 Integration tests
 -----------------
 
-On Linux, run ``tox run -e bundle,ha`` with Python 3.14 and Node.js 24 available. The tests load the integration from
-the staged release and use an in-memory recorder. For example, updating one tracker should leave the other tracker's
-cached history intact. The Home Assistant test package pins its own core, frontend and pytest versions.
+On Linux, run ``tox run -e bundle,ha`` with Python 3.15 and Node.js 24. Use ``tox run -e ha314`` after building the
+bundle to test on Python 3.14, the version Home Assistant ships. The first run on 3.15 builds several dependencies from
+source.
+
+The tests load the integration from the staged release and use an in-memory recorder. For example, updating one tracker
+should leave the other tracker's cached history intact. The Home Assistant test package pins its own core, frontend and
+pytest versions.

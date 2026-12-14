@@ -30,7 +30,7 @@ jobs:
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
       - name: Check the packaged integration
         working-directory: .
-        run: uvx --with tox-uv tox run -e ha
+        run: uvx --with tox-uv tox run -e ha,ha314
       - run: npm run lint
       - run: npm run type
       - run: npm test
