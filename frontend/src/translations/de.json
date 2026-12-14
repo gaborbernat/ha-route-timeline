@@ -25,5 +25,10 @@
   "tiles": "URL der Satellitenkacheln",
   "attribution": "Quellenangabe der Satellitenbilder",
   "zoomIn": "Vergrößern",
-  "zoomOut": "Verkleinern"
+  "zoomOut": "Verkleinern",
+  "map": "Karte",
+  "height": "Höhe",
+  "width": "Breite",
+  "direction": "Richtung",
+  "fit": "Karte einpassen"
 }

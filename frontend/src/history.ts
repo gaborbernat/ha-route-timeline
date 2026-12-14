@@ -10,14 +10,19 @@ type Visit = Interval & { center: Position; place: string | null; zone: string |
 type Trip = Interval & { path: Position[]; distance_m: number; activity: string | null };
 type Segment = Visit | Trip;
 type Tracks = Partial<Record<string, Segment[]>>;
-export interface Row {
+export interface Tracker {
   entity: string;
-  name: string;
+  name?: string;
   color: string;
+}
+export interface Row extends Tracker {
   segment: Segment;
 }
 export interface Hass {
   language?: string;
+  locale?: { time_format: "language" | "system" | "12" | "24" };
+  localize?: (key: string, values?: Record<string, string>) => string;
+  themes?: { darkMode: boolean };
   connected: boolean;
   config: { time_zone: string; unit_system: { length: string } };
   states: Partial<
@@ -26,6 +31,7 @@ export interface Hass {
       {
         attributes: {
           friendly_name?: string;
+          entity_picture?: string;
           latitude?: number;
           longitude?: number;
           radius?: number;
@@ -50,8 +56,9 @@ export function dates(end: string, count: number) {
 }
 
 export class History {
-  readonly groups = new Map<string, Row[]>();
+  readonly groups = new Map<string, { rows: Row[]; trackers: Tracker[] }>();
   range: string[] = [];
+  private readonly colors = new Map<string, string>();
   private readonly failures = new Set<string>();
   private subscriptionError = false;
 
@@ -70,11 +77,32 @@ export class History {
     private readonly update: () => void,
   ) {}
 
+  get trackers() {
+    const result = new Map<string, Tracker>();
+    for (const { trackers } of this.groups.values())
+      for (const tracker of trackers) result.set(tracker.entity, tracker);
+    return result;
+  }
+
+  get hasInitialRoutes() {
+    return (
+      this.groups.size + this.failures.size === this.range.length &&
+      [...this.failures].every((date) => !this.pending.has(date)) &&
+      [...this.groups.values()].some(({ rows }) => rows.length > 0)
+    );
+  }
+
   get loading() {
     return this.reading;
   }
 
+  reconnect(day: string) {
+    if (this.subscriptionError) void this.start(day);
+    else this.refresh();
+  }
+
   async start(day: string) {
+    this.subscriptionError = false;
     try {
       const release = await this.hass.connection.subscribeMessage(
         (changed) => {
@@ -95,6 +123,7 @@ export class History {
   }
 
   refresh(changed = "*") {
+    if (!this.active) return;
     for (const date of this.range) if (changed === "*" || changed === date) this.pending.add(date);
     void this.read();
   }
@@ -113,6 +142,8 @@ export class History {
   private async read() {
     if (!this.unsubscribe || this.reading || !this.pending.size) return;
     this.reading = true;
+    // Publish each batch even when live updates keep the queue nonempty.
+    let remaining = this.pending.size;
     while (this.pending.size) {
       const [date] = this.pending;
       this.pending.delete(date);
@@ -121,11 +152,16 @@ export class History {
         if (this.active && this.range.includes(date)) {
           this.failures.delete(date);
           this.groups.set(date, this.rows(tracks));
-          if (this.groups.size === 1 && this.pending.size) this.update();
         }
       } catch {
-        if (this.range.includes(date)) this.failures.add(date);
+        if (this.range.includes(date)) {
+          this.groups.delete(date);
+          this.failures.add(date);
+        }
       }
+      remaining--;
+      if (this.pending.size && (remaining === 0 || this.groups.size === 1)) this.update();
+      if (remaining === 0) remaining = this.pending.size;
     }
     this.reading = false;
     if (this.active) this.update();
@@ -136,19 +172,24 @@ export class History {
     const entities: NonNullable<Config["entities"]> = this.config.entities?.length
       ? this.config.entities
       : Object.keys(tracks).map((entity) => ({ entity }));
-    const colors = ["#147d83", "#ad4c25", "#6d56b3", "#2977bf"];
-    entities.forEach(({ entity, name, color }, index) => {
-      for (const segment of tracks[entity] ?? [])
-        rows.push({
-          entity,
-          segment,
-          name: name ?? this.hass.states[entity]?.attributes.friendly_name ?? entity,
-          color: color ?? colors[index % colors.length],
-        });
-    });
+    const colors = ["#007f83", "#7553c7", "#bf5724", "#2977bf"];
+    const trackers: Tracker[] = [];
+    const unique = new Map(entities.map((track) => [track.entity, track]));
+    for (const { entity, name, color } of unique.values()) {
+      const trackColor = color ?? this.colors.get(entity) ?? colors[this.colors.size % colors.length];
+      this.colors.set(entity, trackColor);
+      if (!tracks[entity]) continue;
+      const tracker = {
+        entity,
+        name,
+        color: trackColor,
+      };
+      trackers.push(tracker);
+      for (const segment of tracks[entity]) rows.push({ ...tracker, segment });
+    }
     rows.sort((left, right) => left.segment.start - right.segment.start);
     if (this.config.reverse_timeline_order) rows.reverse();
-    return rows;
+    return { rows, trackers };
   }
 
   stop() {

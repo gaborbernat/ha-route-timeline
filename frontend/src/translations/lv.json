@@ -25,5 +25,10 @@
   "tiles": "Satelītkartes elementu URL",
   "attribution": "Satelītattēlu avots",
   "zoomIn": "Tuvināt",
-  "zoomOut": "Tālināt"
+  "zoomOut": "Tālināt",
+  "map": "Karte",
+  "height": "Augstums",
+  "width": "Platums",
+  "direction": "Virziens",
+  "fit": "Pielāgot karti"
 }

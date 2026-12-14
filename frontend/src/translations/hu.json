@@ -25,5 +25,10 @@
   "tiles": "Műholdas térképcsempék URL-je",
   "attribution": "Műholdképek forrása",
   "zoomIn": "Nagyítás",
-  "zoomOut": "Kicsinyítés"
+  "zoomOut": "Kicsinyítés",
+  "map": "Térkép",
+  "height": "Magasság",
+  "width": "Szélesség",
+  "direction": "Irány",
+  "fit": "Térkép igazítása"
 }

@@ -25,5 +25,10 @@
   "tiles": "Satelite-lauzen URLa",
   "attribution": "Satelite-irudien iturria",
   "zoomIn": "Handiagotu",
-  "zoomOut": "Txikiagotu"
+  "zoomOut": "Txikiagotu",
+  "map": "Mapa",
+  "height": "Altuera",
+  "width": "Zabalera",
+  "direction": "Norabidea",
+  "fit": "Egokitu mapa"
 }

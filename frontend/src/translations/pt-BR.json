@@ -25,5 +25,10 @@
   "tiles": "URL dos mosaicos de satélite",
   "attribution": "Créditos das imagens de satélite",
   "zoomIn": "Ampliar",
-  "zoomOut": "Reduzir"
+  "zoomOut": "Reduzir",
+  "map": "Mapa",
+  "height": "Altura",
+  "width": "Largura",
+  "direction": "Direção",
+  "fit": "Ajustar mapa"
 }

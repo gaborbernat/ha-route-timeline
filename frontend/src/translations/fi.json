@@ -25,5 +25,10 @@
   "tiles": "Satelliittikarttatiilien URL",
   "attribution": "Satelliittikuvien lähde",
   "zoomIn": "Lähennä",
-  "zoomOut": "Loitonna"
+  "zoomOut": "Loitonna",
+  "map": "Kartta",
+  "height": "Korkeus",
+  "width": "Leveys",
+  "direction": "Suunta",
+  "fit": "Sovita kartta"
 }

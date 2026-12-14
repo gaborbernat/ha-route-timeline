@@ -25,5 +25,10 @@
   "tiles": "URL de satelitaj kaheloj",
   "attribution": "Fonto de satelitaj bildoj",
   "zoomIn": "Zomi enen",
-  "zoomOut": "Zomi eksteren"
+  "zoomOut": "Zomi eksteren",
+  "map": "Mapo",
+  "height": "Alto",
+  "width": "Larĝo",
+  "direction": "Direkto",
+  "fit": "Alĝustigi mapon"
 }

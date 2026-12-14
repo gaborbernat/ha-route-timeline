@@ -25,5 +25,10 @@
   "tiles": "URL ubin peta satelit",
   "attribution": "Sumber citra satelit",
   "zoomIn": "Perbesar",
-  "zoomOut": "Perkecil"
+  "zoomOut": "Perkecil",
+  "map": "Peta",
+  "height": "Tinggi",
+  "width": "Lebar",
+  "direction": "Arah",
+  "fit": "Sesuaikan peta"
 }

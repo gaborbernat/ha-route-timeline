@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Final
 from homeassistant.components.recorder import get_instance, history
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import TrackStates, async_track_state_change_filtered
 from homeassistant.util import dt as dt_util
 from lru import LRU
 
@@ -35,14 +35,29 @@ class Days:
         self.lock = asyncio.Lock()
         self.revision = 0
         self.purged_before: datetime | None = None
-        self.unsubscribe = async_track_state_change_event(hass, _sources(tracks), self.changed)
+        self.unsubscribe = async_track_state_change_filtered(
+            hass, TrackStates(all_states=False, entities=_sources(tracks), domains={"zone"}), self.changed
+        ).async_remove
 
     @callback
     def changed(self, event: Event[EventStateChangedData]) -> None:
+        source = event.data["entity_id"]
+        if source.startswith("zone."):
+            previous, current = event.data["old_state"], event.data["new_state"]
+            fields = ("latitude", "longitude", "passive", "radius", "friendly_name")
+            if (
+                previous
+                and current
+                and all(previous.attributes.get(field) == current.attributes.get(field) for field in fields)
+            ):
+                return
+            async_dispatcher_send(self.hass, CHANGED, "*")
+            return
         self.revision += 1
         timestamp = event.time_fired
-        source = event.data["entity_id"]
-        for selected in {dt_util.as_local(timestamp + offset).date() for offset in (-_PADDING, timedelta(0), _PADDING)}:
+        first = dt_util.as_local(timestamp - _PADDING).date()
+        for offset in range((dt_util.as_local(timestamp + _PADDING).date() - first).days + 1):
+            selected = first + timedelta(days=offset)
             cached = self.cache.get(selected, {})
             for entity, sensors in self.tracks.items():
                 if source == entity or source in sensors.values():
@@ -89,7 +104,11 @@ class Days:
             )
             cached.update(result)
             result = {entity: cached[entity] for entity in self.tracks}
-            if version == self.revision and (self.purged_before is None or start - _PADDING > self.purged_before):
+            # Nightly purges bypass service calls. Do not cache data that can expire before the next local midnight.
+            tomorrow = dt_util.start_of_local_day(context[0] + timedelta(days=1)).astimezone(UTC)
+            oldest = start - _PADDING
+            retained = not recorder.auto_purge or oldest >= tomorrow - timedelta(days=recorder.keep_days)
+            if retained and version == self.revision and (self.purged_before is None or oldest > self.purged_before):
                 self.cache[selected] = result
             return result
 
@@ -136,7 +155,8 @@ def _history(hass: HomeAssistant, tracks: Tracks, start: datetime, end: datetime
     return result
 
 
-_PADDING: Final[timedelta] = timedelta(seconds=MAX_GAP_S)
+# Include a second fix on either side of a trip that straddles midnight to establish adjacent stops.
+_PADDING: Final[timedelta] = timedelta(seconds=2 * MAX_GAP_S)
 
 __all__ = [
     "CHANGED",

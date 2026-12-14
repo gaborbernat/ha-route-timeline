@@ -1,10 +1,14 @@
 Route Timeline
 ==============
 
-Choose a date to see trips and stops on a map. Select a trip to zoom in, or choose a tracker to follow its route.
+Follow a person or GPS tracker on a Home Assistant map. Pick a day to see where they stopped, how long they stayed
+and how far they traveled.
 
 .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-wide-linux.png
    :alt: Two synthetic routes and a 40-minute stop at a museum
+
+Select a stop to zoom in. The route colors match the timeline and tracker buttons.
+:ref:`Tune stop detection <tune-stop-detection>` or :ref:`customize the card <customize-the-card>` for your dashboard.
 
 .. grid:: 3
    :gutter: 3

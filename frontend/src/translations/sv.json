@@ -25,5 +25,10 @@
   "tiles": "URL för satellitkartans rutor",
   "attribution": "Källa för satellitbilder",
   "zoomIn": "Zooma in",
-  "zoomOut": "Zooma ut"
+  "zoomOut": "Zooma ut",
+  "map": "Karta",
+  "height": "Höjd",
+  "width": "Bredd",
+  "direction": "Riktning",
+  "fit": "Anpassa karta"
 }

@@ -25,5 +25,10 @@
   "tiles": "Satelliitkaardi paanide URL",
   "attribution": "Satelliidipiltide allikas",
   "zoomIn": "Suurenda",
-  "zoomOut": "Vähenda"
+  "zoomOut": "Vähenda",
+  "map": "Kaart",
+  "height": "Kõrgus",
+  "width": "Laius",
+  "direction": "Suund",
+  "fit": "Sobita kaart"
 }

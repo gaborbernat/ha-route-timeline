@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from math import cos, sin
+
 import pytest
 
 from route_timeline.timeline import MAX_GAP_S, Fix, Settings, Stay, Trip, timeline
@@ -61,15 +63,19 @@ def test_sparse_drive(settings: Settings) -> None:
     )
 
 
-def test_check_trip_speed(settings: Settings) -> None:
+@pytest.mark.parametrize(
+    "activity",
+    [pytest.param("Bike", id="bike"), pytest.param("Sailing", id="sailing"), pytest.param("Train", id="train")],
+)
+def test_check_trip_speed(settings: Settings, activity: str) -> None:
     fixes = [
         Fix(time=time, position=(1, lat), accuracy=1) for time, lat in [(0, 1), (30, 1.01), (330, 1.012), (390, 1.02)]
     ]
-    trips = timeline(fixes, [(0, "Walking"), (30, "Driving"), (330, "Bike")], settings)
+    trips = timeline(fixes, [(0, "Walking"), (30, "Driving"), (330, activity)], settings)
     assert [(trip.activity, trip.start, trip.end) for trip in trips if isinstance(trip, Trip)] == [
         ("Driving", 0, 30),
         (None, 30, 330),
-        ("Bike", 330, 390),
+        (activity, 330, 390),
     ]
 
 
@@ -135,15 +141,19 @@ def test_activity_before_drifting_cluster(settings: Settings) -> None:
     assert not any(isinstance(segment, Stay) for segment in segments)
 
 
-def test_later_start_extends_short_cluster() -> None:
+@pytest.mark.parametrize(
+    ("offsets", "arrival"),
+    [pytest.param([0, 70, 71, 130, 130], 60, id="wide"), pytest.param([0, 30, 112, 95, 95], 52.38, id="drift")],
+)
+def test_later_start_extends_short_cluster(offsets: list[int], arrival: float) -> None:
     settings = Settings(radius_m=75, minimum_s=600, activity_minimum_s={}, accuracy_m=100, speed_kmh=300)
     fixes = [
         Fix(time=t, position=(1, 1 + north / 111195), accuracy=1)
-        for t, north in [(0, 0), (60, 70), (120, 71), (180, 130), (680, 130)]
+        for t, north in zip([0, 60, 120, 180, 680], offsets, strict=True)
     ]
     _, stay = timeline(fixes, [], settings)
     assert isinstance(stay, Stay)
-    assert (stay.start, stay.end) == (60, 680)
+    assert (stay.start, stay.end) == (pytest.approx(arrival, abs=0.01), 680)
 
 
 def test_brief_pause_at_end_of_long_trip(settings: Settings) -> None:
@@ -151,3 +161,89 @@ def test_brief_pause_at_end_of_long_trip(settings: Settings) -> None:
     (trip,) = timeline(fixes, [], settings)
     assert isinstance(trip, Trip)
     assert trip.path == tuple(fixes)
+
+
+def test_speed_check_stops_at_offline_gap(settings: Settings) -> None:
+    fixes = [
+        Fix(time=0, position=(1, 1), accuracy=1),
+        Fix(time=18000, position=(30, 1), accuracy=1),
+        Fix(time=18000 + MAX_GAP_S, position=(30, 1), accuracy=1),
+    ]
+    (flight,) = timeline(fixes, [], settings)
+    assert isinstance(flight, Trip)
+    assert flight.path == tuple(fixes[:2])
+
+
+@pytest.mark.parametrize(
+    ("radius", "latitude", "arrival"),
+    [
+        pytest.param(0, 1.001, 525, id="stationary"),
+        pytest.param(20, 1.001, 525, id="circling"),
+        pytest.param(40, 1.001, 495.4, id="wide-circle"),
+        pytest.param(20, 1.0008, 491.5, id="late-arrival"),
+    ],
+)
+def test_dense_pause_before_nearby_stop(radius: int, latitude: float, arrival: float) -> None:
+    settings = Settings(radius_m=75, minimum_s=600, activity_minimum_s={"Bike": 120}, accuracy_m=100, speed_kmh=300)
+    fixes = [
+        Fix(time=t / 10, position=(1 + radius * cos(t / 60) / 111195, 1 + radius * sin(t / 60) / 111195), accuracy=1)
+        for t in range(5001)
+    ]
+    fixes.extend(Fix(time=t, position=(1, latitude), accuracy=1) for t in (525, 1200))
+    trip, stop = timeline(fixes, [(-600, "Bike"), (-120, "Still")], settings)
+    assert isinstance(trip, Trip)
+    assert isinstance(stop, Stay)
+    assert (trip.end, stop.start, stop.end) == (arrival, arrival, 1200)
+
+
+def test_unused_activity_override_on_dense_track() -> None:
+    settings = Settings(radius_m=75, minimum_s=600, activity_minimum_s={"Bike": 120}, accuracy_m=100, speed_kmh=300)
+    fixes = [Fix(time=0, position=(1, 1), accuracy=1)]
+    fixes.extend(
+        Fix(time=100 + step / 10, position=(1 + 0.000001 * (step % 5), 1.001), accuracy=1) for step in range(4801)
+    )
+    fixes.append(Fix(time=680, position=(1, 1.002), accuracy=1))
+    (trip,) = timeline(fixes, [], settings)
+    assert isinstance(trip, Trip)
+    assert trip.path == tuple(fixes)
+
+
+def test_final_cluster_contains_activity_stop() -> None:
+    settings = Settings(radius_m=75, minimum_s=600, activity_minimum_s={"Bike": 120}, accuracy_m=100, speed_kmh=300)
+    fixes = [
+        Fix(time=time, position=(1, 1 + north / 111195), accuracy=5)
+        for time, north in [(504, 83), (624, 59), (629, -23), (749, 17), (750, -5), (870, -102), (875, 98), (880, 36)]
+    ]
+    _, stop, _ = timeline(fixes, [(0, "Bike")], settings)
+    assert isinstance(stop, Stay)
+    assert (stop.start, stop.end) == (629, pytest.approx(799.73, abs=0.15))
+
+
+def test_dense_pause_during_walk() -> None:
+    settings = Settings(radius_m=75, minimum_s=600, activity_minimum_s={"Walking": 900}, accuracy_m=100, speed_kmh=300)
+    fixes = [Fix(time=0, position=(1, 1), accuracy=1)]
+    fixes.extend(Fix(time=100 + step / 8, position=(1, 1.001 + step % 5 / 1e6), accuracy=1) for step in range(5761))
+    fixes.append(Fix(time=900, position=(1, 1.002), accuracy=1))
+    segments = timeline(fixes, [(0, "Walking"), (100, "Still"), (900, "Walking")], settings)
+    assert [type(segment) for segment in segments] == [Trip, Trip]
+
+
+def test_shorter_approach_extends_departure_estimate() -> None:
+    settings = Settings(radius_m=75, minimum_s=600, activity_minimum_s={}, accuracy_m=100, speed_kmh=300)
+    fixes = [
+        Fix(time=time, position=(1, 1 + north / 111195), accuracy=1)
+        for time, north in [(0, 0), (10, 60), (30, 60), (670, 140)]
+    ]
+    _, stop, _ = timeline(fixes, [], settings)
+    assert isinstance(stop, Stay)
+    assert (stop.start, stop.end) == (10, pytest.approx(612.86, abs=0.01))
+
+
+def test_dense_drift_after_bike_ride() -> None:
+    settings = Settings(radius_m=75, minimum_s=600, activity_minimum_s={"Bike": 120}, accuracy_m=100, speed_kmh=300)
+    fixes = [Fix(time=t / 10, position=(1, 1 + 120 * t / 5000 / 111195), accuracy=1) for t in range(5001)]
+    fixes.extend(Fix(time=t, position=(1, 1 + 200 / 111195), accuracy=1) for t in (525, 1200))
+    trip, stop = timeline(fixes, [(-600, "Bike"), (-120, "Still")], settings)
+    assert isinstance(trip, Trip)
+    assert isinstance(stop, Stay)
+    assert (trip.end, stop.start, stop.end) == (525, 525, 1200)

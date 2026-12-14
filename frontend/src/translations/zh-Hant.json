@@ -25,5 +25,10 @@
   "tiles": "衛星地圖圖磚網址",
   "attribution": "衛星影像來源",
   "zoomIn": "放大",
-  "zoomOut": "縮小"
+  "zoomOut": "縮小",
+  "map": "地圖",
+  "height": "高度",
+  "width": "寬度",
+  "direction": "方向",
+  "fit": "調整地圖範圍"
 }

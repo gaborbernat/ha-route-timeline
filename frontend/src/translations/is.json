@@ -25,5 +25,10 @@
   "tiles": "Slóð á gervihnattakortaflísar",
   "attribution": "Heimild gervihnattamynda",
   "zoomIn": "Þysja inn",
-  "zoomOut": "Þysja út"
+  "zoomOut": "Þysja út",
+  "map": "Kort",
+  "height": "Hæð",
+  "width": "Breidd",
+  "direction": "Stefna",
+  "fit": "Aðlaga kort"
 }

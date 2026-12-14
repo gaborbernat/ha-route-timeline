@@ -25,5 +25,10 @@
   "tiles": "위성 지도 타일 URL",
   "attribution": "위성 이미지 출처",
   "zoomIn": "확대",
-  "zoomOut": "축소"
+  "zoomOut": "축소",
+  "map": "지도",
+  "height": "높이",
+  "width": "너비",
+  "direction": "방향",
+  "fit": "지도 맞춤"
 }

@@ -12,6 +12,7 @@
     "check": "npm ci && npm run fix && npm run type"
   },
   "dependencies": {
+    "@mdi/js": "^7.4.47",
     "lit": "^3.3.3",
     "maplibre-gl": "^6.22.0"
   },

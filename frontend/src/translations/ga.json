@@ -25,5 +25,10 @@
   "tiles": "URL tíleanna satailíte",
   "attribution": "Foinse íomhánna satailíte",
   "zoomIn": "Zúmáil isteach",
-  "zoomOut": "Zúmáil amach"
+  "zoomOut": "Zúmáil amach",
+  "map": "Léarscáil",
+  "height": "Airde",
+  "width": "Leithead",
+  "direction": "Treo",
+  "fit": "Coigeartaigh an léarscáil"
 }

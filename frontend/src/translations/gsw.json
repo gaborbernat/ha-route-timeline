@@ -25,5 +25,10 @@
   "tiles": "URL vo de Satellitekachele",
   "attribution": "Quälle vo de Satellitäbilder",
   "zoomIn": "Vergrössere",
-  "zoomOut": "Verchlinere"
+  "zoomOut": "Verchlinere",
+  "map": "Charte",
+  "height": "Höchi",
+  "width": "Breiti",
+  "direction": "Richtig",
+  "fit": "Charte aapasse"
 }

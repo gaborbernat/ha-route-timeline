@@ -25,5 +25,10 @@
   "tiles": "URL des tuiles satellite",
   "attribution": "Source des images satellite",
   "zoomIn": "Zoom avant",
-  "zoomOut": "Zoom arrière"
+  "zoomOut": "Zoom arrière",
+  "map": "Carte",
+  "height": "Hauteur",
+  "width": "Largeur",
+  "direction": "Direction",
+  "fit": "Ajuster la carte"
 }

@@ -25,5 +25,10 @@
   "tiles": "URL de les tessel·les de satèl·lit",
   "attribution": "Crèdits de les imatges de satèl·lit",
   "zoomIn": "Apropa",
-  "zoomOut": "Allunya"
+  "zoomOut": "Allunya",
+  "map": "Mapa",
+  "height": "Alçada",
+  "width": "Amplada",
+  "direction": "Direcció",
+  "fit": "Ajusta el mapa"
 }

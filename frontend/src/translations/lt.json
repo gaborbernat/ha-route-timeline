@@ -25,5 +25,10 @@
   "tiles": "Palydovinio žemėlapio plytelių URL",
   "attribution": "Palydovinių vaizdų šaltinis",
   "zoomIn": "Artinti",
-  "zoomOut": "Tolinti"
+  "zoomOut": "Tolinti",
+  "map": "Žemėlapis",
+  "height": "Aukštis",
+  "width": "Plotis",
+  "direction": "Kryptis",
+  "fit": "Pritaikyti žemėlapį"
 }

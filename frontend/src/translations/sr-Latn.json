@@ -25,5 +25,10 @@
   "tiles": "URL satelitskih pločica",
   "attribution": "Izvor satelitskih snimaka",
   "zoomIn": "Uvećaj",
-  "zoomOut": "Umanji"
+  "zoomOut": "Umanji",
+  "map": "Mapa",
+  "height": "Visina",
+  "width": "Širina",
+  "direction": "Smer",
+  "fit": "Prilagodi mapu"
 }

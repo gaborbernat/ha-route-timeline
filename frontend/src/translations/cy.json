@@ -25,5 +25,10 @@
   "tiles": "URL teils lloeren",
   "attribution": "Ffynhonnell delweddau lloeren",
   "zoomIn": "Chwyddo i mewn",
-  "zoomOut": "Chwyddo allan"
+  "zoomOut": "Chwyddo allan",
+  "map": "Map",
+  "height": "Uchder",
+  "width": "Lled",
+  "direction": "Cyfeiriad",
+  "fit": "Addasu'r map"
 }

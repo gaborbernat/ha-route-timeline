@@ -25,5 +25,10 @@
   "tiles": "URL fan satellyttegels",
   "attribution": "Boarne fan satellytbylden",
   "zoomIn": "Ynzoome",
-  "zoomOut": "Útzoome"
+  "zoomOut": "Útzoome",
+  "map": "Kaart",
+  "height": "Hichte",
+  "width": "Breedte",
+  "direction": "Rjochting",
+  "fit": "Kaart oanpasse"
 }

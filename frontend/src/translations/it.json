@@ -25,5 +25,10 @@
   "tiles": "URL delle tessere satellitari",
   "attribution": "Crediti delle immagini satellitari",
   "zoomIn": "Ingrandisci",
-  "zoomOut": "Riduci"
+  "zoomOut": "Riduci",
+  "map": "Mappa",
+  "height": "Altezza",
+  "width": "Larghezza",
+  "direction": "Direzione",
+  "fit": "Adatta mappa"
 }

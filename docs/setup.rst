@@ -22,6 +22,23 @@ Use Home Assistant 2026.10.4 or later. You need an administrator account to view
 The setup form and card use your Home Assistant profile language. Tracker names, places and activity values keep the
 text reported by their source.
 
+.. tab:: Choose tracks
+
+   Under **Tracks**, select **Add** for each person or tracker. For example, choose a phone's GPS tracker, its
+   motion sensor for **Activity** and a sensor that records the nearest shop for **Place**.
+
+   .. image:: _static/setup/track.png
+      :width: 420px
+      :alt: Add a track with optional activity and place sensors
+
+.. tab:: Default settings
+
+   Start with the defaults. You can change them later under **Reconfigure**.
+
+   .. image:: _static/setup/settings.png
+      :width: 420px
+      :alt: Choose tracks form with the default stop and GPS settings
+
 Choose a date range
 -------------------
 
@@ -31,20 +48,152 @@ and set the range to 2 to see February 28 and March 1 in a non-leap year. The ca
 Check its retention and exclusion settings if older days are empty.
 
 Leave the card's track list empty to show every configured track. Pick a subset to give each dashboard its own view.
-Filtering a card does not change who can access the configured history.
+Filtering a card does not change who can access the configured history. Enable **Group by Person or tracker**
+to give each tracker a separate timeline within each day.
+
+When the range includes today, the initials on the map mark current positions. Turn on **Hide · Location** to
+show recorded positions alone. A card showing today follows the Home Assistant clock into the next day.
+If you picked a past date, it stays selected.
+
+Select a trip or stop to zoom in. Select it again or press **Fit map** to see the full route. Use the map button to
+read the timeline on its own. The chevron beside it folds the timeline to give the map more room.
+
+.. _tune-stop-detection:
 
 Tune stop detection
 -------------------
 
-In **Settings → Devices & services → Route Timeline**, choose **Reconfigure**. The default minimum stay is 10 minutes
-within a radius of 75 meters. If a walk includes frequent pauses, add an activity rule with the exact sensor state
-and a longer minimum. Route Timeline checks whether the activity resumes within five minutes after a stop.
+Open **Settings → Devices & services → Route Timeline → Reconfigure**. Pick a day you remember and change one setting
+at a time. Each example below starts from the defaults. These settings apply to every card.
 
-By default, the integration skips fixes with more than 100 meters of reported uncertainty and removes isolated jumps
-above 300 km/h. Set either limit to zero to disable that filter. Sparse updates can shift arrival and departure times.
+Stay radius
+~~~~~~~~~~~
+
+If a visit to a large park splits into several stops, try **120 m**. A position 90 m from the current center falls
+outside the default **75 m** radius but inside the larger one. Reduce the radius if the card combines visits to
+neighboring shops.
+
+.. image:: _static/setup/radius.png
+   :width: 398px
+   :alt: Stay radius set to 120 meters
+
+Minimum stay
+~~~~~~~~~~~~
+
+If a nine-minute coffee break is missing, lower the minimum from **10 min** to **8 min**. A stop from
+09:00 to 09:09 now qualifies. A six-minute wait at a crossing still counts as part of the trip.
+
+.. image:: _static/setup/minimum.png
+   :width: 398px
+   :alt: Minimum stay set to eight minutes
+
+Minimum stay by activity
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+To keep a 12-minute rest on a walk in the same trip, select **Add** under **Minimum stay by activity**.
+Enter the exact activity sensor state, for example ``Walking``, and set **15 min**. Other activities keep the
+**10 min** minimum.
+
+.. image:: _static/setup/activity.png
+   :width: 420px
+   :alt: Activity rule with Walking and a 15-minute minimum stay
+
+The sensor must report ``Walking`` before the pause and again when movement resumes or within the next five minutes.
+For example, if the first position outside the stop arrives at 10:20, a switch back to ``Walking`` at 10:23 counts.
+A switch at 10:26 is too late. Without a later position, the general minimum applies.
+
+Maximum GPS uncertainty
+~~~~~~~~~~~~~~~~~~~~~~~
+
+If a phone reports positions on nearby streets while indoors, try **50 m**. The filter drops a reading with
+80 m of reported uncertainty that the default **100 m** would accept. This value describes the accuracy reported by
+the device. It doesn't measure the distance from the previous position.
+
+.. image:: _static/setup/accuracy.png
+   :width: 398px
+   :alt: Maximum GPS uncertainty set to 50 meters
+
+Maximum speed
+~~~~~~~~~~~~~
+
+If a route jumps 1 km away in 15 seconds and returns 15 seconds later, the outward leg implies 240 km/h.
+Lower the limit from **300 km/h** to **180 km/h** to remove that isolated point. The filter checks that the next
+position is reachable from the previous one. It can keep a fast train journey that continues in the same direction.
+
+.. image:: _static/setup/speed.png
+   :width: 398px
+   :alt: Maximum speed set to 180 kilometers per hour
+
+Gaps in the route
+~~~~~~~~~~~~~~~~~
+
+Set either GPS filter to **0** to disable it. Sparse updates can shift arrival and departure times.
 A gap of 12 hours or more starts a new track. The map leaves that interval blank.
+
 After a manual recorder purge, the integration reads the affected period from the recorder on every request until
 you reload the integration. This prevents it from caching partial results while the recorder deletes batches.
+
+.. _customize-the-card:
+
+Customize the card
+------------------
+
+Edit the dashboard and open the card's visual editor. Each card has its own settings, so you can show two days
+on a phone and a month on a wall display.
+
+.. tab:: Appearance
+
+   **Auto** puts the timeline over the map on wide screens. **Horizontal** gives it a separate column.
+   **Vertical** stacks the map above the timeline. Narrow cards always stack.
+
+   For a weekend view, set **Calendar days** to **2**, choose **Horizontal** and give the map **480 px** of
+   height and the timeline **355 px** of width. A panel view fills the available height. **Unit** follows Home
+   Assistant unless you pick kilometers or miles.
+
+   .. image:: _static/setup/appearance.png
+      :width: 370px
+      :alt: Appearance settings for a Weekend card with a horizontal layout
+
+.. tab:: Map
+
+   Try a **6 px** line with **Direction** enabled to follow a route across intersections. **Default zoom** limits
+   how far the map zooms in when it fits a route. Turn off **Auto fit** to keep your view as new positions arrive.
+   Enable both **Show zones on map** and **Fit zones** to include distant zones in the overview.
+
+   .. image:: _static/setup/map.png
+      :width: 370px
+      :alt: Map settings with direction arrows, a distance scale, automatic fitting and visible zones
+
+.. tab:: Phone
+
+   Use **Collapse** to start with the timeline folded, or **Hide · Trip** to list only stops. The map still shows
+   the route, and the date heading includes the distance traveled.
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-phone-linux.png
+      :width: 320px
+      :alt: Stacked phone view of two fictional tracks with the timeline open
+
+.. tab:: Advanced options
+
+   Set ``default_fit`` to ``current_location`` to center the map on today's trackers. The default, ``path``, fits
+   the full route.
+
+   The code editor also accepts an icon for each activity state. This example changes the icon for
+   ``Sailing`` and hides the other segments when you select a trip or stop. Set ``timeline_use_entity_color``
+   to ``false`` to use the dashboard's primary color for every timeline icon.
+
+   .. code-block:: yaml
+
+      type: custom:route-timeline-card
+      days: 2
+      reverse_timeline_order: true
+      hide_unselected_on_map: true
+      activity_icon_map:
+        Sailing: mdi:sail-boat
+      entities:
+        - entity: person.demo
+          name: Sam
+          color: "#007f83"
 
 Location privacy
 ----------------

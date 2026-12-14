@@ -25,5 +25,10 @@
   "tiles": "URL til satellitkortfelter",
   "attribution": "Kilde til satellitbilleder",
   "zoomIn": "Zoom ind",
-  "zoomOut": "Zoom ud"
+  "zoomOut": "Zoom ud",
+  "map": "Kort",
+  "height": "Højde",
+  "width": "Bredde",
+  "direction": "Retning",
+  "fit": "Tilpas kort"
 }

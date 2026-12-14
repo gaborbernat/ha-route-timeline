@@ -25,5 +25,10 @@
   "tiles": "URL pentru dalele de satelit",
   "attribution": "Sursa imaginilor din satelit",
   "zoomIn": "Apropie",
-  "zoomOut": "Depărtează"
+  "zoomOut": "Depărtează",
+  "map": "Hartă",
+  "height": "Înălțime",
+  "width": "Lățime",
+  "direction": "Direcție",
+  "fit": "Ajustează harta"
 }

@@ -1,35 +1,20 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 
 test("browse synthetic history", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const tile = await page.evaluate(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Missing canvas");
-    context.fillStyle = "#e9eeec";
-    context.fillRect(0, 0, 256, 256);
-    context.fillStyle = "#cce4d6";
-    context.fillRect(130, 67, 60, 58);
-    context.fillRect(2, 195, 59, 60);
-    context.strokeStyle = "white";
-    context.lineWidth = 4;
-    context.beginPath();
-    for (let index = 0; index <= 256; index += 64) {
-      context.moveTo(index, 0);
-      context.lineTo(index, 256);
-      context.moveTo(0, index);
-      context.lineTo(256, index);
-    }
-    context.stroke();
-    context.lineWidth = 7;
-    context.beginPath();
-    context.moveTo(0, 224);
-    context.lineTo(256, 96);
-    context.stroke();
-    return canvas.toDataURL().split(",")[1];
-  });
+  const renderer = await page.context().newPage();
+  await renderer.evaluate(
+    async (svg) => {
+      const district = new Image();
+      district.src = "data:image/svg+xml;base64," + svg;
+      await district.decode();
+      document.body.append(district);
+    },
+    readFileSync("e2e/district.svg", "base64"),
+  );
   const calls: string[] = [];
   const tiles: string[] = [];
   await page.route("**/*", async (route) => {
@@ -46,7 +31,7 @@ test("browse synthetic history", async ({ page }) => {
         body: `<!doctype html>
           <style>
             @font-face { font-family: Noto; src: url(/noto.woff2); font-weight: 100 900 }
-            body { --ha-font-family-body: Noto; background: #e4ebee }
+            body { --ha-font-family-body: Noto; background: #e4ebee; margin:0;height:100vh }
           </style>
           <body><script type="module" src="/route_timeline/route-timeline-card.js"></script></body>`,
       });
@@ -56,6 +41,27 @@ test("browse synthetic history", async ({ page }) => {
       tiles.push(path);
       if ((request.headers()["x-map-tiles-token"] === "synthetic") !== path.startsWith("/api/"))
         errors.push("Unexpected tile headers");
+      const tile = await renderer.evaluate(([zoom, column, row]) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 512;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Missing canvas");
+        context.fillStyle = "#eeece7";
+        context.fillRect(0, 0, 512, 512);
+        const scale = 2 ** (15 - zoom);
+        context.drawImage(
+          document.images[0],
+          (column * scale - 16566 + 4) * 512,
+          (row * scale - 16290 + 2) * 512,
+          512 * scale,
+          512 * scale,
+          0,
+          0,
+          512,
+          512,
+        );
+        return canvas.toDataURL().split(",")[1];
+      }, path.replace(".png", "").split("/").slice(-3).map(Number));
       return route.fulfill({ contentType: "image/png", body: Buffer.from(tile, "base64") });
     }
     errors.push(path);
@@ -68,9 +74,11 @@ test("browse synthetic history", async ({ page }) => {
     await customElements.whenDefined("route-timeline-card");
     const record = (window as Window & typeof globalThis & { record: (value: string) => void }).record;
     const card = document.createElement("route-timeline-card") as HTMLElement & {
+      layout: string;
       setConfig(config: unknown): void;
       hass: unknown;
     };
+    card.layout = "panel";
     card.setConfig({
       days: 2,
       show_zones: true,
@@ -78,12 +86,27 @@ test("browse synthetic history", async ({ page }) => {
       satellite_tile_url: "https://example.test/imagery/{z}/{x}/{y}.png",
       satellite_attribution: "Synthetic tiles",
     });
+    function position([east, south]: number[]) {
+      return [
+        ((16566 + east / 256) / 32768) * 360 - 180,
+        (Math.atan(Math.sinh(Math.PI * (1 - (2 * (16290 + south / 256)) / 32768))) * 180) / Math.PI,
+      ];
+    }
+    const museum = [520, 164];
+    const station = [132, 342];
+    const arcade = [220, 84];
+    const garden = [510, 52];
+    const [longitude, latitude] = position(museum);
+    const [gardenLon, gardenLat] = position(garden);
+    const [arcadeLon, arcadeLat] = position(arcade);
     const hass = {
       connected: true,
       states: {
-        "zone.gallery": { attributes: { latitude: 1.01, longitude: 2.02, radius: 120 } },
-        "person.demo": { attributes: { friendly_name: "Sam" } },
-        "device_tracker.demo_van": { attributes: { friendly_name: "Van" } },
+        "zone.gallery": { attributes: { latitude, longitude, radius: 150 } },
+        "person.demo": { attributes: { friendly_name: "Sam", longitude: gardenLon, latitude: gardenLat } },
+        "device_tracker.demo_van": {
+          attributes: { friendly_name: "River", longitude: arcadeLon, latitude: arcadeLat },
+        },
       },
       config: { time_zone: "UTC", unit_system: { length: "km" } },
       connection: {
@@ -101,34 +124,66 @@ test("browse synthetic history", async ({ page }) => {
         if (type === "map_tiles/access_token") return Promise.resolve({ token: "synthetic" });
         record(date);
         const start = Date.parse(date + "T09:00Z") / 1000;
+        if (date !== "2025-03-01")
+          return {
+            "device_tracker.demo_van": [
+              {
+                start,
+                end: start + 1800,
+                activity: null,
+                distance_m: 3200,
+                path: [garden, [541, 111], [520, 164], [490, 241], [450, 338], [555, 378]].map(position),
+              },
+              {
+                start: start + 1800,
+                end: start + 7200,
+                center: position([555, 378]),
+                zone: "City Library",
+                place: null,
+              },
+            ],
+          };
         return {
           "person.demo": [
             {
               start,
-              end: start + 600,
+              end: start + 840,
               activity: "Bike",
-              distance_m: 2400,
-              path: [
-                [2, 1],
-                [2.01, 1.001],
-                [2.012, 1.009],
-                [2.02, 1.01],
-              ],
+              distance_m: 2350,
+              path: [station, [111, 244], [167, 234], [227, 227], [330, 164], museum].map(position),
             },
-            { start: start + 600, end: start + 3000, center: [2.02, 1.01], zone: "Museum", place: null },
+            { start: start + 840, end: start + 3240, center: position(museum), zone: "Museum", place: null },
+            {
+              start: start + 3240,
+              end: start + 3840,
+              activity: "Walking",
+              distance_m: 640,
+              path: [museum, [541, 111], garden].map(position),
+            },
+            { start: start + 3840, end: start + 8100, center: position(garden), zone: "Botanic Gardens", place: null },
           ],
           "device_tracker.demo_van": [
+            { start: start - 3600, end: start - 2700, center: position([55, 374]), place: "Station Café", zone: null },
             {
-              start: start + 4800,
-              end: start + 5400,
-              activity: null,
-              distance_m: 3600,
+              start: start - 2700,
+              end: start - 2100,
+              activity: "Driving",
+              distance_m: 2810,
               path: [
-                [2.001, 1.005],
-                [2.01, 1.007],
-                [2.015, 1.015],
-              ],
+                [55, 374],
+                [132, 342],
+                [171, 328],
+                [288, 303],
+                [359, 303],
+                [378, 243],
+                [403, 191],
+                [422, 164],
+                [441, 111],
+                [358, 111],
+                arcade,
+              ].map(position),
             },
+            { start: start - 2100, end: start + 300, center: position(arcade), zone: "The Arcade", place: null },
           ],
         };
       },
@@ -141,27 +196,28 @@ test("browse synthetic history", async ({ page }) => {
       card.hass = { ...hass, language: "ar" };
     });
   });
-  await expect(page.getByText("Museum")).toHaveCount(2);
+  await expect(page.getByText("Museum")).toHaveCount(1);
   await expect(page.locator("canvas")).toBeVisible();
   await expect.poll(() => tiles.some((path) => path.startsWith("/api/map_tiles/raster/1"))).toBeTruthy();
   expect(calls).toEqual(["2025-03-01", "2025-02-28"]);
-  await expect(page).toHaveScreenshot("timeline.png");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("route-timeline-card")).toHaveScreenshot("timeline.png");
   await page.getByRole("button", { name: "Sam", exact: true }).click();
   await expect(page.getByText("Trip", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page.getByText("Trip", { exact: true })).toHaveCount(2);
-  await page.getByText("Satellite").click();
+  await expect(page.getByText("Trip", { exact: true })).toHaveCount(1);
+  await page.getByLabel("Satellite", { exact: true }).click();
   await expect.poll(() => tiles.some((path) => path.startsWith("/imagery/"))).toBeTruthy();
   await page.evaluate(() => window.dispatchEvent(new Event("refresh")));
   await expect.poll(() => calls.length).toBe(3);
   await page.getByLabel("Previous day").click();
-  await expect(page.getByText("2025-02-27")).toBeVisible();
+  await expect(page.locator('time[datetime="2025-02-27"]')).toBeVisible();
   expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-27"]);
   await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
   await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
   await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();
   await expect(page.getByLabel("اليوم السابق")).toHaveCSS("direction", "rtl");
-  await expect(page.getByText("2025-02-27")).toBeVisible();
+  await expect(page.locator('time[datetime="2025-02-27"]')).toBeVisible();
   await page.locator("route-timeline-card").evaluate((card) => {
     card.remove();
   });

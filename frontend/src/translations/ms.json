@@ -25,5 +25,10 @@
   "tiles": "URL jubin peta satelit",
   "attribution": "Sumber imej satelit",
   "zoomIn": "Zum masuk",
-  "zoomOut": "Zum keluar"
+  "zoomOut": "Zum keluar",
+  "map": "Peta",
+  "height": "Ketinggian",
+  "width": "Lebar",
+  "direction": "Arah",
+  "fit": "Laraskan peta"
 }

@@ -25,5 +25,10 @@
   "tiles": "URL e pllakave satelitore",
   "attribution": "Burimi i imazheve satelitore",
   "zoomIn": "Zmadho",
-  "zoomOut": "Zvogëlo"
+  "zoomOut": "Zvogëlo",
+  "map": "Harta",
+  "height": "Lartësia",
+  "width": "Gjerësia",
+  "direction": "Drejtimi",
+  "fit": "Përshtat hartën"
 }

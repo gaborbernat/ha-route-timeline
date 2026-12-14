@@ -25,5 +25,10 @@
   "tiles": "Adres URL kafelków satelitarnych",
   "attribution": "Źródło zdjęć satelitarnych",
   "zoomIn": "Przybliż",
-  "zoomOut": "Oddal"
+  "zoomOut": "Oddal",
+  "map": "Mapa",
+  "height": "Wysokość",
+  "width": "Szerokość",
+  "direction": "Kierunek",
+  "fit": "Dopasuj mapę"
 }

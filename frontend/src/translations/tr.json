@@ -25,5 +25,10 @@
   "tiles": "Uydu haritası karo URL’si",
   "attribution": "Uydu görüntüsü kaynağı",
   "zoomIn": "Yakınlaştır",
-  "zoomOut": "Uzaklaştır"
+  "zoomOut": "Uzaklaştır",
+  "map": "Harita",
+  "height": "Yükseklik",
+  "width": "Genişlik",
+  "direction": "Yön",
+  "fit": "Haritayı sığdır"
 }

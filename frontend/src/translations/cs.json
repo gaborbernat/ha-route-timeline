@@ -25,5 +25,10 @@
   "tiles": "URL satelitních dlaždic",
   "attribution": "Zdroj satelitních snímků",
   "zoomIn": "Přiblížit",
-  "zoomOut": "Oddálit"
+  "zoomOut": "Oddálit",
+  "map": "Mapa",
+  "height": "Výška",
+  "width": "Šířka",
+  "direction": "Směr",
+  "fit": "Přizpůsobit mapu"
 }

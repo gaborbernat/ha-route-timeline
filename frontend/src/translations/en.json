@@ -25,5 +25,10 @@
   "tiles": "Satellite tile URL",
   "attribution": "Satellite attribution",
   "zoomIn": "Zoom in",
-  "zoomOut": "Zoom out"
+  "zoomOut": "Zoom out",
+  "map": "Map",
+  "height": "Height",
+  "width": "Width",
+  "direction": "Direction",
+  "fit": "Fit map"
 }

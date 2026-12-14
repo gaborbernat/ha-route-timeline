@@ -25,5 +25,10 @@
   "tiles": "URL van satelliettegels",
   "attribution": "Bron van satellietbeelden",
   "zoomIn": "Inzoomen",
-  "zoomOut": "Uitzoomen"
+  "zoomOut": "Uitzoomen",
+  "map": "Kaart",
+  "height": "Hoogte",
+  "width": "Breedte",
+  "direction": "Richting",
+  "fit": "Kaart aanpassen"
 }

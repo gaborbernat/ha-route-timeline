@@ -25,5 +25,10 @@
   "tiles": "URL satelitskih ploščic",
   "attribution": "Vir satelitskih slik",
   "zoomIn": "Približaj",
-  "zoomOut": "Oddalji"
+  "zoomOut": "Oddalji",
+  "map": "Zemljevid",
+  "height": "Višina",
+  "width": "Širina",
+  "direction": "Smer",
+  "fit": "Prilagodi zemljevid"
 }

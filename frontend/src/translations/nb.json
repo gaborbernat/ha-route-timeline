@@ -25,5 +25,10 @@
   "tiles": "URL til satellittkartfliser",
   "attribution": "Kilde for satellittbilder",
   "zoomIn": "Zoom inn",
-  "zoomOut": "Zoom ut"
+  "zoomOut": "Zoom ut",
+  "map": "Kart",
+  "height": "Høyde",
+  "width": "Bredde",
+  "direction": "Retning",
+  "fit": "Tilpass kart"
 }

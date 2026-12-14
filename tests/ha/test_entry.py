@@ -83,8 +83,9 @@ async def test_live_update(hass: HomeAssistant, client: MockHAClientWebSocket, f
     response = await client.receive_json()
     assert response["success"]
     hass.states.async_set("person.demo", "away")
-    notifications = [await client.receive_json(), await client.receive_json()]
+    notifications = [await client.receive_json(), await client.receive_json(), await client.receive_json()]
     assert sorted(event["event"] for event in notifications) == [
+        (dt_util.now().date() - timedelta(days=1)).isoformat(),
         dt_util.now().date().isoformat(),
         (dt_util.now().date() + timedelta(days=1)).isoformat(),
     ]
@@ -159,7 +160,7 @@ async def test_local_day(
     await client.send_json_auto_id({"type": "route_timeline/day", "date": selected})
     assert (await client.receive_json())["success"]
     start, end = reads.call_args.args[1:3]
-    assert end - start == timedelta(hours=hours + 24)
+    assert end - start == timedelta(hours=hours + 48)
 
 
 async def test_card(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
@@ -264,7 +265,7 @@ async def test_purge_history(
     assert (await client.receive_json())["result"]["person.demo"] == []
     await client.send_json_auto_id(dict(query))
     assert (await client.receive_json())["result"]["person.demo"] == []
-    expected_start = dt_util.start_of_local_day() - timedelta(hours=12)
+    expected_start = dt_util.start_of_local_day() - timedelta(days=1)
     assert [call.args[1] for call in reads.call_args_list] == [expected_start, expected_start]
 
 
@@ -276,3 +277,61 @@ async def test_translated_settings(hass: HomeAssistant) -> None:
         fields["component.route_timeline.selector.tracks.fields.activity.name"],
         fields["component.route_timeline.selector.activity_minutes.fields.minutes.name"],
     ) == ("Tevékenység", "Legrövidebb megállás")
+
+
+async def test_overnight_departure(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    start = dt_util.start_of_local_day()
+    freezer.move_to(start + timedelta(hours=11, minutes=55))
+    hass.states.async_set("person.demo", "away", {"longitude": 1, "latitude": 1})
+    freezer.move_to(start + timedelta(hours=23, minutes=50))
+    hass.states.async_set("person.demo", "away", {"longitude": 1, "latitude": 1, "gps_accuracy": 10})
+    freezer.move_to(start + timedelta(days=1, minutes=10))
+    hass.states.async_set("person.demo", "away", {"longitude": 1, "latitude": 1.003})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    stay, trip = (await client.receive_json())["result"]["person.demo"]
+    assert (stay["start"], stay["end"], trip["distance_m"]) == (
+        dt_util.start_of_local_day().timestamp(),
+        trip["start"],
+        pytest.approx(333.58, abs=0.01),
+    )
+
+
+@pytest.mark.parametrize("enable_nightly_purge", [pytest.param(True, id="scheduled")])
+async def test_nightly_retention(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, freezer: FrozenDateTimeFactory
+) -> None:
+    recorder = get_instance(hass)
+    now = dt_util.now()
+    start = dt_util.start_of_local_day() - timedelta(days=recorder.keep_days, hours=1)
+    freezer.move_to(start)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(60)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_block_till_done()
+    freezer.move_to(now)
+    client = await hass_ws_client(hass)
+    query = {"type": "route_timeline/day", "date": start.date().isoformat()}
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"][0]["distance_m"] == pytest.approx(1111.95, abs=0.1)
+    recorder.async_nightly_tasks(dt_util.now())
+    await recorder.async_block_till_done()
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"] == []
+
+
+async def test_zone_refresh_ignores_occupancy(hass: HomeAssistant, client: MockHAClientWebSocket) -> None:
+    await client.send_json_auto_id({"type": "route_timeline/subscribe"})
+    response = await client.receive_json()
+    attributes = {"latitude": 1, "longitude": 5, "radius": 80, "friendly_name": "Park"}
+    hass.states.async_set("zone.park", "0", attributes)
+    assert (await client.receive_json())["event"] == "*"
+    hass.states.async_set("zone.park", "1", attributes)
+    hass.states.async_set("zone.park", "1", {**attributes, "radius": 120})
+    assert (await client.receive_json())["event"] == "*"
+    hass.states.async_remove("zone.park")
+    assert (await client.receive_json())["event"] == "*"
+    await client.send_json_auto_id({"type": "unsubscribe_events", "subscription": response["id"]})
+    assert (await client.receive_json())["success"]

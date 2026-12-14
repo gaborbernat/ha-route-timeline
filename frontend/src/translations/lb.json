@@ -25,5 +25,10 @@
   "tiles": "URL vun de Satellittekachelen",
   "attribution": "Quell vun de Satellittebiller",
   "zoomIn": "Vergréisseren",
-  "zoomOut": "Verklengeren"
+  "zoomOut": "Verklengeren",
+  "map": "Kaart",
+  "height": "Héicht",
+  "width": "Breet",
+  "direction": "Richtung",
+  "fit": "Kaart upassen"
 }
