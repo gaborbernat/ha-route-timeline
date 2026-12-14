@@ -23,3 +23,4 @@ Route Timeline is a Home Assistant project under development. There is no instal
 
    contributing
    changelog
+   brand

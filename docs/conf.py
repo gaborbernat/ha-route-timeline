@@ -25,14 +25,18 @@ extensions: Final[list[str]] = [
 ]
 html_theme: Final[str] = "furo"
 html_title: Final[str] = project
+html_favicon: Final[str] = "_static/brand/icon.svg"
 html_static_path: Final[list[str]] = ["_static"]
-html_css_files: Final[list[str]] = ["changelog-toc.css"]
-html_theme_options: Final[dict[str, str | dict[str, str]]] = {
+html_css_files: Final[list[str]] = ["changelog-toc.css", "brand.css"]
+html_theme_options: Final[dict[str, str | bool | dict[str, str]]] = {
     "source_repository": "https://github.com/gaborbernat/ha-route-timeline",
     "source_branch": "main",
     "source_directory": "docs/",
-    "light_css_variables": {"color-brand-primary": "#145b60", "color-brand-content": "#145b60"},
-    "dark_css_variables": {"color-brand-primary": "#78d5ce", "color-brand-content": "#78d5ce"},
+    "light_logo": "brand/logo-light.svg",
+    "dark_logo": "brand/logo-dark.svg",
+    "sidebar_hide_name": True,
+    "light_css_variables": {"color-brand-primary": "#086b64", "color-brand-content": "#086b64"},
+    "dark_css_variables": {"color-brand-primary": "#65e0c2", "color-brand-content": "#65e0c2"},
 }
 exclude_patterns: Final[list[str]] = ["changelog.d/*"]
 extlinks: Final[dict[str, tuple[str, str]]] = {

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 96" width="584" height="192" role="img" aria-label="Route Timeline">
+  <rect width="96" height="96" rx="23" fill="#0c3038"/>
+  <path d="M24 70V32a10 10 0 0 1 10-10h22a14 14 0 0 1 0 28H44l21 21" fill="none" stroke="#65e0c2" stroke-width="9" stroke-linejoin="round"/>
+  <circle cx="24" cy="70" r="8" fill="#0c3038" stroke="#65e0c2" stroke-width="6"/>
+  <path d="M78 78 51 72l15-6 6-15Z" fill="#ffbc53" stroke="#0c3038" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>
+  <g fill="none" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+    <path stroke="#f1fffc" d="M118 42V13h12a8 8 0 0 1 0 16h-12m10 0 11 13
+      M166 32a10 10 0 1 1-20 0 10 10 0 1 1 20 0
+      M174 22v12a8 8 0 0 0 16 0V22m0 0v20
+      M202 15v21q0 8 8 6m-12-20h11
+      M218 32h19a9.5 10 0 1 0-19 0q0 10 11 10 4 0 7-2"/>
+    <path stroke="#65e0c2" d="M116 54h22m-11 0v29
+      M145 63v20m0-29v.5
+      M155 83V63m0 8a8 8 0 0 1 16 0v12m0-12a8 8 0 0 1 16 0v12
+      M195 73h19a9.5 10 0 1 0-19 0q0 10 11 10 4 0 7-2
+      M222 53v30m10-20v20m0-29v.5
+      M242 83V63m0 8a8 8 0 0 1 16 0v12
+      M266 73h19a9.5 10 0 1 0-19 0q0 10 11 10 4 0 7-2"/>
+  </g>
+</svg>
