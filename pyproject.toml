@@ -1,0 +1,80 @@
+[project]
+name = "ha-route-timeline"
+version = "0.1.0"
+description = "Trips and stays from Home Assistant location history"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [ { include-group = "lint" }, { include-group = "test" }, { include-group = "type" } ]
+lint = [ "ruff>=0.17.3", "simplint>=0.15" ]
+test = [
+  "pytest-cov>=7.1",
+  "pytest-homeassistant-custom-component>=0.13.375",
+  "pytest-mock>=3.16",
+]
+type = [ "ty>=0.0.98", { include-group = "test" } ]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+format.preview = true
+format.docstring-code-line-length = 100
+format.docstring-code-format = true
+lint.select = [
+  "ALL",
+]
+lint.ignore = [
+  "CPY",                                       # The project does not add copyright headers to individual files
+  "DOC",                                       # Public API documentation is generated from signatures
+  "incorrect-blank-line-before-class-docstring",         # Conflicts with `blank-line-before-class`
+  "missing-trailing-comma",                    # Conflict with formatter
+  "multiline-docstring-summary-on-separate-line",             # Conflicts with `multi-line-summary-second-line`
+  "non-empty-init-module",                     # `__init__` module should only contain docstrings and re-exports
+  "single-line-implicit-string-concatenation", # Conflict with formatter
+  "undocumented-magic-method",                 # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-class",                 # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-function",              # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-init",                  # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-method",                # undocumented-public-api (simplint) covers the public API instead
+  "undocumented-public-nested-class",          # undocumented-public-api (simplint) covers the public API instead
+]
+lint.per-file-ignores."tests/**/*.py" = [
+  "assert",                     # Tests use assertions
+  "D",                          # Test names document behavior
+  "implicit-namespace-package", # The tests directory is not a package
+]
+lint.isort = { known-first-party = [
+  "custom_components",
+] }
+lint.preview = true
+
+[tool.codespell]
+builtin = "clear,usage,en-GB_to_en-US"
+count = true
+
+[tool.pyproject-fmt]
+max_supported_python = "3.15"
+
+[tool.ty]
+environment.python-version = "3.14"
+
+[tool.pytest]
+ini_options.asyncio_mode = "auto"
+ini_options.asyncio_default_fixture_loop_scope = "function"
+ini_options.testpaths = [ "tests" ]
+ini_options.filterwarnings = [
+  "error",
+  "ignore:It is recommended to use web.(App|Request)Key instances for keys:aiohttp.web_exceptions.NotAppKeyWarning",
+]
+ini_options.verbosity_assertions = 2
+
+[tool.coverage]
+run.source = [ "custom_components", "tests" ]
+run.branch = true
+report.fail_under = 100
+report.show_missing = true
+
+[tool.simplint]
+docstring-style = "rst"

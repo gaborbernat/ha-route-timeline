@@ -1,0 +1,10 @@
+.tox/
+.venv
+__pycache__/
+.coverage*
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+playwright-report/
+test-results/

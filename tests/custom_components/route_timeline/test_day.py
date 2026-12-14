@@ -1,0 +1,47 @@
+from typing import TYPE_CHECKING
+
+import pytest
+
+from custom_components.route_timeline.day import Samples, Zone, day
+from custom_components.route_timeline.timeline import Fix
+
+if TYPE_CHECKING:
+    from custom_components.route_timeline.timeline import Settings
+
+
+def test_clip_trip_at_calendar_boundaries(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(5, t / 1000), accuracy=1) for t in (0, 10, 20, 30, 40)]
+    samples = Samples(fixes=fixes, activities=[], places=[])
+    assert day(samples, settings, [], 15, 25) == [
+        {
+            "start": 15,
+            "end": 25,
+            "activity": None,
+            "distance_m": pytest.approx(1111.95, abs=0.1),
+            "path": [(5, 0.015), (5, 0.02), (5, 0.025)],
+        }
+    ]
+
+
+def test_overlap(settings: Settings) -> None:
+    samples = Samples(
+        fixes=[Fix(time=t, position=(2, 1), accuracy=2) for t in (0, 600)],
+        activities=[],
+        places=[(-20, "Museum"), (420, "unknown"), (550, "Cafe"), (640, "Pier")],
+    )
+    zones = [Zone(name="District", center=(2, 1.001), radius=300), Zone(name="Gallery", center=(2, 1), radius=50)]
+    assert day(samples, settings, zones, 60, 570) == [
+        {"start": 60, "end": 570, "zone": "Gallery", "place": "Museum", "center": (2, 1)}
+    ]
+
+
+def test_exclude_next_day(settings: Settings) -> None:
+    samples = Samples(fixes=[Fix(time=t, position=(2, 1), accuracy=2) for t in (600, 900)], activities=[], places=[])
+    assert day(samples, settings, [], 0, 600) == []
+
+
+def test_unlabelled_stop(settings: Settings) -> None:
+    samples = Samples(fixes=[Fix(time=t, position=(1, 2), accuracy=1) for t in (0, 500)], activities=[], places=[])
+    assert day(samples, settings, [], 0, 500) == [
+        {"start": 0, "end": 500, "center": (1, 2), "zone": None, "place": None}
+    ]
