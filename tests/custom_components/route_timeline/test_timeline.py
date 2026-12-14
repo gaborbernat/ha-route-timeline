@@ -96,3 +96,10 @@ def test_walk_with_drift(settings: Settings) -> None:
     ]
     result = list(timeline(fixes, [(0, "Walking")], settings))
     assert [type(item) for item in result] == [Trip]
+
+
+def test_short_recording_preserves_every_fix(settings: Settings) -> None:
+    fixes = [Fix(time=index / 10, position=(1, 1 + index / 10000000), accuracy=5) for index in range(1200)]
+    (trip,) = timeline(fixes, [], settings)
+    assert isinstance(trip, Trip)
+    assert trip.path == tuple(fixes)

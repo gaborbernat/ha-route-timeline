@@ -117,8 +117,12 @@ class Stay:
 
 def _stays(points: list[Fix], activities: Changes, settings: Settings) -> Iterator[_Stop]:
     departure = float("-inf")
+    shortest = min((settings.minimum_s, *settings.activity_minimum_s.values()))
     first = 0
     while first + 1 < len(points):
+        # Even a sparse arrival estimate cannot reach back past the preceding fix.
+        if points[-1].time - points[max(0, first - 1)].time < shortest:
+            break
         last, center = _cluster(points, first, settings.radius_m)
         if first == last:
             first += 1
