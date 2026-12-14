@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choisir les parcours",
+        "description": "Ajoutez des personnes ou des traceurs GPS. Les administrateurs peuvent consulter leur historique. Réglez la précision ou la vitesse sur zéro pour désactiver le filtre correspondant.",
+        "data": {
+          "tracks": "Parcours",
+          "radius_m": "Rayon d’arrêt",
+          "minimum_minutes": "Durée minimale d’arrêt",
+          "activity_minutes": "Durée minimale par activité",
+          "accuracy_m": "Incertitude GPS maximale",
+          "speed_kmh": "Vitesse maximale"
+        }
+      },
+      "reconfigure": {
+        "title": "Choisir les parcours",
+        "description": "Ajoutez des personnes ou des traceurs GPS. Les administrateurs peuvent consulter leur historique. Réglez la précision ou la vitesse sur zéro pour désactiver le filtre correspondant.",
+        "data": {
+          "tracks": "Parcours",
+          "radius_m": "Rayon d’arrêt",
+          "minimum_minutes": "Durée minimale d’arrêt",
+          "activity_minutes": "Durée minimale par activité",
+          "accuracy_m": "Incertitude GPS maximale",
+          "speed_kmh": "Vitesse maximale"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Saisissez les règles d’activité sous forme de liste.",
+      "missing_track": "Choisissez au moins un traceur.",
+      "duplicate_track": "Ne choisissez chaque traceur qu’une fois."
+    },
+    "abort": {
+      "already_configured": "Route Timeline est déjà configuré.",
+      "reconfigure_successful": "Parcours mis à jour."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Personne ou traceur"
+        },
+        "activity": {
+          "name": "Activité"
+        },
+        "places": {
+          "name": "Lieu"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Activité"
+        },
+        "minutes": {
+          "name": "Durée minimale d’arrêt"
+        }
+      }
+    }
+  }
+}

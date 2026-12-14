@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose tracks",
+        "description": "Add people or GPS trackers. Administrators can view their history. Set accuracy or speed to zero to disable that filter.",
+        "data": {
+          "tracks": "Tracks",
+          "radius_m": "Stay radius",
+          "minimum_minutes": "Minimum stay",
+          "activity_minutes": "Minimum stay by activity",
+          "accuracy_m": "Maximum GPS uncertainty",
+          "speed_kmh": "Maximum speed"
+        }
+      },
+      "reconfigure": {
+        "title": "Choose tracks",
+        "description": "Add people or GPS trackers. Administrators can view their history. Set accuracy or speed to zero to disable that filter.",
+        "data": {
+          "tracks": "Tracks",
+          "radius_m": "Stay radius",
+          "minimum_minutes": "Minimum stay",
+          "activity_minutes": "Minimum stay by activity",
+          "accuracy_m": "Maximum GPS uncertainty",
+          "speed_kmh": "Maximum speed"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Add activity rules as a list.",
+      "missing_track": "Choose at least one tracker.",
+      "duplicate_track": "Choose each tracker only once."
+    },
+    "abort": {
+      "already_configured": "Route Timeline is already configured.",
+      "reconfigure_successful": "Tracks updated."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person or tracker"
+        },
+        "activity": {
+          "name": "Activity"
+        },
+        "places": {
+          "name": "Place"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Activity"
+        },
+        "minutes": {
+          "name": "Minimum stay"
+        }
+      }
+    }
+  }
+}

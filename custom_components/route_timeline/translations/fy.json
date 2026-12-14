@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kies rûtes",
+        "description": "Foegje minsken of GPS-trackers ta. Behearders kinne harren skiednis sjen. Set krektens of faasje op nul om dat filter út te skeakeljen.",
+        "data": {
+          "tracks": "Rûtes",
+          "radius_m": "Striel fan in stop",
+          "minimum_minutes": "Koartste stop",
+          "activity_minutes": "Koartste stop per aktiviteit",
+          "accuracy_m": "Grutste GPS-ôfwiking",
+          "speed_kmh": "Heechste faasje"
+        }
+      },
+      "reconfigure": {
+        "title": "Kies rûtes",
+        "description": "Foegje minsken of GPS-trackers ta. Behearders kinne harren skiednis sjen. Set krektens of faasje op nul om dat filter út te skeakeljen.",
+        "data": {
+          "tracks": "Rûtes",
+          "radius_m": "Striel fan in stop",
+          "minimum_minutes": "Koartste stop",
+          "activity_minutes": "Koartste stop per aktiviteit",
+          "accuracy_m": "Grutste GPS-ôfwiking",
+          "speed_kmh": "Heechste faasje"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Fier aktiviteitsregels as in list yn.",
+      "missing_track": "Kies op syn minst ien tracker.",
+      "duplicate_track": "Kies elke tracker mar ien kear."
+    },
+    "abort": {
+      "already_configured": "Route Timeline is al ynsteld.",
+      "reconfigure_successful": "Rûtes bywurke."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Persoan of tracker"
+        },
+        "activity": {
+          "name": "Aktiviteit"
+        },
+        "places": {
+          "name": "Plak"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktiviteit"
+        },
+        "minutes": {
+          "name": "Koartste stop"
+        }
+      }
+    }
+  }
+}

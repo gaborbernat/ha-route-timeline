@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Izvēlieties maršrutus",
+        "description": "Pievienojiet personas vai GPS izsekotājus. Administratori redz to vēsturi. Lai izslēgtu attiecīgo filtru, iestatiet precizitāti vai ātrumu uz nulli.",
+        "data": {
+          "tracks": "Maršruti",
+          "radius_m": "Pieturas rādiuss",
+          "minimum_minutes": "Īsākā pietura",
+          "activity_minutes": "Īsākā pietura pēc aktivitātes",
+          "accuracy_m": "Lielākā GPS kļūda",
+          "speed_kmh": "Lielākais ātrums"
+        }
+      },
+      "reconfigure": {
+        "title": "Izvēlieties maršrutus",
+        "description": "Pievienojiet personas vai GPS izsekotājus. Administratori redz to vēsturi. Lai izslēgtu attiecīgo filtru, iestatiet precizitāti vai ātrumu uz nulli.",
+        "data": {
+          "tracks": "Maršruti",
+          "radius_m": "Pieturas rādiuss",
+          "minimum_minutes": "Īsākā pietura",
+          "activity_minutes": "Īsākā pietura pēc aktivitātes",
+          "accuracy_m": "Lielākā GPS kļūda",
+          "speed_kmh": "Lielākais ātrums"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Ievadiet aktivitāšu noteikumus kā sarakstu.",
+      "missing_track": "Izvēlieties vismaz vienu izsekotāju.",
+      "duplicate_track": "Katru izsekotāju izvēlieties tikai vienreiz."
+    },
+    "abort": {
+      "already_configured": "Route Timeline jau ir konfigurēts.",
+      "reconfigure_successful": "Maršruti atjaunināti."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Persona vai izsekotājs"
+        },
+        "activity": {
+          "name": "Aktivitāte"
+        },
+        "places": {
+          "name": "Vieta"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivitāte"
+        },
+        "minutes": {
+          "name": "Īsākā pietura"
+        }
+      }
+    }
+  }
+}

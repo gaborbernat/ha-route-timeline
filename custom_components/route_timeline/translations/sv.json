@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Välj rutter",
+        "description": "Lägg till personer eller GPS-spårare. Administratörer kan se deras historik. Sätt noggrannhet eller hastighet till noll för att stänga av filtret.",
+        "data": {
+          "tracks": "Rutter",
+          "radius_m": "Stoppradie",
+          "minimum_minutes": "Kortaste stopp",
+          "activity_minutes": "Kortaste stopp per aktivitet",
+          "accuracy_m": "Största GPS-osäkerhet",
+          "speed_kmh": "Högsta hastighet"
+        }
+      },
+      "reconfigure": {
+        "title": "Välj rutter",
+        "description": "Lägg till personer eller GPS-spårare. Administratörer kan se deras historik. Sätt noggrannhet eller hastighet till noll för att stänga av filtret.",
+        "data": {
+          "tracks": "Rutter",
+          "radius_m": "Stoppradie",
+          "minimum_minutes": "Kortaste stopp",
+          "activity_minutes": "Kortaste stopp per aktivitet",
+          "accuracy_m": "Största GPS-osäkerhet",
+          "speed_kmh": "Högsta hastighet"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Ange aktivitetsregler som en lista.",
+      "missing_track": "Välj minst en spårare.",
+      "duplicate_track": "Välj varje spårare bara en gång."
+    },
+    "abort": {
+      "already_configured": "Route Timeline är redan konfigurerat.",
+      "reconfigure_successful": "Rutter uppdaterade."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person eller spårare"
+        },
+        "activity": {
+          "name": "Aktivitet"
+        },
+        "places": {
+          "name": "Plats"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivitet"
+        },
+        "minutes": {
+          "name": "Kortaste stopp"
+        }
+      }
+    }
+  }
+}

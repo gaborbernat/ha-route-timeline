@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "בחירת מסלולים",
+        "description": "הוסיפו אנשים או התקני מעקב GPS. מנהלים יכולים לצפות בהיסטוריה שלהם. כדי להשבית מסנן, הגדירו את הדיוק או המהירות לאפס.",
+        "data": {
+          "tracks": "מסלולים",
+          "radius_m": "רדיוס עצירה",
+          "minimum_minutes": "משך עצירה מזערי",
+          "activity_minutes": "משך עצירה מזערי לפי פעילות",
+          "accuracy_m": "שגיאת GPS מרבית",
+          "speed_kmh": "מהירות מרבית"
+        }
+      },
+      "reconfigure": {
+        "title": "בחירת מסלולים",
+        "description": "הוסיפו אנשים או התקני מעקב GPS. מנהלים יכולים לצפות בהיסטוריה שלהם. כדי להשבית מסנן, הגדירו את הדיוק או המהירות לאפס.",
+        "data": {
+          "tracks": "מסלולים",
+          "radius_m": "רדיוס עצירה",
+          "minimum_minutes": "משך עצירה מזערי",
+          "activity_minutes": "משך עצירה מזערי לפי פעילות",
+          "accuracy_m": "שגיאת GPS מרבית",
+          "speed_kmh": "מהירות מרבית"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "יש להזין את כללי הפעילות כרשימה.",
+      "missing_track": "יש לבחור לפחות התקן מעקב אחד.",
+      "duplicate_track": "יש לבחור כל התקן פעם אחת בלבד."
+    },
+    "abort": {
+      "already_configured": "Route Timeline כבר מוגדר.",
+      "reconfigure_successful": "המסלולים עודכנו."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "אדם או התקן מעקב"
+        },
+        "activity": {
+          "name": "פעילות"
+        },
+        "places": {
+          "name": "מקום"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "פעילות"
+        },
+        "minutes": {
+          "name": "משך עצירה מזערי"
+        }
+      }
+    }
+  }
+}

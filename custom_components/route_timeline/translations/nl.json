@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Routes kiezen",
+        "description": "Voeg personen of gps-trackers toe. Beheerders kunnen hun geschiedenis bekijken. Stel de nauwkeurigheid of snelheid in op nul om dat filter uit te schakelen.",
+        "data": {
+          "tracks": "Routes",
+          "radius_m": "Straal van een stop",
+          "minimum_minutes": "Minimale stoptijd",
+          "activity_minutes": "Minimale stoptijd per activiteit",
+          "accuracy_m": "Maximale gps-afwijking",
+          "speed_kmh": "Maximumsnelheid"
+        }
+      },
+      "reconfigure": {
+        "title": "Routes kiezen",
+        "description": "Voeg personen of gps-trackers toe. Beheerders kunnen hun geschiedenis bekijken. Stel de nauwkeurigheid of snelheid in op nul om dat filter uit te schakelen.",
+        "data": {
+          "tracks": "Routes",
+          "radius_m": "Straal van een stop",
+          "minimum_minutes": "Minimale stoptijd",
+          "activity_minutes": "Minimale stoptijd per activiteit",
+          "accuracy_m": "Maximale gps-afwijking",
+          "speed_kmh": "Maximumsnelheid"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Voer de regels per activiteit in als lijst.",
+      "missing_track": "Kies minstens één tracker.",
+      "duplicate_track": "Kies elke tracker maar één keer."
+    },
+    "abort": {
+      "already_configured": "Route Timeline is al ingesteld.",
+      "reconfigure_successful": "Routes bijgewerkt."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Persoon of tracker"
+        },
+        "activity": {
+          "name": "Activiteit"
+        },
+        "places": {
+          "name": "Plaats"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Activiteit"
+        },
+        "minutes": {
+          "name": "Minimale stoptijd"
+        }
+      }
+    }
+  }
+}

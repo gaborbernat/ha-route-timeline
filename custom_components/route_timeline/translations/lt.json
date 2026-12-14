@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pasirinkite maršrutus",
+        "description": "Pridėkite žmonių arba GPS sekiklių. Administratoriai mato jų istoriją. Nustatykite tikslumą ar greitį į nulį, kad išjungtumėte atitinkamą filtrą.",
+        "data": {
+          "tracks": "Maršrutai",
+          "radius_m": "Sustojimo spindulys",
+          "minimum_minutes": "Trumpiausias sustojimas",
+          "activity_minutes": "Trumpiausias sustojimas pagal veiklą",
+          "accuracy_m": "Didžiausia GPS paklaida",
+          "speed_kmh": "Didžiausias greitis"
+        }
+      },
+      "reconfigure": {
+        "title": "Pasirinkite maršrutus",
+        "description": "Pridėkite žmonių arba GPS sekiklių. Administratoriai mato jų istoriją. Nustatykite tikslumą ar greitį į nulį, kad išjungtumėte atitinkamą filtrą.",
+        "data": {
+          "tracks": "Maršrutai",
+          "radius_m": "Sustojimo spindulys",
+          "minimum_minutes": "Trumpiausias sustojimas",
+          "activity_minutes": "Trumpiausias sustojimas pagal veiklą",
+          "accuracy_m": "Didžiausia GPS paklaida",
+          "speed_kmh": "Didžiausias greitis"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Įveskite veiklos taisykles kaip sąrašą.",
+      "missing_track": "Pasirinkite bent vieną sekiklį.",
+      "duplicate_track": "Kiekvieną sekiklį pasirinkite tik kartą."
+    },
+    "abort": {
+      "already_configured": "Route Timeline jau sukonfigūruota.",
+      "reconfigure_successful": "Maršrutai atnaujinti."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Asmuo arba sekiklis"
+        },
+        "activity": {
+          "name": "Veikla"
+        },
+        "places": {
+          "name": "Vieta"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Veikla"
+        },
+        "minutes": {
+          "name": "Trumpiausias sustojimas"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Veldu leiðir",
+        "description": "Bættu við fólki eða GPS-feriltækjum. Stjórnendur geta séð feril þeirra. Stilltu nákvæmni eða hraða á núll til að slökkva á þeirri síu.",
+        "data": {
+          "tracks": "Leiðir",
+          "radius_m": "Radíus viðkomu",
+          "minimum_minutes": "Stysta viðkoma",
+          "activity_minutes": "Stysta viðkoma eftir virkni",
+          "accuracy_m": "Hámarksfrávik GPS",
+          "speed_kmh": "Hámarkshraði"
+        }
+      },
+      "reconfigure": {
+        "title": "Veldu leiðir",
+        "description": "Bættu við fólki eða GPS-feriltækjum. Stjórnendur geta séð feril þeirra. Stilltu nákvæmni eða hraða á núll til að slökkva á þeirri síu.",
+        "data": {
+          "tracks": "Leiðir",
+          "radius_m": "Radíus viðkomu",
+          "minimum_minutes": "Stysta viðkoma",
+          "activity_minutes": "Stysta viðkoma eftir virkni",
+          "accuracy_m": "Hámarksfrávik GPS",
+          "speed_kmh": "Hámarkshraði"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Sláðu inn reglur um virkni sem lista.",
+      "missing_track": "Veldu að minnsta kosti eitt feriltæki.",
+      "duplicate_track": "Veldu hvert feriltæki aðeins einu sinni."
+    },
+    "abort": {
+      "already_configured": "Route Timeline er þegar sett upp.",
+      "reconfigure_successful": "Leiðir uppfærðar."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Einstaklingur eða feriltæki"
+        },
+        "activity": {
+          "name": "Virkni"
+        },
+        "places": {
+          "name": "Staður"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Virkni"
+        },
+        "minutes": {
+          "name": "Stysta viðkoma"
+        }
+      }
+    }
+  }
+}

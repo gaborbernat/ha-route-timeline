@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vyberte trasy",
+        "description": "Přidejte osoby nebo GPS lokátory. Správci vidí jejich historii. Nastavením přesnosti nebo rychlosti na nulu vypnete příslušný filtr.",
+        "data": {
+          "tracks": "Trasy",
+          "radius_m": "Poloměr zastávky",
+          "minimum_minutes": "Nejkratší zastávka",
+          "activity_minutes": "Nejkratší zastávka podle aktivity",
+          "accuracy_m": "Největší odchylka GPS",
+          "speed_kmh": "Nejvyšší rychlost"
+        }
+      },
+      "reconfigure": {
+        "title": "Vyberte trasy",
+        "description": "Přidejte osoby nebo GPS lokátory. Správci vidí jejich historii. Nastavením přesnosti nebo rychlosti na nulu vypnete příslušný filtr.",
+        "data": {
+          "tracks": "Trasy",
+          "radius_m": "Poloměr zastávky",
+          "minimum_minutes": "Nejkratší zastávka",
+          "activity_minutes": "Nejkratší zastávka podle aktivity",
+          "accuracy_m": "Největší odchylka GPS",
+          "speed_kmh": "Nejvyšší rychlost"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Zadejte pravidla aktivit jako seznam.",
+      "missing_track": "Vyberte alespoň jeden lokátor.",
+      "duplicate_track": "Každý lokátor vyberte jen jednou."
+    },
+    "abort": {
+      "already_configured": "Route Timeline je již nastaveno.",
+      "reconfigure_successful": "Trasy aktualizovány."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Osoba nebo lokátor"
+        },
+        "activity": {
+          "name": "Aktivita"
+        },
+        "places": {
+          "name": "Místo"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivita"
+        },
+        "minutes": {
+          "name": "Nejkratší zastávka"
+        }
+      }
+    }
+  }
+}

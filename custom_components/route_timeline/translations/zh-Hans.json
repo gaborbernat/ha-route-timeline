@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "选择轨迹",
+        "description": "添加人员或 GPS 追踪器。管理员可以查看其历史记录。将精度或速度设为零可停用相应的筛选条件。",
+        "data": {
+          "tracks": "轨迹",
+          "radius_m": "停留半径",
+          "minimum_minutes": "最短停留时间",
+          "activity_minutes": "各活动的最短停留时间",
+          "accuracy_m": "最大 GPS 误差",
+          "speed_kmh": "最高速度"
+        }
+      },
+      "reconfigure": {
+        "title": "选择轨迹",
+        "description": "添加人员或 GPS 追踪器。管理员可以查看其历史记录。将精度或速度设为零可停用相应的筛选条件。",
+        "data": {
+          "tracks": "轨迹",
+          "radius_m": "停留半径",
+          "minimum_minutes": "最短停留时间",
+          "activity_minutes": "各活动的最短停留时间",
+          "accuracy_m": "最大 GPS 误差",
+          "speed_kmh": "最高速度"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "请以列表形式输入活动规则。",
+      "missing_track": "请至少选择一个追踪器。",
+      "duplicate_track": "请勿重复选择同一追踪器。"
+    },
+    "abort": {
+      "already_configured": "已配置 Route Timeline。",
+      "reconfigure_successful": "轨迹已更新。"
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "人员或追踪器"
+        },
+        "activity": {
+          "name": "活动"
+        },
+        "places": {
+          "name": "地点"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "活动"
+        },
+        "minutes": {
+          "name": "最短停留时间"
+        }
+      }
+    }
+  }
+}

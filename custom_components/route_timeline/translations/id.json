@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pilih rute",
+        "description": "Tambahkan orang atau pelacak GPS. Administrator dapat melihat riwayatnya. Atur akurasi atau kecepatan ke nol untuk menonaktifkan filter tersebut.",
+        "data": {
+          "tracks": "Rute",
+          "radius_m": "Radius perhentian",
+          "minimum_minutes": "Durasi berhenti minimum",
+          "activity_minutes": "Durasi berhenti minimum per aktivitas",
+          "accuracy_m": "Galat GPS maksimum",
+          "speed_kmh": "Kecepatan maksimum"
+        }
+      },
+      "reconfigure": {
+        "title": "Pilih rute",
+        "description": "Tambahkan orang atau pelacak GPS. Administrator dapat melihat riwayatnya. Atur akurasi atau kecepatan ke nol untuk menonaktifkan filter tersebut.",
+        "data": {
+          "tracks": "Rute",
+          "radius_m": "Radius perhentian",
+          "minimum_minutes": "Durasi berhenti minimum",
+          "activity_minutes": "Durasi berhenti minimum per aktivitas",
+          "accuracy_m": "Galat GPS maksimum",
+          "speed_kmh": "Kecepatan maksimum"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Masukkan aturan aktivitas sebagai daftar.",
+      "missing_track": "Pilih setidaknya satu pelacak.",
+      "duplicate_track": "Pilih setiap pelacak hanya sekali."
+    },
+    "abort": {
+      "already_configured": "Route Timeline sudah dikonfigurasi.",
+      "reconfigure_successful": "Rute diperbarui."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Orang atau pelacak"
+        },
+        "activity": {
+          "name": "Aktivitas"
+        },
+        "places": {
+          "name": "Tempat"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivitas"
+        },
+        "minutes": {
+          "name": "Durasi berhenti minimum"
+        }
+      }
+    }
+  }
+}

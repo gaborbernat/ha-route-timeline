@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "मार्ग चुनें",
+        "description": "लोग या GPS ट्रैकर जोड़ें। व्यवस्थापक उनका इतिहास देख सकते हैं। सटीकता या गति शून्य करने से वह फ़िल्टर बंद हो जाता है।",
+        "data": {
+          "tracks": "मार्ग",
+          "radius_m": "ठहराव की त्रिज्या",
+          "minimum_minutes": "न्यूनतम ठहराव",
+          "activity_minutes": "गतिविधि के अनुसार न्यूनतम ठहराव",
+          "accuracy_m": "अधिकतम GPS त्रुटि",
+          "speed_kmh": "अधिकतम गति"
+        }
+      },
+      "reconfigure": {
+        "title": "मार्ग चुनें",
+        "description": "लोग या GPS ट्रैकर जोड़ें। व्यवस्थापक उनका इतिहास देख सकते हैं। सटीकता या गति शून्य करने से वह फ़िल्टर बंद हो जाता है।",
+        "data": {
+          "tracks": "मार्ग",
+          "radius_m": "ठहराव की त्रिज्या",
+          "minimum_minutes": "न्यूनतम ठहराव",
+          "activity_minutes": "गतिविधि के अनुसार न्यूनतम ठहराव",
+          "accuracy_m": "अधिकतम GPS त्रुटि",
+          "speed_kmh": "अधिकतम गति"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "गतिविधि के नियम सूची के रूप में दर्ज करें।",
+      "missing_track": "कम से कम एक ट्रैकर चुनें।",
+      "duplicate_track": "हर ट्रैकर केवल एक बार चुनें।"
+    },
+    "abort": {
+      "already_configured": "Route Timeline पहले से कॉन्फ़िगर है।",
+      "reconfigure_successful": "मार्ग अपडेट किए गए।"
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "व्यक्ति या ट्रैकर"
+        },
+        "activity": {
+          "name": "गतिविधि"
+        },
+        "places": {
+          "name": "स्थान"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "गतिविधि"
+        },
+        "minutes": {
+          "name": "न्यूनतम ठहराव"
+        }
+      }
+    }
+  }
+}

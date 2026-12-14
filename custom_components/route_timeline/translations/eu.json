@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aukeratu ibilbideak",
+        "description": "Gehitu pertsonak edo GPS lokalizagailuak. Administratzaileek haien historia ikus dezakete. Ezarri zehaztasuna edo abiadura zeroan iragazki hori desgaitzeko.",
+        "data": {
+          "tracks": "Ibilbideak",
+          "radius_m": "Geldialdiaren erradioa",
+          "minimum_minutes": "Gutxieneko geldialdia",
+          "activity_minutes": "Gutxieneko geldialdia jardueraren arabera",
+          "accuracy_m": "GPSaren gehieneko errorea",
+          "speed_kmh": "Gehieneko abiadura"
+        }
+      },
+      "reconfigure": {
+        "title": "Aukeratu ibilbideak",
+        "description": "Gehitu pertsonak edo GPS lokalizagailuak. Administratzaileek haien historia ikus dezakete. Ezarri zehaztasuna edo abiadura zeroan iragazki hori desgaitzeko.",
+        "data": {
+          "tracks": "Ibilbideak",
+          "radius_m": "Geldialdiaren erradioa",
+          "minimum_minutes": "Gutxieneko geldialdia",
+          "activity_minutes": "Gutxieneko geldialdia jardueraren arabera",
+          "accuracy_m": "GPSaren gehieneko errorea",
+          "speed_kmh": "Gehieneko abiadura"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Sartu jarduera-arauak zerrenda batean.",
+      "missing_track": "Aukeratu gutxienez lokalizagailu bat.",
+      "duplicate_track": "Aukeratu lokalizagailu bakoitza behin bakarrik."
+    },
+    "abort": {
+      "already_configured": "Route Timeline konfiguratuta dago jada.",
+      "reconfigure_successful": "Ibilbideak eguneratu dira."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Pertsona edo lokalizagailua"
+        },
+        "activity": {
+          "name": "Jarduera"
+        },
+        "places": {
+          "name": "Lekua"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Jarduera"
+        },
+        "minutes": {
+          "name": "Gutxieneko geldialdia"
+        }
+      }
+    }
+  }
+}

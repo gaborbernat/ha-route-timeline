@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Elektu itinerojn",
+        "description": "Aldonu homojn aŭ GPS-spurilojn. Administrantoj povas vidi ilian historion. Agordu precizecon aŭ rapidon al nulo por malŝalti tiun filtrilon.",
+        "data": {
+          "tracks": "Itineroj",
+          "radius_m": "Radiuso de halto",
+          "minimum_minutes": "Minimuma halto",
+          "activity_minutes": "Minimuma halto laŭ agado",
+          "accuracy_m": "Maksimuma GPS-eraro",
+          "speed_kmh": "Maksimuma rapido"
+        }
+      },
+      "reconfigure": {
+        "title": "Elektu itinerojn",
+        "description": "Aldonu homojn aŭ GPS-spurilojn. Administrantoj povas vidi ilian historion. Agordu precizecon aŭ rapidon al nulo por malŝalti tiun filtrilon.",
+        "data": {
+          "tracks": "Itineroj",
+          "radius_m": "Radiuso de halto",
+          "minimum_minutes": "Minimuma halto",
+          "activity_minutes": "Minimuma halto laŭ agado",
+          "accuracy_m": "Maksimuma GPS-eraro",
+          "speed_kmh": "Maksimuma rapido"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Enigu la agadregulojn kiel liston.",
+      "missing_track": "Elektu almenaŭ unu spurilon.",
+      "duplicate_track": "Elektu ĉiun spurilon nur unufoje."
+    },
+    "abort": {
+      "already_configured": "Route Timeline jam estas agordita.",
+      "reconfigure_successful": "Itineroj ĝisdatigitaj."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Persono aŭ spurilo"
+        },
+        "activity": {
+          "name": "Agado"
+        },
+        "places": {
+          "name": "Loko"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Agado"
+        },
+        "minutes": {
+          "name": "Minimuma halto"
+        }
+      }
+    }
+  }
+}

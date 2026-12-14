@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pilih laluan",
+        "description": "Tambah orang atau penjejak GPS. Pentadbir boleh melihat sejarah mereka. Tetapkan ketepatan atau kelajuan kepada sifar untuk mematikan penapis itu.",
+        "data": {
+          "tracks": "Laluan",
+          "radius_m": "Jejari hentian",
+          "minimum_minutes": "Tempoh berhenti minimum",
+          "activity_minutes": "Tempoh berhenti minimum mengikut aktiviti",
+          "accuracy_m": "Ralat GPS maksimum",
+          "speed_kmh": "Kelajuan maksimum"
+        }
+      },
+      "reconfigure": {
+        "title": "Pilih laluan",
+        "description": "Tambah orang atau penjejak GPS. Pentadbir boleh melihat sejarah mereka. Tetapkan ketepatan atau kelajuan kepada sifar untuk mematikan penapis itu.",
+        "data": {
+          "tracks": "Laluan",
+          "radius_m": "Jejari hentian",
+          "minimum_minutes": "Tempoh berhenti minimum",
+          "activity_minutes": "Tempoh berhenti minimum mengikut aktiviti",
+          "accuracy_m": "Ralat GPS maksimum",
+          "speed_kmh": "Kelajuan maksimum"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Masukkan peraturan aktiviti sebagai senarai.",
+      "missing_track": "Pilih sekurang-kurangnya satu penjejak.",
+      "duplicate_track": "Pilih setiap penjejak sekali sahaja."
+    },
+    "abort": {
+      "already_configured": "Route Timeline sudah dikonfigurasikan.",
+      "reconfigure_successful": "Laluan dikemas kini."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Orang atau penjejak"
+        },
+        "activity": {
+          "name": "Aktiviti"
+        },
+        "places": {
+          "name": "Tempat"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktiviti"
+        },
+        "minutes": {
+          "name": "Tempoh berhenti minimum"
+        }
+      }
+    }
+  }
+}

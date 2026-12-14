@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Izberite poti",
+        "description": "Dodajte osebe ali sledilnike GPS. Skrbniki vidijo njihovo zgodovino. Nastavite natančnost ali hitrost na nič, da izklopite ta filter.",
+        "data": {
+          "tracks": "Poti",
+          "radius_m": "Polmer postanka",
+          "minimum_minutes": "Najkrajši postanek",
+          "activity_minutes": "Najkrajši postanek po dejavnosti",
+          "accuracy_m": "Največja napaka GPS",
+          "speed_kmh": "Največja hitrost"
+        }
+      },
+      "reconfigure": {
+        "title": "Izberite poti",
+        "description": "Dodajte osebe ali sledilnike GPS. Skrbniki vidijo njihovo zgodovino. Nastavite natančnost ali hitrost na nič, da izklopite ta filter.",
+        "data": {
+          "tracks": "Poti",
+          "radius_m": "Polmer postanka",
+          "minimum_minutes": "Najkrajši postanek",
+          "activity_minutes": "Najkrajši postanek po dejavnosti",
+          "accuracy_m": "Največja napaka GPS",
+          "speed_kmh": "Največja hitrost"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Vnesite pravila dejavnosti kot seznam.",
+      "missing_track": "Izberite vsaj en sledilnik.",
+      "duplicate_track": "Vsak sledilnik izberite le enkrat."
+    },
+    "abort": {
+      "already_configured": "Route Timeline je že nastavljen.",
+      "reconfigure_successful": "Poti posodobljene."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Oseba ali sledilnik"
+        },
+        "activity": {
+          "name": "Dejavnost"
+        },
+        "places": {
+          "name": "Kraj"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Dejavnost"
+        },
+        "minutes": {
+          "name": "Najkrajši postanek"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "اختر المسارات",
+        "description": "أضف أشخاصًا أو أجهزة تتبع GPS. يمكن للمشرفين عرض سجلهم. اضبط الدقة أو السرعة على صفر لتعطيل ذلك المرشح.",
+        "data": {
+          "tracks": "المسارات",
+          "radius_m": "نصف قطر التوقف",
+          "minimum_minutes": "أقصر مدة توقف",
+          "activity_minutes": "أقصر مدة توقف حسب النشاط",
+          "accuracy_m": "أقصى خطأ في GPS",
+          "speed_kmh": "السرعة القصوى"
+        }
+      },
+      "reconfigure": {
+        "title": "اختر المسارات",
+        "description": "أضف أشخاصًا أو أجهزة تتبع GPS. يمكن للمشرفين عرض سجلهم. اضبط الدقة أو السرعة على صفر لتعطيل ذلك المرشح.",
+        "data": {
+          "tracks": "المسارات",
+          "radius_m": "نصف قطر التوقف",
+          "minimum_minutes": "أقصر مدة توقف",
+          "activity_minutes": "أقصر مدة توقف حسب النشاط",
+          "accuracy_m": "أقصى خطأ في GPS",
+          "speed_kmh": "السرعة القصوى"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "أدخل قواعد النشاط في قائمة.",
+      "missing_track": "اختر جهاز تتبع واحدًا على الأقل.",
+      "duplicate_track": "اختر كل جهاز مرة واحدة فقط."
+    },
+    "abort": {
+      "already_configured": "تم إعداد Route Timeline مسبقًا.",
+      "reconfigure_successful": "تم تحديث المسارات."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "شخص أو جهاز تتبع"
+        },
+        "activity": {
+          "name": "النشاط"
+        },
+        "places": {
+          "name": "المكان"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "النشاط"
+        },
+        "minutes": {
+          "name": "أقصر مدة توقف"
+        }
+      }
+    }
+  }
+}
