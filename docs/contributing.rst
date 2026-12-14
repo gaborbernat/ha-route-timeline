@@ -32,6 +32,8 @@ exports outside the checkout.
 Releases
 --------
 
+Run ``tox run -e bundle`` to build ``build/route_timeline.zip`` locally. Set ``VERSION`` to stamp the manifest.
+
 Add a news fragment for each change users will see. The prepare release workflow previews the changelog on pull
 requests. Dispatch it on the default branch to create a release commit and tag. The tag workflow builds one archive for
 Home Assistant Community Store (HACS).
