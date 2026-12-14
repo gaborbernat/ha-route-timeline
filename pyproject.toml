@@ -3,8 +3,8 @@ build-backend = "hatchling.build"
 requires = [
   "hatch-fancy-pypi-readme>=25.1",
   "hatch-vcs>=0.5",
-  "hatchling>=1.32.4",
-  "python-sbom[hatch]>=0.1.2",
+  "hatchling>=1.33",
+  "python-sbom[hatch]>=0.5",
 ]
 
 [project]
@@ -22,6 +22,7 @@ classifiers = [
 ]
 dynamic = [ "readme", "version" ]
 dependencies = []
+urls.Documentation = "https://ha-route-timeline.readthedocs.io/en/latest/"
 urls.Homepage = "https://github.com/gaborbernat/ha-route-timeline"
 urls.Source = "https://github.com/gaborbernat/ha-route-timeline"
 urls.Tracker = "https://github.com/gaborbernat/ha-route-timeline/issues"
@@ -35,35 +36,35 @@ dev = [
 ]
 test = [
   "covdefaults>=2.3",
-  "pytest>=9.1.1",
+  "pytest>=9.2",
   "pytest-cov>=7.1",
-  "pytest-mock>=3.16",
+  "pytest-mock>=3.17",
 ]
 type = [
-  "ty>=0.0.84",
+  "ty>=1.4",
   { include-group = "docs" },
   { include-group = "test" },
 ]
 docs = [
   "furo>=2025.12.19",
   "myst-parser>=5.2",
-  "sphinx>=9.0.4",
+  "sphinx>=9.2",
   "sphinx-copybutton>=0.5.2",
   "sphinx-design>=0.8",
   "sphinx-inline-tabs>=2025.12.21.14",
-  "sphinx-llm>=1.1",
-  "uv>=0.12.22",
+  "sphinx-llm>=1.2",
+  "uv>=0.13.15",
 ]
 build = [
-  "cython>=3",
+  "cython>=3.3.2",
   "hatch-fancy-pypi-readme>=25.1",
   "hatch-vcs>=0.5",
-  "hatchling>=1.32.4",
-  "python-sbom[hatch]>=0.1.2",
-  "setuptools>=80",
+  "hatchling>=1.33",
+  "python-sbom[hatch]>=0.5",
+  "setuptools>=84.2.1",
 ]
-lint = [ "pre-commit-uv>=4.3" ]
-pkg-meta = [ "check-wheel-contents>=0.6.3", "twine>=7", "uv>=0.12.22" ]
+lint = [ "pre-commit-uv>=4.4.6" ]
+pkg-meta = [ "check-wheel-contents>=0.6.3", "twine>=7", "uv>=0.13.15" ]
 release-news = [
   "release-creator>=4.4.1",
   "towncrier>=26.9",
@@ -72,7 +73,7 @@ release-notes = [
   "release-creator>=4.4.1",
 ]
 release-prepare = [
-  "prek>=0.5",
+  "prek>=0.6.1",
   "release-creator>=4.4.1",
   "towncrier>=26.9",
 ]
@@ -193,6 +194,11 @@ base-group = "project-runtime"
 uploaded-prior-to = "P7D"
 # expires 2026-12-29
 packages.release-creator.uploaded-prior-to = 2026-12-14T03:33:00Z
+packages.ty.uploaded-prior-to = 2026-12-14T21:09:00Z
+packages.uv.uploaded-prior-to = 2026-12-14T21:09:00Z
+packages.pre-commit-uv.uploaded-prior-to = 2026-12-14T21:09:00Z
+packages.sphinx-llm.uploaded-prior-to = 2026-12-14T21:09:00Z
+packages.prek.uploaded-prior-to = 2026-12-14T21:09:00Z
 decision-order = "stable"
 matrix.python = ">=3.15,<3.16"
 matrix.platforms = [ "linux_x86_64" ]
