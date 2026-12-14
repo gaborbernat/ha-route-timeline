@@ -49,7 +49,8 @@ Check its retention and exclusion settings if older days are empty.
 
 Leave the card's track list empty to show every configured track. Pick a subset to give each dashboard its own view.
 Filtering a card does not change who can access the configured history. Enable **Group by Person or tracker**
-to give each tracker a separate timeline within each day.
+to give each tracker a separate timeline within each day. On wide screens the grouped view uses shorter rows
+and shows the tracker name once per group.
 
 When the range includes today, the initials on the map mark current positions. Turn on **Hide · Location** to
 show recorded positions alone. A card showing today follows the Home Assistant clock into the next day.
@@ -159,6 +160,9 @@ on a phone and a month on a wall display.
    Try a **6 px** line with **Direction** enabled to follow a route across intersections. **Default zoom** limits
    how far the map zooms in when it fits a route. Turn off **Auto fit** to keep your view as new positions arrive.
    Enable both **Show zones on map** and **Fit zones** to include distant zones in the overview.
+
+   **Theme mode** follows Home Assistant by default. Choose **Dark** for light street labels on a dark base map.
+   This setting leaves route colors and satellite images unchanged.
 
    .. image:: _static/setup/map.png
       :width: 370px

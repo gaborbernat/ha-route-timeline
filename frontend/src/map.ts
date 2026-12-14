@@ -44,6 +44,10 @@ export class RouteMap extends LitElement {
         position: absolute;
         inset: 0;
       }
+      :host([dark]) .maplibregl-ctrl-group,
+      :host([dark]) .maplibregl-ctrl-attrib {
+        filter: invert(0.9);
+      }
       .person {
         width: 28px;
         height: 28px;
@@ -100,6 +104,7 @@ export class RouteMap extends LitElement {
       await Promise.all([renew(), this.updateComplete]);
       if (current !== this.generation) return;
       const dark = config.theme_mode === "dark" || (config.theme_mode !== "light" && hass.themes?.darkMode);
+      this.toggleAttribute("dark", Boolean(dark));
       const rtl = document.documentElement.dir === "rtl";
       const container = this.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
       const map = (this.map = new MapLibre({
@@ -133,7 +138,15 @@ export class RouteMap extends LitElement {
               id: "base",
               type: "raster",
               source: "base",
-              paint: dark ? { "raster-brightness-max": 0.49, "raster-saturation": -0.55 } : {},
+              // Invert only the base tiles so routes and satellite imagery keep their colors.
+              paint: dark
+                ? {
+                    "raster-brightness-min": 1,
+                    "raster-brightness-max": 0.1,
+                    "raster-hue-rotate": 180,
+                    "raster-saturation": -0.35,
+                  }
+                : {},
             },
           ],
         },

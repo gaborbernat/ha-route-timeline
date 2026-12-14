@@ -369,6 +369,38 @@ it("refreshes the selected date after reconnection on the same socket", async ()
   expect(callWS.mock.calls[3]).toEqual(callWS.mock.calls[0]);
 });
 
+it.each([
+  {
+    mode: "auto",
+    dark: true,
+    paint: {
+      "raster-brightness-min": 1,
+      "raster-brightness-max": 0.1,
+      "raster-hue-rotate": 180,
+      "raster-saturation": -0.35,
+    },
+  },
+  { mode: "light", dark: false, paint: {} },
+] as const)("follows the dashboard theme with the map set to $mode", async ({ mode, dark, paint }) => {
+  const { card, hass, callWS } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValueOnce({ "person.example": [trip] })
+    .mockResolvedValue({ token: "renewed" });
+  card.setConfig({ theme_mode: mode, group_by_tracker: true });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelector("h3")?.textContent).toBe("Sam");
+  });
+  card.hass = { ...hass, themes: { darkMode: true } };
+  await vi.waitFor(() => {
+    expect(map.options).toHaveBeenCalledTimes(2);
+  });
+  expect(root.querySelector("article[dark][grouped]")).not.toBeNull();
+  expect(root.querySelector("route-timeline-map")?.hasAttribute("dark")).toBe(dark);
+  expect(map.options.mock.calls[1][0].style).toHaveProperty("layers.0.paint", paint);
+});
+
 it("keeps both ends of a date-line crossing in one viewport", async () => {
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({

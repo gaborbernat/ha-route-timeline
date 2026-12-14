@@ -18,6 +18,7 @@ export const styles = css`
     position: relative;
     isolation: isolate;
     container-type: inline-size;
+    --panel-width: min(var(--width, clamp(380px, 32cqi, 420px)), 46%);
     overflow: hidden;
     background: var(--paper);
     border-radius: var(--ha-card-border-radius, 16px);
@@ -225,8 +226,12 @@ export const styles = css`
   details[open] summary svg {
     transform: rotate(180deg);
   }
+  [dark] :is(h3, nav button[aria-pressed="true"], .row i.trip) {
+    color: color-mix(in srgb, var(--track) 52%, white);
+  }
   h3 {
     color: var(--track);
+    overflow-wrap: anywhere;
     margin: 0;
     padding: 10px 16px;
     font-size: 14px;
@@ -320,6 +325,9 @@ export const styles = css`
     border-radius: 5px;
     box-shadow: 0 0 0 2px #0002;
   }
+  route-timeline-map[dark] ~ .fit {
+    filter: invert(0.9);
+  }
   .fit:hover {
     background: #f0f4f6;
   }
@@ -336,6 +344,20 @@ export const styles = css`
     max-height: none;
   }
   @container (min-width:660px) {
+    article[grouped] .row {
+      min-height: 56px;
+      padding-block: 8px;
+    }
+    article[grouped] .row:has(.stay) {
+      min-height: 62px;
+    }
+    article[grouped] strong {
+      font-size: 14px;
+    }
+    article[grouped] .row:has(.trip) strong {
+      font-weight: 500;
+      color: var(--subtle);
+    }
     article:not(.vertical):not([map-hidden]) route-timeline-map {
       height: var(--height, 620px);
     }
@@ -344,7 +366,7 @@ export const styles = css`
       inset-block-start: 16px;
       inset-inline-start: 16px;
       max-height: calc(100% - 32px);
-      width: min(var(--width, 380px), 46%);
+      width: var(--panel-width);
       border-radius: 18px;
       overflow: hidden;
       box-shadow:
@@ -358,10 +380,10 @@ export const styles = css`
       position: absolute;
       inset-block: 0;
       inset-inline-start: 0;
-      width: min(var(--width, 380px), 46%);
+      width: var(--panel-width);
     }
     article.horizontal:not([map-hidden]) route-timeline-map {
-      margin-inline-start: min(var(--width, 380px), 46%);
+      margin-inline-start: var(--panel-width);
     }
   }
   :host([panel]) article:not(.vertical):not([map-hidden]) section {

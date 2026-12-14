@@ -224,6 +224,8 @@ class RouteTimeline extends LitElement {
     };
     return html`<article
       ?ampm=${this.format.clock.resolvedOptions().hour12}
+      ?grouped=${config.group_by_tracker}
+      ?dark=${this.instance?.themes?.darkMode}
       class=${config.layout ?? "auto"}
       ?folded=${this.folded}
       ?map-hidden=${this.mapHidden}

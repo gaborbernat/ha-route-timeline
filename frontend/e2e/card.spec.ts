@@ -32,6 +32,15 @@ test("browse synthetic history", async ({ page }) => {
           <style>
             @font-face { font-family: Noto; src: url(/noto.woff2); font-weight: 100 900 }
             body { --ha-font-family-body: Noto; background: #e4ebee; margin:0;height:100vh }
+            @media (prefers-color-scheme: dark) {
+              body {
+                --primary-text-color: #ebeff5;
+                --secondary-text-color: #b8c0cb;
+                --divider-color: #353b45;
+                --primary-color: #51d5cb;
+                --card-background-color: #1c2026;
+              }
+            }
           </style>
           <body><script type="module" src="/route_timeline/route-timeline-card.js"></script></body>`,
       });
@@ -70,7 +79,7 @@ test("browse synthetic history", async ({ page }) => {
   await page.exposeFunction("record", (message: string) => calls.push(message));
   await page.clock.setFixedTime(new Date("2025-03-01T12:00:00Z"));
   await page.goto("https://example.test/");
-  await page.evaluate(async () => {
+  await page.evaluate(async (grouped) => {
     await customElements.whenDefined("route-timeline-card");
     const record = (window as Window & typeof globalThis & { record: (value: string) => void }).record;
     const card = document.createElement("route-timeline-card") as HTMLElement & {
@@ -81,6 +90,7 @@ test("browse synthetic history", async ({ page }) => {
     card.layout = "panel";
     card.setConfig({
       days: 2,
+      group_by_tracker: grouped,
       show_zones: true,
       reverse_timeline_order: true,
       satellite_tile_url: "https://example.test/imagery/{z}/{x}/{y}.png",
@@ -101,6 +111,7 @@ test("browse synthetic history", async ({ page }) => {
     const [arcadeLon, arcadeLat] = position(arcade);
     const hass = {
       connected: true,
+      themes: { darkMode: matchMedia("(prefers-color-scheme: dark)").matches },
       states: {
         "zone.gallery": { attributes: { latitude, longitude, radius: 150 } },
         "person.demo": { attributes: { friendly_name: "Sam", longitude: gardenLon, latitude: gardenLat } },
@@ -195,7 +206,7 @@ test("browse synthetic history", async ({ page }) => {
       document.documentElement.lang = "ar";
       card.hass = { ...hass, language: "ar" };
     });
-  });
+  }, test.info().project.name === "grouped");
   await expect(page.getByText("Museum")).toHaveCount(1);
   await expect(page.locator("canvas")).toBeVisible();
   await expect.poll(() => tiles.some((path) => path.startsWith("/api/map_tiles/raster/1"))).toBeTruthy();
