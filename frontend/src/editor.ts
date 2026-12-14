@@ -1,6 +1,8 @@
 import { html, LitElement } from "lit";
+import { guard } from "lit/directives/guard.js";
 
 import type { Hass } from "./history";
+import { type Messages, messages } from "./locale";
 
 export interface Config {
   days?: number;
@@ -12,33 +14,39 @@ export interface Config {
   entities?: { entity: string; name?: string; color?: string }[];
 }
 
-const fields = [
-  {
-    name: "entities",
-    label: "Tracks (empty shows all)",
-    selector: {
-      object: {
-        multiple: true,
-        label_field: "entity",
-        fields: {
-          entity: { required: true, label: "Tracker", selector: { entity: { domain: ["person", "device_tracker"] } } },
-          name: { label: "Label", selector: { text: {} } },
-          color: { label: "Color", selector: { text: {} } },
+function fields(text: Messages) {
+  return [
+    {
+      name: "entities",
+      label: text.entities,
+      selector: {
+        object: {
+          multiple: true,
+          label_field: "entity",
+          fields: {
+            entity: {
+              required: true,
+              label: text.tracker,
+              selector: { entity: { domain: ["person", "device_tracker"] } },
+            },
+            name: { label: text.label, selector: { text: {} } },
+            color: { label: text.color, selector: { text: {} } },
+          },
         },
       },
     },
-  },
-  { name: "days", label: "Calendar days", selector: { number: { min: 1, max: 30, mode: "box" } } },
-  { name: "reverse_timeline_order", label: "Newest first", selector: { boolean: {} } },
-  { name: "show_zones", label: "Show zones on map", selector: { boolean: {} } },
-  { name: "google_places", label: "Send unzoned stops to Google Places", selector: { boolean: {} } },
-  { name: "satellite_tile_url", label: "Satellite tile URL", selector: { text: {} } },
-  { name: "satellite_attribution", label: "Satellite attribution", selector: { text: {} } },
-];
+    { name: "days", label: text.days, selector: { number: { min: 1, max: 30, mode: "box" } } },
+    { name: "reverse_timeline_order", label: text.newest, selector: { boolean: {} } },
+    { name: "show_zones", label: text.zones, selector: { boolean: {} } },
+    { name: "google_places", label: text.places, selector: { boolean: {} } },
+    { name: "satellite_tile_url", label: text.tiles, selector: { text: {} } },
+    { name: "satellite_attribution", label: text.attribution, selector: { text: {} } },
+  ];
+}
 
 class TimelineEditor extends LitElement {
   static properties = { hass: { attribute: false } };
-  declare hass: Hass;
+  declare hass?: Hass;
   private config: Config = {};
 
   setConfig(config: Config) {
@@ -47,10 +55,11 @@ class TimelineEditor extends LitElement {
   }
 
   protected render() {
+    const text = messages(this.hass?.language);
     return html`<ha-form
       .hass=${this.hass}
       .data=${this.config}
-      .schema=${fields}
+      .schema=${guard([text], () => fields(text))}
       .computeLabel=${(field: { label: string }) => field.label}
       @value-changed=${(event: CustomEvent<{ value: Config }>) => {
         this.dispatchEvent(

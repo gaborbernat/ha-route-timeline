@@ -8,6 +8,7 @@ import pytest
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.components.recorder import get_instance, history
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from custom_components import route_timeline
@@ -265,3 +266,13 @@ async def test_purge_history(
     assert (await client.receive_json())["result"]["person.demo"] == []
     expected_start = dt_util.start_of_local_day() - timedelta(hours=12)
     assert [call.args[1] for call in reads.call_args_list] == [expected_start, expected_start]
+
+
+async def test_translated_settings(hass: HomeAssistant) -> None:
+    setup = await async_get_translations(hass, "hu", "config", {"route_timeline"})
+    assert setup["component.route_timeline.config.step.user.title"] == "Útvonalak kiválasztása"
+    fields = await async_get_translations(hass, "hu", "selector", {"route_timeline"})
+    assert (
+        fields["component.route_timeline.selector.tracks.fields.activity.name"],
+        fields["component.route_timeline.selector.activity_minutes.fields.minutes.name"],
+    ) == ("Tevékenység", "Legrövidebb megállás")

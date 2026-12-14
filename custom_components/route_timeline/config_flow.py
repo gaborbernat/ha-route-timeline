@@ -46,14 +46,14 @@ class _RouteTimelineFlow(ConfigFlow, domain="route_timeline"):  # simplint: igno
             vol.Required("tracks"): ObjectSelector({
                 "multiple": True,
                 "label_field": "entity",
+                "translation_key": "tracks",
                 "fields": {
                     "entity": {
-                        "label": "Person or tracker",
                         "required": True,
                         "selector": EntitySelector({"domain": ["person", "device_tracker"]}),
                     },
-                    "activity": {"label": "Activity", "selector": sensor},
-                    "places": {"label": "Place", "selector": sensor},
+                    "activity": {"selector": sensor},
+                    "places": {"selector": sensor},
                 },
             }),
             vol.Required("radius_m", default=75): _number(10, "m"),
@@ -61,9 +61,10 @@ class _RouteTimelineFlow(ConfigFlow, domain="route_timeline"):  # simplint: igno
             vol.Optional("activity_minutes"): ObjectSelector({
                 "multiple": True,
                 "label_field": "name",
+                "translation_key": "activity_minutes",
                 "fields": {
-                    "name": {"label": "Activity", "required": True, "selector": TextSelector()},
-                    "minutes": {"label": "Minimum stay", "required": True, "selector": _number(1, "min")},
+                    "name": {"required": True, "selector": TextSelector()},
+                    "minutes": {"required": True, "selector": _number(1, "min")},
                 },
             }),
             vol.Required("accuracy_m", default=100): _number(0, "m"),

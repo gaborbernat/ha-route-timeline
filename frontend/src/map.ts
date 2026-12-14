@@ -6,6 +6,7 @@ import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
 import type { Config } from "./editor";
 import type { Hass, Position, Row } from "./history";
+import { type Messages, messages } from "./locale";
 
 setWorkerUrl(worker);
 
@@ -33,6 +34,7 @@ export class RouteMap extends LitElement {
       }
     `,
   ];
+  private text = messages();
   private map?: MapLibre;
   private resize?: ResizeObserver;
   private refresh?: number;
@@ -45,10 +47,15 @@ export class RouteMap extends LitElement {
 
   protected render() {
     return html`<div id="map"></div>
-      ${this.error ? html`<span role="status">Map unavailable</span>` : null}`;
+      ${this.error ? html`<span role="status">${this.text.mapError}</span>` : null}`;
   }
 
-  async start(hass: Hass, { satellite_tile_url: tiles, satellite_attribution: attribution, show_zones }: Config) {
+  async start(
+    hass: Hass,
+    { satellite_tile_url: tiles, satellite_attribution: attribution, show_zones }: Config,
+    text: Messages,
+  ) {
+    this.text = text;
     this.stop();
     const current = this.generation;
     const renew = async () => {
@@ -68,6 +75,12 @@ export class RouteMap extends LitElement {
       const container = this.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
       const map = (this.map = new MapLibre({
         container,
+        locale: {
+          "Map.Title": this.text.title,
+          "NavigationControl.ZoomIn": this.text.zoomIn,
+          "NavigationControl.ZoomOut": this.text.zoomOut,
+          "AttributionControl.ToggleAttribution": this.text.attribution,
+        },
         center: [0, 0],
         zoom: 1,
         attributionControl: { compact: true },

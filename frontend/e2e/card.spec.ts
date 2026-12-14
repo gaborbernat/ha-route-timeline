@@ -78,7 +78,7 @@ test("browse synthetic history", async ({ page }) => {
       satellite_tile_url: "https://example.test/imagery/{z}/{x}/{y}.png",
       satellite_attribution: "Synthetic tiles",
     });
-    card.hass = {
+    const hass = {
       connected: true,
       states: {
         "zone.gallery": { attributes: { latitude: 1.01, longitude: 2.02, radius: 120 } },
@@ -133,7 +133,13 @@ test("browse synthetic history", async ({ page }) => {
         };
       },
     };
+    card.hass = hass;
     document.body.append(card);
+    window.addEventListener("arabic", () => {
+      document.documentElement.dir = "rtl";
+      document.documentElement.lang = "ar";
+      card.hass = { ...hass, language: "ar" };
+    });
   });
   await expect(page.getByText("Museum")).toHaveCount(2);
   await expect(page.locator("canvas")).toBeVisible();
@@ -151,6 +157,11 @@ test("browse synthetic history", async ({ page }) => {
   await page.getByLabel("Previous day").click();
   await expect(page.getByText("2025-02-27")).toBeVisible();
   expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-27"]);
+  await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
+  await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();
+  await expect(page.getByLabel("اليوم السابق")).toHaveCSS("direction", "rtl");
+  await expect(page.getByText("2025-02-27")).toBeVisible();
   await page.locator("route-timeline-card").evaluate((card) => {
     card.remove();
   });

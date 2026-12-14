@@ -26,7 +26,8 @@ export const styles = css`
   }
   h2 {
     font-size: 19px;
-    margin: 0 auto 0 0;
+    margin: 0;
+    margin-inline-end: auto;
     font-weight: 600;
   }
   button,
@@ -87,7 +88,7 @@ export const styles = css`
   .row {
     padding: 12px 6px;
     width: 100%;
-    text-align: left;
+    text-align: start;
     border: none;
     border-top: 1px solid var(--divider-color, #d4e1e1);
     border-radius: 0;

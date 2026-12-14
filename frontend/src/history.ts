@@ -1,4 +1,6 @@
 import type { Config } from "./editor";
+import type { Messages } from "./locale";
+
 export type Position = [number, number];
 interface Interval {
   start: number;
@@ -15,6 +17,7 @@ export interface Row {
   segment: Segment;
 }
 export interface Hass {
+  language?: string;
   connected: boolean;
   config: { time_zone: string; unit_system: { length: string } };
   states: Partial<
@@ -46,24 +49,15 @@ export function dates(end: string, count: number) {
   });
 }
 
-export function distance(meters: number, unit: string) {
-  const miles = unit === "mi";
-  return new Intl.NumberFormat(undefined, {
-    maximumFractionDigits: 2,
-    style: "unit",
-    unit: miles ? "mile" : "kilometer",
-  }).format(meters / (miles ? 1609.344 : 1000));
-}
-
 export class History {
   readonly groups = new Map<string, Row[]>();
   range: string[] = [];
   private readonly failures = new Set<string>();
   private subscriptionError = false;
 
-  get error() {
-    if (this.subscriptionError) return "Cannot subscribe. Check the integration and administrator access.";
-    return this.failures.size ? "Unable to load " + [...this.failures].join(", ") : "";
+  error(text: Messages) {
+    if (this.subscriptionError) return text.subscribeError;
+    return this.failures.size ? text.loadError + " " + [...this.failures].join(", ") : "";
   }
   private readonly pending = new Set<string>();
   private reading = false;

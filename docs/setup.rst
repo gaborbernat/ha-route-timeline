@@ -19,6 +19,9 @@ Use Home Assistant 2026.10.4 or later. You need an administrator account to view
 #. Refresh the browser. Edit a dashboard, choose **Add card → Route Timeline** and save. The integration registers
    the card automatically.
 
+The setup form and card use your Home Assistant profile language. Tracker names, places and activity values keep the
+text reported by their source.
+
 Choose a date range
 -------------------
 

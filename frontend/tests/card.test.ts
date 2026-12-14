@@ -402,3 +402,59 @@ it("clears a day error after a successful retry", async () => {
   });
   expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
 });
+
+it("changes language and units without reloading history", async () => {
+  const { card, hass, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "first" })
+    .mockResolvedValueOnce({ "person.demo": [trip, stop] })
+    .mockResolvedValue({ token: "second" });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("1 km");
+  });
+  const date = card.renderRoot.querySelectorAll("input")[0].value;
+  card.hass = { ...hass, language: "de-AT", config: { ...hass.config, unit_system: { length: "mi" } } };
+  await vi.waitFor(() => {
+    expect(map.options.mock.calls.at(-1)?.[0].locale?.["NavigationControl.ZoomIn"]).toBe("Vergrößern");
+  });
+  expect(card.renderRoot.textContent).toContain("Routenverlauf");
+  expect(card.renderRoot.textContent).toContain("0,62");
+  expect(card.renderRoot.textContent).toContain("Aufenthalt");
+  expect(card.renderRoot.querySelectorAll("input")[0].value).toBe(date);
+  expect(subscribeMessage).toHaveBeenCalledTimes(1);
+  expect(callWS.mock.calls.filter(([request]) => request.type === "route_timeline/day")).toHaveLength(1);
+});
+
+it("localizes the editor and dashboard picker", async () => {
+  const { hass } = setup();
+  const editor = document.createElement("route-timeline-editor");
+  editor.hass = { ...hass, language: "en-GB" };
+  document.body.append(editor);
+  await editor.updateComplete;
+  const form = editor.renderRoot.querySelectorAll<
+    HTMLElement & { schema: { selector: { object: { fields: { color: { label: string } } } } }[] }
+  >("ha-form")[0];
+  expect(form.schema[0].selector.object.fields.color.label).toBe("Colour"); // codespell:ignore colour
+  document.documentElement.lang = "fr";
+  try {
+    const dashboard = window as Window & typeof globalThis & { customCards: { type: string; description: string }[] };
+    expect(dashboard.customCards.find(({ type }) => type === "route-timeline-card")?.description).toBe(
+      "Historique des trajets",
+    );
+  } finally {
+    document.documentElement.lang = "";
+  }
+});
+
+it("uses the latest language if it changes before the first render", async () => {
+  const { card, hass, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "first" }).mockResolvedValue({});
+  card.setConfig({});
+  card.hass = { ...hass, language: "hu" };
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Nincsenek utak vagy megállások");
+  });
+  expect(map.options.mock.calls[0][0].locale?.["NavigationControl.ZoomIn"]).toBe("Nagyítás");
+  expect(map.options).toHaveBeenCalledTimes(1);
+});
