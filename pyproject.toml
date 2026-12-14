@@ -22,7 +22,7 @@ classifiers = [
 ]
 dynamic = [ "readme", "version" ]
 dependencies = []
-urls.Documentation = "https://github.com/gaborbernat/ha-route-timeline/blob/main/docs/index.rst"
+urls.Documentation = "https://ha-route-timeline.readthedocs.io/en/latest/"
 urls.Homepage = "https://github.com/gaborbernat/ha-route-timeline"
 urls.Source = "https://github.com/gaborbernat/ha-route-timeline"
 urls.Tracker = "https://github.com/gaborbernat/ha-route-timeline/issues"
