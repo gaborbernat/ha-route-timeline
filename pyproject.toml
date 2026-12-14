@@ -8,7 +8,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [ { include-group = "lint" }, { include-group = "test" }, { include-group = "type" } ]
-lint = [ "ruff>=0.17.3", "simplint>=0.15" ]
+lint = [ "ruff==0.17.3", "simplint>=0.15" ]
 test = [
   "pytest-cov>=7.1",
   "pytest-homeassistant-custom-component>=0.13.375",
@@ -28,9 +28,9 @@ lint.select = [
 lint.ignore = [
   "CPY",                                       # The project does not add copyright headers to individual files
   "DOC",                                       # Public API documentation is generated from signatures
-  "incorrect-blank-line-before-class-docstring",         # Conflicts with `blank-line-before-class`
+  "incorrect-blank-line-before-class",         # Conflicts with `blank-line-before-class`
   "missing-trailing-comma",                    # Conflict with formatter
-  "multiline-docstring-summary-on-separate-line",             # Conflicts with `multi-line-summary-second-line`
+  "multi-line-summary-first-line",             # Conflicts with `multi-line-summary-second-line`
   "non-empty-init-module",                     # `__init__` module should only contain docstrings and re-exports
   "single-line-implicit-string-concatenation", # Conflict with formatter
   "undocumented-magic-method",                 # undocumented-public-api (simplint) covers the public API instead
