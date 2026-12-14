@@ -324,19 +324,23 @@ it.each(["late", "error"])("discards a %s subscription and map token after disco
 
 it("reports a failed tile token refresh", async () => {
   vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-03-01T23:30:00Z"));
   const { card, callWS } = setup();
-  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValueOnce({}).mockRejectedValue(new Error("Offline"));
+  const token = vi.fn<() => Promise<{ token: string }>>();
+  token.mockResolvedValueOnce({ token: "demo" }).mockRejectedValueOnce(new Error("Offline"));
+  callWS.mockImplementation(({ type }) => (type === "route_timeline/day" ? Promise.resolve({}) : token()));
   card.setConfig({});
   await vi.advanceTimersByTimeAsync(1200000);
   const view = card.renderRoot.querySelectorAll("route-timeline-map")[0];
   await view.updateComplete;
   expect(view.renderRoot.textContent).toContain("Map unavailable");
   expect(map.resize).toHaveBeenCalledOnce();
-  callWS.mockResolvedValueOnce({ token: "new" });
+  token.mockResolvedValueOnce({ token: "new" });
   await vi.advanceTimersByTimeAsync(1200000);
+  expect(callWS).toHaveBeenCalledWith({ type: "route_timeline/day", date: "2025-03-02" });
   expect(view.renderRoot.textContent).not.toContain("Map unavailable");
-  const request = Promise.withResolvers<unknown>();
-  callWS.mockReturnValueOnce(request.promise);
+  const request = Promise.withResolvers<{ token: string }>();
+  token.mockReturnValueOnce(request.promise);
   await vi.advanceTimersByTimeAsync(1200000);
   card.remove();
   request.reject(new Error("Late failure"));
