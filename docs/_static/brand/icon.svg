@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="512" height="512" role="img" aria-label="Route Timeline">
+  <rect width="96" height="96" rx="23" fill="#0c3038"/>
+  <path d="M24 70V32a10 10 0 0 1 10-10h22a14 14 0 0 1 0 28H44l21 21" fill="none" stroke="#65e0c2" stroke-width="9" stroke-linejoin="round"/>
+  <circle cx="24" cy="70" r="8" fill="#0c3038" stroke="#65e0c2" stroke-width="6"/>
+  <path d="M78 78 51 72l15-6 6-15Z" fill="#ffbc53" stroke="#0c3038" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

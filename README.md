@@ -1,4 +1,4 @@
-# Route Timeline
+# <img src="docs/_static/brand/icon.svg" width="28" alt=""> Route Timeline
 
 See where a trip started, how far you traveled and how long you stopped. Route Timeline turns the GPS history in
 [Home Assistant](https://www.home-assistant.io/) into a map and a daily list of trips and stops. Select a trip to zoom
