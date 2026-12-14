@@ -35,10 +35,20 @@ test("browse synthetic history", async ({ page }) => {
   await page.route("**/*", async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    if (path === "/noto.woff2")
+      return route.fulfill({
+        path: "node_modules/@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2",
+        contentType: "font/woff2",
+      });
     if (path === "/")
       return route.fulfill({
         contentType: "text/html",
-        body: '<!doctype html><body style="background:#e4ebee"><script type="module" src="/route_timeline/route-timeline-card.js"></script></body>',
+        body: `<!doctype html>
+          <style>
+            @font-face { font-family: Noto; src: url(/noto.woff2); font-weight: 100 900 }
+            body { --ha-font-family-body: Noto; background: #e4ebee }
+          </style>
+          <body><script type="module" src="/route_timeline/route-timeline-card.js"></script></body>`,
       });
     if (path.startsWith("/route_timeline/"))
       return route.fulfill({ path: path.replace("/route_timeline/", "dist/"), contentType: "text/javascript" });
@@ -69,6 +79,7 @@ test("browse synthetic history", async ({ page }) => {
       satellite_attribution: "Synthetic tiles",
     });
     card.hass = {
+      connected: true,
       states: {
         "zone.gallery": { attributes: { latitude: 1.01, longitude: 2.02, radius: 120 } },
         "person.demo": { attributes: { friendly_name: "Sam" } },

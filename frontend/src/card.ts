@@ -39,9 +39,11 @@ class RouteTimeline extends LitElement {
   set hass(value: Hass) {
     const changed =
       this.instance?.connection !== value.connection || this.instance.config.time_zone !== value.config.time_zone;
+    const restored = this.instance?.connected === false && value.connected;
     this.instance = value;
     this.unit = value.config.unit_system.length;
     if (changed) this.restart();
+    else if (restored) this.history?.refresh();
   }
 
   connectedCallback() {
@@ -163,14 +165,14 @@ class RouteTimeline extends LitElement {
         <route-timeline-map></route-timeline-map>
         <section>
           ${this.history.error ? html`<p role="alert">${this.history.error}</p>` : null}
-          ${days.map((day) =>
-            this.history?.groups.has(day)
-              ? html`<details open>
-                  <summary>${day}</summary>
-                  ${this.visible(day).length ? this.visible(day).map((row) => this.row(row)) : html`<p>No trips or stops</p>`}
-                </details>`
-              : null,
-          )}
+          ${days.map((day) => {
+            if (!this.history?.groups.has(day)) return null;
+            const visible = this.visible(day);
+            return html`<details open>
+              <summary>${day}</summary>
+              ${visible.length ? visible.map((row) => this.row(row)) : html`<p>No trips or stops</p>`}
+            </details>`;
+          })}
           ${this.history.loading ? html`<p role="status">Loading history…</p>` : null}
         </section>
       </main>

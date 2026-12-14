@@ -61,3 +61,14 @@ def test_whole_trip(settings: Settings) -> None:
             "path": [(5, 0), (5, 0.01)],
         }
     ]
+
+
+def test_sparse_trip_between_stays(settings: Settings) -> None:
+    fixes = [
+        Fix(time=time, position=(1, lat), accuracy=1) for time, lat in [(0, 1), (600, 1), (2400, 1.01), (3000, 1.01)]
+    ]
+    before, trip, after = day(Samples(fixes=fixes, activities=[], places=[]), settings, [], 0, 3000)
+    assert "distance_m" in trip
+    assert trip["distance_m"] == pytest.approx(1111.95, abs=0.1)
+    assert (before["end"], after["start"]) == (trip["start"], trip["end"])
+    assert trip["end"] > trip["start"]

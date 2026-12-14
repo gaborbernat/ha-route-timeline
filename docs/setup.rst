@@ -9,7 +9,7 @@ Install once
 
 Use Home Assistant 2026.10.4 or later. You need an administrator account to view location history in the card.
 
-#. Open `Route Timeline in HACS <https://my.home-assistant.io/redirect/hacs_repository/?owner=gaborbernat&repository=ha-route-timeline&category=integration>`_.
+#. Open `Route Timeline in HACS`_.
    If it isn't listed, open **HACS → ⋮ → Custom repositories**, enter
    ``https://github.com/gaborbernat/ha-route-timeline`` and choose **Integration**.
 #. Download the release and restart Home Assistant when prompted.
@@ -39,6 +39,9 @@ and a longer minimum. Route Timeline checks whether the activity resumes within 
 
 By default, the integration skips fixes with more than 100 meters of reported uncertainty and removes isolated jumps
 above 300 km/h. Set either limit to zero to disable that filter. Sparse updates can shift arrival and departure times.
+A gap of 12 hours or more starts a new track. The map leaves that interval blank.
+After a manual recorder purge, the integration reads the affected period from the recorder on every request until
+you reload the integration. This prevents it from caching partial results while the recorder deletes batches.
 
 Location privacy
 ----------------
@@ -49,4 +52,7 @@ Zones take precedence over recorded place names. Two optional settings can share
 - **Google Places** sends coordinates of stops outside zones to an existing ``google_places/nearby`` service.
   Leave it off to use only zones and recorded names.
 - **Satellite tile URL** lets the browser request imagery directly from a provider. The provider can infer the
-  area in view from the requested tiles. Use a URL template with ``{z}``, ``{x}`` and ``{y}`` and supply its attribution.
+  area in view from the requested tiles. Use a URL template with ``{z}``, ``{x}`` and ``{y}`` and include attribution.
+
+.. _Route Timeline in HACS: https://my.home-assistant.io/redirect/hacs_repository/
+   ?owner=gaborbernat&repository=ha-route-timeline&category=integration

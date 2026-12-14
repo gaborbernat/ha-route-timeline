@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 from lru import LRU
 
 from .engine.day import Route, Samples, Visit, Zone, day
-from .engine.timeline import Fix, Settings
+from .engine.timeline import MAX_GAP_S, Fix, Settings
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -34,6 +34,7 @@ class Days:
         self.context: tuple[date, str, tuple[Zone, ...]] | None = None
         self.lock = asyncio.Lock()
         self.revision = 0
+        self.purged_before: datetime | None = None
         self.unsubscribe = async_track_state_change_event(hass, _sources(tracks), self.changed)
 
     @callback
@@ -41,12 +42,21 @@ class Days:
         self.revision += 1
         timestamp = event.time_fired
         source = event.data["entity_id"]
-        for selected in {dt_util.as_local(timestamp + offset).date() for offset in (-_PADDING, _PADDING)}:
+        for selected in {dt_util.as_local(timestamp + offset).date() for offset in (-_PADDING, timedelta(0), _PADDING)}:
             cached = self.cache.get(selected, {})
             for entity, sensors in self.tracks.items():
                 if source == entity or source in sensors.values():
                     cached.pop(entity, None)
             async_dispatcher_send(self.hass, CHANGED, selected.isoformat())
+
+    @callback
+    def purge(self, event: Event[dict[str, str]]) -> None:
+        if event.data["domain"] == "recorder" and event.data["service"] in {"purge", "purge_entities"}:
+            self.revision += 1
+            self.cache.clear()
+            # Recorder can requeue batches after a synchronization barrier and has no purge-complete event.
+            self.purged_before = event.time_fired
+            async_dispatcher_send(self.hass, CHANGED, "*")
 
     async def read(self, selected: date) -> Snapshot:
         async with self.lock:
@@ -79,7 +89,7 @@ class Days:
             )
             cached.update(result)
             result = {entity: cached[entity] for entity in self.tracks}
-            if version == self.revision:
+            if version == self.revision and (self.purged_before is None or start - _PADDING > self.purged_before):
                 self.cache[selected] = result
             return result
 
@@ -126,7 +136,7 @@ def _history(hass: HomeAssistant, tracks: Tracks, start: datetime, end: datetime
     return result
 
 
-_PADDING: Final[timedelta] = timedelta(hours=6)
+_PADDING: Final[timedelta] = timedelta(seconds=MAX_GAP_S)
 
 __all__ = [
     "CHANGED",

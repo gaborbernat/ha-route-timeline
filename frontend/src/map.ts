@@ -5,7 +5,7 @@ import sheet from "maplibre-gl/dist/maplibre-gl.css?inline";
 import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
 import type { Config } from "./editor";
-import type { Hass, Row } from "./history";
+import type { Hass, Position, Row } from "./history";
 
 setWorkerUrl(worker);
 
@@ -177,6 +177,7 @@ export class RouteMap extends LitElement {
   draw(rows: Row[]) {
     this.rows = rows;
     if (!this.ready) return;
+    const project = longitudeWindow();
     const data: FeatureCollection = {
       type: "FeatureCollection",
       features: rows.map(({ segment, color }) => ({
@@ -184,8 +185,8 @@ export class RouteMap extends LitElement {
         properties: { color },
         geometry:
           "center" in segment
-            ? { type: "Point", coordinates: segment.center }
-            : { type: "LineString", coordinates: segment.path },
+            ? { type: "Point", coordinates: project(segment.center) }
+            : { type: "LineString", coordinates: segment.path.map(project) },
       })),
     };
     void this.map?.getSource<GeoJSONSource>("routes")?.setData(data);
@@ -194,8 +195,9 @@ export class RouteMap extends LitElement {
 
   fit(rows: Row[]) {
     const bounds = new LngLatBounds();
+    const project = longitudeWindow();
     for (const { segment } of rows)
-      for (const point of "center" in segment ? [segment.center] : segment.path) bounds.extend(point);
+      for (const point of "center" in segment ? [segment.center] : segment.path) bounds.extend(project(point));
     if (!bounds.isEmpty()) this.map?.fitBounds(bounds, { padding: 38, maxZoom: 16, duration: 0 });
   }
 
@@ -218,6 +220,15 @@ export class RouteMap extends LitElement {
   }
 }
 customElements.define("route-timeline-map", RouteMap);
+
+// Keep routes across the date line in the same copy of the world.
+function longitudeWindow() {
+  let anchor: number | undefined;
+  return ([longitude, latitude]: Position): Position => {
+    anchor = longitude + 360 * Math.round(((anchor ?? longitude) - longitude) / 360);
+    return [anchor, latitude];
+  };
+}
 
 function zones(hass: Hass): FeatureCollection {
   const result: FeatureCollection = { type: "FeatureCollection", features: [] };

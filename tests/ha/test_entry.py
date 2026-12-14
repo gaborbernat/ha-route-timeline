@@ -82,11 +82,11 @@ async def test_live_update(hass: HomeAssistant, client: MockHAClientWebSocket, f
     response = await client.receive_json()
     assert response["success"]
     hass.states.async_set("person.demo", "away")
-    assert await client.receive_json() == {
-        "type": "event",
-        "id": response["id"],
-        "event": dt_util.now().date().isoformat(),
-    }
+    notifications = [await client.receive_json(), await client.receive_json()]
+    assert sorted(event["event"] for event in notifications) == [
+        dt_util.now().date().isoformat(),
+        (dt_util.now().date() + timedelta(days=1)).isoformat(),
+    ]
     await client.send_json_auto_id({"type": "unsubscribe_events", "subscription": response["id"]})
     assert (await client.receive_json())["success"]
 
@@ -107,6 +107,9 @@ async def test_cache(
     query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
     await client.send_json_auto_id(dict(query))
     assert (await client.receive_json())["result"] == {"person.demo": [], "device_tracker.demo_van": []}
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"] == {"person.demo": [], "device_tracker.demo_van": []}
+    await hass.services.async_call("recorder", "enable", blocking=True)
     await client.send_json_auto_id(dict(query))
     assert (await client.receive_json())["result"] == {"person.demo": [], "device_tracker.demo_van": []}
     assert reads.call_count == 1
@@ -155,7 +158,7 @@ async def test_local_day(
     await client.send_json_auto_id({"type": "route_timeline/day", "date": selected})
     assert (await client.receive_json())["success"]
     start, end = reads.call_args.args[1:3]
-    assert end - start == timedelta(hours=hours + 12)
+    assert end - start == timedelta(hours=hours + 24)
 
 
 async def test_card(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
@@ -223,3 +226,42 @@ async def test_unloaded(
     assert await hass.config_entries.async_unload(integration.entry_id)
     await client.send_json_auto_id(message)
     assert (await client.receive_json())["error"]["code"] == "not_loaded"
+
+
+async def test_overnight_distance(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    start = dt_util.start_of_local_day()
+    freezer.move_to(start + timedelta(hours=17))
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(8 * 3600)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": start.date().isoformat()})
+    evening = (await client.receive_json())["result"]["person.demo"]
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    morning = (await client.receive_json())["result"]["person.demo"]
+    assert [row["distance_m"] for row in evening + morning] == pytest.approx([972.96, 138.99], abs=0.1)
+
+
+async def test_purge_history(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, mocker: MockerFixture
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=11))
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(60)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    freezer.tick(300)
+    await hass.async_block_till_done()
+    query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"][0]["distance_m"] == pytest.approx(1111.95, abs=0.1)
+    await hass.services.async_call("recorder", "purge_entities", {"entity_id": "person.demo"}, blocking=True)
+    await get_instance(hass).async_block_till_done()
+    reads = mocker.spy(history, "get_significant_states")
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"] == []
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"] == []
+    expected_start = dt_util.start_of_local_day() - timedelta(hours=12)
+    assert [call.args[1] for call in reads.call_args_list] == [expected_start, expected_start]

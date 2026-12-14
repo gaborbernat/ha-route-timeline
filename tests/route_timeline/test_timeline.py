@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from route_timeline.timeline import Fix, Settings, Stay, Trip, timeline
+from route_timeline.timeline import MAX_GAP_S, Fix, Settings, Stay, Trip, timeline
 
 
 def test_remove_only_isolated_jump_and_bad_fixes(settings: Settings) -> None:
@@ -97,6 +97,57 @@ def test_walk_with_drift(settings: Settings) -> None:
 
 def test_short_recording_preserves_every_fix(settings: Settings) -> None:
     fixes = [Fix(time=index / 10, position=(1, 1 + index / 10000000), accuracy=5) for index in range(1200)]
+    (trip,) = timeline(fixes, [], settings)
+    assert isinstance(trip, Trip)
+    assert trip.path == tuple(fixes)
+
+
+def test_activity_between_fixes(settings: Settings) -> None:
+    fixes = [Fix(time=time, position=(2, 1 + time / 60000), accuracy=2) for time in (0, 120, 240)]
+    trips = list(timeline(fixes, [(0, "Walking"), (60, "Bike"), (90, "Walking")], settings))
+    assert [(item.activity, item.start, item.end) for item in trips if isinstance(item, Trip)] == [
+        ("Walking", 0, 60),
+        ("Bike", 60, 90),
+        ("Walking", 90, 240),
+    ]
+    assert sum(item.distance_m for item in trips if isinstance(item, Trip)) == pytest.approx(444.78, abs=0.1)
+
+
+def test_offline_gap(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(1, 1), accuracy=1) for t in (0, MAX_GAP_S)]
+    assert list(timeline(fixes, [], settings)) == []
+
+
+def test_dense_pause_before_departure(settings: Settings) -> None:
+    fixes = [Fix(time=t / 10, position=(1, 1), accuracy=1) for t in range(2000)]
+    fixes.append(Fix(time=900, position=(1, 1.01), accuracy=1))
+    (trip,) = timeline(fixes, [], settings)
+    assert isinstance(trip, Trip)
+    assert trip.path == tuple(fixes)
+
+
+def test_activity_before_drifting_cluster(settings: Settings) -> None:
+    fixes = [
+        Fix(time=t, position=(1, lat), accuracy=1)
+        for t, lat in [(0, 1), (10, 1.001), (15, 1.001), (20, 1.0019), (300, 1.0019), (320, 1.005)]
+    ]
+    segments = timeline(fixes, [(0, "Walking"), (10, "Still"), (320, "Walking")], settings)
+    assert not any(isinstance(segment, Stay) for segment in segments)
+
+
+def test_later_start_extends_short_cluster() -> None:
+    settings = Settings(radius_m=75, minimum_s=600, activity_minimum_s={}, accuracy_m=100, speed_kmh=300)
+    fixes = [
+        Fix(time=t, position=(1, 1 + north / 111195), accuracy=1)
+        for t, north in [(0, 0), (60, 70), (120, 71), (180, 130), (680, 130)]
+    ]
+    _, stay = timeline(fixes, [], settings)
+    assert isinstance(stay, Stay)
+    assert (stay.start, stay.end) == (60, 680)
+
+
+def test_brief_pause_at_end_of_long_trip(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(2, lat), accuracy=1) for t, lat in [(0, 1), (300, 1.01), (320, 1.01)]]
     (trip,) = timeline(fixes, [], settings)
     assert isinstance(trip, Trip)
     assert trip.path == tuple(fixes)

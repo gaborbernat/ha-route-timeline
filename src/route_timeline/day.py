@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-__lazy_modules__ = ["bisect", "itertools", "operator", f"{__spec__.parent}.timeline"]  # ty: ignore[missing-union-attribute]  # Imported packages have a spec.
+__lazy_modules__ = [
+    "bisect",
+    "itertools",
+    "operator",
+    f"{__spec__.parent}.timeline",  # ty: ignore[missing-union-attribute]  # Imported packages have a spec.
+]
 
 from bisect import bisect_right
 from dataclasses import dataclass

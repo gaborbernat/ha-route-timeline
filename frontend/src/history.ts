@@ -15,6 +15,7 @@ export interface Row {
   segment: Segment;
 }
 export interface Hass {
+  connected: boolean;
   config: { time_zone: string; unit_system: { length: string } };
   states: Partial<
     Record<
@@ -57,7 +58,13 @@ export function distance(meters: number, unit: string) {
 export class History {
   readonly groups = new Map<string, Row[]>();
   range: string[] = [];
-  error = "";
+  private readonly failures = new Set<string>();
+  private subscriptionError = false;
+
+  get error() {
+    if (this.subscriptionError) return "Cannot subscribe. Check the integration and administrator access.";
+    return this.failures.size ? "Unable to load " + [...this.failures].join(", ") : "";
+  }
   private readonly pending = new Set<string>();
   private reading = false;
   private active = true;
@@ -77,8 +84,7 @@ export class History {
     try {
       const release = await this.hass.connection.subscribeMessage(
         (changed) => {
-          for (const date of this.range) if (changed === "*" || changed === date) this.pending.add(date);
-          void this.read();
+          this.refresh(changed);
         },
         { type: "route_timeline/subscribe" },
       );
@@ -89,14 +95,19 @@ export class History {
       this.unsubscribe = release;
       this.navigate(this.range[0] ?? day);
     } catch {
-      this.error = "Cannot subscribe. Check the integration and administrator access.";
+      this.subscriptionError = true;
       this.update();
     }
   }
 
+  refresh(changed = "*") {
+    for (const date of this.range) if (changed === "*" || changed === date) this.pending.add(date);
+    void this.read();
+  }
+
   navigate(day: string) {
     this.range = dates(day, this.config.days ?? 1);
-    this.error = "";
+    this.failures.clear();
     for (const old of this.groups.keys()) if (!this.range.includes(old)) this.groups.delete(old);
     for (const old of this.pending) this.groups.delete(old);
     this.pending.clear();
@@ -114,11 +125,12 @@ export class History {
       try {
         const tracks = await this.hass.callWS<Tracks>({ type: "route_timeline/day", date });
         if (this.active && this.range.includes(date)) {
+          this.failures.delete(date);
           this.groups.set(date, this.rows(tracks));
           if (this.groups.size === 1 && this.pending.size) this.update();
         }
       } catch {
-        if (this.range.includes(date)) this.error = "Unable to load " + date;
+        if (this.range.includes(date)) this.failures.add(date);
       }
     }
     this.reading = false;

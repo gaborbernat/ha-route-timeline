@@ -11,7 +11,7 @@ const map = vi.hoisted(() => ({
   load: vi.fn<() => void>(),
   options: vi.fn<(options: MapOptions) => void>(),
   data: vi.fn(),
-  fit: vi.fn(),
+  fit: vi.fn<(bounds: MapLibre.LngLatBounds) => void>(),
   source: vi.fn(),
   layout: vi.fn(),
   remove: vi.fn(),
@@ -70,6 +70,7 @@ function setup() {
   const subscribeMessage = vi.fn<Hass["connection"]["subscribeMessage"]>().mockResolvedValue(unsubscribe);
   const callWS = vi.fn<Hass["callWS"]>();
   const hass: Hass = {
+    connected: true,
     config: { time_zone: "UTC", unit_system: { length: "km" } },
     states: {
       "person.example": { attributes: { friendly_name: "Sam" } },
@@ -314,4 +315,90 @@ it("reports a failed tile token refresh", async () => {
   await view.updateComplete;
   expect(view.renderRoot.textContent).toContain("Map unavailable");
   expect(map.resize).toHaveBeenCalledOnce();
+});
+
+it("refreshes the selected date after reconnection on the same socket", async () => {
+  const { card, hass, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValueOnce({})
+    .mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("No trips or stops");
+  });
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  expect(subscribeMessage).toHaveBeenCalledTimes(1);
+  expect(callWS.mock.calls[2]).toEqual(callWS.mock.calls[1]);
+});
+
+it("keeps both ends of a date-line crossing in one viewport", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      {
+        ...trip,
+        path: [
+          [179.99, 1],
+          [-179.99, 1],
+        ],
+      },
+    ],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  const [bounds] = map.fit.mock.calls[0];
+  expect(bounds.getEast() - bounds.getWest()).toBeCloseTo(0.02);
+  expect(map.data.mock.calls[0][0]).toHaveProperty("features.0.geometry.coordinates.1", [180.01, 1]);
+});
+
+it("keeps a distant trip short when another tracker is on the opposite meridian", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      { ...stop, start: 0, center: [121.56, 25] },
+      {
+        ...trip,
+        path: [
+          [-58.45, -34],
+          [-58.43, -34],
+        ],
+      },
+    ],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  map.load();
+  const [bounds] = map.fit.mock.calls[0];
+  expect(bounds.getEast() - bounds.getWest()).toBeCloseTo(180.01);
+  expect(map.data.mock.calls[0][0]).toHaveProperty("features.1.geometry.coordinates", [
+    [301.55, -34],
+    [301.57, -34],
+  ]);
+});
+
+it("clears a day error after a successful retry", async () => {
+  const { card, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Unable to load");
+  });
+  subscribeMessage.mock.calls[0][0]("*");
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
 });

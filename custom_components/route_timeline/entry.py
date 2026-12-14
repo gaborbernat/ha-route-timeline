@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Final, TypedDict
 import probatio as vol
 from homeassistant.components import frontend, websocket_api
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.const import EVENT_CALL_SERVICE
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
@@ -69,7 +70,10 @@ class _Request(TypedDict):
     date: date
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  # ruff: ignore[unused-async]  # HA awaits entry hooks.
+async def async_setup_entry(  # ruff: ignore[unused-async]  # HA awaits entry hooks.
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+) -> bool:
     data = entry.data
     tracks = {row["entity"]: {key: value for key, value in row.items() if key != "entity"} for row in data["tracks"]}
     settings = Settings(
@@ -81,6 +85,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  #
     )
     days = hass.data[_DAYS] = Days(hass, tracks, settings)
     entry.async_on_unload(days.unsubscribe)
+    entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
     async_dispatcher_send(hass, CHANGED, "*")
     module = "/route_timeline/route-timeline-card.js"
     frontend.add_extra_js_url(hass, module)
@@ -88,7 +93,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:  #
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, _entry: ConfigEntry) -> bool:  # ruff: ignore[unused-async]  # HA awaits entry hooks.
+async def async_unload_entry(  # ruff: ignore[unused-async]  # HA awaits entry hooks.
+    hass: HomeAssistant,
+    _entry: ConfigEntry,
+) -> bool:
     del hass.data[_DAYS]
     return True
 

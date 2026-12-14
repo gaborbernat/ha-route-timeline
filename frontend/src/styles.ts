@@ -3,7 +3,7 @@ export const styles = css`
   :host {
     display: block;
     color: var(--primary-text-color, #142f34);
-    font: 14px system-ui;
+    font: 14px var(--ha-font-family-body, system-ui);
   }
   article {
     background: var(--ha-card-background, var(--card-background-color, white));

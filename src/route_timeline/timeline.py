@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__lazy_modules__ = ["bisect", "itertools", "math", "operator"]
+__lazy_modules__ = ["bisect", "itertools", "math", "operator", "typing"]
 
 import itertools
 from bisect import bisect_right
@@ -10,7 +10,9 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from math import asin, cos, radians, sin, sqrt
 from operator import itemgetter
+from typing import Final
 
+MAX_GAP_S: Final[int] = 12 * 3600
 Position = tuple[float, float]
 Changes = Sequence[tuple[float, str]]
 
@@ -24,24 +26,15 @@ class Settings:
     speed_kmh: float
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Fix:
-    time: float
-    position: Position
-    accuracy: float
-
-
 def timeline(fixes: Sequence[Fix], activities: Changes, settings: Settings) -> Iterator[Stay | Trip]:
     points = _filter(fixes, settings)
-    departure = points[0].time if points else 0
-    cursor = 0
-    for stop in _merge(_stays(points, activities, settings), settings.radius_m):
-        yield from _trips(points[cursor : stop.first + 1], activities, departure, stop.stay.start)
-        yield stop.stay
-        cursor = stop.last
-        departure = stop.stay.end
+    first = 0
+    for index, (before, after) in enumerate(itertools.pairwise(points), start=1):
+        if after.time - before.time >= MAX_GAP_S:
+            yield from _continuous(points[first:index], activities, settings)
+            first = index
     if points:
-        yield from _trips(points[cursor:], activities, departure, points[-1].time)
+        yield from _continuous(points[first:], activities, settings)
 
 
 def _filter(fixes: Sequence[Fix], settings: Settings) -> list[Fix]:
@@ -74,6 +67,17 @@ def distance(left: Position, right: Position) -> float:
         + cos(radians(lat)) * cos(radians(other_lat)) * sin(radians(other_lon - lon) / 2) ** 2
     )
     return 12_742_000 * asin(min(1, sqrt(chord)))
+
+
+def _continuous(points: list[Fix], activities: Changes, settings: Settings) -> Iterator[Stay | Trip]:
+    departure = points[0].time
+    cursor = 0
+    for stop in _merge(_stays(points, activities, settings), settings.radius_m):
+        yield from _trips(points[cursor : stop.first + 1], activities, departure, stop.stay.start)
+        yield stop.stay
+        cursor = stop.last
+        departure = stop.stay.end
+    yield from _trips(points[cursor:], activities, departure, points[-1].time)
 
 
 def _merge(stops: Iterator[_Stop], radius: float) -> Iterator[_Stop]:
@@ -132,7 +136,8 @@ def _stays(points: list[Fix], activities: Changes, settings: Settings) -> Iterat
         end = points[last].time
         if first:
             outside = points[first - 1]
-            arrival = max(departure, min(arrival, outside.time + _travel(outside, points[first], center, activities)))
+            # Reserve travel time after an estimated departure from the previous stay.
+            arrival = min(arrival, max(departure, outside.time) + _travel(outside, points[first], center, activities))
         if last + 1 < len(points):
             outside = points[last + 1]
             end = max(end, outside.time - _travel(outside, points[last], center, activities))
@@ -140,6 +145,8 @@ def _stays(points: list[Fix], activities: Changes, settings: Settings) -> Iterat
         if end - arrival >= _minimum(points, stop, activities, settings):
             yield stop
             departure = end
+            first = last + 1
+        elif _short_pause(points, stop, activities, settings.radius_m, shortest):
             first = last + 1
         else:
             first += 1
@@ -161,8 +168,11 @@ def _cluster(points: list[Fix], first: int, radius: float) -> tuple[int, Positio
 
 
 def _travel(outside: Fix, inside: Fix, center: Position, activities: Changes) -> float:
-    driving = "Driving" in {_at(activities, outside.time), _at(activities, inside.time)}
-    return distance(outside.position, center) / (13.9 if driving else 1.4)
+    return distance(outside.position, center) / _speed(outside, inside, activities)
+
+
+def _speed(outside: Fix, inside: Fix, activities: Changes) -> float:
+    return 13.9 if "Driving" in {_at(activities, outside.time), _at(activities, inside.time)} else 1.4
 
 
 def _at(changes: Changes, time: float) -> str | None:
@@ -187,11 +197,28 @@ def _minimum(points: list[Fix], stop: _Stop, activities: Changes, settings: Sett
     return settings.minimum_s
 
 
+def _short_pause(points: list[Fix], stop: _Stop, activities: Changes, radius: float, shortest: float) -> bool:
+    # Skip a dense pause only if no later start can extend the cluster or meet the minimum.
+    if stop.last + 1 == len(points):
+        return True
+    outside = points[stop.last + 1]
+    anchor = points[stop.first]
+    last = points[stop.last]
+    gap = distance(anchor.position, outside.position)
+    if gap <= 3 * radius:
+        return False
+    latest = outside.time - (gap - radius) / _speed(outside, last, activities)
+    return max(latest, last.time) - anchor.time < shortest and all(
+        distance(anchor.position, points[idx].position) <= radius / 2 for idx in range(stop.first + 1, stop.last + 1)
+    )
+
+
 def _trips(points: list[Fix], activities: Changes, start: float, end: float) -> Iterator[Trip]:
     if len(points) <= 1:
         return
+    points = _split_at_changes(points, activities, start, end)
     first = 0
-    activity = _at(activities, points[0].time)
+    activity = _at(activities, start)
     length = 0.0
     for index in range(1, len(points)):
         point = points[index]
@@ -209,6 +236,31 @@ def _trips(points: list[Fix], activities: Changes, start: float, end: float) -> 
             first, start, activity, length = index, finish, following, 0.0
 
 
+def _split_at_changes(points: list[Fix], activities: Changes, start: float, end: float) -> list[Fix]:
+    index = bisect_right(activities, start, key=itemgetter(0))
+    if index == len(activities) or activities[index][0] >= end:
+        return points
+    result = [points[0]]
+    for before, after in itertools.pairwise(points):
+        left = max(before.time, start)
+        right = min(after.time, end)
+        while index < len(activities) and activities[index][0] < right:
+            change = activities[index][0]
+            index += 1
+            if change > left:
+                position = interpolate(before.position, after.position, (change - left) / (right - left))
+                result.append(Fix(time=change, position=position, accuracy=max(before.accuracy, after.accuracy)))
+        result.append(after)
+    return result
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Fix:
+    time: float
+    position: Position
+    accuracy: float
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Trip:
     start: float
@@ -219,6 +271,7 @@ class Trip:
 
 
 __all__ = [
+    "MAX_GAP_S",
     "Changes",
     "Fix",
     "Position",
