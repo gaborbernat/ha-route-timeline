@@ -21,7 +21,10 @@ pytestmark: Final[pytest.MarkDecorator] = pytest.mark.usefixtures(
 async def integration(hass: HomeAssistant) -> None:
     config = {
         "route_timeline": {
-            "tracks": {"person.demo": {"activity": "sensor.mode", "places": "sensor.label"}},
+            "tracks": {
+                "person.demo": {"activity": "sensor.mode", "places": "sensor.label"},
+                "device_tracker.demo_van": {},
+            },
             "activity_minutes": {"Bike": 2},
         }
     }
@@ -47,6 +50,7 @@ async def test_history(hass: HomeAssistant, client: MockHAClientWebSocket, freez
     await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
     result = await client.receive_json()
     assert result["result"] == {
+        "device_tracker.demo_van": [],
         "person.demo": [
             {
                 "start": dt_util.now().timestamp() - 180,
@@ -55,7 +59,7 @@ async def test_history(hass: HomeAssistant, client: MockHAClientWebSocket, freez
                 "path": [[2, 1], [2, 1.01]],
                 "distance_m": pytest.approx(1111.95, abs=0.1),
             }
-        ]
+        ],
     }
 
 
@@ -89,9 +93,9 @@ async def test_cache(
     reads = mocker.spy(history, "get_significant_states")
     query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
     await client.send_json_auto_id(dict(query))
-    assert (await client.receive_json())["result"] == {"person.demo": []}
+    assert (await client.receive_json())["result"] == {"person.demo": [], "device_tracker.demo_van": []}
     await client.send_json_auto_id(dict(query))
-    assert (await client.receive_json())["result"] == {"person.demo": []}
+    assert (await client.receive_json())["result"] == {"person.demo": [], "device_tracker.demo_van": []}
     assert reads.call_count == 1
     hass.states.async_set("person.demo", "away", {"latitude": 1, "longitude": 5})
     freezer.tick(700)
@@ -99,6 +103,10 @@ async def test_cache(
     await hass.async_block_till_done()
     await client.send_json_auto_id(dict(query))
     assert (await client.receive_json())["result"]["person.demo"][0]["center"] == [5, 1]
+    assert set(reads.call_args.args[3]) == {"person.demo", "sensor.mode", "sensor.label"}
+    hass.states.async_set("zone.demo", "0", {"latitude": 1, "longitude": 5, "radius": 80, "friendly_name": "Park"})
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"][0]["zone"] == "Park"
 
 
 async def test_change_during_read(hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture) -> None:
@@ -116,5 +124,22 @@ async def test_change_during_read(hass: HomeAssistant, client: MockHAClientWebSo
     first = await client.receive_json()
     await client.send_json_auto_id(dict(query))
     second = await client.receive_json()
-    assert [first["result"], second["result"]] == [{"person.demo": []}, {"person.demo": []}]
+    assert [first["result"], second["result"]] == [
+        {"person.demo": [], "device_tracker.demo_van": []},
+        {"person.demo": [], "device_tracker.demo_van": []},
+    ]
     assert reads.call_count == len([first, second])
+
+
+@pytest.mark.parametrize(
+    ("selected", "hours"), [pytest.param("2025-03-30", 23, id="spring"), pytest.param("2025-10-26", 25, id="autumn")]
+)
+async def test_local_day(
+    hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture, selected: str, hours: int
+) -> None:
+    await hass.config.async_set_time_zone("Europe/Paris")
+    reads = mocker.spy(history, "get_significant_states")
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": selected})
+    assert (await client.receive_json())["success"]
+    start, end = reads.call_args.args[1:3]
+    assert end - start == timedelta(hours=hours + 12)

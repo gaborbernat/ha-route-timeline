@@ -56,10 +56,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
         speed_kmh=options["speed_kmh"],
     )
     cache = _Days(hass, tracks, settings)
-    entities = set(tracks)
-    for sensors in tracks.values():
-        entities.update(sensors.values())
-    async_track_state_change_event(hass, entities, cache.changed)
+    async_track_state_change_event(hass, _sources(tracks), cache.changed)
 
     @websocket_api.require_admin
     @websocket_api.websocket_command({vol.Required("type"): "route_timeline/day", vol.Required("date"): cv.date})
@@ -92,6 +89,7 @@ class _Days:
         self.settings = settings
         self.listeners: set[Callable[[str], None]] = set()
         self.cache: LRU[date, Snapshot] = LRU(62)
+        self.context: tuple[date, str, tuple[Zone, ...]] | None = None
         self.lock = asyncio.Lock()
         self.revision = 0
 
@@ -99,21 +97,17 @@ class _Days:
     def changed(self, event: Event[EventStateChangedData]) -> None:
         self.revision += 1
         timestamp = event.time_fired
+        source = event.data["entity_id"]
         for selected in {dt_util.as_local(timestamp + offset).date() for offset in (-_PADDING, _PADDING)}:
-            self.cache.pop(selected, None)
+            cached = self.cache.get(selected, {})
+            for entity, sensors in self.tracks.items():
+                if source == entity or source in sensors.values():
+                    cached.pop(entity, None)
             for notify in self.listeners:
                 notify(selected.isoformat())
 
     async def read(self, selected: date) -> Snapshot:
         async with self.lock:
-            if selected in self.cache:
-                return self.cache[selected]
-            version = self.revision
-            recorder = get_instance(self.hass)
-            await recorder.async_block_till_done()
-            start = dt_util.start_of_local_day(selected).astimezone(UTC)
-            end = dt_util.start_of_local_day(selected + timedelta(days=1)).astimezone(UTC)
-            samples = await recorder.async_add_executor_job(_history, self.hass, self.tracks, start, end)
             zones = [
                 Zone(
                     name=state.name,
@@ -124,9 +118,25 @@ class _Days:
                 if not state.attributes.get("passive")
                 and {"longitude", "latitude", "radius"} <= state.attributes.keys()
             ]
+            context = (dt_util.now().date(), self.hass.config.time_zone, tuple(zones))
+            if self.context != context:
+                self.cache.clear()
+                self.context = context
+            cached = self.cache.get(selected, {}).copy()
+            missing = {entity: sensors for entity, sensors in self.tracks.items() if entity not in cached}
+            if not missing:
+                return cached
+            version = self.revision
+            recorder = get_instance(self.hass)
+            await recorder.async_block_till_done()
+            start = dt_util.start_of_local_day(selected).astimezone(UTC)
+            end = dt_util.start_of_local_day(selected + timedelta(days=1)).astimezone(UTC)
+            samples = await recorder.async_add_executor_job(_history, self.hass, missing, start, end)
             result = await self.hass.async_add_executor_job(
                 self._calculate, samples, zones, start.timestamp(), end.timestamp()
             )
+            cached.update(result)
+            result = {entity: cached[entity] for entity in self.tracks}
             if version == self.revision:
                 self.cache[selected] = result
             return result
@@ -136,9 +146,7 @@ class _Days:
 
 
 def _history(hass: HomeAssistant, tracks: Tracks, start: datetime, end: datetime) -> dict[str, Samples]:
-    entities = set(tracks)
-    for sensors in tracks.values():
-        entities.update(sensors.values())
+    entities = _sources(tracks)
     lower = start - _PADDING
     latitude_limit, longitude_limit = 90, 180
     states = history.get_significant_states(hass, lower, end + _PADDING, list(entities), significant_changes_only=False)
@@ -167,6 +175,13 @@ def _history(hass: HomeAssistant, tracks: Tracks, start: datetime, end: datetime
             fixes=fixes, activities=changes(sensors.get("activity", "")), places=changes(sensors.get("places", ""))
         )
     return result
+
+
+def _sources(tracks: Tracks) -> set[str]:
+    entities = set(tracks)
+    for sensors in tracks.values():
+        entities.update(sensors.values())
+    return entities
 
 
 class _Request(TypedDict):
