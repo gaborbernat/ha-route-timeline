@@ -3,6 +3,9 @@ environments = [
     "python_version == \"3.15\" and sys_platform == \"linux\" and platform_machine == \"x86_64\" and implementation_name == \"cpython\" and platform_python_implementation == \"CPython\" and platform_system == \"Linux\"",
 ]
 requires-python = ">=3.11"
+extras = [
+    "host",
+]
 dependency-groups = [
     "build",
     "dev",
@@ -2952,7 +2955,9 @@ created-at = 2026-12-08T08:09:21.966830+00:00
 command-line = [
     "nab",
     "lock",
+    "--no-cache",
     "--all-groups",
+    "--all-extras",
 ]
 input-path = "pyproject.toml"
 mode = "universal"
@@ -2963,6 +2968,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "5ff9369cd3463dd191773e2e8a51f36f169b1a0839b8d6223d46e31c463be597"
-selection-inputs-sha256 = "d7ec0efb76cc1abffc0b2a1d684d1e6ee60e9f1b86340518c56df10bdfe445cd"
-contents-sha256 = "6417b8fe79b4e507987bd2ee81b97d6d11cc2dd85dd111cff89de5aeba7b7af2"
+all-inputs-sha256 = "8ac7f72b774db88a4651b1d5839ff327827183dcac4ee7c3a770a0698160a3d5"
+selection-inputs-sha256 = "127fe1e0f2d98eeb439e3c04a7cde2f4a66bf3ebe13bcc9ad59a6f2c2a476a8b"
+contents-sha256 = "97b99bb65cb1354a04be275aa270cb228f730a391678859e0b89e3863e005dec"
