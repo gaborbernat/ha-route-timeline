@@ -1,0 +1,87 @@
+"""Route Timeline documentation."""
+
+from __future__ import annotations
+
+from importlib.metadata import version as package_version
+from pathlib import Path
+from tomllib import loads
+from typing import TYPE_CHECKING, Final
+
+from docutils import nodes
+from sphinx_design.shared import PassthroughTextElement
+
+if TYPE_CHECKING:
+    from sphinx.application import Sphinx
+
+project: Final[str] = "Route Timeline"
+release: Final[str] = package_version("ha-route-timeline")
+extensions: Final[list[str]] = [
+    "sphinx_llm.txt",
+    "sphinx.ext.extlinks",
+    "myst_parser",
+    "sphinx_inline_tabs",
+    "sphinx_copybutton",
+    "sphinx_design",
+]
+html_theme: Final[str] = "furo"
+html_title: Final[str] = project
+html_static_path: Final[list[str]] = ["_static"]
+html_css_files: Final[list[str]] = ["changelog-toc.css"]
+html_theme_options: Final[dict[str, str | dict[str, str]]] = {
+    "source_repository": "https://github.com/gaborbernat/ha-route-timeline",
+    "source_branch": "main",
+    "source_directory": "docs/",
+    "light_css_variables": {"color-brand-primary": "#145b60", "color-brand-content": "#145b60"},
+    "dark_css_variables": {"color-brand-primary": "#78d5ce", "color-brand-content": "#78d5ce"},
+}
+exclude_patterns: Final[list[str]] = ["changelog.d/*"]
+extlinks: Final[dict[str, tuple[str, str]]] = {
+    "pr": ("https://github.com/gaborbernat/ha-route-timeline/pull/%s", "#%s"),
+    "user": ("https://github.com/%s", "@%s"),
+}
+nitpicky: Final[bool] = True
+
+
+def setup(app: Sphinx) -> None:
+    app.connect("doctree-resolved", _render_markdown_nodes)
+    app.connect("source-read", _include_unreleased)
+
+
+def _render_markdown_nodes(app: Sphinx, tree: nodes.document, _docname: str) -> None:
+    if app.builder.format != "markdown":
+        return
+    for label in tree.findall(nodes.label):
+        if isinstance(label.parent, nodes.container) and label.parent.get("type") == "tab":
+            label.replace_self(nodes.paragraph("", "", nodes.strong("", "", *label.children)))
+    for card in tree.findall(PassthroughTextElement):
+        card.replace_self(nodes.paragraph("", "", *card.children))
+
+
+def _include_unreleased(app: Sphinx, docname: str, source: list[str]) -> None:
+    if docname != "changelog":
+        return
+    root = Path(__file__).parent.parent
+    fragments = root / "docs" / "changelog.d"
+    app.env.note_dependency(str(fragments))
+    sections: list[str] = []
+    for category in loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["towncrier"]["type"]:
+        entries = [
+            f"- {' '.join(fragment.read_text(encoding='utf-8').split())}"
+            for fragment in sorted(fragments.glob(f"*.{category['directory']}.rst"))
+        ]
+        if entries:
+            sections.extend((
+                f".. _release-unreleased-{category['name'].lower().replace(' ', '-')}:",
+                "",
+                category["name"],
+                "~" * len(category["name"]),
+                "",
+                *entries,
+                "",
+            ))
+    if sections:
+        joined = "\n".join(sections)
+        source[0] = source[0].replace(
+            ".. towncrier release notes start",
+            f".. _release-unreleased:\n\nUnreleased\n----------\n\n{joined}\n.. towncrier release notes start",
+        )

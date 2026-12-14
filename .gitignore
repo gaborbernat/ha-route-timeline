@@ -8,3 +8,8 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+*.egg-info
+/src/route_timeline/version.py
+/uv.lock
+/frontend/coverage/
+/build/

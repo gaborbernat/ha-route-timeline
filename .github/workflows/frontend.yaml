@@ -1,0 +1,43 @@
+name: Dashboard and HACS archive
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    name: Frontend coverage and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run type
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-frontend
+          path: frontend/coverage/lcov.info
+          if-no-files-found: error
+      - name: Package integration and card
+        working-directory: .
+        run: scripts/bundle.sh "$VERSION"
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: integration
+          path: build/route_timeline.zip
+          if-no-files-found: error

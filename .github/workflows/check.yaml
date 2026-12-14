@@ -1,0 +1,84 @@
+name: 🧪 check
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: "23 10 * * *"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    name: 🧪 test
+    if: github.event_name != 'schedule' || github.repository_owner == 'gaborbernat'
+    uses: tox-dev/github-workflows/.github/workflows/check.yaml@b9f1edf8ded87a4b7cf02bf504b23b3deac0309f # 6.9.0
+    permissions:
+      contents: read
+    with:
+      include: |
+        [
+          {"env": "3.15t", "python": "3.15t"},
+          {"env": "3.15", "python": "3.15"},
+          {"env": "3.14t", "python": "3.14t"},
+          {"env": "3.14", "python": "3.14"},
+          {"env": "3.13", "python": "3.13"},
+          {"env": "3.12", "python": "3.12"},
+          {"env": "3.11", "python": "3.11"},
+          {"env": "3.15t", "python": "3.15t", "os": "macos-26"},
+          {"env": "3.15", "python": "3.15", "os": "macos-26"},
+          {"env": "3.14t", "python": "3.14t", "os": "macos-26"},
+          {"env": "3.14", "python": "3.14", "os": "macos-26"},
+          {"env": "3.13", "python": "3.13", "os": "macos-26"},
+          {"env": "3.12", "python": "3.12", "os": "macos-26"},
+          {"env": "3.11", "python": "3.11", "os": "macos-26"},
+          {"env": "3.15t", "python": "3.15t", "os": "windows-2025"},
+          {"env": "3.15", "python": "3.15", "os": "windows-2025"},
+          {"env": "3.14t", "python": "3.14t", "os": "windows-2025"},
+          {"env": "3.14", "python": "3.14", "os": "windows-2025"},
+          {"env": "3.13", "python": "3.13", "os": "windows-2025"},
+          {"env": "3.12", "python": "3.12", "os": "windows-2025"},
+          {"env": "3.11", "python": "3.11", "os": "windows-2025"},
+          {"env": "dev"},
+          {"env": "dev", "os": "windows-2025"},
+          {"env": "docs"},
+          {"env": "docs", "os": "windows-2025"},
+          {"env": "fix"},
+          {"env": "type"},
+          {"env": "type", "os": "windows-2025"},
+          {"env": "pkg_meta"},
+          {"env": "pkg_meta", "os": "windows-2025"}
+        ]
+  release:
+    name: 🏷️ Release dry run
+    uses: $/.github/workflows/prepare-release.yaml
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      dry-run: true
+  hooks:
+    name: 🧹 Hooks under the cooldown
+    uses: tox-dev/github-workflows/.github/workflows/cooled-hooks.yaml@b9f1edf8ded87a4b7cf02bf504b23b3deac0309f # 6.9.0
+    permissions:
+      contents: read
+  frontend:
+    name: Dashboard
+    uses: $/.github/workflows/frontend.yaml
+    permissions:
+      contents: read
+  gate:
+    name: 🚦 ${{ github.event_name == 'pull_request' && 'Required checks pass' || 'Non-PR checks pass' }}
+    if: ${{ !cancelled() }} # codespell:ignore cancelled
+    needs: [test, release, hooks, frontend]
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      - name: 🚦 Require all needed jobs to pass
+        uses: tox-dev/github-workflows/required-checks@6.9.0
+        with:
+          needs: ${{ toJSON(needs) }}

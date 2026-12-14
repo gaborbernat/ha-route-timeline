@@ -1,0 +1,93 @@
+# prek runs lower priorities first and equal ones concurrently, so hooks sharing a priority never write the same
+# file; pre-commit ignores the key and runs hooks in file order.
+ci:
+  autoupdate_schedule: quarterly
+default_language_version:
+  python: python3.15
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        priority: 0
+      - id: trailing-whitespace
+        priority: 1
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 5cd68003238a7d47422b94d96a5fa492667cc92c # frozen: 0.40.0
+    hooks:
+      - id: check-github-workflows
+        priority: 6
+        args: ["--verbose"]
+  - repo: https://github.com/codespell-project/codespell
+    rev: 57b21406f092110c18776e39b0bda50d37c945c8 # frozen: v2.4.3
+    hooks:
+      - id: codespell
+        exclude: ^frontend/package-lock[.]json$
+        priority: 6
+  - repo: https://github.com/tox-dev/tox-toml-fmt
+    rev: "ce8a9cc87d28209b6661ed5b300de5880ddd6193" # frozen: v1.12.3
+    hooks:
+      - id: tox-toml-fmt
+        priority: 2
+  - repo: https://github.com/tox-dev/pyproject-fmt
+    rev: "57a6a0179af6096bc1f791cf92d4b0c3aaa84c41" # frozen: v2.31.3
+    hooks:
+      - id: pyproject-fmt
+        priority: 2
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: "9026c9127e153371d7a78dfcb0c45ae2046a3d10" # frozen: v0.17.6
+    hooks:
+      - id: ruff-check
+        priority: 3
+        args: ["--fix", "--unsafe-fixes", "--exit-non-zero-on-fix"]
+  - repo: https://github.com/henryiii/flake8-lazy
+    rev: 7f268b3b3aaf7feca756ca610e37971382976365 # frozen: v0.11.0
+    hooks:
+      - id: flake8-lazy
+        priority: 2
+        files: ^src/
+  - repo: https://github.com/gaborbernat/simplint-pre-commit
+    rev: "72393d51e07b61f8d0200a500b0bfee7a28a2367" # frozen: v0.14.8
+    hooks:
+      - id: simplint
+        priority: 4
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: "9026c9127e153371d7a78dfcb0c45ae2046a3d10" # frozen: v0.17.6
+    hooks:
+      - id: ruff-format
+        priority: 5
+  - repo: https://github.com/google/yamlfmt
+    rev: "21ca5323a9c87ee37a434e0ca908efc0a89daa07" # frozen: v0.21.0
+    hooks:
+      - id: yamlfmt
+        priority: 2
+  - repo: https://github.com/executablebooks/mdformat
+    rev: 82912cdaea4fb830f751504486a7879c70526547 # frozen: 1.0.0
+    hooks:
+      - id: mdformat
+        priority: 2
+        args: ["--wrap", "120"]
+        additional_dependencies:
+          - mdformat-gfm==1.0.0
+          - mdformat-ruff==0.1.3
+  - repo: https://github.com/LilSpazJoekp/docstrfmt
+    rev: c1813841673cdcd6cf602dde1edb78a5d5e45235 # frozen: v2.2.1
+    hooks:
+      - id: docstrfmt
+        priority: 2
+        files: ^docs/(changelog|contributing)[.]rst$
+        args: ["-l", "120", "--preserve-adornments"]
+        additional_dependencies:
+          - "sphinx==9.2.0"
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
+    hooks:
+      - id: zizmor
+        priority: 6
+        args: ["--min-severity", "high"]
+  - repo: meta
+    hooks:
+      - id: check-hooks-apply
+        priority: 6
+      - id: check-useless-excludes
+        priority: 6
