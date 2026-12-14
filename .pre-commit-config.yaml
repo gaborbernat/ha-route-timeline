@@ -91,3 +91,12 @@ repos:
         priority: 6
       - id: check-useless-excludes
         priority: 6
+  - repo: local
+    hooks:
+      - id: frontend
+        name: TypeScript, imports and Prettier
+        language: system
+        entry: npm --prefix frontend run check
+        files: ^frontend/.*[.](ts|js|json|css)$
+        pass_filenames: false
+        priority: 6
