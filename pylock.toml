@@ -2951,7 +2951,9 @@ created-at = 2026-12-08T08:09:21.966830+00:00
 command-line = [
     "nab",
     "lock",
+    "--no-cache",
     "--all-groups",
+    "--all-extras",
 ]
 input-path = "pyproject.toml"
 mode = "universal"
