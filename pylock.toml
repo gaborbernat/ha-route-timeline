@@ -7,6 +7,7 @@ dependency-groups = [
     "build",
     "dev",
     "docs",
+    "ha",
     "lint",
     "pkg-meta",
     "project-runtime",
@@ -2962,6 +2963,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "9747aac53502c1258681de705f037910741a1df6a1012288f1241a067feb7c7a"
-selection-inputs-sha256 = "a38ab85e06d9ac9160c749877289d202da040a19fb30008262a5c2bc05507009"
-contents-sha256 = "829986b1d565271356d9195a84714f72fe16e4c15834d3ab0758a54c56a0d307"
+all-inputs-sha256 = "5ff9369cd3463dd191773e2e8a51f36f169b1a0839b8d6223d46e31c463be597"
+selection-inputs-sha256 = "d7ec0efb76cc1abffc0b2a1d684d1e6ee60e9f1b86340518c56df10bdfe445cd"
+contents-sha256 = "6417b8fe79b4e507987bd2ee81b97d6d11cc2dd85dd111cff89de5aeba7b7af2"

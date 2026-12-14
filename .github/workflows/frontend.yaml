@@ -28,6 +28,9 @@ jobs:
         run: uvx --with tox-uv tox run -e bundle
         env:
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
+      - name: Check the packaged integration
+        working-directory: .
+        run: uvx --with tox-uv tox run -e ha
       - run: npm run lint
       - run: npm run type
       - run: npm test

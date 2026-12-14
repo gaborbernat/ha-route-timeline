@@ -1,0 +1,135 @@
+"""Configured tracks and shared recorder history."""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import UTC, date, timedelta
+from typing import TYPE_CHECKING, Final
+
+from homeassistant.components.recorder import get_instance, history
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.util import dt as dt_util
+from lru import LRU
+
+from .engine.day import Route, Samples, Visit, Zone, day
+from .engine.timeline import Fix, Settings
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
+
+CHANGED: Final[str] = "route_timeline_changed"
+Tracks = dict[str, dict[str, str]]
+Snapshot = dict[str, list[Visit | Route]]
+
+
+class Days:
+    def __init__(self, hass: HomeAssistant, tracks: Tracks, settings: Settings) -> None:
+        self.hass = hass
+        self.tracks = tracks
+        self.settings = settings
+        self.cache: LRU[date, Snapshot] = LRU(62)
+        self.context: tuple[date, str, tuple[Zone, ...]] | None = None
+        self.lock = asyncio.Lock()
+        self.revision = 0
+        self.unsubscribe = async_track_state_change_event(hass, _sources(tracks), self.changed)
+
+    @callback
+    def changed(self, event: Event[EventStateChangedData]) -> None:
+        self.revision += 1
+        timestamp = event.time_fired
+        source = event.data["entity_id"]
+        for selected in {dt_util.as_local(timestamp + offset).date() for offset in (-_PADDING, _PADDING)}:
+            cached = self.cache.get(selected, {})
+            for entity, sensors in self.tracks.items():
+                if source == entity or source in sensors.values():
+                    cached.pop(entity, None)
+            async_dispatcher_send(self.hass, CHANGED, selected.isoformat())
+
+    async def read(self, selected: date) -> Snapshot:
+        async with self.lock:
+            zones = [
+                Zone(
+                    name=state.name,
+                    center=(state.attributes["longitude"], state.attributes["latitude"]),
+                    radius=state.attributes["radius"],
+                )
+                for state in self.hass.states.async_all("zone")
+                if not state.attributes.get("passive")
+                and {"longitude", "latitude", "radius"} <= state.attributes.keys()
+            ]
+            context = (dt_util.now().date(), self.hass.config.time_zone, tuple(zones))
+            if self.context != context:
+                self.cache.clear()
+                self.context = context
+            cached = self.cache.get(selected, {}).copy()
+            missing = {entity: sensors for entity, sensors in self.tracks.items() if entity not in cached}
+            if not missing:
+                return cached
+            version = self.revision
+            recorder = get_instance(self.hass)
+            await recorder.async_block_till_done()
+            start = dt_util.start_of_local_day(selected).astimezone(UTC)
+            end = dt_util.start_of_local_day(selected + timedelta(days=1)).astimezone(UTC)
+            samples = await recorder.async_add_executor_job(_history, self.hass, missing, start, end)
+            result = await self.hass.async_add_executor_job(
+                self._calculate, samples, zones, start.timestamp(), end.timestamp()
+            )
+            cached.update(result)
+            result = {entity: cached[entity] for entity in self.tracks}
+            if version == self.revision:
+                self.cache[selected] = result
+            return result
+
+    def _calculate(self, samples: dict[str, Samples], zones: list[Zone], start: float, end: float) -> Snapshot:
+        return {entity: day(track, self.settings, zones, start, end) for entity, track in samples.items()}
+
+
+def _sources(tracks: Tracks) -> set[str]:
+    entities = set(tracks)
+    for sensors in tracks.values():
+        entities.update(sensors.values())
+    return entities
+
+
+def _history(hass: HomeAssistant, tracks: Tracks, start: datetime, end: datetime) -> dict[str, Samples]:
+    entities = _sources(tracks)
+    lower = start - _PADDING
+    latitude_limit, longitude_limit = 90, 180
+    states = history.get_significant_states(hass, lower, end + _PADDING, list(entities), significant_changes_only=False)
+
+    def changes(entity: str) -> list[tuple[float, str]]:
+        return [(row.last_updated.timestamp(), row.state) for row in states.get(entity, []) if isinstance(row, State)]
+
+    result = {}
+    for entity, sensors in tracks.items():
+        fixes = []
+        for row in states.get(entity, []):
+            if not isinstance(row, State) or row.last_updated <= lower or row.state in {"unknown", "unavailable"}:
+                continue
+            lat = row.attributes.get("latitude")
+            lon = row.attributes.get("longitude")
+            accuracy = row.attributes.get("gps_accuracy") or 0
+            if (
+                isinstance(lat, int | float)
+                and isinstance(lon, int | float)
+                and isinstance(accuracy, int | float)
+                and -latitude_limit <= lat <= latitude_limit
+                and -longitude_limit <= lon <= longitude_limit
+            ):
+                fixes.append(Fix(time=row.last_updated.timestamp(), position=(lon, lat), accuracy=accuracy))
+        result[entity] = Samples(
+            fixes=fixes, activities=changes(sensors.get("activity", "")), places=changes(sensors.get("places", ""))
+        )
+    return result
+
+
+_PADDING: Final[timedelta] = timedelta(hours=6)
+
+__all__ = [
+    "CHANGED",
+    "Days",
+    "Snapshot",
+]
