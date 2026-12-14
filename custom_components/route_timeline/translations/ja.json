@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "経路を選択",
+        "description": "人または GPS トラッカーを追加します。管理者は履歴を閲覧できます。精度または速度を 0 に設定すると、そのフィルターが無効になります。",
+        "data": {
+          "tracks": "経路",
+          "radius_m": "滞在半径",
+          "minimum_minutes": "最短滞在時間",
+          "activity_minutes": "アクティビティ別の最短滞在時間",
+          "accuracy_m": "GPS の最大誤差",
+          "speed_kmh": "最高速度"
+        }
+      },
+      "reconfigure": {
+        "title": "経路を選択",
+        "description": "人または GPS トラッカーを追加します。管理者は履歴を閲覧できます。精度または速度を 0 に設定すると、そのフィルターが無効になります。",
+        "data": {
+          "tracks": "経路",
+          "radius_m": "滞在半径",
+          "minimum_minutes": "最短滞在時間",
+          "activity_minutes": "アクティビティ別の最短滞在時間",
+          "accuracy_m": "GPS の最大誤差",
+          "speed_kmh": "最高速度"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "アクティビティのルールをリストで入力してください。",
+      "missing_track": "トラッカーを 1 つ以上選択してください。",
+      "duplicate_track": "同じトラッカーを複数回選択しないでください。"
+    },
+    "abort": {
+      "already_configured": "Route Timeline は設定済みです。",
+      "reconfigure_successful": "経路を更新しました。"
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "人またはトラッカー"
+        },
+        "activity": {
+          "name": "アクティビティ"
+        },
+        "places": {
+          "name": "場所"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "アクティビティ"
+        },
+        "minutes": {
+          "name": "最短滞在時間"
+        }
+      }
+    }
+  }
+}

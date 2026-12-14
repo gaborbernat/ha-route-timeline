@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Zgjidh itineraret",
+        "description": "Shto persona ose gjurmues GPS. Administratorët mund të shohin historikun e tyre. Vendos saktësinë ose shpejtësinë në zero për ta çaktivizuar atë filtër.",
+        "data": {
+          "tracks": "Itineraret",
+          "radius_m": "Rrezja e ndalesës",
+          "minimum_minutes": "Ndalesa minimale",
+          "activity_minutes": "Ndalesa minimale sipas aktivitetit",
+          "accuracy_m": "Gabimi maksimal i GPS-it",
+          "speed_kmh": "Shpejtësia maksimale"
+        }
+      },
+      "reconfigure": {
+        "title": "Zgjidh itineraret",
+        "description": "Shto persona ose gjurmues GPS. Administratorët mund të shohin historikun e tyre. Vendos saktësinë ose shpejtësinë në zero për ta çaktivizuar atë filtër.",
+        "data": {
+          "tracks": "Itineraret",
+          "radius_m": "Rrezja e ndalesës",
+          "minimum_minutes": "Ndalesa minimale",
+          "activity_minutes": "Ndalesa minimale sipas aktivitetit",
+          "accuracy_m": "Gabimi maksimal i GPS-it",
+          "speed_kmh": "Shpejtësia maksimale"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Jep rregullat e aktivitetit si listë.",
+      "missing_track": "Zgjidh të paktën një gjurmues.",
+      "duplicate_track": "Zgjidh çdo gjurmues vetëm një herë."
+    },
+    "abort": {
+      "already_configured": "Route Timeline është konfiguruar tashmë.",
+      "reconfigure_successful": "Itineraret u përditësuan."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person ose gjurmues"
+        },
+        "activity": {
+          "name": "Aktiviteti"
+        },
+        "places": {
+          "name": "Vendi"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktiviteti"
+        },
+        "minutes": {
+          "name": "Ndalesa minimale"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "راستے منتخب کریں",
+        "description": "افراد یا GPS ٹریکر شامل کریں۔ منتظمین ان کا ریکارڈ دیکھ سکتے ہیں۔ متعلقہ فلٹر بند کرنے کے لیے درستگی یا رفتار صفر رکھیں۔",
+        "data": {
+          "tracks": "راستے",
+          "radius_m": "قیام کا رداس",
+          "minimum_minutes": "کم از کم قیام",
+          "activity_minutes": "سرگرمی کے لحاظ سے کم از کم قیام",
+          "accuracy_m": "GPS کی زیادہ سے زیادہ غلطی",
+          "speed_kmh": "زیادہ سے زیادہ رفتار"
+        }
+      },
+      "reconfigure": {
+        "title": "راستے منتخب کریں",
+        "description": "افراد یا GPS ٹریکر شامل کریں۔ منتظمین ان کا ریکارڈ دیکھ سکتے ہیں۔ متعلقہ فلٹر بند کرنے کے لیے درستگی یا رفتار صفر رکھیں۔",
+        "data": {
+          "tracks": "راستے",
+          "radius_m": "قیام کا رداس",
+          "minimum_minutes": "کم از کم قیام",
+          "activity_minutes": "سرگرمی کے لحاظ سے کم از کم قیام",
+          "accuracy_m": "GPS کی زیادہ سے زیادہ غلطی",
+          "speed_kmh": "زیادہ سے زیادہ رفتار"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "سرگرمی کے اصول فہرست کی صورت میں درج کریں۔",
+      "missing_track": "کم از کم ایک ٹریکر منتخب کریں۔",
+      "duplicate_track": "ہر ٹریکر صرف ایک بار منتخب کریں۔"
+    },
+    "abort": {
+      "already_configured": "Route Timeline پہلے سے ترتیب یافتہ ہے۔",
+      "reconfigure_successful": "راستے تازہ کر دیے گئے۔"
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "فرد یا ٹریکر"
+        },
+        "activity": {
+          "name": "سرگرمی"
+        },
+        "places": {
+          "name": "جگہ"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "سرگرمی"
+        },
+        "minutes": {
+          "name": "کم از کم قیام"
+        }
+      }
+    }
+  }
+}

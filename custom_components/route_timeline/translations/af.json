@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kies roetes",
+        "description": "Voeg mense of GPS-spoorders by. Administrateurs kan hul geskiedenis sien. Stel akkuraatheid of spoed op nul om daardie filter af te skakel.",
+        "data": {
+          "tracks": "Roetes",
+          "radius_m": "Stopradius",
+          "minimum_minutes": "Minimum stoptyd",
+          "activity_minutes": "Minimum stoptyd per aktiwiteit",
+          "accuracy_m": "Maksimum GPS-onsekerheid",
+          "speed_kmh": "Maksimum spoed"
+        }
+      },
+      "reconfigure": {
+        "title": "Kies roetes",
+        "description": "Voeg mense of GPS-spoorders by. Administrateurs kan hul geskiedenis sien. Stel akkuraatheid of spoed op nul om daardie filter af te skakel.",
+        "data": {
+          "tracks": "Roetes",
+          "radius_m": "Stopradius",
+          "minimum_minutes": "Minimum stoptyd",
+          "activity_minutes": "Minimum stoptyd per aktiwiteit",
+          "accuracy_m": "Maksimum GPS-onsekerheid",
+          "speed_kmh": "Maksimum spoed"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Voer aktiwiteitsreëls as ’n lys in.",
+      "missing_track": "Kies minstens een spoorder.",
+      "duplicate_track": "Kies elke spoorder net een keer."
+    },
+    "abort": {
+      "already_configured": "Route Timeline is reeds opgestel.",
+      "reconfigure_successful": "Roetes bygewerk."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Persoon of spoorder"
+        },
+        "activity": {
+          "name": "Aktiwiteit"
+        },
+        "places": {
+          "name": "Plek"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktiwiteit"
+        },
+        "minutes": {
+          "name": "Minimum stoptyd"
+        }
+      }
+    }
+  }
+}

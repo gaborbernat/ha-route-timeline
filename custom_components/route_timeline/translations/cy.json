@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dewis llwybrau",
+        "description": "Ychwanegwch bobl neu dracwyr GPS. Gall gweinyddwyr weld eu hanes. Gosodwch gywirdeb neu gyflymder i sero i ddiffodd yr hidlydd hwnnw.",
+        "data": {
+          "tracks": "Llwybrau",
+          "radius_m": "Radiws aros",
+          "minimum_minutes": "Isafswm amser aros",
+          "activity_minutes": "Isafswm amser aros fesul gweithgaredd",
+          "accuracy_m": "Gwall GPS mwyaf",
+          "speed_kmh": "Cyflymder uchaf"
+        }
+      },
+      "reconfigure": {
+        "title": "Dewis llwybrau",
+        "description": "Ychwanegwch bobl neu dracwyr GPS. Gall gweinyddwyr weld eu hanes. Gosodwch gywirdeb neu gyflymder i sero i ddiffodd yr hidlydd hwnnw.",
+        "data": {
+          "tracks": "Llwybrau",
+          "radius_m": "Radiws aros",
+          "minimum_minutes": "Isafswm amser aros",
+          "activity_minutes": "Isafswm amser aros fesul gweithgaredd",
+          "accuracy_m": "Gwall GPS mwyaf",
+          "speed_kmh": "Cyflymder uchaf"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Rhowch reolau gweithgaredd fel rhestr.",
+      "missing_track": "Dewiswch o leiaf un traciwr.",
+      "duplicate_track": "Dewiswch bob traciwr unwaith yn unig."
+    },
+    "abort": {
+      "already_configured": "Mae Route Timeline wedi’i ffurfweddu eisoes.",
+      "reconfigure_successful": "Diweddarwyd y llwybrau."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person neu draciwr"
+        },
+        "activity": {
+          "name": "Gweithgaredd"
+        },
+        "places": {
+          "name": "Lle"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Gweithgaredd"
+        },
+        "minutes": {
+          "name": "Isafswm amser aros"
+        }
+      }
+    }
+  }
+}

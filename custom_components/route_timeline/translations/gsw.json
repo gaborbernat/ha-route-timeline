@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Route uswähle",
+        "description": "Füeg Persone oder GPS-Tracker dezue. Admine chönd de Verlauf gseh. Setz d Gnauigkeit oder s Tempo uf null, zum de Filter uszschalte.",
+        "data": {
+          "tracks": "Route",
+          "radius_m": "Radius vom Halt",
+          "minimum_minutes": "Chürzischte Halt",
+          "activity_minutes": "Chürzischte Halt pro Aktivität",
+          "accuracy_m": "Gröschti GPS-Abwiichig",
+          "speed_kmh": "Höchsts Tempo"
+        }
+      },
+      "reconfigure": {
+        "title": "Route uswähle",
+        "description": "Füeg Persone oder GPS-Tracker dezue. Admine chönd de Verlauf gseh. Setz d Gnauigkeit oder s Tempo uf null, zum de Filter uszschalte.",
+        "data": {
+          "tracks": "Route",
+          "radius_m": "Radius vom Halt",
+          "minimum_minutes": "Chürzischte Halt",
+          "activity_minutes": "Chürzischte Halt pro Aktivität",
+          "accuracy_m": "Gröschti GPS-Abwiichig",
+          "speed_kmh": "Höchsts Tempo"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Gib d Aktivitätsregle als Lischt ii.",
+      "missing_track": "Wähl mindeschtens eine Tracker us.",
+      "duplicate_track": "Wähl jede Tracker nume einisch us."
+    },
+    "abort": {
+      "already_configured": "Route Timeline isch scho iigrichtet.",
+      "reconfigure_successful": "Route aktualisiert."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person oder Tracker"
+        },
+        "activity": {
+          "name": "Aktivität"
+        },
+        "places": {
+          "name": "Ort"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivität"
+        },
+        "minutes": {
+          "name": "Chürzischte Halt"
+        }
+      }
+    }
+  }
+}

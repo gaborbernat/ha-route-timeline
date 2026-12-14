@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Routen auswählen",
+        "description": "Füge Personen oder GPS-Tracker hinzu. Administratoren können den Verlauf sehen. Setze Genauigkeit oder Geschwindigkeit auf null, um den jeweiligen Filter auszuschalten.",
+        "data": {
+          "tracks": "Routen",
+          "radius_m": "Aufenthaltsradius",
+          "minimum_minutes": "Mindestaufenthalt",
+          "activity_minutes": "Mindestaufenthalt je Aktivität",
+          "accuracy_m": "Maximale GPS-Ungenauigkeit",
+          "speed_kmh": "Höchstgeschwindigkeit"
+        }
+      },
+      "reconfigure": {
+        "title": "Routen auswählen",
+        "description": "Füge Personen oder GPS-Tracker hinzu. Administratoren können den Verlauf sehen. Setze Genauigkeit oder Geschwindigkeit auf null, um den jeweiligen Filter auszuschalten.",
+        "data": {
+          "tracks": "Routen",
+          "radius_m": "Aufenthaltsradius",
+          "minimum_minutes": "Mindestaufenthalt",
+          "activity_minutes": "Mindestaufenthalt je Aktivität",
+          "accuracy_m": "Maximale GPS-Ungenauigkeit",
+          "speed_kmh": "Höchstgeschwindigkeit"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Gib die Aktivitätsregeln als Liste ein.",
+      "missing_track": "Wähle mindestens einen Tracker aus.",
+      "duplicate_track": "Wähle jeden Tracker nur einmal aus."
+    },
+    "abort": {
+      "already_configured": "Route Timeline ist bereits eingerichtet.",
+      "reconfigure_successful": "Routen aktualisiert."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person oder Tracker"
+        },
+        "activity": {
+          "name": "Aktivität"
+        },
+        "places": {
+          "name": "Ort"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivität"
+        },
+        "minutes": {
+          "name": "Mindestaufenthalt"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Elegir recorridos",
+        "description": "Añade personas o rastreadores GPS. Los administradores pueden ver su historial. Pon la precisión o la velocidad a cero para desactivar ese filtro.",
+        "data": {
+          "tracks": "Recorridos",
+          "radius_m": "Radio de parada",
+          "minimum_minutes": "Parada mínima",
+          "activity_minutes": "Parada mínima por actividad",
+          "accuracy_m": "Incertidumbre GPS máxima",
+          "speed_kmh": "Velocidad máxima"
+        }
+      },
+      "reconfigure": {
+        "title": "Elegir recorridos",
+        "description": "Añade personas o rastreadores GPS. Los administradores pueden ver su historial. Pon la precisión o la velocidad a cero para desactivar ese filtro.",
+        "data": {
+          "tracks": "Recorridos",
+          "radius_m": "Radio de parada",
+          "minimum_minutes": "Parada mínima",
+          "activity_minutes": "Parada mínima por actividad",
+          "accuracy_m": "Incertidumbre GPS máxima",
+          "speed_kmh": "Velocidad máxima"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Introduce las reglas de actividad como una lista.",
+      "missing_track": "Elige al menos un rastreador.",
+      "duplicate_track": "Elige cada rastreador una sola vez."
+    },
+    "abort": {
+      "already_configured": "Route Timeline ya está configurado.",
+      "reconfigure_successful": "Recorridos actualizados."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Persona o rastreador"
+        },
+        "activity": {
+          "name": "Actividad"
+        },
+        "places": {
+          "name": "Lugar"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Actividad"
+        },
+        "minutes": {
+          "name": "Parada mínima"
+        }
+      }
+    }
+  }
+}

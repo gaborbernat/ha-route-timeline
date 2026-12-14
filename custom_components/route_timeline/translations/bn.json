@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "পথ বেছে নিন",
+        "description": "ব্যক্তি বা GPS ট্র্যাকার যোগ করুন। প্রশাসকেরা তাঁদের ইতিহাস দেখতে পারেন। সংশ্লিষ্ট ফিল্টার বন্ধ করতে নির্ভুলতা বা গতি শূন্য করুন।",
+        "data": {
+          "tracks": "পথ",
+          "radius_m": "বিরতির ব্যাসার্ধ",
+          "minimum_minutes": "ন্যূনতম বিরতি",
+          "activity_minutes": "কাজ অনুযায়ী ন্যূনতম বিরতি",
+          "accuracy_m": "সর্বোচ্চ GPS ত্রুটি",
+          "speed_kmh": "সর্বোচ্চ গতি"
+        }
+      },
+      "reconfigure": {
+        "title": "পথ বেছে নিন",
+        "description": "ব্যক্তি বা GPS ট্র্যাকার যোগ করুন। প্রশাসকেরা তাঁদের ইতিহাস দেখতে পারেন। সংশ্লিষ্ট ফিল্টার বন্ধ করতে নির্ভুলতা বা গতি শূন্য করুন।",
+        "data": {
+          "tracks": "পথ",
+          "radius_m": "বিরতির ব্যাসার্ধ",
+          "minimum_minutes": "ন্যূনতম বিরতি",
+          "activity_minutes": "কাজ অনুযায়ী ন্যূনতম বিরতি",
+          "accuracy_m": "সর্বোচ্চ GPS ত্রুটি",
+          "speed_kmh": "সর্বোচ্চ গতি"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "কাজের নিয়ম তালিকা আকারে লিখুন।",
+      "missing_track": "অন্তত একটি ট্র্যাকার বেছে নিন।",
+      "duplicate_track": "প্রতিটি ট্র্যাকার একবারই বেছে নিন।"
+    },
+    "abort": {
+      "already_configured": "Route Timeline আগেই কনফিগার করা হয়েছে।",
+      "reconfigure_successful": "পথ হালনাগাদ হয়েছে।"
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "ব্যক্তি বা ট্র্যাকার"
+        },
+        "activity": {
+          "name": "কাজ"
+        },
+        "places": {
+          "name": "স্থান"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "কাজ"
+        },
+        "minutes": {
+          "name": "ন্যূনতম বিরতি"
+        }
+      }
+    }
+  }
+}

@@ -22,7 +22,7 @@ repos:
     rev: 57b21406f092110c18776e39b0bda50d37c945c8 # frozen: v2.4.3
     hooks:
       - id: codespell
-        exclude: ^frontend/package-lock[.]json$
+        exclude: ^(frontend/package-lock[.]json|.+/translations/(?!en[.]).+[.]json)$
         priority: 6
   - repo: https://github.com/tox-dev/tox-toml-fmt
     rev: "e2578f973cdd3a2e2cee26c625b291843ea8562c" # frozen: v1.13.0

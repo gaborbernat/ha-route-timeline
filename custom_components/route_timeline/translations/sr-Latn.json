@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Izaberite rute",
+        "description": "Dodajte osobe ili GPS uređaje. Administratori vide njihovu istoriju. Podesite preciznost ili brzinu na nulu da isključite taj filter.",
+        "data": {
+          "tracks": "Rute",
+          "radius_m": "Poluprečnik zaustavljanja",
+          "minimum_minutes": "Najkraće zadržavanje",
+          "activity_minutes": "Najkraće zadržavanje po aktivnosti",
+          "accuracy_m": "Najveća GPS greška",
+          "speed_kmh": "Najveća brzina"
+        }
+      },
+      "reconfigure": {
+        "title": "Izaberite rute",
+        "description": "Dodajte osobe ili GPS uređaje. Administratori vide njihovu istoriju. Podesite preciznost ili brzinu na nulu da isključite taj filter.",
+        "data": {
+          "tracks": "Rute",
+          "radius_m": "Poluprečnik zaustavljanja",
+          "minimum_minutes": "Najkraće zadržavanje",
+          "activity_minutes": "Najkraće zadržavanje po aktivnosti",
+          "accuracy_m": "Najveća GPS greška",
+          "speed_kmh": "Najveća brzina"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Unesite pravila aktivnosti kao listu.",
+      "missing_track": "Izaberite bar jedan uređaj.",
+      "duplicate_track": "Svaki uređaj izaberite samo jednom."
+    },
+    "abort": {
+      "already_configured": "Route Timeline je već podešen.",
+      "reconfigure_successful": "Rute su ažurirane."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Osoba ili uređaj za praćenje"
+        },
+        "activity": {
+          "name": "Aktivnost"
+        },
+        "places": {
+          "name": "Mesto"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivnost"
+        },
+        "minutes": {
+          "name": "Najkraće zadržavanje"
+        }
+      }
+    }
+  }
+}

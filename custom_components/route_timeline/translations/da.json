@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vælg ruter",
+        "description": "Tilføj personer eller GPS-trackere. Administratorer kan se deres historik. Sæt nøjagtighed eller hastighed til nul for at slå det filter fra.",
+        "data": {
+          "tracks": "Ruter",
+          "radius_m": "Stopradius",
+          "minimum_minutes": "Korteste stop",
+          "activity_minutes": "Korteste stop pr. aktivitet",
+          "accuracy_m": "Maksimal GPS-usikkerhed",
+          "speed_kmh": "Maksimal hastighed"
+        }
+      },
+      "reconfigure": {
+        "title": "Vælg ruter",
+        "description": "Tilføj personer eller GPS-trackere. Administratorer kan se deres historik. Sæt nøjagtighed eller hastighed til nul for at slå det filter fra.",
+        "data": {
+          "tracks": "Ruter",
+          "radius_m": "Stopradius",
+          "minimum_minutes": "Korteste stop",
+          "activity_minutes": "Korteste stop pr. aktivitet",
+          "accuracy_m": "Maksimal GPS-usikkerhed",
+          "speed_kmh": "Maksimal hastighed"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Angiv aktivitetsregler som en liste.",
+      "missing_track": "Vælg mindst én tracker.",
+      "duplicate_track": "Vælg kun hver tracker én gang."
+    },
+    "abort": {
+      "already_configured": "Route Timeline er allerede konfigureret.",
+      "reconfigure_successful": "Ruter opdateret."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person eller tracker"
+        },
+        "activity": {
+          "name": "Aktivitet"
+        },
+        "places": {
+          "name": "Sted"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivitet"
+        },
+        "minutes": {
+          "name": "Korteste stop"
+        }
+      }
+    }
+  }
+}

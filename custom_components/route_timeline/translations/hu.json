@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Útvonalak kiválasztása",
+        "description": "Adj hozzá személyeket vagy GPS-nyomkövetőket. A rendszergazdák láthatják az előzményeket. A pontosság vagy a sebesség nullára állításával kikapcsolhatod az adott szűrőt.",
+        "data": {
+          "tracks": "Útvonalak",
+          "radius_m": "Megállás sugara",
+          "minimum_minutes": "Legrövidebb megállás",
+          "activity_minutes": "Legrövidebb megállás tevékenységenként",
+          "accuracy_m": "Legnagyobb GPS-bizonytalanság",
+          "speed_kmh": "Legnagyobb sebesség"
+        }
+      },
+      "reconfigure": {
+        "title": "Útvonalak kiválasztása",
+        "description": "Adj hozzá személyeket vagy GPS-nyomkövetőket. A rendszergazdák láthatják az előzményeket. A pontosság vagy a sebesség nullára állításával kikapcsolhatod az adott szűrőt.",
+        "data": {
+          "tracks": "Útvonalak",
+          "radius_m": "Megállás sugara",
+          "minimum_minutes": "Legrövidebb megállás",
+          "activity_minutes": "Legrövidebb megállás tevékenységenként",
+          "accuracy_m": "Legnagyobb GPS-bizonytalanság",
+          "speed_kmh": "Legnagyobb sebesség"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "A tevékenységi szabályokat listaként add meg.",
+      "missing_track": "Válassz legalább egy nyomkövetőt.",
+      "duplicate_track": "Minden nyomkövetőt csak egyszer válassz ki."
+    },
+    "abort": {
+      "already_configured": "A Route Timeline már be van állítva.",
+      "reconfigure_successful": "Útvonalak frissítve."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Személy vagy nyomkövető"
+        },
+        "activity": {
+          "name": "Tevékenység"
+        },
+        "places": {
+          "name": "Hely"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Tevékenység"
+        },
+        "minutes": {
+          "name": "Legrövidebb megállás"
+        }
+      }
+    }
+  }
+}

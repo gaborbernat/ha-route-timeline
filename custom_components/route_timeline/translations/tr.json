@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rotaları seçin",
+        "description": "Kişi veya GPS takip cihazı ekleyin. Yöneticiler geçmişlerini görebilir. İlgili filtreyi kapatmak için doğruluğu veya hızı sıfıra ayarlayın.",
+        "data": {
+          "tracks": "Rotalar",
+          "radius_m": "Duraklama yarıçapı",
+          "minimum_minutes": "En kısa duraklama",
+          "activity_minutes": "Etkinliğe göre en kısa duraklama",
+          "accuracy_m": "En yüksek GPS hata payı",
+          "speed_kmh": "En yüksek hız"
+        }
+      },
+      "reconfigure": {
+        "title": "Rotaları seçin",
+        "description": "Kişi veya GPS takip cihazı ekleyin. Yöneticiler geçmişlerini görebilir. İlgili filtreyi kapatmak için doğruluğu veya hızı sıfıra ayarlayın.",
+        "data": {
+          "tracks": "Rotalar",
+          "radius_m": "Duraklama yarıçapı",
+          "minimum_minutes": "En kısa duraklama",
+          "activity_minutes": "Etkinliğe göre en kısa duraklama",
+          "accuracy_m": "En yüksek GPS hata payı",
+          "speed_kmh": "En yüksek hız"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Etkinlik kurallarını liste olarak girin.",
+      "missing_track": "En az bir takip cihazı seçin.",
+      "duplicate_track": "Her takip cihazını yalnızca bir kez seçin."
+    },
+    "abort": {
+      "already_configured": "Route Timeline zaten yapılandırılmış.",
+      "reconfigure_successful": "Rotalar güncellendi."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Kişi veya takip cihazı"
+        },
+        "activity": {
+          "name": "Etkinlik"
+        },
+        "places": {
+          "name": "Yer"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Etkinlik"
+        },
+        "minutes": {
+          "name": "En kısa duraklama"
+        }
+      }
+    }
+  }
+}

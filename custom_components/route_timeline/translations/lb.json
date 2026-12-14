@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Strecken auswielen",
+        "description": "Füügt Persounen oder GPS-Tracker bäi. Administrateure kënnen hire Verlaf gesinn. Setzt d’Genauegkeet oder d’Vitess op null fir dee Filter auszeschalten.",
+        "data": {
+          "tracks": "Strecken",
+          "radius_m": "Radius vum Arrêt",
+          "minimum_minutes": "Kierzten Arrêt",
+          "activity_minutes": "Kierzten Arrêt pro Aktivitéit",
+          "accuracy_m": "Maximal GPS-Ofwäichung",
+          "speed_kmh": "Maximal Vitess"
+        }
+      },
+      "reconfigure": {
+        "title": "Strecken auswielen",
+        "description": "Füügt Persounen oder GPS-Tracker bäi. Administrateure kënnen hire Verlaf gesinn. Setzt d’Genauegkeet oder d’Vitess op null fir dee Filter auszeschalten.",
+        "data": {
+          "tracks": "Strecken",
+          "radius_m": "Radius vum Arrêt",
+          "minimum_minutes": "Kierzten Arrêt",
+          "activity_minutes": "Kierzten Arrêt pro Aktivitéit",
+          "accuracy_m": "Maximal GPS-Ofwäichung",
+          "speed_kmh": "Maximal Vitess"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Gitt d’Aktivitéitsreegelen als Lëscht an.",
+      "missing_track": "Wielt op d’mannst een Tracker.",
+      "duplicate_track": "Wielt all Tracker nëmmen eemol."
+    },
+    "abort": {
+      "already_configured": "Route Timeline ass scho konfiguréiert.",
+      "reconfigure_successful": "Strecken aktualiséiert."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Persoun oder Tracker"
+        },
+        "activity": {
+          "name": "Aktivitéit"
+        },
+        "places": {
+          "name": "Plaz"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivitéit"
+        },
+        "minutes": {
+          "name": "Kierzten Arrêt"
+        }
+      }
+    }
+  }
+}

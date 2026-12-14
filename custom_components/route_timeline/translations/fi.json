@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Valitse reitit",
+        "description": "Lisää henkilöitä tai GPS-paikantimia. Ylläpitäjät näkevät niiden historian. Poista suodatin käytöstä asettamalla tarkkuudeksi tai nopeudeksi nolla.",
+        "data": {
+          "tracks": "Reitit",
+          "radius_m": "Pysähdyksen säde",
+          "minimum_minutes": "Lyhin pysähdys",
+          "activity_minutes": "Lyhin pysähdys toiminnoittain",
+          "accuracy_m": "GPS:n suurin epävarmuus",
+          "speed_kmh": "Suurin nopeus"
+        }
+      },
+      "reconfigure": {
+        "title": "Valitse reitit",
+        "description": "Lisää henkilöitä tai GPS-paikantimia. Ylläpitäjät näkevät niiden historian. Poista suodatin käytöstä asettamalla tarkkuudeksi tai nopeudeksi nolla.",
+        "data": {
+          "tracks": "Reitit",
+          "radius_m": "Pysähdyksen säde",
+          "minimum_minutes": "Lyhin pysähdys",
+          "activity_minutes": "Lyhin pysähdys toiminnoittain",
+          "accuracy_m": "GPS:n suurin epävarmuus",
+          "speed_kmh": "Suurin nopeus"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Anna toimintosäännöt luettelona.",
+      "missing_track": "Valitse vähintään yksi paikannin.",
+      "duplicate_track": "Valitse kukin paikannin vain kerran."
+    },
+    "abort": {
+      "already_configured": "Route Timeline on jo määritetty.",
+      "reconfigure_successful": "Reitit päivitetty."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Henkilö tai paikannin"
+        },
+        "activity": {
+          "name": "Toiminto"
+        },
+        "places": {
+          "name": "Paikka"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Toiminto"
+        },
+        "minutes": {
+          "name": "Lyhin pysähdys"
+        }
+      }
+    }
+  }
+}

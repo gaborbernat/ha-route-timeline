@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "انتخاب مسیرها",
+        "description": "افراد یا ردیاب‌های GPS را اضافه کنید. مدیران می‌توانند تاریخچهٔ آن‌ها را ببینند. برای غیرفعال کردن فیلتر مربوط، دقت یا سرعت را صفر کنید.",
+        "data": {
+          "tracks": "مسیرها",
+          "radius_m": "شعاع توقف",
+          "minimum_minutes": "حداقل زمان توقف",
+          "activity_minutes": "حداقل توقف بر اساس فعالیت",
+          "accuracy_m": "حداکثر خطای GPS",
+          "speed_kmh": "حداکثر سرعت"
+        }
+      },
+      "reconfigure": {
+        "title": "انتخاب مسیرها",
+        "description": "افراد یا ردیاب‌های GPS را اضافه کنید. مدیران می‌توانند تاریخچهٔ آن‌ها را ببینند. برای غیرفعال کردن فیلتر مربوط، دقت یا سرعت را صفر کنید.",
+        "data": {
+          "tracks": "مسیرها",
+          "radius_m": "شعاع توقف",
+          "minimum_minutes": "حداقل زمان توقف",
+          "activity_minutes": "حداقل توقف بر اساس فعالیت",
+          "accuracy_m": "حداکثر خطای GPS",
+          "speed_kmh": "حداکثر سرعت"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "قوانین فعالیت را به صورت فهرست وارد کنید.",
+      "missing_track": "حداقل یک ردیاب انتخاب کنید.",
+      "duplicate_track": "هر ردیاب را فقط یک بار انتخاب کنید."
+    },
+    "abort": {
+      "already_configured": "Route Timeline قبلاً پیکربندی شده است.",
+      "reconfigure_successful": "مسیرها به‌روز شدند."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "شخص یا ردیاب"
+        },
+        "activity": {
+          "name": "فعالیت"
+        },
+        "places": {
+          "name": "مکان"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "فعالیت"
+        },
+        "minutes": {
+          "name": "حداقل زمان توقف"
+        }
+      }
+    }
+  }
+}

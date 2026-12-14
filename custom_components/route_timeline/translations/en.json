@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Choose tracks",
-        "description": "Add one or more people or GPS trackers. Administrators can view their history. Set accuracy or speed to zero to turn off that filter.",
+        "description": "Add people or GPS trackers. Administrators can view their history. Set accuracy or speed to zero to disable that filter.",
         "data": {
           "tracks": "Tracks",
           "radius_m": "Stay radius",
@@ -15,7 +15,7 @@
       },
       "reconfigure": {
         "title": "Choose tracks",
-        "description": "Add one or more people or GPS trackers. Administrators can view their history. Set accuracy or speed to zero to turn off that filter.",
+        "description": "Add people or GPS trackers. Administrators can view their history. Set accuracy or speed to zero to disable that filter.",
         "data": {
           "tracks": "Tracks",
           "radius_m": "Stay radius",
@@ -34,6 +34,31 @@
     "abort": {
       "already_configured": "Route Timeline is already configured.",
       "reconfigure_successful": "Tracks updated."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person or tracker"
+        },
+        "activity": {
+          "name": "Activity"
+        },
+        "places": {
+          "name": "Place"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Activity"
+        },
+        "minutes": {
+          "name": "Minimum stay"
+        }
+      }
     }
   }
 }

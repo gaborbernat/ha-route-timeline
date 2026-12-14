@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wybierz trasy",
+        "description": "Dodaj osoby lub lokalizatory GPS. Administratorzy mają dostęp do ich historii. Ustaw dokładność lub prędkość na zero, aby wyłączyć dany filtr.",
+        "data": {
+          "tracks": "Trasy",
+          "radius_m": "Promień postoju",
+          "minimum_minutes": "Minimalny czas postoju",
+          "activity_minutes": "Minimalny postój według aktywności",
+          "accuracy_m": "Maksymalny błąd GPS",
+          "speed_kmh": "Maksymalna prędkość"
+        }
+      },
+      "reconfigure": {
+        "title": "Wybierz trasy",
+        "description": "Dodaj osoby lub lokalizatory GPS. Administratorzy mają dostęp do ich historii. Ustaw dokładność lub prędkość na zero, aby wyłączyć dany filtr.",
+        "data": {
+          "tracks": "Trasy",
+          "radius_m": "Promień postoju",
+          "minimum_minutes": "Minimalny czas postoju",
+          "activity_minutes": "Minimalny postój według aktywności",
+          "accuracy_m": "Maksymalny błąd GPS",
+          "speed_kmh": "Maksymalna prędkość"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Podaj reguły aktywności w formie listy.",
+      "missing_track": "Wybierz co najmniej jeden lokalizator.",
+      "duplicate_track": "Każdy lokalizator wybierz tylko raz."
+    },
+    "abort": {
+      "already_configured": "Route Timeline jest już skonfigurowany.",
+      "reconfigure_successful": "Zaktualizowano trasy."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Osoba lub lokalizator"
+        },
+        "activity": {
+          "name": "Aktywność"
+        },
+        "places": {
+          "name": "Miejsce"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktywność"
+        },
+        "minutes": {
+          "name": "Minimalny czas postoju"
+        }
+      }
+    }
+  }
+}

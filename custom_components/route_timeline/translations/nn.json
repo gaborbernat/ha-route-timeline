@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vel ruter",
+        "description": "Legg til personar eller GPS-sporarar. Administratorar kan sjå historikken deira. Set nøyaktigheit eller fart til null for å slå av filteret.",
+        "data": {
+          "tracks": "Ruter",
+          "radius_m": "Stoppradius",
+          "minimum_minutes": "Kortaste stopp",
+          "activity_minutes": "Kortaste stopp per aktivitet",
+          "accuracy_m": "Største GPS-uvisse",
+          "speed_kmh": "Høgaste fart"
+        }
+      },
+      "reconfigure": {
+        "title": "Vel ruter",
+        "description": "Legg til personar eller GPS-sporarar. Administratorar kan sjå historikken deira. Set nøyaktigheit eller fart til null for å slå av filteret.",
+        "data": {
+          "tracks": "Ruter",
+          "radius_m": "Stoppradius",
+          "minimum_minutes": "Kortaste stopp",
+          "activity_minutes": "Kortaste stopp per aktivitet",
+          "accuracy_m": "Største GPS-uvisse",
+          "speed_kmh": "Høgaste fart"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Skriv aktivitetsreglar som ei liste.",
+      "missing_track": "Vel minst éin sporar.",
+      "duplicate_track": "Vel kvar sporar berre éin gong."
+    },
+    "abort": {
+      "already_configured": "Route Timeline er alt sett opp.",
+      "reconfigure_successful": "Ruter oppdaterte."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Person eller sporar"
+        },
+        "activity": {
+          "name": "Aktivitet"
+        },
+        "places": {
+          "name": "Stad"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Aktivitet"
+        },
+        "minutes": {
+          "name": "Kortaste stopp"
+        }
+      }
+    }
+  }
+}

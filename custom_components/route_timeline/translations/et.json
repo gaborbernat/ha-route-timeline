@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vali marsruudid",
+        "description": "Lisa inimesi või GPS-jälgijaid. Haldurid näevad nende ajalugu. Filtri väljalülitamiseks määra täpsuseks või kiiruseks null.",
+        "data": {
+          "tracks": "Marsruudid",
+          "radius_m": "Peatuse raadius",
+          "minimum_minutes": "Lühim peatus",
+          "activity_minutes": "Lühim peatus tegevuse järgi",
+          "accuracy_m": "Suurim GPS-i viga",
+          "speed_kmh": "Suurim kiirus"
+        }
+      },
+      "reconfigure": {
+        "title": "Vali marsruudid",
+        "description": "Lisa inimesi või GPS-jälgijaid. Haldurid näevad nende ajalugu. Filtri väljalülitamiseks määra täpsuseks või kiiruseks null.",
+        "data": {
+          "tracks": "Marsruudid",
+          "radius_m": "Peatuse raadius",
+          "minimum_minutes": "Lühim peatus",
+          "activity_minutes": "Lühim peatus tegevuse järgi",
+          "accuracy_m": "Suurim GPS-i viga",
+          "speed_kmh": "Suurim kiirus"
+        }
+      }
+    },
+    "error": {
+      "invalid_activity": "Sisesta tegevusreeglid loendina.",
+      "missing_track": "Vali vähemalt üks jälgija.",
+      "duplicate_track": "Vali iga jälgija ainult üks kord."
+    },
+    "abort": {
+      "already_configured": "Route Timeline on juba seadistatud.",
+      "reconfigure_successful": "Marsruudid uuendatud."
+    }
+  },
+  "selector": {
+    "tracks": {
+      "fields": {
+        "entity": {
+          "name": "Inimene või jälgija"
+        },
+        "activity": {
+          "name": "Tegevus"
+        },
+        "places": {
+          "name": "Koht"
+        }
+      }
+    },
+    "activity_minutes": {
+      "fields": {
+        "name": {
+          "name": "Tegevus"
+        },
+        "minutes": {
+          "name": "Lühim peatus"
+        }
+      }
+    }
+  }
+}
