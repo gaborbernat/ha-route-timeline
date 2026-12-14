@@ -1,10 +1,19 @@
 Route Timeline
 ==============
 
-Route Timeline is a Home Assistant project under development. There is no installable release yet.
+Choose a date to see trips and stops on a map. Select a trip to zoom in, or choose a tracker to follow its route.
 
-.. grid:: 2
+.. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-wide-linux.png
+   :alt: Two synthetic routes and a 40-minute stop at a museum
+
+.. grid:: 3
    :gutter: 3
+
+   .. grid-item-card:: Set up Route Timeline
+      :link: setup
+      :link-type: doc
+
+      Install the integration and card together, choose trackers and control data sharing.
 
    .. grid-item-card:: Build and test
       :link: contributing
@@ -21,5 +30,6 @@ Route Timeline is a Home Assistant project under development. There is no instal
 .. toctree::
    :hidden:
 
+   setup
    contributing
    changelog

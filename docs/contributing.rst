@@ -37,3 +37,10 @@ Run ``tox run -e bundle`` to build ``build/route_timeline.zip`` locally. Set ``V
 Add a news fragment for each change users will see. The prepare release workflow previews the changelog on pull
 requests. Dispatch it on the default branch to create a release commit and tag. The tag workflow builds one archive for
 Home Assistant Community Store (HACS).
+
+Integration tests
+-----------------
+
+On Linux, run ``tox run -e bundle,ha`` with Python 3.14 and Node.js 24 available. The tests load the integration from
+the staged release and use an in-memory recorder. For example, updating one tracker should leave the other tracker's
+cached history intact. The Home Assistant test package pins its own core, frontend and pytest versions.
