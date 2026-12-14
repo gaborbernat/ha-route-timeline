@@ -9,4 +9,5 @@ in or compare several trackers over up to 30 days.
 The first release is in development. One [HACS](https://www.hacs.xyz/) download will include the integration and the
 dashboard card.
 
-[Setup and privacy](docs/setup.rst) · [Documentation](docs/index.rst) · [Contributing](CONTRIBUTING.md)
+[Setup and privacy](docs/setup.rst) · [Documentation](https://ha-route-timeline.readthedocs.io/en/latest/) ·
+[Contributing](CONTRIBUTING.md)
