@@ -132,11 +132,12 @@ async def test_change_during_read(hass: HomeAssistant, client: MockHAClientWebSo
     sync = recorder.async_block_till_done
 
     async def change_position() -> None:
+        block.side_effect = sync
         hass.states.async_set("person.demo", "away", {"latitude": 1, "longitude": 3})
         await sync()
 
     reads = mocker.spy(history, "get_significant_states")
-    mocker.patch.object(recorder, "async_block_till_done", autospec=True, side_effect=change_position)
+    block = mocker.patch.object(recorder, "async_block_till_done", autospec=True, side_effect=change_position)
     query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
     await client.send_json_auto_id(dict(query))
     first = await client.receive_json()
