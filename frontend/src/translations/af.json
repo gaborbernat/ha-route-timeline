@@ -12,6 +12,7 @@
   "empty": "Geen ritte of stilhouplekke nie",
   "loading": "Laai geskiedenis…",
   "stop": "Stilhouplek",
+  "stops": "Stilhouplekke: {count}",
   "trip": "Rit",
   "waiting": "Wag vir Home Assistant",
   "mapError": "Kaart nie beskikbaar nie",

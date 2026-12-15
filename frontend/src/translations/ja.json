@@ -12,6 +12,7 @@
   "empty": "移動や滞在はありません",
   "loading": "履歴を読み込み中…",
   "stop": "滞在",
+  "stops": "滞在数: {count}",
   "trip": "移動",
   "waiting": "Home Assistant を待機中",
   "mapError": "地図を表示できません",

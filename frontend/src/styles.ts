@@ -42,6 +42,10 @@ export const styles = css`
     flex: 1;
     min-height: 170px;
   }
+  /* The scale ruler sits above the attribution and needs room below the zoom and fit buttons. */
+  :host route-timeline-map[scale] {
+    min-height: 190px;
+  }
   section {
     overflow: auto;
     max-height: 430px;
@@ -371,6 +375,14 @@ export const styles = css`
   p {
     margin: 16px;
     color: var(--subtle);
+  }
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .fit {
     position: absolute;

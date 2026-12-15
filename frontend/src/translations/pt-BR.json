@@ -12,6 +12,7 @@
   "empty": "Sem viagens nem paradas",
   "loading": "Carregando histórico…",
   "stop": "Parada",
+  "stops": "Paradas: {count}",
   "trip": "Viagem",
   "waiting": "Aguardando o Home Assistant",
   "mapError": "Mapa indisponível",

@@ -12,6 +12,7 @@
   "empty": "Brak podróży i postojów",
   "loading": "Wczytywanie historii…",
   "stop": "Postój",
+  "stops": "Postoje: {count}",
   "trip": "Podróż",
   "waiting": "Oczekiwanie na Home Assistant",
   "mapError": "Mapa niedostępna",

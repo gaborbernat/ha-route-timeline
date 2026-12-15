@@ -1,6 +1,7 @@
 import { mdiCalendarMonthOutline, mdiCalendarRange, mdiChevronLeft, mdiChevronRight } from "@mdi/js";
 import { html } from "lit";
 
+import { shift } from "./history";
 import { icon } from "./icon";
 import type { formatters, Messages } from "./locale";
 
@@ -80,12 +81,6 @@ export function dateControls(
       ${icon(mdiCalendarRange)}<span>${text.range}</span>
     </button>
   </div>`;
-}
-
-function shift(day: string, delta: number) {
-  const date = new Date(day);
-  date.setUTCDate(date.getUTCDate() + delta);
-  return date.toISOString().slice(0, 10);
 }
 
 function lengthInDays(start: string, end: string) {

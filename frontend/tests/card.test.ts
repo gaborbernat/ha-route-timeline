@@ -1,5 +1,6 @@
 import "../src/card";
 
+import type { FeatureCollection } from "geojson";
 import type * as MapLibre from "maplibre-gl";
 import type { MapOptions } from "maplibre-gl";
 import { afterEach, expect, it, vi } from "vitest";
@@ -15,7 +16,7 @@ const map = vi.hoisted(() => ({
   clearMarker: vi.fn(),
   load: vi.fn<() => void>(),
   options: vi.fn<(options: MapOptions) => void>(),
-  data: vi.fn(),
+  data: vi.fn<(data: FeatureCollection) => void>(),
   fit: vi.fn<(bounds: MapLibre.LngLatBounds, options: MapLibre.FitBoundsOptions) => void>(),
   source: vi.fn(),
   layout: vi.fn(),
@@ -1101,6 +1102,31 @@ it("updates the zone polygon and bounds after a zone is removed", async () => {
   expect(map.data).toHaveBeenCalledWith({ type: "FeatureCollection", features: [] });
 });
 
+it("rebuilds zone polygons only when a zone changes", async () => {
+  const { card, hass, callWS, subscribeMessage } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [stop] });
+  card.setConfig({ show_zones: true });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  const polygons = () =>
+    map.data.mock.calls.filter(([data]) => data.features.some(({ geometry }) => geometry.type === "Polygon")).length;
+  const redraw = async (states: Hass["states"]) => {
+    const calls = map.data.mock.calls.length;
+    card.hass = { ...hass, states };
+    subscribeMessage.mock.calls[0][0]("*");
+    await vi.waitFor(() => {
+      expect(map.data.mock.calls.length).toBeGreaterThan(calls);
+    });
+    return polygons();
+  };
+  const before = polygons();
+  const person = await redraw({ ...hass.states, "person.example": { attributes: { friendly_name: "Sam" } } });
+  const zone = await redraw({ ...hass.states, "zone.a": { attributes: { latitude: 2, longitude: 1, radius: 10 } } });
+  expect([person, zone]).toEqual([before, before + 1]);
+});
+
 it("retries a failed refresh when navigating to an overlapping range", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const { card, callWS, subscribeMessage } = setup();
@@ -1266,4 +1292,62 @@ it("keeps the view on resize with auto fit off once the map has been fitted at i
   resize([], new ResizeObserver(vi.fn()));
   resize([], new ResizeObserver(vi.fn()));
   expect(map.fit).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  { auto_fit: true, fits: 2 },
+  { auto_fit: false, fits: 1 },
+])("refits when the timeline folds over the map with auto fit $auto_fit", async ({ auto_fit, fits }) => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig({ auto_fit });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const view = root.querySelectorAll("route-timeline-map")[0];
+  const container = view.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
+  Object.defineProperties(container, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
+  map.load();
+  [...root.querySelectorAll<HTMLButtonElement>(".tools button")].at(-1)?.click();
+  await vi.waitFor(() => {
+    expect(map.resize).toHaveBeenCalledTimes(2);
+  });
+  expect(map.fit).toHaveBeenCalledTimes(fits);
+});
+
+it("folds the timeline while the map is unavailable", async () => {
+  const { card, callWS } = setup();
+  callWS.mockImplementation(({ type }) =>
+    type === "map_tiles/access_token" ? Promise.reject(new Error("Offline")) : Promise.resolve({}),
+  );
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("route-timeline-map")[0].renderRoot.textContent).toContain(
+      "Map unavailable",
+    );
+  });
+  [...card.renderRoot.querySelectorAll<HTMLButtonElement>(".tools button")].at(-1)?.click();
+  await card.updateComplete;
+  expect([card.renderRoot.querySelectorAll("article")[0].hasAttribute("folded"), map.resize.mock.calls.length]).toEqual(
+    [true, 0],
+  );
+});
+
+it.each([
+  { days: 1, language: "en", spoken: ["Stops: 2"] },
+  { days: 2, language: "hu", spoken: ["Megállások: 2", "Megállások: 2"] },
+])("tells screen readers how many stops each $days day view holds", async ({ days, language, spoken }) => {
+  const { card, hass, callWS } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValue({ "person.example": [trip, stop, { ...stop, start: 400, end: 500 }] });
+  card.hass = { ...hass, language };
+  card.setConfig({ days });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll("summary")).toHaveLength(days);
+  });
+  expect([...root.querySelectorAll("summary .spoken")].map((element) => element.textContent)).toEqual(spoken);
+  expect([...root.querySelectorAll("summary .count")].every((count) => count.getAttribute("aria-hidden"))).toBe(true);
 });

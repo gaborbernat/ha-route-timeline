@@ -12,6 +12,7 @@
   "empty": "이동 또는 체류 기록이 없습니다",
   "loading": "기록 불러오는 중…",
   "stop": "체류",
+  "stops": "체류 수: {count}",
   "trip": "이동",
   "waiting": "Home Assistant 대기 중",
   "mapError": "지도를 사용할 수 없습니다",

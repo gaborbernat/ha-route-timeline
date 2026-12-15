@@ -12,6 +12,7 @@
   "empty": "Engar ferðir eða viðkomur",
   "loading": "Sæki feril…",
   "stop": "Viðkoma",
+  "stops": "Viðkomur: {count}",
   "trip": "Ferð",
   "waiting": "Bíð eftir Home Assistant",
   "mapError": "Kort ekki tiltækt",

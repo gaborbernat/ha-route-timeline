@@ -12,6 +12,7 @@
   "empty": "Ez dago bidaiarik edo geldialdirik",
   "loading": "Historia kargatzen…",
   "stop": "Geldialdia",
+  "stops": "Geldialdiak: {count}",
   "trip": "Bidaia",
   "waiting": "Home Assistant-en zain",
   "mapError": "Mapa ez dago erabilgarri",

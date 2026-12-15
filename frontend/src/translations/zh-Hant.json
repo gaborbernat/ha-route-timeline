@@ -12,6 +12,7 @@
   "empty": "沒有行程或停留紀錄",
   "loading": "正在載入歷史紀錄…",
   "stop": "停留",
+  "stops": "停留次數：{count}",
   "trip": "行程",
   "waiting": "正在等待 Home Assistant",
   "mapError": "無法使用地圖",

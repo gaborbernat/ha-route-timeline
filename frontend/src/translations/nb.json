@@ -12,6 +12,7 @@
   "empty": "Ingen turer eller stopp",
   "loading": "Laster historikk…",
   "stop": "Stopp",
+  "stops": "Stopp: {count}",
   "trip": "Tur",
   "waiting": "Venter på Home Assistant",
   "mapError": "Kartet er utilgjengelig",

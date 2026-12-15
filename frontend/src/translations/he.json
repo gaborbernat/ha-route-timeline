@@ -12,6 +12,7 @@
   "empty": "אין נסיעות או עצירות",
   "loading": "ההיסטוריה נטענת…",
   "stop": "עצירה",
+  "stops": "עצירות: {count}",
   "trip": "נסיעה",
   "waiting": "בהמתנה ל־Home Assistant",
   "mapError": "המפה אינה זמינה",

@@ -12,6 +12,7 @@
   "empty": "Aucun trajet ni arrêt",
   "loading": "Chargement de l’historique…",
   "stop": "Arrêt",
+  "stops": "Arrêts : {count}",
   "trip": "Trajet",
   "waiting": "En attente de Home Assistant",
   "mapError": "Carte indisponible",

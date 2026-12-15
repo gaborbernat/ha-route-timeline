@@ -12,6 +12,7 @@
   "empty": "Ni potovanj ali postankov",
   "loading": "Nalaganje zgodovine…",
   "stop": "Postanek",
+  "stops": "Postanki: {count}",
   "trip": "Potovanje",
   "waiting": "Čakanje na Home Assistant",
   "mapError": "Zemljevid ni na voljo",

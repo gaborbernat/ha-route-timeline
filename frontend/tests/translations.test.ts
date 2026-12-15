@@ -32,4 +32,5 @@ it.each(locales)("ships complete setup and dashboard translations for %s", (loca
   expect(shape(setup)).toEqual(shape(source));
   expect(setup.config.step.reconfigure).toEqual(setup.config.step.user);
   expect(shape(dashboard["../src/translations/" + locale + ".json"])).toEqual(shape(english));
+  expect(dashboard["../src/translations/" + locale + ".json"].stops).toContain("{count}");
 });

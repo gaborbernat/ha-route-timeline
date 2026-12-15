@@ -285,12 +285,7 @@ def _history(
                 fixes.extend(Fix(time=time, position=(lon, lat), accuracy=accuracy) for time in _span(updated, until))
         result[entity] = Samples(
             fixes=fixes,
-            # An offline activity sensor keeps the last known activity rather than splitting the trip. Unknown is a real
-            # reading: Android reports it when it cannot tell the activity.
-            activities=[
-                change for change in changes(sensors.get("activity", "")) if change[1] not in {"", "unavailable"}
-            ],
-            # Unknown places still count as time without a name when picking a stop's place.
+            activities=changes(sensors.get("activity", "")),
             places=changes(sensors.get("places", "")),
         )
     return result

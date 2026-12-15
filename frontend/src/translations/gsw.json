@@ -12,6 +12,7 @@
   "empty": "Kei Fahrte oder Halt",
   "loading": "Verlauf wird glade…",
   "stop": "Halt",
+  "stops": "Halte: {count}",
   "trip": "Fahrt",
   "waiting": "Warte uf Home Assistant",
   "mapError": "Charte nöd verfügbar",

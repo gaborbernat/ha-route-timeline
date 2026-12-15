@@ -12,6 +12,7 @@
   "empty": "Không có chuyến đi hay điểm dừng",
   "loading": "Đang tải lịch sử…",
   "stop": "Điểm dừng",
+  "stops": "Điểm dừng: {count}",
   "trip": "Chuyến đi",
   "waiting": "Đang chờ Home Assistant",
   "mapError": "Không có bản đồ",

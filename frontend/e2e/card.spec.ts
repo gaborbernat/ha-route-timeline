@@ -122,7 +122,7 @@ test("browse synthetic history", async ({ page }) => {
       connection: {
         subscribeMessage: (callback: (date: string) => void) => {
           window.addEventListener("refresh", () => {
-            callback("2025-03-01");
+            callback("*");
           });
           return Promise.resolve(() => {
             record("disconnect");
@@ -239,10 +239,10 @@ test("browse synthetic history", async ({ page }) => {
   await page.getByLabel("Satellite", { exact: true }).click();
   await expect.poll(() => tiles.some((path) => path.startsWith("/imagery/"))).toBeTruthy();
   await page.evaluate(() => window.dispatchEvent(new Event("refresh")));
-  await expect.poll(() => calls.length, { timeout: 15000 }).toBe(3);
+  await expect.poll(() => calls.length).toBe(4);
   await page.getByLabel("Previous day").click();
   await expect(page.locator('time[datetime="2025-02-27"]')).toBeVisible();
-  expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-27"]);
+  expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-28", "2025-02-27"]);
   await page.getByLabel("Start date").fill("2025-02-25");
   await expect(page.locator("section details")).toHaveCount(4);
   await page.getByLabel("End date").fill("2025-02-27");

@@ -12,6 +12,7 @@
   "empty": "Nema putovanja ni zaustavljanja",
   "loading": "Učitavanje povijesti…",
   "stop": "Zaustavljanje",
+  "stops": "Zaustavljanja: {count}",
   "trip": "Putovanje",
   "waiting": "Čekanje na Home Assistant",
   "mapError": "Karta nije dostupna",
