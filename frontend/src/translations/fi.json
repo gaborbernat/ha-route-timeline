@@ -2,6 +2,9 @@
   "tracker": "Henkilö tai paikannin",
   "title": "Reittihistoria",
   "previous": "Edellinen päivä",
+  "range": "Aikaväli",
+  "date": "Päivämäärä",
+  "start": "Aloituspäivä",
   "end": "Päättymispäivä",
   "next": "Seuraava päivä",
   "satellite": "Satelliitti",
@@ -25,5 +28,10 @@
   "tiles": "Satelliittikarttatiilien URL",
   "attribution": "Satelliittikuvien lähde",
   "zoomIn": "Lähennä",
-  "zoomOut": "Loitonna"
+  "zoomOut": "Loitonna",
+  "map": "Kartta",
+  "height": "Korkeus",
+  "width": "Leveys",
+  "direction": "Suunta",
+  "fit": "Sovita kartta"
 }

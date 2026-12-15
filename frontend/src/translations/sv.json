@@ -2,6 +2,9 @@
   "tracker": "Person eller spårare",
   "title": "Rutthistorik",
   "previous": "Föregående dag",
+  "range": "Period",
+  "date": "Datum",
+  "start": "Startdatum",
   "end": "Slutdatum",
   "next": "Nästa dag",
   "satellite": "Satellit",
@@ -25,5 +28,10 @@
   "tiles": "URL för satellitkartans rutor",
   "attribution": "Källa för satellitbilder",
   "zoomIn": "Zooma in",
-  "zoomOut": "Zooma ut"
+  "zoomOut": "Zooma ut",
+  "map": "Karta",
+  "height": "Höjd",
+  "width": "Bredd",
+  "direction": "Riktning",
+  "fit": "Anpassa karta"
 }

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="4608" height="3072" viewBox="-1024 -512 2304 1536">
+  <defs>
+    <pattern id="blocks" width="112" height="84" patternUnits="userSpaceOnUse">
+      <rect width="112" height="84" fill="#fff"/>
+      <path fill="#eeece7" d="M2 2h68v36H2zM74 2h36v36H74zM2 42h68v40H2zM74 42h36v40H74z"/>
+      <path fill="#e1ded7" d="M6 6h15v5H11v9H6zM23 8h8v7h-8zM34 6h17v6H34zM54 6h12v22H60V12h-6z
+        M6 24h8v10H6zM18 26h14v8H18zM36 23h17v11H36zM78 6h27v10H78zM80 20h22v14H80z
+        M6 46h59v7H6zM6 57h18v19H6zM28 68h7v9h-7zM39 67h26v10H39zM78 47h27v28H78z"/>
+      <path fill="#d6e7cf" d="M16 16h13v6H16zM30 55h34v9H30zM84 52h15v17H84z"/>
+    </pattern>
+    <pattern id="west" xlink:href="#blocks" patternTransform="rotate(-12)"/>
+    <pattern id="east" xlink:href="#blocks" patternTransform="rotate(21)"/>
+    <pattern id="trees" width="37" height="28" patternUnits="userSpaceOnUse">
+      <path fill="#b5daa9" d="M0 0h37v28H0z"/>
+      <g fill="#93c98b"><circle cx="7" cy="4" r="3"/><circle cx="14" cy="9" r="2"/><circle cx="31" cy="21" r="4"/></g>
+    </pattern>
+    <path id="river" d="M440 -520C270 -90 537 -85 396 59S316 179 282 238S171 260 204 368S194 480 28 614L-200 1024"/>
+    <path id="roads" d="M-900 317L95 109 220 84 358 111 541 111 630 145 1190 359
+      M-525 44L55 200 166 234 227 227 330 164 565 164 1190 164
+      M-360 510L55 374 132 342 171 328 288 303 359 303 450 338 1200 626
+      M64 -320L144 69 167 176 216 215 248 208 271 171 266 112 285 18 325 -200
+      M-560 363L20 242 167 211 266 190 304 213 378 243 485 243 632 299 1200 520
+      M531 -210L467 36 422 164 392 243 338 376 100 940
+      M780 -220L639 63 541 111 520 164 490 241 450 338 232 900
+      M-200 -101L38 115 62 214 86 331 160 690M555 -235L563 111 638 140 732 218"/>
+    <path id="local" d="M20 374L55 374 132 342 111 244 167 234 167 176 220 165 227 227
+      M95 109L111 177 117 221M144 69L220 53 285 18M304 213L350 150 358 111
+      M333 303L378 243 403 191 422 164M485 243L509 180 563 200 595 116
+      M248 208L226 271 144 289 101 300 9 320M166 234L180 291 240 281 276 254
+      M467 36L510 52 541 111M450 338L555 378 591 285 630 183 677 84"/>
+  </defs>
+  <rect x="-1024" y="-512" width="2304" height="1536" fill="url(#west)"/>
+  <path d="M467 -512L396 59 282 238 204 368 70 1024H1280V-512Z" fill="url(#east)"/>
+  <path fill="url(#trees)" d="M-64 14L102 -25 130 93 39 111 -6 73zM422 160L468 38 510 54 536 109 517 160z
+    M343 382L389 264 447 286 437 327 400 407zM75 378L163 338 177 413 116 438zM634 300L705 327 642 489 574 465z"/>
+  <path stroke="#fffeed" fill="none" stroke-width="2.5" d="M-8 95L89 24 113 92 40 48 22 120
+    M425 154L508 58 484 157 455 83 520 135M348 376L441 290 409 349 389 270M91 379L172 396 113 430 148 359"/>
+  <path fill="#92cce3" d="M468 102q20 -22 35 -16t-9 25-26 -9M42 46q23 -28 38 -16t-14 19-24 -3"/>
+  <g fill="none">
+    <use xlink:href="#river" stroke="#b6dcae" stroke-width="79"/>
+    <use xlink:href="#river" stroke="#fbf8e7" stroke-width="63"/>
+    <use xlink:href="#river" stroke="#a4ce9f" stroke-width="59"/>
+    <use xlink:href="#river" stroke="#84c3e1" stroke-width="48"/>
+    <use xlink:href="#river" stroke="#a3d7f0" stroke-width="45"/>
+    <use xlink:href="#local" stroke="#fff" stroke-width="6"/>
+    <use xlink:href="#roads" stroke="#d7d2c7" stroke-width="10"/>
+    <use xlink:href="#roads" stroke="#fff" stroke-width="8"/>
+    <path d="M-900 317L95 109 220 84 358 111 541 111 630 145 1190 359M-360 510L55 374 132 342 171 328 288 303
+       359 303 450 338 1200 626M531 -210L467 36 422 164 392 243 338 376 100 940" stroke="#ffe9b2" stroke-width="6"/>
+    <path d="M10 -512L58 -28 215 33 405 -37 633 44 1100 254M-45 -210L4 82 68 388 180 870"
+      stroke="#b8b6b3" stroke-width="4"/>
+    <path d="M10 -512L58 -28 215 33 405 -37 633 44 1100 254M-45 -210L4 82 68 388 180 870"
+      stroke="white" stroke-width="2.5" stroke-dasharray="5 3"/>
+  </g>
+  <g font-family="sans-serif" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"
+     font-size="12" text-anchor="middle" fill="#4a6072">
+    <g font-weight="bold" letter-spacing="2" font-size="14" fill="#78858d">
+      <text x="208" y="12">NORTH END</text><text x="103" y="154">OLD TOWN</text>
+      <text x="541" y="450">EAST BANK</text><text x="549" y="262">CENTRAL</text>
+      <text x="-156" y="284">WEST END</text><text x="79" y="514">SOUTH PARK</text>
+    </g>
+    <g fill="#387345" stroke="#eaf5e6">
+      <text x="474" y="78">Botanic Gardens</text><text x="58" y="68">Hill Park</text>
+      <text x="397" y="358">Meadow Park</text><text x="127" y="404">The Grove</text>
+    </g>
+    <text x="584" y="398">City Library</text><text x="167" y="261">Market Hall</text>
+    <text x="500" y="148">Museum</text><text x="210" y="68">The Arcade</text>
+    <text x="75" y="307">Station</text><text x="376" y="280">Harbor</text>
+    <g font-size="10" stroke-width="2.5" fill="#76838b">
+      <text transform="translate(87 353) rotate(-22)">Grove Lane</text>
+      <text transform="translate(496 349) rotate(21)">King Street</text>
+      <text transform="translate(276 184) rotate(-31)">Mill Bridge</text>
+      <text transform="translate(313 94) rotate(12)">High Street</text>
+      <text transform="translate(242 271) rotate(-34)" font-size="13" fill="#277caa" stroke="#c6ecff">River Lea</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,108 @@
+"""Home Assistant lifecycle and administrator websocket commands."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+from typing import TYPE_CHECKING, Final, TypedDict
+
+import probatio as vol
+from homeassistant.components import frontend, websocket_api
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.const import EVENT_CALL_SERVICE
+from homeassistant.core import callback
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
+from homeassistant.util.hass_dict import HassKey
+
+from .engine.timeline import Settings
+from .history import CHANGED, Days
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.typing import ConfigType
+
+_DAYS: Final[HassKey[Days]] = HassKey("route_timeline")
+
+
+async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
+    await hass.http.async_register_static_paths([
+        StaticPathConfig("/route_timeline", str(Path(__file__).parent / "www"), cache_headers=False)
+    ])
+    websocket_api.async_register_command(hass, _subscribe)
+    websocket_api.async_register_command(hass, _fetch)
+    return True
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "route_timeline/subscribe"})
+@callback
+def _subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, int]) -> None:
+    request_id = msg["id"]
+    if _DAYS not in hass.data:
+        connection.send_error(request_id, "not_loaded", "Route Timeline is not configured")
+        return
+
+    @callback
+    def notify(changed: str) -> None:
+        connection.send_event(request_id, changed)
+
+    connection.subscriptions[request_id] = async_dispatcher_connect(hass, CHANGED, notify)
+    connection.send_result(request_id)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "route_timeline/day",
+    vol.Required("date"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
+})
+@websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
+async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _Request) -> None:
+    if (days := hass.data.get(_DAYS)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
+        return
+    connection.send_result(msg["id"], await days.read(msg["date"]))
+
+
+class _Request(TypedDict):
+    id: int
+    date: date
+
+
+async def async_setup_entry(  # ruff: ignore[unused-async]  # HA awaits entry hooks.
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+) -> bool:
+    data = entry.data
+    tracks = {row["entity"]: {key: value for key, value in row.items() if key != "entity"} for row in data["tracks"]}
+    settings = Settings(
+        radius_m=data["radius_m"],
+        minimum_s=data["minimum_minutes"] * 60,
+        activity_minimum_s={row["name"]: float(row["minutes"]) * 60 for row in data.get("activity_minutes", [])},
+        accuracy_m=data["accuracy_m"],
+        speed_kmh=data["speed_kmh"],
+    )
+    days = hass.data[_DAYS] = Days(hass, tracks, settings)
+    entry.async_on_unload(days.unsubscribe)
+    entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
+    async_dispatcher_send(hass, CHANGED, "*")
+    module = "/route_timeline/route-timeline-card.js"
+    frontend.add_extra_js_url(hass, module)
+    entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, module))
+    return True
+
+
+async def async_unload_entry(  # ruff: ignore[unused-async]  # HA awaits entry hooks.
+    hass: HomeAssistant,
+    _entry: ConfigEntry,
+) -> bool:
+    del hass.data[_DAYS]
+    return True
+
+
+__all__ = [
+    "async_setup",
+    "async_setup_entry",
+    "async_unload_entry",
+]

@@ -1,10 +1,40 @@
 Route Timeline
 ==============
 
-Route Timeline is a Home Assistant project under development. There is no installable release yet.
+Follow a person or GPS tracker on a Home Assistant map. Pick a day to see where they stopped, how long they stayed
+and how far they traveled.
 
-.. grid:: 2
+.. tab:: All trips
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-wide-light-linux.png
+      :class: only_light
+      :alt: Two synthetic routes and a 40-minute stop at a museum
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-wide-dark-linux.png
+      :class: only_dark
+      :alt: Two synthetic routes and a 40-minute stop at a museum
+
+.. tab:: Grouped by tracker
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-grouped-light-linux.png
+      :class: only_light
+      :alt: Separate timelines for two fictional trackers
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-grouped-dark-linux.png
+      :class: only_dark
+      :alt: Separate timelines for two fictional trackers
+
+Select a stop to zoom in. The route colors match the timeline and tracker buttons.
+:ref:`Tune stop detection <tune-stop-detection>` or :ref:`customize the card <customize-the-card>` for your dashboard.
+
+.. grid:: 3
    :gutter: 3
+
+   .. grid-item-card:: Set up Route Timeline
+      :link: setup
+      :link-type: doc
+
+      Install the integration and card together, choose trackers and control data sharing.
 
    .. grid-item-card:: Build and test
       :link: contributing
@@ -21,6 +51,7 @@ Route Timeline is a Home Assistant project under development. There is no instal
 .. toctree::
    :hidden:
 
+   setup
    contributing
    changelog
    brand

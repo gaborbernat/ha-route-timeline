@@ -1,0 +1,401 @@
+import type { FeatureCollection } from "geojson";
+import { css, html, LitElement, unsafeCSS } from "lit";
+import {
+  type GeoJSONSource,
+  LngLatBounds,
+  Map as MapLibre,
+  Marker,
+  NavigationControl,
+  ScaleControl,
+  setWorkerUrl,
+} from "maplibre-gl";
+import sheet from "maplibre-gl/dist/maplibre-gl.css?inline";
+import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+
+import type { Config } from "./editor";
+import type { Hass, Position, Row } from "./history";
+import { imperial, type Messages, messages } from "./locale";
+
+setWorkerUrl(worker);
+
+export interface LocationMarker {
+  name: string;
+  position: Position;
+  color: string;
+}
+interface Selection {
+  states: Hass["states"];
+  rows: Row[];
+  highlight?: Row;
+  markers: LocationMarker[];
+}
+
+export class RouteMap extends LitElement {
+  static styles = [
+    unsafeCSS(sheet),
+    css`
+      :host {
+        display: block;
+        position: relative;
+        height: 100%;
+        background: var(--secondary-background-color, #eee);
+      }
+      #map {
+        position: absolute;
+        inset: 0;
+      }
+      :host([dark]) .maplibregl-ctrl-group,
+      :host([dark]) .maplibregl-ctrl-attrib {
+        filter: invert(0.9);
+      }
+      .person {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 3px solid white;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 1px 5px #0005;
+      }
+      span[role="status"] {
+        position: absolute;
+        bottom: 1rem;
+        left: 1rem;
+        padding: 6px;
+        background: var(--card-background-color, white);
+        border-radius: 5px;
+      }
+    `,
+  ];
+  insets!: () => { left: number; right: number };
+  private config: Config = {};
+  private selection: Selection = { rows: [], markers: [], states: {} };
+  private readonly markers: Marker[] = [];
+  private areas: Position[] = [];
+  private text = messages();
+  private map?: MapLibre;
+  private resize?: ResizeObserver;
+  private refresh?: number;
+  private token = "";
+  private error = false;
+  private ready = false;
+  private generation = 0;
+  private satellite = false;
+
+  protected render() {
+    return html`<div id="map"></div>
+      ${this.error ? html`<span role="status">${this.text.mapError}</span>` : null}`;
+  }
+
+  async start(hass: Hass, config: Config, text: Messages) {
+    this.text = text;
+    this.stop();
+    this.config = config;
+    this.selection.states = hass.states;
+    const current = this.generation;
+    const renew = async () => {
+      const data = await hass.callWS<{ token: string }>({ type: "map_tiles/access_token" });
+      if (current === this.generation) this.token = data.token;
+    };
+    try {
+      await Promise.all([renew(), this.updateComplete]);
+      if (current !== this.generation) return;
+      const dark = config.theme_mode === "dark" || (config.theme_mode !== "light" && hass.themes?.darkMode);
+      this.toggleAttribute("dark", Boolean(dark));
+      const rtl = document.documentElement.dir === "rtl";
+      const container = this.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
+      const map = (this.map = new MapLibre({
+        container,
+        locale: {
+          "Map.Title": this.text.title,
+          "NavigationControl.ZoomIn": this.text.zoomIn,
+          "NavigationControl.ZoomOut": this.text.zoomOut,
+          "AttributionControl.ToggleAttribution": this.text.attribution,
+        },
+        center: [0, 0],
+        zoom: 1,
+        attributionControl: { compact: true },
+        transformRequest: (url) =>
+          url.startsWith(location.origin + "/api/map_tiles/")
+            ? { url, headers: { "X-Map-Tiles-Token": this.token } }
+            : { url },
+        style: {
+          version: 8,
+          sources: {
+            base: {
+              type: "raster",
+              tiles: [location.origin + "/api/map_tiles/raster/{z}/{x}/{y}.png"],
+              tileSize: 256,
+              maxzoom: 19,
+              attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            },
+          },
+          layers: [
+            {
+              id: "base",
+              type: "raster",
+              source: "base",
+              // Invert only the base tiles so routes and satellite imagery keep their colors.
+              paint: dark
+                ? {
+                    "raster-brightness-min": 1,
+                    "raster-brightness-max": 0.1,
+                    "raster-hue-rotate": 180,
+                    "raster-saturation": -0.35,
+                  }
+                : {},
+            },
+          ],
+        },
+      }));
+      this.refresh = window.setInterval(
+        () =>
+          void renew().then(
+            () => {
+              this.status(current, false);
+            },
+            () => {
+              this.status(current, true);
+            },
+          ),
+        1200000,
+      );
+      map.addControl(new NavigationControl({ showCompass: false }), rtl ? "top-left" : "top-right");
+      if (config.scale_ruler)
+        map.addControl(
+          new ScaleControl({
+            unit: imperial(hass.config.unit_system.length, config.distance_unit) ? "imperial" : "metric",
+          }),
+          rtl ? "bottom-left" : "bottom-right",
+        );
+      this.resize = new ResizeObserver(() => {
+        map.resize();
+        if (this.ready) this.fit();
+      });
+      this.resize.observe(container);
+      map.on("load", () => {
+        if (current !== this.generation) return;
+        this.background(map);
+        this.paths(map);
+        this.ready = true;
+        this.toggle(this.satellite);
+        this.draw(this.selection, true);
+      });
+    } catch {
+      this.status(current, true);
+    }
+  }
+
+  private background(map: MapLibre) {
+    const { satellite_tile_url: tiles, satellite_attribution: attribution, show_zones } = this.config;
+    if (tiles) {
+      map.addSource("satellite", { type: "raster", tiles: [tiles], tileSize: 256, attribution });
+      map.addLayer({ id: "imagery", type: "raster", source: "satellite", layout: { visibility: "none" } });
+    }
+    if (show_zones) {
+      map.addSource("zones", { type: "geojson", data: zones(this.selection.states, this.areas) });
+      map.addLayer({
+        id: "areas",
+        source: "zones",
+        type: "fill",
+        paint: { "fill-color": "#3478aa", "fill-opacity": 0.18 },
+      });
+      map.addLayer({
+        id: "edges",
+        source: "zones",
+        type: "line",
+        paint: { "line-color": "#3478aa", "line-width": 1 },
+      });
+    }
+  }
+
+  private paths(map: MapLibre) {
+    map.addSource("routes", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    const width = this.config.line_width ?? 6;
+    map.addLayer({
+      id: "casing",
+      source: "routes",
+      type: "line",
+      filter: ["==", ["geometry-type"], "LineString"],
+      paint: { "line-color": "white", "line-width": width + 3, "line-opacity": ["get", "opacity"] },
+      layout: { "line-join": "round", "line-cap": "round" },
+    });
+    map.addLayer({
+      id: "paths",
+      source: "routes",
+      type: "line",
+      filter: ["==", ["geometry-type"], "LineString"],
+      paint: { "line-color": ["get", "color"], "line-width": width, "line-opacity": ["get", "opacity"] },
+      layout: { "line-join": "round", "line-cap": "round" },
+    });
+    map.addLayer({
+      id: "stops",
+      source: "routes",
+      type: "circle",
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: {
+        "circle-color": ["get", "color"],
+        "circle-radius": 9,
+        "circle-opacity": ["get", "opacity"],
+        "circle-stroke-opacity": ["get", "opacity"],
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "white",
+      },
+    });
+    map.addLayer({
+      id: "centers",
+      source: "routes",
+      type: "circle",
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: { "circle-color": "white", "circle-radius": 3.5, "circle-opacity": ["get", "opacity"] },
+    });
+    if (this.config.show_direction !== false) {
+      const arrow = new Uint8Array(16 * 16 * 4);
+      for (let y = 0; y < 16; y++)
+        for (let x = 0; x < 16; x++)
+          if (Math.abs(x - 11 + Math.abs(y - 8)) < 2) arrow.fill(255, (y * 16 + x) * 4, (y * 16 + x + 1) * 4);
+      map.addImage("arrow", { width: 16, height: 16, data: arrow });
+      map.addLayer({
+        id: "directions",
+        paint: { "icon-opacity": ["get", "opacity"] },
+        source: "routes",
+        type: "symbol",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: {
+          "symbol-placement": "line",
+          "symbol-spacing": 90,
+          "icon-image": "arrow",
+          "icon-size": 0.68,
+          "icon-keep-upright": false,
+        },
+      });
+    }
+  }
+
+  private status(current: number, failed: boolean) {
+    if (current !== this.generation) return;
+    this.error = failed;
+    this.requestUpdate();
+  }
+
+  toggle(enabled: boolean) {
+    this.satellite = enabled;
+    if (this.ready && this.map?.getLayer("imagery")) {
+      this.map.setLayoutProperty("imagery", "visibility", enabled ? "visible" : "none");
+      this.map.setLayoutProperty("base", "visibility", enabled ? "none" : "visible");
+    }
+  }
+
+  draw(selection: Selection, force: boolean) {
+    const initial = !this.selection.rows.length;
+    const previous = this.selection.states;
+    this.selection = selection;
+    const map = this.map;
+    if (!this.ready || !map) return;
+    if (this.config.show_zones && selection.states !== previous) {
+      this.areas = [];
+      void map.getSource<GeoJSONSource>("zones")?.setData(zones(selection.states, this.areas));
+    }
+    const { rows, highlight, markers } = selection;
+    this.markers.splice(markers.length).forEach((marker) => marker.remove());
+    markers.forEach(({ name, color, position }, index) => {
+      const element = this.markers[index]?.getElement() ?? document.createElement("div");
+      element.classList.add("person");
+      element.style.backgroundColor = color;
+      element.title = name;
+      element.textContent = name.slice(0, 1);
+      if (this.markers[index]) this.markers[index].setLngLat(position);
+      else this.markers.push(new Marker({ element }).setLngLat(position).addTo(map));
+    });
+    const project = longitudeWindow();
+    const data: FeatureCollection = {
+      type: "FeatureCollection",
+      features: (highlight && this.config.hide_unselected_on_map ? [highlight] : rows).map(({ segment, color }) => ({
+        type: "Feature",
+        properties: { color, opacity: highlight && highlight.segment !== segment ? 0.22 : 1 },
+        geometry:
+          "center" in segment
+            ? { type: "Point", coordinates: project(segment.center) }
+            : { type: "LineString", coordinates: segment.path.map(project) },
+      })),
+    };
+    void map.getSource<GeoJSONSource>("routes")?.setData(data);
+    if (initial || force || this.config.auto_fit !== false) this.fit();
+  }
+
+  private fit() {
+    const { highlight, markers } = this.selection;
+    const rows = highlight ? [highlight] : this.selection.rows;
+    const bounds = new LngLatBounds();
+    const project = longitudeWindow();
+    for (const marker of markers) bounds.extend(project(marker.position));
+    if (!markers.length || this.config.default_fit !== "current_location")
+      for (const { segment } of rows)
+        for (const point of "center" in segment ? [segment.center] : segment.path) bounds.extend(project(point));
+    if (this.config.fit_zones && !highlight) for (const point of this.areas) bounds.extend(project(point));
+    if (!bounds.isEmpty())
+      this.map?.fitBounds(bounds, {
+        padding: { top: 46, bottom: 54, ...this.insets() },
+        maxZoom: this.config.default_zoom ?? 16,
+        duration: 0,
+      });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.stop();
+  }
+
+  private stop() {
+    this.generation++;
+    this.ready = false;
+    this.selection = { rows: [], markers: [], states: {} };
+    this.markers.splice(0).forEach((marker) => marker.remove());
+    this.areas = [];
+    this.satellite = false;
+    this.error = false;
+    this.requestUpdate();
+    this.resize?.disconnect();
+    window.clearInterval(this.refresh);
+    this.map?.remove();
+    this.map = undefined;
+  }
+}
+customElements.define("route-timeline-map", RouteMap);
+
+// Keep routes across the date line in the same copy of the world.
+function longitudeWindow() {
+  let anchor: number | undefined;
+  return ([longitude, latitude]: Position): Position => {
+    anchor = longitude + 360 * Math.round(((anchor ?? longitude) - longitude) / 360);
+    return [anchor, latitude];
+  };
+}
+
+function zones(states: Hass["states"], areas: Position[]): FeatureCollection {
+  const result: FeatureCollection = { type: "FeatureCollection", features: [] };
+  for (const [entity, state] of Object.entries(states)) {
+    const { latitude, longitude, radius, passive } = state?.attributes ?? {};
+    if (!entity.startsWith("zone.") || passive || latitude === undefined || longitude === undefined || !radius)
+      continue;
+    const degrees = ((radius / 6371000) * 180) / Math.PI;
+    const width = degrees / Math.cos((latitude * Math.PI) / 180);
+    const ring = Array.from({ length: 64 }, (_, index) => {
+      const angle = (index * Math.PI) / 32;
+      return [longitude + width * Math.cos(angle), latitude + degrees * Math.sin(angle)];
+    });
+    ring.push(ring[0]);
+    areas.push([longitude - width, latitude - degrees], [longitude + width, latitude + degrees]);
+    result.features.push({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } });
+  }
+  return result;
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "route-timeline-map": RouteMap;
+  }
+}

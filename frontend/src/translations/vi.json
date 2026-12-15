@@ -2,6 +2,9 @@
   "tracker": "Người hoặc thiết bị định vị",
   "title": "Lịch sử lộ trình",
   "previous": "Ngày trước",
+  "range": "Khoảng",
+  "date": "Ngày",
+  "start": "Ngày bắt đầu",
   "end": "Ngày kết thúc",
   "next": "Ngày sau",
   "satellite": "Vệ tinh",
@@ -25,5 +28,10 @@
   "tiles": "URL ô bản đồ vệ tinh",
   "attribution": "Nguồn ảnh vệ tinh",
   "zoomIn": "Phóng to",
-  "zoomOut": "Thu nhỏ"
+  "zoomOut": "Thu nhỏ",
+  "map": "Bản đồ",
+  "height": "Chiều cao",
+  "width": "Chiều rộng",
+  "direction": "Hướng",
+  "fit": "Điều chỉnh bản đồ"
 }

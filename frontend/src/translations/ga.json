@@ -2,6 +2,9 @@
   "tracker": "Duine nó lorgaire",
   "title": "Amlíne bealaí",
   "previous": "An lá roimhe",
+  "range": "Tréimhse",
+  "date": "Dáta",
+  "start": "Dáta tosaithe",
   "end": "Dáta deiridh",
   "next": "An chéad lá eile",
   "satellite": "Satailít",
@@ -25,5 +28,10 @@
   "tiles": "URL tíleanna satailíte",
   "attribution": "Foinse íomhánna satailíte",
   "zoomIn": "Zúmáil isteach",
-  "zoomOut": "Zúmáil amach"
+  "zoomOut": "Zúmáil amach",
+  "map": "Léarscáil",
+  "height": "Airde",
+  "width": "Leithead",
+  "direction": "Treo",
+  "fit": "Coigeartaigh an léarscáil"
 }

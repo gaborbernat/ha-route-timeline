@@ -1,0 +1,57 @@
+import type { Config } from "./editor";
+import type { Hass } from "./history";
+import english from "./translations/en.json";
+
+export type Messages = typeof english;
+
+const catalogs = new Map(
+  Object.entries(import.meta.glob<Messages>("./translations/*.json", { eager: true, import: "default" })).map(
+    ([path, messages]) => [path.slice("./translations/".length, -5).toLowerCase(), messages],
+  ),
+);
+
+export function messages(language = document.documentElement.lang) {
+  const tag = language.toLowerCase();
+  return catalogs.get(tag) ?? catalogs.get(tag.split("-")[0]) ?? english;
+}
+
+export function formatters({ language, config, locale }: Hass, unit?: Config["distance_unit"]) {
+  const preference = locale?.time_format ?? "24";
+  const hour12 = preference === "12" || preference === "24" ? preference === "12" : undefined;
+  const clock = new Intl.DateTimeFormat(preference === "system" ? undefined : language, {
+    timeZone: config.time_zone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12,
+  });
+  const minutes = new Intl.NumberFormat(language, { style: "unit", unit: "minute", maximumFractionDigits: 0 });
+  const miles = imperial(config.unit_system.length, unit);
+  const day = new Intl.DateTimeFormat(language, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const hours = new Intl.NumberFormat(language, { style: "unit", unit: "hour" });
+  const length = new Intl.NumberFormat(language, {
+    maximumFractionDigits: 2,
+    style: "unit",
+    unit: miles ? "mile" : "kilometer",
+  });
+  return {
+    clock,
+    day,
+    shortDay: new Intl.DateTimeFormat(language, { dateStyle: "short", timeZone: "UTC" }),
+    duration(seconds: number) {
+      const total = Math.round(seconds / 60);
+      if (total < 60) return minutes.format(total);
+      return hours.format(Math.floor(total / 60)) + (total % 60 ? " " + minutes.format(total % 60) : "");
+    },
+    distance: (meters: number) => length.format(meters / (miles ? 1609.344 : 1000)),
+  };
+}
+
+export function imperial(length: string, unit: Config["distance_unit"]) {
+  return unit === "imperial" || (unit !== "metric" && length === "mi");
+}

@@ -2,6 +2,9 @@
   "tracker": "Persoun oder Tracker",
   "title": "Streckevirlaf",
   "previous": "Dag virdrun",
+  "range": "Zäitraum",
+  "date": "Datum",
+  "start": "Ufanksdatum",
   "end": "Enndatum",
   "next": "Nächsten Dag",
   "satellite": "Satellit",
@@ -25,5 +28,10 @@
   "tiles": "URL vun de Satellittekachelen",
   "attribution": "Quell vun de Satellittebiller",
   "zoomIn": "Vergréisseren",
-  "zoomOut": "Verklengeren"
+  "zoomOut": "Verklengeren",
+  "map": "Kaart",
+  "height": "Héicht",
+  "width": "Breet",
+  "direction": "Richtung",
+  "fit": "Kaart upassen"
 }

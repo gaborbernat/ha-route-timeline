@@ -2,6 +2,9 @@
   "tracker": "Persoa ou localizador",
   "title": "Historial de rutas",
   "previous": "Día anterior",
+  "range": "Intervalo",
+  "date": "Data",
+  "start": "Data de inicio",
   "end": "Data final",
   "next": "Día seguinte",
   "satellite": "Satélite",
@@ -25,5 +28,10 @@
   "tiles": "URL dos mosaicos de satélite",
   "attribution": "Créditos das imaxes de satélite",
   "zoomIn": "Achegar",
-  "zoomOut": "Afastar"
+  "zoomOut": "Afastar",
+  "map": "Mapa",
+  "height": "Altura",
+  "width": "Largura",
+  "direction": "Dirección",
+  "fit": "Axustar mapa"
 }

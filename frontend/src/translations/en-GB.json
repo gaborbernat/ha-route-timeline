@@ -2,6 +2,9 @@
   "tracker": "Person or tracker",
   "title": "Route timeline",
   "previous": "Previous day",
+  "range": "Range",
+  "date": "Date",
+  "start": "Start date",
   "end": "End date",
   "next": "Next day",
   "satellite": "Satellite",
@@ -25,5 +28,10 @@
   "tiles": "Satellite tile URL",
   "attribution": "Satellite attribution",
   "zoomIn": "Zoom in",
-  "zoomOut": "Zoom out"
+  "zoomOut": "Zoom out",
+  "map": "Map",
+  "height": "Height",
+  "width": "Width",
+  "direction": "Direction",
+  "fit": "Fit map"
 }

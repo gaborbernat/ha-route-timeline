@@ -2,6 +2,9 @@
   "tracker": "Persona o localitzador",
   "title": "Historial de rutes",
   "previous": "Dia anterior",
+  "range": "Interval",
+  "date": "Data",
+  "start": "Data inici",
   "end": "Data final",
   "next": "Dia següent",
   "satellite": "Satèl·lit",
@@ -25,5 +28,10 @@
   "tiles": "URL de les tessel·les de satèl·lit",
   "attribution": "Crèdits de les imatges de satèl·lit",
   "zoomIn": "Apropa",
-  "zoomOut": "Allunya"
+  "zoomOut": "Allunya",
+  "map": "Mapa",
+  "height": "Alçada",
+  "width": "Amplada",
+  "direction": "Direcció",
+  "fit": "Ajusta el mapa"
 }

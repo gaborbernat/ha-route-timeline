@@ -2,6 +2,9 @@
   "tracker": "Einstaklingur eða feriltæki",
   "title": "Tímalína leiða",
   "previous": "Fyrri dagur",
+  "range": "Tímabil",
+  "date": "Dagsetning",
+  "start": "Upphafsdagur",
   "end": "Lokadagur",
   "next": "Næsti dagur",
   "satellite": "Gervihnöttur",
@@ -25,5 +28,10 @@
   "tiles": "Slóð á gervihnattakortaflísar",
   "attribution": "Heimild gervihnattamynda",
   "zoomIn": "Þysja inn",
-  "zoomOut": "Þysja út"
+  "zoomOut": "Þysja út",
+  "map": "Kort",
+  "height": "Hæð",
+  "width": "Breidd",
+  "direction": "Stefna",
+  "fit": "Aðlaga kort"
 }

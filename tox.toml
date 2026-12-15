@@ -116,7 +116,9 @@ commands = [
 [env.type]
 description = "run type check on code base"
 dependency_groups = [ "type" ]
-commands = [ [ "ty", "check", "--output-format", "concise", "--error-on-warning", "." ] ]
+commands = [
+  [ "ty", "check", "--output-format", "concise", "--error-on-warning", "src", "docs", "tests/route_timeline" ],
+]
 
 [env.bundle]
 description = "build the integration and dashboard card for HACS"
@@ -140,6 +142,11 @@ target = Path('build/custom_components/route_timeline')
 if target.exists():
     shutil.rmtree(target)
 shutil.copytree('custom_components/route_timeline', target, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+engine = target / 'engine'
+engine.mkdir()
+(engine / '__init__.py').touch()
+for module in ('day.py', 'timeline.py'):
+    shutil.copyfile(Path('src/route_timeline') / module, engine / module)
 shutil.copytree('frontend/dist', target / 'www')
 manifest = target / 'manifest.json'
 metadata = json.loads(manifest.read_text(encoding='utf-8'))
@@ -162,3 +169,37 @@ commands = [
   [ "uv", "pip", "tree" ],
   [ "python", "-c", "import sys; print(sys.executable)" ],
 ]
+
+[env.ha]
+description = "check the integration against the assembled HACS archive"
+deps = [
+  "covdefaults>=2.3",
+  "home-assistant-frontend==20260930.5",
+  "pytest-homeassistant-custom-component==0.13.375",
+  "pytest-mock>=3.17",
+  "ty>=1.4",
+]
+dependency_groups = []
+change_dir = "{tox_root}/build"
+commands = [
+  [ "ty", "check", "--output-format", "concise", "--error-on-warning", "custom_components", "{tox_root}/tests/ha" ],
+  [
+    "python",
+    "-m",
+    "pytest",
+    "--asyncio-mode=auto",
+    "-o",
+    "asyncio_default_fixture_loop_scope=function",
+    "--cov=custom_components.route_timeline.entry",
+    "--cov=custom_components.route_timeline.config_flow",
+    "--cov=custom_components.route_timeline.history",
+    "--cov={tox_root}/tests/ha",
+    "--cov-config={tox_root}/pyproject.toml",
+    "--cov-report=term-missing",
+    "{tox_root}/tests/ha",
+  ],
+]
+
+[env.ha314]
+base_python = [ "3.14" ]
+base = [ "ha", "env_run_base" ]

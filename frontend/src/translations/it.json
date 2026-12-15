@@ -2,6 +2,9 @@
   "tracker": "Persona o localizzatore",
   "title": "Cronologia percorsi",
   "previous": "Giorno precedente",
+  "range": "Intervallo",
+  "date": "Data",
+  "start": "Data di inizio",
   "end": "Data finale",
   "next": "Giorno successivo",
   "satellite": "Satellite",
@@ -25,5 +28,10 @@
   "tiles": "URL delle tessere satellitari",
   "attribution": "Crediti delle immagini satellitari",
   "zoomIn": "Ingrandisci",
-  "zoomOut": "Riduci"
+  "zoomOut": "Riduci",
+  "map": "Mappa",
+  "height": "Altezza",
+  "width": "Larghezza",
+  "direction": "Direzione",
+  "fit": "Adatta mappa"
 }

@@ -1,0 +1,283 @@
+Set up Route Timeline
+=====================
+
+The first release is in development. These steps apply once a
+`release <https://github.com/gaborbernat/ha-route-timeline/releases>`_ includes ``route_timeline.zip``.
+
+Install once
+------------
+
+Use Home Assistant 2026.10.4 or later. You need an administrator account to view location history in the card.
+
+#. Open `Route Timeline in HACS`_.
+   If it isn't listed, open **HACS → ⋮ → Custom repositories**, enter
+   ``https://github.com/gaborbernat/ha-route-timeline`` and choose **Integration**.
+#. Download the release and restart Home Assistant when prompted.
+#. `Add Route Timeline <https://my.home-assistant.io/redirect/config_flow_start/?domain=route_timeline>`_
+   in **Settings → Devices & services**. Pick a person or a GPS device tracker. Add an activity or place sensor
+   for that tracker if you record one.
+#. Refresh the browser. Edit a dashboard, choose **Add card → Route Timeline** and save. The integration registers
+   the card automatically.
+
+The setup form and card use your Home Assistant profile language. Tracker names, places and activity values keep the
+text reported by their source.
+
+.. tab:: Choose tracks
+
+   Under **Tracks**, select **Add** for each person or tracker. For example, choose a phone's GPS tracker, its
+   motion sensor for **Activity** and a sensor that records the nearest shop for **Place**.
+
+   .. image:: _static/setup/track-light.png
+      :class: only_light
+      :width: 420px
+      :alt: Add a track with optional activity and place sensors
+
+   .. image:: _static/setup/track-dark.png
+      :class: only_dark
+      :width: 420px
+      :alt: Add a track with optional activity and place sensors
+
+.. tab:: Default settings
+
+   Start with the defaults. You can change them later under **Reconfigure**.
+
+   .. image:: _static/setup/settings-light.png
+      :class: only_light
+      :width: 420px
+      :alt: Choose tracks form with the default stop and GPS settings
+
+   .. image:: _static/setup/settings-dark.png
+      :class: only_dark
+      :width: 420px
+      :alt: Choose tracks form with the default stop and GPS settings
+
+Choose a date range
+-------------------
+
+The card opens on today in the Home Assistant time zone. Pick a date or use the arrows to move one day at a time.
+You cannot select a future date.
+
+Turn on **Range** to include the previous day. Pick the **End date** first, then the **Start date**.
+For example, choose March 1 and February 27 in a leap year to see four days, including February 29.
+The arrows move both dates by one day. Turn off **Range** to keep just the end date.
+
+The card can show up to 30 days. To open in range mode every time, set **Calendar days** in the card editor.
+For example, set it to **7** to open on the past week, including today. Changing dates on the card leaves that
+setting intact.
+
+`Recorder <https://www.home-assistant.io/integrations/recorder/>`_ must retain the data you want to see.
+Check its retention and exclusion settings if older days are empty.
+
+Leave the card's track list empty to show every configured track. Pick a subset to give each dashboard its own view.
+Filtering a card does not change who can access the configured history. Enable **Group by Person or tracker**
+to give each tracker a separate timeline within each day. On wide screens the grouped view uses shorter rows
+and shows the tracker name once per group.
+
+When the range includes today, the initials on the map mark current positions. Turn on **Hide · Location** to
+show recorded positions alone. A card showing today follows the Home Assistant clock into the next day.
+If you picked a past date, it stays selected.
+
+Select a trip or stop to zoom in. Select it again or press **Fit map** to see the full route. Use the map button to
+read the timeline on its own. The chevron beside it folds the timeline to give the map more room.
+
+.. _tune-stop-detection:
+
+Tune stop detection
+-------------------
+
+Open **Settings → Devices & services → Route Timeline → Reconfigure**. Pick a day you remember and change one setting
+at a time. Each example below starts from the defaults. These settings apply to every card.
+
+Stay radius
+~~~~~~~~~~~
+
+If a visit to a large park splits into several stops, try **120 m**. A position 90 m from the current center falls
+outside the default **75 m** radius but inside the larger one. Reduce the radius if the card combines visits to
+neighboring shops.
+
+.. image:: _static/setup/radius-light.png
+   :class: only_light
+   :width: 398px
+   :alt: Stay radius set to 120 meters
+
+.. image:: _static/setup/radius-dark.png
+   :class: only_dark
+   :width: 398px
+   :alt: Stay radius set to 120 meters
+
+Minimum stay
+~~~~~~~~~~~~
+
+If a nine-minute coffee break is missing, lower the minimum from **10 min** to **8 min**. A stop from
+09:00 to 09:09 now qualifies. A six-minute wait at a crossing still counts as part of the trip.
+
+.. image:: _static/setup/minimum-light.png
+   :class: only_light
+   :width: 398px
+   :alt: Minimum stay set to eight minutes
+
+.. image:: _static/setup/minimum-dark.png
+   :class: only_dark
+   :width: 398px
+   :alt: Minimum stay set to eight minutes
+
+Minimum stay by activity
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+To keep a 12-minute rest on a walk in the same trip, select **Add** under **Minimum stay by activity**.
+Enter the exact activity sensor state, for example ``Walking``, and set **15 min**. Other activities keep the
+**10 min** minimum.
+
+.. image:: _static/setup/activity-light.png
+   :class: only_light
+   :width: 420px
+   :alt: Activity rule with Walking and a 15-minute minimum stay
+
+.. image:: _static/setup/activity-dark.png
+   :class: only_dark
+   :width: 420px
+   :alt: Activity rule with Walking and a 15-minute minimum stay
+
+The sensor must report ``Walking`` before the pause and again when movement resumes or within the next five minutes.
+For example, if the first position outside the stop arrives at 10:20, a switch back to ``Walking`` at 10:23 counts.
+A switch at 10:26 is too late. Without a later position, the general minimum applies.
+
+Maximum GPS uncertainty
+~~~~~~~~~~~~~~~~~~~~~~~
+
+If a phone reports positions on nearby streets while indoors, try **50 m**. The filter drops a reading with
+80 m of reported uncertainty that the default **100 m** would accept. This value describes the accuracy reported by
+the device. It doesn't measure the distance from the previous position.
+
+.. image:: _static/setup/accuracy-light.png
+   :class: only_light
+   :width: 398px
+   :alt: Maximum GPS uncertainty set to 50 meters
+
+.. image:: _static/setup/accuracy-dark.png
+   :class: only_dark
+   :width: 398px
+   :alt: Maximum GPS uncertainty set to 50 meters
+
+Maximum speed
+~~~~~~~~~~~~~
+
+If a route jumps 1 km away in 15 seconds and returns 15 seconds later, the outward leg implies 240 km/h.
+Lower the limit from **300 km/h** to **180 km/h** to remove that isolated point. The filter checks that the next
+position is reachable from the previous one. It can keep a fast train journey that continues in the same direction.
+
+.. image:: _static/setup/speed-light.png
+   :class: only_light
+   :width: 398px
+   :alt: Maximum speed set to 180 kilometers per hour
+
+.. image:: _static/setup/speed-dark.png
+   :class: only_dark
+   :width: 398px
+   :alt: Maximum speed set to 180 kilometers per hour
+
+Gaps in the route
+~~~~~~~~~~~~~~~~~
+
+Set either GPS filter to **0** to disable it. Sparse updates can shift arrival and departure times.
+A gap of 12 hours or more starts a new track. The map leaves that interval blank.
+
+After a manual recorder purge, the integration reads the affected period from the recorder on every request until
+you reload the integration. This prevents it from caching partial results while the recorder deletes batches.
+
+.. _customize-the-card:
+
+Customize the card
+------------------
+
+Edit the dashboard and open the card's visual editor. Each card has its own settings, so you can show two days
+on a phone and a month on a wall display.
+
+.. tab:: Appearance
+
+   **Auto** puts the timeline over the map on wide screens. **Horizontal** gives it a separate column.
+   **Vertical** stacks the map above the timeline. Narrow cards always stack.
+
+   For a weekend view, set **Calendar days** to **2**, choose **Horizontal** and give the map **480 px** of
+   height and the timeline **355 px** of width. A panel view fills the available height. **Unit** follows Home
+   Assistant unless you pick kilometers or miles.
+
+   .. image:: _static/setup/appearance-light.png
+      :class: only_light
+      :width: 370px
+      :alt: Appearance settings for a Weekend card with a horizontal layout
+
+   .. image:: _static/setup/appearance-dark.png
+      :class: only_dark
+      :width: 370px
+      :alt: Appearance settings for a Weekend card with a horizontal layout
+
+.. tab:: Map
+
+   Try a **6 px** line with **Direction** enabled to follow a route across intersections. **Default zoom** limits
+   how far the map zooms in when it fits a route. Turn off **Auto fit** to keep your view as new positions arrive.
+   Enable both **Show zones on map** and **Fit zones** to include distant zones in the overview.
+
+   **Theme mode** follows Home Assistant by default. Choose **Dark** for light street labels on a dark base map.
+   This setting leaves route colors and satellite images unchanged.
+
+   .. image:: _static/setup/map-light.png
+      :class: only_light
+      :width: 370px
+      :alt: Map settings with direction arrows, a distance scale, automatic fitting and visible zones
+
+   .. image:: _static/setup/map-dark.png
+      :class: only_dark
+      :width: 370px
+      :alt: Map settings with direction arrows, a distance scale, automatic fitting and visible zones
+
+.. tab:: Phone
+
+   Use **Collapse** to start with the timeline folded, or **Hide · Trip** to list only stops. The map still shows
+   the route, and the date heading includes the distance traveled.
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-phone-light-linux.png
+      :class: only_light
+      :width: 320px
+      :alt: Stacked phone view of two fictional tracks with the timeline open
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-phone-dark-linux.png
+      :class: only_dark
+      :width: 320px
+      :alt: Stacked phone view of two fictional tracks with the timeline open
+
+.. tab:: Advanced options
+
+   Set ``default_fit`` to ``current_location`` to center the map on today's trackers. The default, ``path``, fits
+   the full route.
+
+   The code editor also accepts an icon for each activity state. This example changes the icon for
+   ``Sailing`` and hides the other segments when you select a trip or stop. Set ``timeline_use_entity_color``
+   to ``false`` to use the dashboard's primary color for every timeline icon.
+
+   .. code-block:: yaml
+
+      type: custom:route-timeline-card
+      days: 2
+      reverse_timeline_order: true
+      hide_unselected_on_map: true
+      activity_icon_map:
+        Sailing: mdi:sail-boat
+      entities:
+        - entity: person.demo
+          name: Sam
+          color: "#007f83"
+
+Location privacy
+----------------
+
+Home Assistant processes recorded positions locally and serves the base map through its map tile proxy.
+Zones take precedence over recorded place names. Two optional settings can share location information.
+
+- **Google Places** sends coordinates of stops outside zones to an existing ``google_places/nearby`` service.
+  Leave it off to use only zones and recorded names.
+- **Satellite tile URL** lets the browser request imagery directly from a provider. The provider can infer the
+  area in view from the requested tiles. Use a URL template with ``{z}``, ``{x}`` and ``{y}`` and include attribution.
+
+.. _Route Timeline in HACS: https://my.home-assistant.io/redirect/hacs_repository/
+   ?owner=gaborbernat&repository=ha-route-timeline&category=integration

@@ -2,6 +2,9 @@
   "tracker": "Inimene või jälgija",
   "title": "Marsruutide ajajoon",
   "previous": "Eelmine päev",
+  "range": "Periood",
+  "date": "Kuupäev",
+  "start": "Alguse kuupäev",
   "end": "Lõppkuupäev",
   "next": "Järgmine päev",
   "satellite": "Satelliit",
@@ -25,5 +28,10 @@
   "tiles": "Satelliitkaardi paanide URL",
   "attribution": "Satelliidipiltide allikas",
   "zoomIn": "Suurenda",
-  "zoomOut": "Vähenda"
+  "zoomOut": "Vähenda",
+  "map": "Kaart",
+  "height": "Kõrgus",
+  "width": "Laius",
+  "direction": "Suund",
+  "fit": "Sobita kaart"
 }

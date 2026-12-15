@@ -2,6 +2,9 @@
   "tracker": "Osoba nebo lokátor",
   "title": "Časová osa tras",
   "previous": "Předchozí den",
+  "range": "Období",
+  "date": "Datum",
+  "start": "Počáteční datum",
   "end": "Koncové datum",
   "next": "Další den",
   "satellite": "Satelit",
@@ -25,5 +28,10 @@
   "tiles": "URL satelitních dlaždic",
   "attribution": "Zdroj satelitních snímků",
   "zoomIn": "Přiblížit",
-  "zoomOut": "Oddálit"
+  "zoomOut": "Oddálit",
+  "map": "Mapa",
+  "height": "Výška",
+  "width": "Šířka",
+  "direction": "Směr",
+  "fit": "Přizpůsobit mapu"
 }

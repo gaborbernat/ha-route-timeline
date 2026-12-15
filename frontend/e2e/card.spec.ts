@@ -1,14 +1,255 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 
-test("loads the packaged module", async ({ page }) => {
-  await page.route("https://example.test/**", (route) =>
-    route.request().url().endsWith(".js")
-      ? route.fulfill({ path: "dist/route-timeline-card.js", contentType: "text/javascript" })
-      : route.fulfill({
-          contentType: "text/html",
-          body: '<script type="module" src="/card.js"></script><route-timeline-card></route-timeline-card>',
-        }),
+test("browse synthetic history", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const renderer = await page.context().newPage();
+  await renderer.evaluate(
+    async (svg) => {
+      const district = new Image();
+      district.src = "data:image/svg+xml;base64," + svg;
+      await district.decode();
+      document.body.append(district);
+    },
+    readFileSync("e2e/district.svg", "base64"),
   );
+  const calls: string[] = [];
+  const tiles: string[] = [];
+  await page.route("**/*", async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === "/noto.woff2")
+      return route.fulfill({
+        path: "node_modules/@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2",
+        contentType: "font/woff2",
+      });
+    if (path === "/")
+      return route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html>
+          <style>
+            @font-face { font-family: Noto; src: url(/noto.woff2); font-weight: 100 900 }
+            body { --ha-font-family-body: Noto; background: #e4ebee; margin:0;height:100vh }
+            @media (prefers-color-scheme: dark) {
+              body {
+                --primary-text-color: #ebeff5;
+                --secondary-text-color: #b8c0cb;
+                --divider-color: #353b45;
+                --primary-color: #51d5cb;
+                --card-background-color: #1c2026;
+              }
+            }
+          </style>
+          <body><script type="module" src="/route_timeline/route-timeline-card.js"></script></body>`,
+      });
+    if (path.startsWith("/route_timeline/"))
+      return route.fulfill({ path: path.replace("/route_timeline/", "dist/"), contentType: "text/javascript" });
+    if (path.startsWith("/api/map_tiles/") || path.startsWith("/imagery/")) {
+      tiles.push(path);
+      if ((request.headers()["x-map-tiles-token"] === "synthetic") !== path.startsWith("/api/"))
+        errors.push("Unexpected tile headers");
+      const tile = await renderer.evaluate(([zoom, column, row]) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 512;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Missing canvas");
+        context.fillStyle = "#eeece7";
+        context.fillRect(0, 0, 512, 512);
+        const scale = 2 ** (15 - zoom);
+        context.drawImage(
+          document.images[0],
+          (column * scale - 16566 + 4) * 512,
+          (row * scale - 16290 + 2) * 512,
+          512 * scale,
+          512 * scale,
+          0,
+          0,
+          512,
+          512,
+        );
+        return canvas.toDataURL().split(",")[1];
+      }, path.replace(".png", "").split("/").slice(-3).map(Number));
+      return route.fulfill({ contentType: "image/png", body: Buffer.from(tile, "base64") });
+    }
+    errors.push(path);
+    return route.abort();
+  });
+  await page.exposeFunction("record", (message: string) => calls.push(message));
+  await page.clock.setFixedTime(new Date("2025-03-01T12:00:00Z"));
   await page.goto("https://example.test/");
-  await expect(page.getByText("Route Timeline is under development.")).toBeVisible();
+  await page.evaluate(async (grouped) => {
+    await customElements.whenDefined("route-timeline-card");
+    const record = (window as Window & typeof globalThis & { record: (value: string) => void }).record;
+    const card = document.createElement("route-timeline-card") as HTMLElement & {
+      layout: string;
+      setConfig(config: unknown): void;
+      hass: unknown;
+    };
+    card.layout = "panel";
+    card.setConfig({
+      group_by_tracker: grouped,
+      show_zones: true,
+      reverse_timeline_order: true,
+      satellite_tile_url: "https://example.test/imagery/{z}/{x}/{y}.png",
+      satellite_attribution: "Synthetic tiles",
+    });
+    function position([east, south]: number[]) {
+      return [
+        ((16566 + east / 256) / 32768) * 360 - 180,
+        (Math.atan(Math.sinh(Math.PI * (1 - (2 * (16290 + south / 256)) / 32768))) * 180) / Math.PI,
+      ];
+    }
+    const museum = [520, 164];
+    const station = [132, 342];
+    const arcade = [220, 84];
+    const garden = [510, 52];
+    const [longitude, latitude] = position(museum);
+    const [gardenLon, gardenLat] = position(garden);
+    const [arcadeLon, arcadeLat] = position(arcade);
+    const hass = {
+      connected: true,
+      themes: { darkMode: matchMedia("(prefers-color-scheme: dark)").matches },
+      states: {
+        "zone.gallery": { attributes: { latitude, longitude, radius: 150 } },
+        "person.demo": { attributes: { friendly_name: "Sam", longitude: gardenLon, latitude: gardenLat } },
+        "device_tracker.demo_van": {
+          attributes: { friendly_name: "River", longitude: arcadeLon, latitude: arcadeLat },
+        },
+      },
+      config: { time_zone: "UTC", unit_system: { length: "km" } },
+      connection: {
+        subscribeMessage: (callback: (date: string) => void) => {
+          window.addEventListener("refresh", () => {
+            callback("2025-03-01");
+          });
+          return Promise.resolve(() => {
+            record("disconnect");
+            return Promise.resolve();
+          });
+        },
+      },
+      callWS: ({ date, type }: { date: string; type: string }) => {
+        if (type === "map_tiles/access_token") return Promise.resolve({ token: "synthetic" });
+        record(date);
+        const start = Date.parse(date + "T09:00Z") / 1000;
+        if (date !== "2025-03-01")
+          return {
+            "device_tracker.demo_van": [
+              {
+                start,
+                end: start + 1800,
+                activity: null,
+                distance_m: 3200,
+                path: [garden, [541, 111], [520, 164], [490, 241], [450, 338], [555, 378]].map(position),
+              },
+              {
+                start: start + 1800,
+                end: start + 7200,
+                center: position([555, 378]),
+                zone: "City Library",
+                place: null,
+              },
+            ],
+          };
+        return {
+          "person.demo": [
+            {
+              start,
+              end: start + 840,
+              activity: "Bike",
+              distance_m: 2350,
+              path: [station, [111, 244], [167, 234], [227, 227], [330, 164], museum].map(position),
+            },
+            { start: start + 840, end: start + 3240, center: position(museum), zone: "Museum", place: null },
+            {
+              start: start + 3240,
+              end: start + 3840,
+              activity: "Walking",
+              distance_m: 640,
+              path: [museum, [541, 111], garden].map(position),
+            },
+            { start: start + 3840, end: start + 8100, center: position(garden), zone: "Botanic Gardens", place: null },
+          ],
+          "device_tracker.demo_van": [
+            { start: start - 3600, end: start - 2700, center: position([55, 374]), place: "Station Café", zone: null },
+            {
+              start: start - 2700,
+              end: start - 2100,
+              activity: "Driving",
+              distance_m: 2810,
+              path: [
+                [55, 374],
+                [132, 342],
+                [171, 328],
+                [288, 303],
+                [359, 303],
+                [378, 243],
+                [403, 191],
+                [422, 164],
+                [441, 111],
+                [358, 111],
+                arcade,
+              ].map(position),
+            },
+            { start: start - 2100, end: start + 300, center: position(arcade), zone: "The Arcade", place: null },
+          ],
+        };
+      },
+    };
+    card.hass = hass;
+    document.body.append(card);
+    window.addEventListener("arabic", () => {
+      document.documentElement.dir = "rtl";
+      document.documentElement.lang = "ar";
+      card.hass = { ...hass, language: "ar" };
+    });
+  }, test.info().project.name.startsWith("grouped-"));
+  await expect(page.getByText("Museum")).toHaveCount(1);
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect.poll(() => tiles.some((path) => path.startsWith("/api/map_tiles/raster/1"))).toBeTruthy();
+  expect(calls).toEqual(["2025-03-01"]);
+  await expect(page.getByLabel("Next day")).toBeDisabled();
+  await expect(page.getByLabel("Date", { exact: true })).toHaveAttribute("max", "2025-03-01");
+  await page.evaluate(() => document.fonts.ready);
+  const phone = test.info().project.name.startsWith("phone-");
+  const card = page.locator("route-timeline-card");
+  if (phone) await expect(card).toHaveScreenshot("timeline.png");
+  const range = page.getByRole("button", { name: "Range" });
+  await range.click();
+  await expect(page.getByLabel("Start date")).toHaveValue("2025-02-28");
+  await expect(page.getByLabel("End date")).toHaveValue("2025-03-01");
+  await expect(page.getByText("City Library")).toBeVisible();
+  expect(calls).toEqual(["2025-03-01", "2025-02-28"]);
+  if (!phone) await expect(card).toHaveScreenshot("timeline.png");
+  await page.getByRole("button", { name: "Sam", exact: true }).click();
+  await expect(page.getByText("Trip", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.getByText("Trip", { exact: true })).toHaveCount(1);
+  await page.getByLabel("Satellite", { exact: true }).click();
+  await expect.poll(() => tiles.some((path) => path.startsWith("/imagery/"))).toBeTruthy();
+  await page.evaluate(() => window.dispatchEvent(new Event("refresh")));
+  await expect.poll(() => calls.length).toBe(3);
+  await page.getByLabel("Previous day").click();
+  await expect(page.locator('time[datetime="2025-02-27"]')).toBeVisible();
+  expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-27"]);
+  await page.getByLabel("Start date").fill("2025-02-25");
+  await expect(page.locator("section details")).toHaveCount(4);
+  await page.getByLabel("End date").fill("2025-02-27");
+  await expect(page.locator("section details")).toHaveCount(3);
+  await range.click();
+  await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2025-02-27");
+  await expect(page.locator("section details")).toHaveCount(1);
+  await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
+  await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();
+  await expect(page.getByLabel("اليوم السابق")).toHaveCSS("direction", "rtl");
+  await expect(page.getByLabel("تاريخ", { exact: true })).toHaveValue("2025-02-27");
+  await page.locator("route-timeline-card").evaluate((card) => {
+    card.remove();
+  });
+  await expect.poll(() => calls.at(-1)).toBe("disconnect");
+  await page.unrouteAll({ behavior: "wait" });
+  expect(errors).toEqual([]);
 });

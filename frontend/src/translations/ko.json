@@ -2,6 +2,9 @@
   "tracker": "사람 또는 추적기",
   "title": "경로 타임라인",
   "previous": "이전 날",
+  "range": "기간",
+  "date": "날짜",
+  "start": "시작 날짜",
   "end": "종료일",
   "next": "다음 날",
   "satellite": "위성",
@@ -25,5 +28,10 @@
   "tiles": "위성 지도 타일 URL",
   "attribution": "위성 이미지 출처",
   "zoomIn": "확대",
-  "zoomOut": "축소"
+  "zoomOut": "축소",
+  "map": "지도",
+  "height": "높이",
+  "width": "너비",
+  "direction": "방향",
+  "fit": "지도 맞춤"
 }

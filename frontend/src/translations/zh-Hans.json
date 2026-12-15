@@ -2,6 +2,9 @@
   "tracker": "人员或追踪器",
   "title": "路线时间线",
   "previous": "前一天",
+  "range": "日期范围",
+  "date": "日期",
+  "start": "开始日期",
   "end": "结束日期",
   "next": "后一天",
   "satellite": "卫星",
@@ -25,5 +28,10 @@
   "tiles": "卫星地图瓦片网址",
   "attribution": "卫星图像来源",
   "zoomIn": "放大",
-  "zoomOut": "缩小"
+  "zoomOut": "缩小",
+  "map": "地图",
+  "height": "高度",
+  "width": "宽度",
+  "direction": "方向",
+  "fit": "适配地图"
 }

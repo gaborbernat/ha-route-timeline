@@ -2,6 +2,9 @@
   "tracker": "Person oder Tracker",
   "title": "Routenverlauf",
   "previous": "Vorheriger Tag",
+  "range": "Zeitraum",
+  "date": "Datum",
+  "start": "Anfangsdatum",
   "end": "Enddatum",
   "next": "Nächster Tag",
   "satellite": "Satellit",
@@ -25,5 +28,10 @@
   "tiles": "URL der Satellitenkacheln",
   "attribution": "Quellenangabe der Satellitenbilder",
   "zoomIn": "Vergrößern",
-  "zoomOut": "Verkleinern"
+  "zoomOut": "Verkleinern",
+  "map": "Karte",
+  "height": "Höhe",
+  "width": "Breite",
+  "direction": "Richtung",
+  "fit": "Karte einpassen"
 }

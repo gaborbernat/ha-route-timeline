@@ -2,6 +2,9 @@
   "tracker": "Person eller sporar",
   "title": "Rutehistorikk",
   "previous": "Førre dag",
+  "range": "Periode",
+  "date": "Dato",
+  "start": "Startdato",
   "end": "Sluttdato",
   "next": "Neste dag",
   "satellite": "Satellitt",
@@ -25,5 +28,10 @@
   "tiles": "URL til satellittkartfliser",
   "attribution": "Kjelde for satellittbilete",
   "zoomIn": "Zoom inn",
-  "zoomOut": "Zoom ut"
+  "zoomOut": "Zoom ut",
+  "map": "Kart",
+  "height": "Høgd",
+  "width": "Breidd",
+  "direction": "Retning",
+  "fit": "Tilpass kart"
 }

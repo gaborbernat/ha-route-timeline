@@ -2,6 +2,9 @@
   "tracker": "Osoba ili uređaj za praćenje",
   "title": "Istorija ruta",
   "previous": "Prethodni dan",
+  "range": "Period",
+  "date": "Datum",
+  "start": "Početni datum",
   "end": "Krajnji datum",
   "next": "Sledeći dan",
   "satellite": "Satelit",
@@ -25,5 +28,10 @@
   "tiles": "URL satelitskih pločica",
   "attribution": "Izvor satelitskih snimaka",
   "zoomIn": "Uvećaj",
-  "zoomOut": "Umanji"
+  "zoomOut": "Umanji",
+  "map": "Mapa",
+  "height": "Visina",
+  "width": "Širina",
+  "direction": "Smer",
+  "fit": "Prilagodi mapu"
 }

@@ -2,6 +2,9 @@
   "tracker": "Kişi veya takip cihazı",
   "title": "Rota geçmişi",
   "previous": "Önceki gün",
+  "range": "Aralık",
+  "date": "Tarih",
+  "start": "Başlangıç tarihi",
   "end": "Bitiş tarihi",
   "next": "Sonraki gün",
   "satellite": "Uydu",
@@ -25,5 +28,10 @@
   "tiles": "Uydu haritası karo URL’si",
   "attribution": "Uydu görüntüsü kaynağı",
   "zoomIn": "Yakınlaştır",
-  "zoomOut": "Uzaklaştır"
+  "zoomOut": "Uzaklaştır",
+  "map": "Harita",
+  "height": "Yükseklik",
+  "width": "Genişlik",
+  "direction": "Yön",
+  "fit": "Haritayı sığdır"
 }

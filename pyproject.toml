@@ -22,6 +22,11 @@ classifiers = [
 ]
 dynamic = [ "readme", "version" ]
 dependencies = []
+optional-dependencies.host = [
+  "homeassistant>=2026.10.4; python_version=='3.14'",
+  "lru-dict>=1.4.1; python_version=='3.14'",
+  "probatio>=0.13; python_version=='3.14'",
+]
 urls.Documentation = "https://ha-route-timeline.readthedocs.io/en/latest/"
 urls.Homepage = "https://github.com/gaborbernat/ha-route-timeline"
 urls.Source = "https://github.com/gaborbernat/ha-route-timeline"
@@ -132,6 +137,7 @@ lint.preview = true
 
 [tool.codespell]
 builtin = "clear,usage,en-GB_to_en-US"
+ignore-words-list = "hass"
 count = true
 
 [tool.pyproject-fmt]

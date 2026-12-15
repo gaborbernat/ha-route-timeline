@@ -2,6 +2,9 @@
   "tracker": "Person oder Tracker",
   "title": "Routeverlauf",
   "previous": "Vortag",
+  "range": "Ziitraum",
+  "date": "Datum",
+  "start": "Aafangsdatum",
   "end": "Enddatum",
   "next": "Nächschte Tag",
   "satellite": "Satellit",
@@ -25,5 +28,10 @@
   "tiles": "URL vo de Satellitekachele",
   "attribution": "Quälle vo de Satellitäbilder",
   "zoomIn": "Vergrössere",
-  "zoomOut": "Verchlinere"
+  "zoomOut": "Verchlinere",
+  "map": "Charte",
+  "height": "Höchi",
+  "width": "Breiti",
+  "direction": "Richtig",
+  "fit": "Charte aapasse"
 }

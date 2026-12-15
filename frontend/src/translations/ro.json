@@ -2,6 +2,9 @@
   "tracker": "Persoană sau dispozitiv de urmărire",
   "title": "Istoricul traseelor",
   "previous": "Ziua precedentă",
+  "range": "Interval",
+  "date": "Dată",
+  "start": "Data de început",
   "end": "Data de sfârșit",
   "next": "Ziua următoare",
   "satellite": "Satelit",
@@ -25,5 +28,10 @@
   "tiles": "URL pentru dalele de satelit",
   "attribution": "Sursa imaginilor din satelit",
   "zoomIn": "Apropie",
-  "zoomOut": "Depărtează"
+  "zoomOut": "Depărtează",
+  "map": "Hartă",
+  "height": "Înălțime",
+  "width": "Lățime",
+  "direction": "Direcție",
+  "fit": "Ajustează harta"
 }

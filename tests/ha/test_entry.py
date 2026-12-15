@@ -1,0 +1,337 @@
+from __future__ import annotations
+
+from datetime import timedelta
+from pathlib import Path
+from typing import TYPE_CHECKING, Final
+
+import pytest
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+from homeassistant.components.recorder import get_instance, history
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.translation import async_get_translations
+from homeassistant.util import dt as dt_util
+
+from custom_components import route_timeline
+
+if TYPE_CHECKING:
+    from freezegun.api import FrozenDateTimeFactory
+    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.core import HomeAssistant
+    from pytest_homeassistant_custom_component.typing import MockHAClientWebSocket, WebSocketGenerator
+    from pytest_mock import MockerFixture
+
+pytestmark: Final[list[pytest.MarkDecorator]] = [
+    pytest.mark.usefixtures("recorder_mock", "enable_custom_integrations", "integration"),
+    pytest.mark.filterwarnings("ignore:It is recommended to use web.*:aiohttp.web_exceptions.NotAppKeyWarning"),
+]
+
+
+@pytest.fixture
+async def integration(hass: HomeAssistant) -> ConfigEntry:
+    flow = await hass.config_entries.flow.async_init("route_timeline", context={"source": "user"})
+    assert flow["type"] == FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"],
+        {
+            "tracks": [
+                {"entity": "person.demo", "activity": "sensor.mode", "places": "sensor.label"},
+                {"entity": "device_tracker.demo_van"},
+            ],
+            "activity_minutes": [{"name": "Bike", "minutes": 2}],
+        },
+    )
+    await hass.async_block_till_done()
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    return result["result"]
+
+
+@pytest.fixture
+async def client(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> MockHAClientWebSocket:
+    return await hass_ws_client(hass)
+
+
+async def test_history(hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    hass.states.async_set("person.demo", "unavailable")
+    freezer.tick(1)
+    hass.states.async_set("person.demo", "away", {"latitude": 300, "longitude": 1})
+    freezer.tick(1)
+    hass.states.async_set("sensor.mode", "Bike")
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(180)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    result = await client.receive_json()
+    assert result["result"] == {
+        "device_tracker.demo_van": [],
+        "person.demo": [
+            {
+                "start": dt_util.now().timestamp() - 180,
+                "end": dt_util.now().timestamp(),
+                "activity": "Bike",
+                "path": [[2, 1], [2, 1.01]],
+                "distance_m": pytest.approx(1111.95, abs=0.1),
+            }
+        ],
+    }
+
+
+async def test_live_update(hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    await client.send_json_auto_id({"type": "route_timeline/subscribe"})
+    response = await client.receive_json()
+    assert response["success"]
+    hass.states.async_set("person.demo", "away")
+    notifications = [await client.receive_json(), await client.receive_json(), await client.receive_json()]
+    assert sorted(event["event"] for event in notifications) == [
+        (dt_util.now().date() - timedelta(days=1)).isoformat(),
+        dt_util.now().date().isoformat(),
+        (dt_util.now().date() + timedelta(days=1)).isoformat(),
+    ]
+    await client.send_json_auto_id({"type": "unsubscribe_events", "subscription": response["id"]})
+    assert (await client.receive_json())["success"]
+
+
+async def test_permissions(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, hass_read_only_access_token: str
+) -> None:
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": "2025-10-26"})
+    assert (await client.receive_json())["error"]["code"] == "unauthorized"
+
+
+async def test_cache(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, mocker: MockerFixture
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    reads = mocker.spy(history, "get_significant_states")
+    query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"] == {"person.demo": [], "device_tracker.demo_van": []}
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"] == {"person.demo": [], "device_tracker.demo_van": []}
+    await hass.services.async_call("recorder", "enable", blocking=True)
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"] == {"person.demo": [], "device_tracker.demo_van": []}
+    assert reads.call_count == 1
+    hass.states.async_set("person.demo", "away", {"latitude": 1, "longitude": 5})
+    freezer.tick(700)
+    hass.states.async_set("person.demo", "away", {"latitude": 1, "longitude": 5, "gps_accuracy": 15})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"][0]["center"] == [5, 1]
+    assert set(reads.call_args.args[3]) == {"person.demo", "sensor.mode", "sensor.label"}
+    hass.states.async_set("zone.demo", "0", {"latitude": 1, "longitude": 5, "radius": 80, "friendly_name": "Park"})
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"][0]["zone"] == "Park"
+
+
+async def test_change_during_read(hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture) -> None:
+    recorder = get_instance(hass)
+    sync = recorder.async_block_till_done
+
+    async def change_position() -> None:
+        hass.states.async_set("person.demo", "away", {"latitude": 1, "longitude": 3})
+        await sync()
+
+    reads = mocker.spy(history, "get_significant_states")
+    mocker.patch.object(recorder, "async_block_till_done", autospec=True, side_effect=change_position)
+    query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
+    await client.send_json_auto_id(dict(query))
+    first = await client.receive_json()
+    await client.send_json_auto_id(dict(query))
+    second = await client.receive_json()
+    assert [first["result"], second["result"]] == [
+        {"person.demo": [], "device_tracker.demo_van": []},
+        {"person.demo": [], "device_tracker.demo_van": []},
+    ]
+    assert reads.call_count == len([first, second])
+
+
+@pytest.mark.parametrize(
+    ("selected", "hours"), [pytest.param("2025-03-30", 23, id="spring"), pytest.param("2025-10-26", 25, id="autumn")]
+)
+async def test_local_day(
+    hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture, selected: str, hours: int
+) -> None:
+    await hass.config.async_set_time_zone("Europe/Paris")
+    reads = mocker.spy(history, "get_significant_states")
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": selected})
+    assert (await client.receive_json())["success"]
+    start, end = reads.call_args.args[1:3]
+    assert end - start == timedelta(hours=hours + 48)
+
+
+async def test_card(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
+    module = "/route_timeline/route-timeline-card.js"
+    assert module in hass.data[DATA_EXTRA_MODULE_URL].urls
+    async with client.client.get(module) as response:
+        assert (
+            await response.read()
+            == (Path(route_timeline.__file__).parent / "www" / "route-timeline-card.js").read_bytes()
+        )
+    assert await hass.config_entries.async_unload(integration.entry_id)
+    assert module not in hass.data[DATA_EXTRA_MODULE_URL].urls
+
+
+async def test_reconfigure(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
+    await client.send_json_auto_id({"type": "route_timeline/subscribe"})
+    response = await client.receive_json()
+    flow = await hass.config_entries.flow.async_init(
+        "route_timeline", context={"source": "reconfigure", "entry_id": integration.entry_id}
+    )
+    assert flow["type"] == FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"tracks": [{"entity": "person.second"}]})
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert await client.receive_json() == {"type": "event", "event": "*", "id": response["id"]}
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": "2025-10-26"})
+    assert (await client.receive_json())["result"] == {"person.second": []}
+
+
+@pytest.mark.parametrize(
+    ("data", "error"),
+    [
+        pytest.param({"tracks": []}, "missing_track", id="empty"),
+        pytest.param({"tracks": [{"entity": "person.demo"}] * 2}, "duplicate_track", id="duplicate"),
+        pytest.param(
+            {"tracks": [{"entity": "person.demo"}], "activity_minutes": {"name": "Walk", "minutes": 4}},
+            "invalid_activity",
+            id="invalid",
+        ),
+    ],
+)
+async def test_invalid_config(
+    hass: HomeAssistant,
+    integration: ConfigEntry,
+    data: dict[str, list[dict[str, str]] | dict[str, str | int]],
+    error: str,
+) -> None:
+    flow = await hass.config_entries.flow.async_init(
+        "route_timeline", context={"source": "reconfigure", "entry_id": integration.entry_id}
+    )
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], data)
+    assert result["errors"] == {"base": error}
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        pytest.param({"type": "route_timeline/day", "date": "2025-01-01"}, id="day"),
+        pytest.param({"type": "route_timeline/subscribe"}, id="subscribe"),
+    ],
+)
+async def test_unloaded(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, message: dict[str, str]
+) -> None:
+    assert await hass.config_entries.async_unload(integration.entry_id)
+    await client.send_json_auto_id(message)
+    assert (await client.receive_json())["error"]["code"] == "not_loaded"
+
+
+async def test_overnight_distance(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    start = dt_util.start_of_local_day()
+    freezer.move_to(start + timedelta(hours=17))
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(8 * 3600)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": start.date().isoformat()})
+    evening = (await client.receive_json())["result"]["person.demo"]
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    morning = (await client.receive_json())["result"]["person.demo"]
+    assert [row["distance_m"] for row in evening + morning] == pytest.approx([972.96, 138.99], abs=0.1)
+
+
+async def test_purge_history(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, mocker: MockerFixture
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=11))
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(60)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    freezer.tick(300)
+    await hass.async_block_till_done()
+    query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"][0]["distance_m"] == pytest.approx(1111.95, abs=0.1)
+    await hass.services.async_call("recorder", "purge_entities", {"entity_id": "person.demo"}, blocking=True)
+    await get_instance(hass).async_block_till_done()
+    reads = mocker.spy(history, "get_significant_states")
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"] == []
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"] == []
+    expected_start = dt_util.start_of_local_day() - timedelta(days=1)
+    assert [call.args[1] for call in reads.call_args_list] == [expected_start, expected_start]
+
+
+async def test_translated_settings(hass: HomeAssistant) -> None:
+    setup = await async_get_translations(hass, "hu", "config", {"route_timeline"})
+    assert setup["component.route_timeline.config.step.user.title"] == "Útvonalak kiválasztása"
+    fields = await async_get_translations(hass, "hu", "selector", {"route_timeline"})
+    assert (
+        fields["component.route_timeline.selector.tracks.fields.activity.name"],
+        fields["component.route_timeline.selector.activity_minutes.fields.minutes.name"],
+    ) == ("Tevékenység", "Legrövidebb megállás")
+
+
+async def test_overnight_departure(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    start = dt_util.start_of_local_day()
+    freezer.move_to(start + timedelta(hours=11, minutes=55))
+    hass.states.async_set("person.demo", "away", {"longitude": 1, "latitude": 1})
+    freezer.move_to(start + timedelta(hours=23, minutes=50))
+    hass.states.async_set("person.demo", "away", {"longitude": 1, "latitude": 1, "gps_accuracy": 10})
+    freezer.move_to(start + timedelta(days=1, minutes=10))
+    hass.states.async_set("person.demo", "away", {"longitude": 1, "latitude": 1.003})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    stay, trip = (await client.receive_json())["result"]["person.demo"]
+    assert (stay["start"], stay["end"], trip["distance_m"]) == (
+        dt_util.start_of_local_day().timestamp(),
+        trip["start"],
+        pytest.approx(333.58, abs=0.01),
+    )
+
+
+@pytest.mark.parametrize("enable_nightly_purge", [pytest.param(True, id="scheduled")])
+async def test_nightly_retention(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, freezer: FrozenDateTimeFactory
+) -> None:
+    recorder = get_instance(hass)
+    now = dt_util.now()
+    start = dt_util.start_of_local_day() - timedelta(days=recorder.keep_days, hours=1)
+    freezer.move_to(start)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(60)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_block_till_done()
+    freezer.move_to(now)
+    client = await hass_ws_client(hass)
+    query = {"type": "route_timeline/day", "date": start.date().isoformat()}
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"][0]["distance_m"] == pytest.approx(1111.95, abs=0.1)
+    recorder.async_nightly_tasks(dt_util.now())
+    await recorder.async_block_till_done()
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["result"]["person.demo"] == []
+
+
+async def test_zone_refresh_ignores_occupancy(hass: HomeAssistant, client: MockHAClientWebSocket) -> None:
+    await client.send_json_auto_id({"type": "route_timeline/subscribe"})
+    response = await client.receive_json()
+    attributes = {"latitude": 1, "longitude": 5, "radius": 80, "friendly_name": "Park"}
+    hass.states.async_set("zone.park", "0", attributes)
+    assert (await client.receive_json())["event"] == "*"
+    hass.states.async_set("zone.park", "1", attributes)
+    hass.states.async_set("zone.park", "1", {**attributes, "radius": 120})
+    assert (await client.receive_json())["event"] == "*"
+    hass.states.async_remove("zone.park")
+    assert (await client.receive_json())["event"] == "*"
+    await client.send_json_auto_id({"type": "unsubscribe_events", "subscription": response["id"]})
+    assert (await client.receive_json())["success"]

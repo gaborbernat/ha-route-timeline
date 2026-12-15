@@ -2,6 +2,9 @@
   "tracker": "Oseba ali sledilnik",
   "title": "Časovnica poti",
   "previous": "Prejšnji dan",
+  "range": "Obdobje",
+  "date": "Datum",
+  "start": "Začetni datum",
   "end": "Končni datum",
   "next": "Naslednji dan",
   "satellite": "Satelit",
@@ -25,5 +28,10 @@
   "tiles": "URL satelitskih ploščic",
   "attribution": "Vir satelitskih slik",
   "zoomIn": "Približaj",
-  "zoomOut": "Oddalji"
+  "zoomOut": "Oddalji",
+  "map": "Zemljevid",
+  "height": "Višina",
+  "width": "Širina",
+  "direction": "Smer",
+  "fit": "Prilagodi zemljevid"
 }

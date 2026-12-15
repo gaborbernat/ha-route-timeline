@@ -3,6 +3,9 @@ environments = [
     "python_version == \"3.15\" and sys_platform == \"linux\" and platform_machine == \"x86_64\" and implementation_name == \"cpython\" and platform_python_implementation == \"CPython\" and platform_system == \"Linux\"",
 ]
 requires-python = ">=3.11"
+extras = [
+    "host",
+]
 dependency-groups = [
     "build",
     "dev",
@@ -2964,6 +2967,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "9747aac53502c1258681de705f037910741a1df6a1012288f1241a067feb7c7a"
-selection-inputs-sha256 = "a38ab85e06d9ac9160c749877289d202da040a19fb30008262a5c2bc05507009"
-contents-sha256 = "829986b1d565271356d9195a84714f72fe16e4c15834d3ab0758a54c56a0d307"
+all-inputs-sha256 = "d9a967591ac33723418ec70088cf7e5ee0b493d2bfd30efd0d2d55d65b479bbd"
+selection-inputs-sha256 = "320187d785d58831eab448a2ae8dc2a674fd73142f4e64b49c613cbdf382a32c"
+contents-sha256 = "24702747ec45b1f1afd0806578a1b01562d7462a9354edf8004ad50d114e29b8"

@@ -1,0 +1,469 @@
+import { css } from "lit";
+export const styles = css`
+  :host {
+    display: block;
+    color: var(--primary-text-color, #192f40);
+    font: 14px/1.45 var(--ha-font-family-body, system-ui);
+    --paper: var(--card-background-color, #fff);
+    --subtle: var(--secondary-text-color, #586e7c);
+    --border: var(--divider-color, #e3e9ed);
+    --accent: var(--primary-color, #007f83);
+    --track: var(--accent);
+    --tint: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  }
+  :host([panel]) {
+    height: 100%;
+  }
+  article {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    --panel-width: min(var(--width, clamp(380px, 32cqi, 420px)), 46%);
+    overflow: hidden;
+    background: var(--paper);
+    border-radius: var(--ha-card-border-radius, 16px);
+  }
+  :host([panel]) article {
+    height: 100%;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  aside {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--paper);
+  }
+  route-timeline-map {
+    height: var(--height, clamp(240px, 68cqi, 400px));
+  }
+  :host([panel]) route-timeline-map {
+    flex: 1;
+    min-height: 170px;
+  }
+  section {
+    overflow: auto;
+    max-height: 430px;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  :host([panel]) article.vertical section {
+    max-height: 48dvh;
+  }
+  header,
+  nav,
+  button,
+  h2,
+  .tools,
+  .calendar,
+  label,
+  summary,
+  i {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px 0;
+    padding: 12px 16px 0;
+  }
+  h2 {
+    gap: 9px;
+    font-weight: 650;
+    font-size: 19px;
+    line-height: 1.25;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  h2 svg {
+    color: var(--accent);
+    width: 25px;
+    height: 25px;
+  }
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    flex: none;
+  }
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+  button {
+    justify-content: center;
+    gap: 7px;
+    border-radius: 10px;
+    min-height: 36px;
+    min-width: 36px;
+  }
+  button:hover,
+  summary:hover {
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+  button:focus-visible,
+  label:focus-within,
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .tools {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--subtle);
+  }
+  .tools button[aria-pressed="true"],
+  .tools button[aria-expanded="false"] {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .calendar {
+    container-type: inline-size;
+    grid-column: 1/-1;
+    justify-content: space-between;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--subtle) 8%, var(--paper));
+  }
+  .calendar button:disabled {
+    cursor: default;
+    opacity: 0.35;
+    background: transparent;
+  }
+  .calendar button:not(.range):dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .range {
+    gap: 5px;
+    padding-inline: 8px;
+    color: var(--subtle);
+    font-size: 13px;
+    font-weight: 600;
+    border-inline-start: 1px solid var(--border);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    align-self: stretch;
+    max-width: 32%;
+    overflow-wrap: anywhere;
+  }
+  .range[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+    color: var(--accent);
+  }
+  .calendar[range] label {
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+    gap: 0;
+    padding-block: 4px;
+    font-size: 13px;
+  }
+  .calendar[range] label + label {
+    border-inline-start: 1px solid var(--border);
+  }
+  .calendar small {
+    font-weight: 500;
+    color: var(--subtle);
+  }
+  label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+    position: relative;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    min-height: 36px;
+    flex: 1;
+  }
+  label svg {
+    width: 17px;
+    color: var(--subtle);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  @container (max-width:320px) {
+    .range span {
+      display: none;
+    }
+    .calendar[range] label {
+      font-size: 12px;
+    }
+  }
+  nav {
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 16px;
+    scrollbar-width: thin;
+  }
+  nav button {
+    font-size: 13px;
+    font-weight: 560;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    white-space: nowrap;
+    padding: 4px 12px 4px 6px;
+    min-height: 34px;
+  }
+  nav button:first-child {
+    padding-inline-start: 12px;
+  }
+  nav button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--track) 10%, var(--paper));
+    color: var(--track);
+    border-color: var(--track);
+  }
+  i {
+    font-style: normal;
+    justify-content: center;
+    border-radius: 50%;
+    color: white;
+    background: var(--track);
+    overflow: hidden;
+  }
+  nav i,
+  img {
+    width: 23px;
+    height: 23px;
+    font-size: 12px;
+    object-fit: cover;
+  }
+  summary {
+    gap: 8px;
+    cursor: pointer;
+    padding: 9px 16px;
+    border-block: 1px solid var(--border);
+    color: var(--subtle);
+    font-weight: 600;
+    font-size: 13px;
+    background: color-mix(in srgb, var(--subtle) 5%, var(--paper));
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .count {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  summary span:last-of-type {
+    margin-inline-start: auto;
+  }
+  summary svg {
+    width: 17px;
+  }
+  details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  [dark] :is(h3, nav button[aria-pressed="true"], .row i.trip) {
+    color: color-mix(in srgb, var(--track) 52%, white);
+  }
+  h3 {
+    color: var(--track);
+    overflow-wrap: anywhere;
+    margin: 0;
+    padding: 10px 16px;
+    font-size: 14px;
+    border-block-end: 1px solid var(--border);
+  }
+  [ampm] {
+    --time: 70px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: var(--time, 45px) 34px minmax(0, 1fr) auto;
+    gap: 12px;
+    position: relative;
+    width: 100%;
+    padding: 11px 17px;
+    border-radius: 0;
+    text-align: start;
+    min-height: 65px;
+    font-variant-numeric: tabular-nums;
+  }
+  .row[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--track) 10%, var(--paper));
+    box-shadow: inset 3px 0 var(--track);
+  }
+  .row time,
+  .stats {
+    font-weight: 550;
+    font-size: 13px;
+  }
+  .row small {
+    display: block;
+    color: var(--subtle);
+    font-size: 12px;
+    margin-top: 2px;
+    font-weight: 450;
+  }
+  strong {
+    font-size: 15px;
+    font-weight: 640;
+    overflow-wrap: anywhere;
+  }
+  .stats {
+    text-align: end;
+  }
+  .row i {
+    width: 32px;
+    height: 32px;
+    box-shadow: 0 0 0 3px var(--paper);
+    z-index: 1;
+    --mdc-icon-size: 20px;
+  }
+  .row i.trip {
+    color: var(--track);
+    background: color-mix(in srgb, var(--track) 11%, var(--paper));
+  }
+  .row::before,
+  .row::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--time, 45px) + 44px);
+    height: 50%;
+    border-inline-start: 2px solid var(--track);
+    opacity: 0.62;
+  }
+  .row::before {
+    top: 0;
+  }
+  .row::after {
+    bottom: 0;
+  }
+  .row:has(.trip)::before,
+  .row:has(.trip)::after {
+    border-inline-start-style: dashed;
+  }
+  .row:first-of-type::before,
+  .row:last-of-type::after {
+    display: none;
+  }
+  p {
+    margin: 16px;
+    color: var(--subtle);
+  }
+  .fit {
+    position: absolute;
+    top: 80px;
+    right: 10px;
+    min-width: 29px;
+    min-height: 29px;
+    color: #344251;
+    background: white;
+    border-radius: 5px;
+    box-shadow: 0 0 0 2px #0002;
+  }
+  route-timeline-map[dark] ~ .fit {
+    filter: invert(0.9);
+  }
+  .fit:hover {
+    background: #f0f4f6;
+  }
+  [folded] section,
+  [map-hidden] route-timeline-map,
+  [map-hidden] .fit {
+    display: none;
+  }
+  [map-hidden] aside {
+    flex: 1;
+  }
+  :host([panel]) article[map-hidden] section,
+  [map-hidden] section {
+    max-height: none;
+  }
+  @container (min-width:660px) {
+    article[grouped] .row {
+      min-height: 56px;
+      padding-block: 8px;
+    }
+    article[grouped] .row:has(.stay) {
+      min-height: 62px;
+    }
+    article[grouped] strong {
+      font-size: 14px;
+    }
+    article[grouped] .row:has(.trip) strong {
+      font-weight: 500;
+      color: var(--subtle);
+    }
+    article:not(.vertical):not([map-hidden]) route-timeline-map {
+      height: var(--height, 620px);
+    }
+    article.auto:not([map-hidden]) aside {
+      position: absolute;
+      inset-block-start: 16px;
+      inset-inline-start: 16px;
+      max-height: calc(100% - 32px);
+      width: var(--panel-width);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow:
+        0 4px 24px #152e4226,
+        0 1px 4px #152e421a;
+    }
+    article:not(.vertical):not([map-hidden]) section {
+      max-height: none;
+    }
+    article.horizontal:not([map-hidden]) aside {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: var(--panel-width);
+    }
+    article.horizontal:not([map-hidden]) route-timeline-map {
+      margin-inline-start: var(--panel-width);
+    }
+  }
+  :host([panel]) article:not(.vertical):not([map-hidden]) section {
+    max-height: none;
+  }
+  @container (max-width:659px) {
+    :host([panel]) article:not(.vertical):not([map-hidden]) section {
+      max-height: 48dvh;
+    }
+  }
+  article:dir(rtl) .fit {
+    left: 10px;
+    right: auto;
+  }
+  @container (max-width:340px) {
+    header,
+    nav {
+      padding-inline: 8px;
+    }
+    h2 {
+      font-size: 16px;
+    }
+    h2 svg {
+      display: none;
+    }
+    .row {
+      padding-inline: 8px;
+      gap: 6px;
+    }
+    .row::before,
+    .row::after {
+      inset-inline-start: calc(var(--time, 45px) + 29px);
+    }
+  }
+`;

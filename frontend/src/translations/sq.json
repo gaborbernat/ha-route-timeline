@@ -2,6 +2,9 @@
   "tracker": "Person ose gjurmues",
   "title": "Historiku i itinerareve",
   "previous": "Dita e mëparshme",
+  "range": "Periudha",
+  "date": "Data",
+  "start": "Data e fillimit",
   "end": "Data e fundit",
   "next": "Dita tjetër",
   "satellite": "Satelit",
@@ -25,5 +28,10 @@
   "tiles": "URL e pllakave satelitore",
   "attribution": "Burimi i imazheve satelitore",
   "zoomIn": "Zmadho",
-  "zoomOut": "Zvogëlo"
+  "zoomOut": "Zvogëlo",
+  "map": "Harta",
+  "height": "Lartësia",
+  "width": "Gjerësia",
+  "direction": "Drejtimi",
+  "fit": "Përshtat hartën"
 }

@@ -1,13 +1,1068 @@
 import "../src/card";
 
-import { LitElement } from "lit";
-import { expect, it } from "vitest";
+import type * as MapLibre from "maplibre-gl";
+import type { MapOptions } from "maplibre-gl";
+import { afterEach, expect, it, vi } from "vitest";
 
-it("registers the dashboard element", async () => {
+import type { Config } from "../src/editor";
+import type { Hass } from "../src/history";
+
+const map = vi.hoisted(() => ({
+  marker: vi.fn<(element: HTMLElement) => void>(),
+  clearMarker: vi.fn(),
+  load: vi.fn<() => void>(),
+  options: vi.fn<(options: MapOptions) => void>(),
+  data: vi.fn(),
+  fit: vi.fn<(bounds: MapLibre.LngLatBounds) => void>(),
+  source: vi.fn(),
+  layout: vi.fn(),
+  remove: vi.fn(),
+  resize: vi.fn(),
+  observe: vi.fn<(callback: ResizeObserverCallback) => void>(),
+}));
+vi.mock("maplibre-gl", async (original) => {
+  const { LngLatBounds } = await original<typeof MapLibre>();
+  return {
+    LngLatBounds,
+    setWorkerUrl: vi.fn(),
+    NavigationControl: vi.fn(),
+    ScaleControl: vi.fn(),
+    Marker: class {
+      constructor(private readonly options: { element: HTMLElement }) {
+        map.marker(options.element);
+      }
+      getElement() {
+        return this.options.element;
+      }
+      setLngLat = vi.fn().mockReturnThis();
+      addTo = vi.fn().mockReturnThis();
+      remove = map.clearMarker;
+    },
+    Map: class {
+      constructor(options: MapOptions) {
+        map.options(options);
+      }
+      addControl = vi.fn();
+      addLayer = vi.fn();
+      addImage = vi.fn();
+      resize = map.resize;
+      addSource = map.source;
+      getSource = () => ({ setData: map.data });
+      fitBounds = map.fit;
+      remove = map.remove;
+      getLayer = () => map.source.mock.calls.some(([id]) => id === "satellite");
+      setLayoutProperty = map.layout;
+      on(_event: string, callback: () => void) {
+        map.load.mockImplementation(callback);
+      }
+    },
+  };
+});
+
+afterEach(() => {
+  document.documentElement.dir = "";
+  document.body.replaceChildren();
+  vi.useRealTimers();
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
+
+function setup() {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        map.observe(callback);
+        callback([], this);
+      }
+      observe = vi.fn();
+      disconnect = vi.fn();
+      unobserve = vi.fn();
+    },
+  );
   const card = document.createElement("route-timeline-card");
-  if (!(card instanceof LitElement)) throw new TypeError("Missing Lit element");
+  const unsubscribe = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+  const subscribeMessage = vi.fn<Hass["connection"]["subscribeMessage"]>().mockResolvedValue(unsubscribe);
+  const callWS = vi.fn<Hass["callWS"]>();
+  const hass: Hass = {
+    connected: true,
+    config: { time_zone: "UTC", unit_system: { length: "km" } },
+    states: {
+      "person.example": { attributes: { friendly_name: "Sam" } },
+      "zone.removed": undefined,
+      "zone.a": { attributes: { latitude: 1, longitude: 1, radius: 10 } },
+    },
+    connection: { subscribeMessage },
+    callWS: callWS as Hass["callWS"],
+  };
+  card.hass = hass;
   document.body.append(card);
+  return { card, hass, unsubscribe, subscribeMessage, callWS };
+}
+
+const trip = {
+  start: 10,
+  end: 20,
+  path: [
+    [1, 1],
+    [1, 2],
+  ],
+  distance_m: 1000,
+  activity: null,
+};
+const stop = { start: 20, end: 320, center: [1, 2], zone: null, place: null };
+
+it("renders tracks, maps a selection and switches imagery", async () => {
+  const { card, hass, callWS, subscribeMessage, unsubscribe } = setup();
   await card.updateComplete;
-  expect(card.shadowRoot?.textContent).toContain("Route Timeline is under development.");
+  expect(card.renderRoot.textContent).toContain("Waiting for Home Assistant");
+  callWS
+    .mockResolvedValueOnce({ token: "example" })
+    .mockResolvedValue({ "person.example": [trip, stop], "device_tracker.other": [{ ...stop, zone: "Museum" }] });
+  card.setConfig({
+    days: 2,
+    show_zones: true,
+    satellite_tile_url: "https://example.test/{z}/{x}/{y}",
+    reverse_timeline_order: true,
+  });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(6);
+  });
+  card.hass = hass;
+  expect(subscribeMessage).toHaveBeenCalledTimes(1);
+  map.load();
+  const transform = map.options.mock.calls[0][0].transformRequest;
+  const url = location.origin + "/api/map_tiles/raster/0/0/0.png";
+  expect(transform?.(url)).toEqual({ url, headers: { "X-Map-Tiles-Token": "example" } });
+  expect(transform?.("https://example.test/")).toEqual({ url: "https://example.test/" });
+  expect(map.source.mock.calls.find(([id]) => id === "zones")?.[1]).toMatchObject({
+    data: { features: [{ geometry: { type: "Polygon" } }] },
+  });
+  expect(map.data.mock.calls.at(-1)?.[0]).toHaveProperty("features.2.geometry", {
+    type: "LineString",
+    coordinates: trip.path,
+  });
+  const root = card.renderRoot;
+  root.querySelectorAll<HTMLButtonElement>(".tools button")[0].click();
+  expect(map.layout).toHaveBeenCalledWith("imagery", "visibility", "visible");
+  root.querySelectorAll<HTMLButtonElement>("nav button")[2].click();
+  await card.updateComplete;
+  expect(root.querySelectorAll(".row")).toHaveLength(2);
+  expect(root.querySelector("section")?.textContent).not.toContain("Sam");
+  const before = map.fit.mock.calls.length;
+  root.querySelectorAll<HTMLButtonElement>(".row")[0].click();
+  expect(map.fit).toHaveBeenCalledTimes(before + 1);
+  root.querySelectorAll<HTMLButtonElement>("header button")[0].click();
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(4);
+  });
+  root.querySelectorAll<HTMLButtonElement>("header button")[1].click();
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(5);
+  });
+  const change = subscribeMessage.mock.calls[0][0];
+  change("1900-01-01");
+  expect(callWS).toHaveBeenCalledTimes(5);
+  change("*");
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(7);
+  });
   card.remove();
+  expect(unsubscribe).toHaveBeenCalledOnce();
+  expect(map.remove).toHaveBeenCalledOnce();
+});
+
+it("retains recorded names when place lookup fails", async () => {
+  const { card, callWS } = setup();
+  callWS.mockImplementation(({ type, latitude }) => {
+    if (type === "map_tiles/access_token") return Promise.reject(new Error("Offline"));
+    if (type === "google_places/nearby")
+      return latitude === 2 ? Promise.resolve({ name: "Gallery" }) : Promise.reject(new Error("Missing"));
+    return Promise.resolve({ "person.example": [{ ...stop, center: [1, 3], place: "Park" }, stop, trip] });
+  });
+  card.setConfig({
+    google_places: true,
+    entities: [{ entity: "person.example", name: "Alex", color: "red" }, { entity: "person.missing" }],
+  });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Gallery");
+  });
+  expect(card.renderRoot.textContent).toContain("Park");
+  expect(card.renderRoot.textContent).toContain("Alex");
+  expect(callWS).toHaveBeenCalledTimes(4);
+  expect(card.renderRoot.querySelectorAll("route-timeline-map")[0].renderRoot.textContent).toContain("Map unavailable");
+});
+
+it("shows empty dates and errors", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "example" }).mockResolvedValueOnce({}).mockRejectedValue(new Error("Offline"));
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("No trips or stops");
+  });
+  map.load();
+  expect(map.fit).not.toHaveBeenCalled();
+  const date = card.renderRoot.querySelectorAll("input")[0];
+  date.value = "";
+  date.dispatchEvent(new Event("change"));
+  expect(callWS).toHaveBeenCalledTimes(2);
+  date.value = "2025-01-02";
+  date.dispatchEvent(new Event("change"));
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Unable to load 2025-01-02");
+  });
+});
+
+it("blocks tomorrow in the Home Assistant time zone even when UTC is a day ahead", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-03-10T03:59:30Z"));
+  const { card, hass, callWS } = setup();
+  card.hass = { ...hass, config: { ...hass.config, time_zone: "America/New_York" } };
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  const root = card.renderRoot;
+  const date = root.querySelectorAll("input")[0];
+  const next = root.querySelectorAll<HTMLButtonElement>('[aria-label="Next day"]')[0];
+  expect(date.value).toBe("2025-03-09");
+  expect(date.max).toBe("2025-03-09");
+  expect(next.disabled).toBe(true);
+  next.click();
+  date.value = "2025-03-10";
+  date.dispatchEvent(new Event("change"));
+  expect(date.value).toBe("2025-03-09");
+  expect(callWS.mock.calls.slice(1)).toEqual([[{ type: "route_timeline/day", date: "2025-03-09" }]]);
+  await vi.advanceTimersByTimeAsync(60000);
+  expect(date.max).toBe("2025-03-10");
+  expect(callWS.mock.calls.at(-1)?.[0].date).toBe("2025-03-10");
+});
+
+it("changes the range across leap day and reuses the days already loaded", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2024-03-02T12:00Z"));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.demo": [trip] });
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  const root = card.renderRoot;
+  const toggle = root.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0];
+  toggle.click();
+  await vi.advanceTimersByTimeAsync(0);
+  const [start, end] = root.querySelectorAll("input");
+  expect(start.min).toBe("2024-02-02");
+  expect(start.max).toBe("2024-03-01");
+  expect(end.max).toBe("2024-03-02");
+  start.value = "2024-02-01";
+  start.dispatchEvent(new Event("change"));
+  expect(start.value).toBe("2024-03-01");
+  start.value = "2024-02-28";
+  start.dispatchEvent(new Event("change"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(root.querySelectorAll(".row")).toHaveLength(4);
+  end.value = "2024-03-01";
+  end.dispatchEvent(new Event("change"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect([...root.querySelectorAll("time[datetime]")].map((item) => item.getAttribute("datetime"))).toEqual([
+    "2024-02-28",
+    "2024-02-29",
+    "2024-03-01",
+  ]);
+  toggle.click();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(root.querySelectorAll("input")).toHaveLength(1);
+  expect(root.querySelectorAll("input")[0].value).toBe("2024-03-01");
+  expect(root.querySelectorAll(".row")).toHaveLength(1);
+  expect(callWS.mock.calls.slice(1).map(([request]) => request.date)).toEqual([
+    "2024-03-02",
+    "2024-03-01",
+    "2024-02-29",
+    "2024-02-28",
+  ]);
+});
+
+it("reuses the outstanding request for today when opening range mode", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-01-01T12:00Z"));
+  const { card, callWS } = setup();
+  const today = Promise.withResolvers<unknown>();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockReturnValueOnce(today.promise).mockResolvedValue({});
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  expect(card.renderRoot.querySelector('[role="status"]')?.textContent).toContain("Loading history");
+  card.renderRoot.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0].click();
+  today.resolve({ "person.demo": [trip] });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(card.renderRoot.querySelectorAll("details")).toHaveLength(2);
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  expect(callWS.mock.calls.slice(1).map(([request]) => request.date)).toEqual(["2025-01-01", "2024-12-31"]);
+});
+
+it("keeps a queued refresh for a date that remains in the range", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-01-01T12:00Z"));
+  const { card, callWS, subscribeMessage } = setup();
+  const today = Promise.withResolvers<unknown>();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockReturnValueOnce(today.promise)
+    .mockResolvedValue({
+      "person.example": [stop],
+    });
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  subscribeMessage.mock.calls[0][0]("2025-01-01");
+  card.renderRoot.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0].click();
+  today.resolve({});
+  await vi.advanceTimersByTimeAsync(0);
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  expect(callWS.mock.calls.slice(1).map(([request]) => request.date)).toEqual([
+    "2025-01-01",
+    "2025-01-01",
+    "2024-12-31",
+  ]);
+});
+
+it("keeps range navigation inside the history API's supported years", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({ days: 2 });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("details")).toHaveLength(2);
+  });
+  const [start, end] = card.renderRoot.querySelectorAll("input");
+  end.value = "0002-01-02";
+  end.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  expect(start.min).toBe("0002-01-01");
+  expect(start.value).toBe(start.min);
+  expect(card.renderRoot.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.disabled).toBe(true);
+});
+
+it("reports missing permissions", async () => {
+  const { card, callWS, subscribeMessage } = setup();
+  callWS.mockResolvedValue({ token: "example" });
+  subscribeMessage.mockRejectedValue(new Error("Denied"));
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("administrator access");
+  });
+});
+
+it("validates the range and forwards visual editor updates", async () => {
+  const Card = customElements.get("route-timeline-card") as CustomElementConstructor & {
+    getStubConfig(): Config;
+    getConfigElement(): HTMLElementTagNameMap["route-timeline-editor"];
+  };
+  expect(Card.getStubConfig()).toEqual({ days: 1 });
+  const { card } = setup();
+  expect(() => {
+    card.setConfig({ days: 31 });
+  }).toThrow("Choose 1 to 30 days");
+  const editor = Card.getConfigElement();
+  editor.setConfig({ days: 7 });
+  document.body.append(editor);
+  await editor.updateComplete;
+  const change = vi.fn<(event: Event) => void>();
+  editor.addEventListener("config-changed", change);
+  const form = editor.renderRoot.querySelectorAll<HTMLElement & { computeLabel: (item: { label: string }) => string }>(
+    "ha-form",
+  )[0];
+  expect(form.computeLabel({ label: "Tracks" })).toBe("Tracks");
+  form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { show_zones: true } } }));
+  expect(change.mock.calls[0][0]).toMatchObject({ detail: { config: { days: 7, show_zones: true } } });
+});
+
+it("drops queued days and ignores failures for a previous date", async () => {
+  const { card, callWS } = setup();
+  const pending = Promise.withResolvers<unknown>();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockReturnValueOnce(pending.promise).mockResolvedValue({});
+  card.setConfig({ days: 2 });
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(2);
+  });
+  const date = card.renderRoot.querySelectorAll("input")[1];
+  date.value = "2020-02-15";
+  date.dispatchEvent(new Event("change"));
+  pending.reject(new Error("Offline"));
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(4);
+  });
+  expect(callWS.mock.calls.slice(2).map(([request]) => request.date)).toEqual(["2020-02-15", "2020-02-14"]);
+  expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
+});
+
+it("uses the date chosen while subscribing and stops on removal", async () => {
+  const { card, callWS, subscribeMessage, unsubscribe } = setup();
+  const subscribing = Promise.withResolvers<() => Promise<void>>();
+  const reading = Promise.withResolvers<unknown>();
+  subscribeMessage.mockReturnValueOnce(subscribing.promise);
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockReturnValueOnce(reading.promise);
+  card.setConfig({ days: 4 });
+  card.setConfig({ days: 1 });
+  await vi.waitFor(() => {
+    expect(subscribeMessage).toHaveBeenCalledTimes(1);
+  });
+  const date = card.renderRoot.querySelectorAll("input")[0];
+  date.value = "2020-02-15";
+  date.dispatchEvent(new Event("change"));
+  subscribing.resolve(unsubscribe);
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledWith({ date: "2020-02-15", type: "route_timeline/day" });
+  });
+  unsubscribe.mockRejectedValueOnce(new Error("Lost connection"));
+  card.remove();
+  map.load();
+  reading.resolve({ "person.example": [trip] });
+  await reading.promise;
+  subscribeMessage.mock.calls[0][0]("*");
+  expect(callWS).toHaveBeenCalledTimes(2);
+  expect(unsubscribe).toHaveBeenCalledOnce();
+  expect(map.source).not.toHaveBeenCalled();
+  expect(card.renderRoot.querySelector(".row")).toBeNull();
+});
+
+it.each(["late", "error"])("discards a %s subscription and map token after disconnect", async (result) => {
+  const { card, callWS, subscribeMessage, unsubscribe } = setup();
+  const subscribing = Promise.withResolvers<() => Promise<void>>();
+  const token = Promise.withResolvers<unknown>();
+  subscribeMessage.mockReturnValueOnce(subscribing.promise);
+  callWS.mockReturnValueOnce(token.promise);
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(1);
+  });
+  card.remove();
+  if (result === "late") {
+    subscribing.resolve(unsubscribe);
+    token.resolve({ token: "late" });
+    await vi.waitFor(() => {
+      expect(unsubscribe).toHaveBeenCalledOnce();
+    });
+  } else {
+    subscribing.reject(new Error("Disconnected"));
+    token.reject(new Error("Disconnected"));
+    await Promise.allSettled([token.promise, subscribing.promise]);
+  }
+  expect(map.options).not.toHaveBeenCalled();
+  expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
+});
+
+it("reports a failed tile token refresh", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-03-01T23:30:00Z"));
+  const { card, callWS } = setup();
+  const token = vi.fn<() => Promise<{ token: string }>>();
+  token.mockResolvedValueOnce({ token: "demo" }).mockRejectedValueOnce(new Error("Offline"));
+  callWS.mockImplementation(({ type }) => (type === "route_timeline/day" ? Promise.resolve({}) : token()));
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(1200000);
+  const view = card.renderRoot.querySelectorAll("route-timeline-map")[0];
+  await view.updateComplete;
+  expect(view.renderRoot.textContent).toContain("Map unavailable");
+  expect(map.resize).toHaveBeenCalledOnce();
+  token.mockResolvedValueOnce({ token: "new" });
+  await vi.advanceTimersByTimeAsync(1200000);
+  expect(callWS).toHaveBeenCalledWith({ type: "route_timeline/day", date: "2025-03-02" });
+  expect(view.renderRoot.textContent).not.toContain("Map unavailable");
+  const request = Promise.withResolvers<{ token: string }>();
+  token.mockReturnValueOnce(request.promise);
+  await vi.advanceTimersByTimeAsync(1200000);
+  card.remove();
+  request.reject(new Error("Late failure"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(view.renderRoot.textContent).not.toContain("Map unavailable");
+});
+
+it("refreshes the selected date after reconnection on the same socket", async () => {
+  const { card, hass, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValueOnce({})
+    .mockResolvedValueOnce({ "person.example": [trip] })
+    .mockResolvedValue({ token: "new" });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("No trips or stops");
+  });
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  expect(subscribeMessage).toHaveBeenCalledTimes(1);
+  expect(callWS.mock.calls[2]).toEqual(callWS.mock.calls[1]);
+  expect(callWS.mock.calls[3]).toEqual(callWS.mock.calls[0]);
+});
+
+it.each([
+  {
+    mode: "auto",
+    dark: true,
+    paint: {
+      "raster-brightness-min": 1,
+      "raster-brightness-max": 0.1,
+      "raster-hue-rotate": 180,
+      "raster-saturation": -0.35,
+    },
+  },
+  { mode: "light", dark: false, paint: {} },
+] as const)("follows the dashboard theme with the map set to $mode", async ({ mode, dark, paint }) => {
+  const { card, hass, callWS } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValueOnce({ "person.example": [trip] })
+    .mockResolvedValue({ token: "renewed" });
+  card.setConfig({ theme_mode: mode, group_by_tracker: true });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelector("h3")?.textContent).toBe("Sam");
+  });
+  card.hass = { ...hass, themes: { darkMode: true } };
+  await vi.waitFor(() => {
+    expect(map.options).toHaveBeenCalledTimes(2);
+  });
+  expect(root.querySelector("article[dark][grouped]")).not.toBeNull();
+  expect(root.querySelector("route-timeline-map")?.hasAttribute("dark")).toBe(dark);
+  expect(map.options.mock.calls[1][0].style).toHaveProperty("layers.0.paint", paint);
+});
+
+it("keeps both ends of a date-line crossing in one viewport", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      {
+        ...trip,
+        path: [
+          [179.99, 1],
+          [-179.99, 1],
+        ],
+      },
+    ],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  const [bounds] = map.fit.mock.calls[0];
+  expect(bounds.getEast() - bounds.getWest()).toBeCloseTo(0.02);
+  expect(map.data.mock.calls[0][0]).toHaveProperty("features.0.geometry.coordinates.1", [180.01, 1]);
+});
+
+it("keeps a distant trip short when another tracker is on the opposite meridian", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      { ...stop, start: 0, center: [121.56, 25] },
+      {
+        ...trip,
+        path: [
+          [-58.45, -34],
+          [-58.43, -34],
+        ],
+      },
+    ],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  map.load();
+  const [bounds] = map.fit.mock.calls[0];
+  expect(bounds.getEast() - bounds.getWest()).toBeCloseTo(180.01);
+  expect(map.data.mock.calls[0][0]).toHaveProperty("features.1.geometry.coordinates", [
+    [301.55, -34],
+    [301.57, -34],
+  ]);
+});
+
+it("clears a day error after a successful retry", async () => {
+  const { card, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Unable to load");
+  });
+  subscribeMessage.mock.calls[0][0]("*");
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
+});
+
+it("changes language and units without reloading history", async () => {
+  const { card, hass, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "first" })
+    .mockResolvedValueOnce({ "person.demo": [trip, stop] })
+    .mockResolvedValue({ token: "second" });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("1 km");
+  });
+  const date = card.renderRoot.querySelectorAll("input")[0].value;
+  card.hass = { ...hass, language: "de-AT", config: { ...hass.config, unit_system: { length: "mi" } } };
+  await vi.waitFor(() => {
+    expect(map.options.mock.calls.at(-1)?.[0].locale?.["NavigationControl.ZoomIn"]).toBe("Vergrößern");
+  });
+  expect(card.renderRoot.textContent).toContain("Routenverlauf");
+  expect(card.renderRoot.textContent).toContain("0,62");
+  expect(card.renderRoot.textContent).toContain("Aufenthalt");
+  expect(card.renderRoot.querySelectorAll("input")[0].value).toBe(date);
+  expect(subscribeMessage).toHaveBeenCalledTimes(1);
+  expect(callWS.mock.calls.filter(([request]) => request.type === "route_timeline/day")).toHaveLength(1);
+});
+
+it("localizes the editor and dashboard picker", async () => {
+  const { hass } = setup();
+  const editor = document.createElement("route-timeline-editor");
+  editor.hass = { ...hass, language: "en-GB", localize: (key) => (key === "ui.common.auto" ? "Automatic" : "") };
+  document.body.append(editor);
+  await editor.updateComplete;
+  const form = editor.renderRoot.querySelectorAll<
+    HTMLElement & { schema: { selector: { object: { fields: { color: { label: string } } } } }[] }
+  >("ha-form")[0];
+  expect(form.schema[0].selector.object.fields.color.label).toBe("Colour"); // codespell:ignore colour
+  expect(form.schema).toHaveProperty("3.schema.1.selector.select.options.0", { value: "auto", label: "Automatic" });
+  document.documentElement.lang = "fr";
+  try {
+    const dashboard = window as Window & typeof globalThis & { customCards: { type: string; description: string }[] };
+    expect(dashboard.customCards.find(({ type }) => type === "route-timeline-card")?.description).toBe(
+      "Historique des trajets",
+    );
+  } finally {
+    document.documentElement.lang = "";
+  }
+});
+
+it("uses the latest language if it changes before the first render", async () => {
+  const { card, hass, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "first" }).mockResolvedValue({});
+  card.setConfig({});
+  card.hass = { ...hass, language: "hu" };
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Nincsenek utak vagy megállások");
+  });
+  expect(map.options.mock.calls[0][0].locale?.["NavigationControl.ZoomIn"]).toBe("Nagyítás");
+  expect(map.options).toHaveBeenCalledTimes(1);
+});
+
+it("renders completed days while updates keep arriving", async () => {
+  const { card, callWS, subscribeMessage } = setup();
+  const requests = Array.from({ length: 4 }, () => Promise.withResolvers<unknown>());
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockReturnValueOnce(requests[0].promise)
+    .mockReturnValueOnce(requests[1].promise)
+    .mockReturnValueOnce(requests[2].promise)
+    .mockReturnValueOnce(requests[3].promise);
+  card.setConfig({ days: 3 });
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(2);
+  });
+  const refresh = subscribeMessage.mock.calls[0][0];
+  const data = { "person.example": [trip] };
+  refresh("*");
+  requests[0].resolve(data);
+  await requests[0].promise;
+  refresh("*");
+  requests[1].resolve(data);
+  await requests[1].promise;
+  refresh("*");
+  requests[2].resolve(data);
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(3);
+  });
+  expect(card.renderRoot.textContent).toContain("Loading history");
+  card.remove();
+  requests[3].resolve(data);
+});
+
+it("shows a stops-only panel with the selected dimensions and tracker photo", async () => {
+  const { card, callWS, hass } = setup();
+  card.hass = { ...hass, states: { "person.demo": { attributes: { entity_picture: "/avatar.png" } } } };
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValue({ "person.demo": [trip, { ...stop, end: 3620 }, { ...stop, start: 3620, end: 7340 }] });
+  card.layout = "panel";
+  card.setConfig({
+    title: "Weekend",
+    map_height_px: 420,
+    timeline_width: 330,
+    hide_moving: true,
+    timeline_use_entity_color: false,
+    collapsed: "timeline",
+  });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const article = root.querySelectorAll("article")[0];
+  expect(card.hasAttribute("panel")).toBe(true);
+  expect(article.style.getPropertyValue("--height")).toBe("420px");
+  expect(article.style.getPropertyValue("--width")).toBe("330px");
+  expect(article.hasAttribute("folded")).toBe(true);
+  expect(root.querySelector("img")?.getAttribute("src")).toBe("/avatar.png");
+  expect(root.textContent).toContain("Weekend");
+  expect(root.textContent).toContain("1 hr 2 min");
+  expect(root.querySelector(".stats")?.textContent.trim()).toBe("1 hr");
+  expect(root.textContent).not.toContain("Trip");
+  root.querySelectorAll<HTMLButtonElement>(".tools button")[1].click();
+  await card.updateComplete;
+  expect(article.hasAttribute("folded")).toBe(false);
+  root.querySelectorAll<HTMLButtonElement>(".tools button")[0].click();
+  await card.updateComplete;
+  expect(article.hasAttribute("map-hidden")).toBe(true);
+});
+
+it.each(["rtl", "ltr"])("fits zones and focuses a selected trip in %s", async (direction) => {
+  document.documentElement.dir = direction;
+  const { card, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValue({ "person.demo": [{ ...trip, activity: "Sailing" }, stop] });
+  card.setConfig({
+    theme_mode: "dark",
+    scale_ruler: true,
+    distance_unit: "imperial",
+    default_zoom: 12,
+    show_direction: false,
+    fit_zones: true,
+    show_zones: true,
+    hide_unselected_on_map: true,
+    activity_icon_map: { Sailing: "mdi:sail-boat" },
+    auto_fit: false,
+  });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.textContent).toContain("Sailing");
+  });
+  vi.spyOn(root.querySelectorAll("route-timeline-map")[0], "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, 1100, 600),
+  );
+  vi.spyOn(root.querySelectorAll("aside")[0], "getBoundingClientRect").mockReturnValue(new DOMRect(16, 16, 340, 520));
+  map.load();
+  expect(root.querySelector("ha-icon")).toHaveProperty("icon", "mdi:sail-boat");
+  expect(map.fit.mock.calls[0][0].getWest()).toBeLessThan(1);
+  expect(map.fit.mock.calls[0]).toMatchObject([
+    {},
+    { maxZoom: 12, padding: { [direction === "rtl" ? "right" : "left"]: 394 } },
+  ]);
+  map.observe.mock.calls[0][0]([], new ResizeObserver(vi.fn()));
+  expect(root.textContent).toContain("0.62 mi");
+  const row = root.querySelectorAll<HTMLButtonElement>(".row")[0];
+  row.click();
+  expect(map.data.mock.calls.at(-1)?.[0]).toHaveProperty("features.length", 1);
+  expect(map.fit.mock.calls.at(-1)?.[0].getWest()).toBe(1);
+  subscribeMessage.mock.calls[0][0]("*");
+  await vi.waitFor(() => {
+    expect(map.data).toHaveBeenCalledTimes(3);
+  });
+  expect(map.fit).toHaveBeenCalledTimes(3);
+  expect(row.getAttribute("aria-pressed")).toBe("true");
+  row.click();
+  expect(map.data.mock.calls.at(-1)?.[0]).toHaveProperty("features.length", 2);
+});
+
+it("dims other routes until the map is reset", async () => {
+  const { card, callWS } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValue({ "person.demo": [{ ...trip, activity: "Bike" }, stop] });
+  card.setConfig({ layout: "horizontal", scale_ruler: true, distance_unit: "metric" });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.textContent).toContain("Bike");
+  });
+  map.load();
+  root.querySelectorAll<HTMLButtonElement>(".row")[0].click();
+  expect(map.data.mock.calls.at(-1)?.[0]).toHaveProperty("features.1.properties.opacity", 0.22);
+  root.querySelectorAll<HTMLButtonElement>(".fit")[0].click();
+  expect(map.data.mock.calls.at(-1)?.[0]).toHaveProperty("features.1.properties.opacity", 1);
+});
+
+it("retries the initial subscription and map token on reconnect", async () => {
+  const { card, hass, callWS, subscribeMessage } = setup();
+  subscribeMessage.mockRejectedValueOnce(new Error("Offline"));
+  callWS
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValueOnce({ token: "recovered" })
+    .mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Cannot subscribe");
+  });
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
+  expect(subscribeMessage).toHaveBeenCalledTimes(2);
+  const url = location.origin + "/api/map_tiles/raster/0/0/0.png";
+  expect(map.options.mock.calls[0][0].transformRequest?.(url)).toEqual({
+    url,
+    headers: { "X-Map-Tiles-Token": "recovered" },
+  });
+});
+
+it("counts a tracker once if it was selected twice", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({ entities: [{ entity: "person.example" }, { entity: "person.example" }] });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("summary span:last-of-type")?.textContent).toBe("1 km");
+  });
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+});
+
+it("shows current positions only for the selected trackers on today's map", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = {
+    ...hass,
+    states: { "person.demo": { attributes: { longitude: 2, latitude: 3, friendly_name: "Sam" } } },
+  };
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.demo": [stop], "person.other": [trip] });
+  card.setConfig({ default_fit: "current_location", group_by_tracker: true });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll("h3")).toHaveLength(2);
+  });
+  map.load();
+  expect(map.marker.mock.calls[0][0].textContent).toBe("S");
+  expect(map.fit.mock.calls[0][0].toArray()).toEqual([
+    [2, 3],
+    [2, 3],
+  ]);
+  root.querySelectorAll<HTMLButtonElement>("nav button")[1].click();
+  expect(map.marker).toHaveBeenCalledTimes(1);
+  root.querySelectorAll<HTMLButtonElement>("header button")[0].click();
+  await vi.waitFor(() => {
+    expect(map.clearMarker).toHaveBeenCalledOnce();
+  });
+  expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(2);
+  root.querySelectorAll<HTMLButtonElement>("header button")[1].click();
+  await vi.waitFor(() => {
+    expect(map.marker).toHaveBeenCalledTimes(2);
+  });
+  card.remove();
+  expect(map.clearMarker).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  { follow: true, date: "2025-04-01" },
+  { follow: false, date: "2025-03-30" },
+])("handles local midnight with follow=$follow", async ({ follow, date }) => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-03-31T23:59:45Z"));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [stop] });
+  card.setConfig({ hide_current_location: true });
+  await vi.advanceTimersByTimeAsync(0);
+  const input = card.renderRoot.querySelectorAll("input")[0];
+  input.value = follow ? "2025-03-31" : "2025-03-30";
+  input.dispatchEvent(new Event("change"));
+  await vi.advanceTimersByTimeAsync(60000);
+  expect(input.value).toBe(date);
+  expect(callWS.mock.calls.at(-1)?.[0].date).toBe(date);
+});
+
+it.each(["12", "language", "system"] as const)("uses the %s clock without reloading the day", async (time_format) => {
+  const { card, hass, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector(".row time")?.textContent).toContain("00:00");
+  });
+  card.hass = { ...hass, language: "en-US", locale: { time_format } };
+  await card.updateComplete;
+  const clock = new Intl.DateTimeFormat(time_format === "system" ? undefined : "en-US", {
+    timeZone: "UTC",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  expect(card.renderRoot.querySelector(".row time")?.textContent).toContain(clock.format(10000));
+  expect(card.renderRoot.querySelector("summary time")).toBeNull();
+  expect(callWS.mock.calls.filter(([request]) => request.type === "route_timeline/day")).toHaveLength(1);
+});
+
+it("returns to all tracks when the selected one is removed", async () => {
+  const { card, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValueOnce({ "person.example": [trip] })
+    .mockResolvedValue({ "person.other": [stop] });
+  card.setConfig({});
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelector(".row")?.textContent).toContain("Sam");
+  });
+  root.querySelectorAll<HTMLButtonElement>("nav button")[1].click();
+  subscribeMessage.mock.calls[0][0]("*");
+  await vi.waitFor(() => {
+    expect(root.querySelector(".row")?.textContent).toContain("person.other");
+  });
+  expect(root.querySelector("nav button")?.getAttribute("aria-pressed")).toBe("true");
+});
+
+it.each([
+  [0, 0],
+  [300, 1],
+  [1, -181],
+])("excludes invalid live positions at %s, %s", async (latitude, longitude) => {
+  const { card, hass, callWS } = setup();
+  card.hass = { ...hass, states: { "person.example": { attributes: { latitude, longitude } } } };
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({ default_fit: "current_location" });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  expect(map.marker).not.toHaveBeenCalled();
+  expect(map.fit.mock.calls[0][0].toArray()).toEqual([
+    [1, 1],
+    [1, 2],
+  ]);
+});
+
+it("updates the zone polygon and bounds after a zone is removed", async () => {
+  const { card, hass, callWS, subscribeMessage } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [stop] });
+  card.setConfig({ show_zones: true, fit_zones: true });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  expect(map.fit.mock.calls[0][0].getSouth()).toBeLessThan(1);
+  card.hass = { ...hass, states: {} };
+  subscribeMessage.mock.calls[0][0]("*");
+  await vi.waitFor(() => {
+    expect(map.fit.mock.calls.at(-1)?.[0].getSouth()).toBe(2);
+  });
+  expect(map.data).toHaveBeenCalledWith({ type: "FeatureCollection", features: [] });
+});
+
+it("retries a failed refresh when navigating to an overlapping range", async () => {
+  const { card, callWS, subscribeMessage } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValueOnce({})
+    .mockResolvedValueOnce({ "person.example": [trip] })
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValue({ "person.other": [stop] });
+  card.setConfig({ days: 2 });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.textContent).toContain("Sam");
+  });
+  const previous = callWS.mock.calls[2][0];
+  subscribeMessage.mock.calls[0][0](String(previous.date));
+  await vi.waitFor(() => {
+    expect(root.textContent).toContain("Unable to load");
+  });
+  expect(root.querySelector(".row")).toBeNull();
+  root.querySelectorAll<HTMLButtonElement>("header button")[0].click();
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row")).toHaveLength(2);
+  });
+  expect(callWS.mock.calls[4][0]).toEqual(previous);
+  expect(root.textContent).not.toContain("Sam");
+});
+
+it("uses current tracker names and preserves explicit labels", async () => {
+  const { card, hass, callWS } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValue({ "person.example": [trip], "person.other": [stop] });
+  card.setConfig({ entities: [{ entity: "person.example" }, { entity: "person.other", name: "Custom" }] });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelector(".row")?.textContent).toContain("Sam");
+  });
+  const date = root.querySelectorAll("input")[0];
+  date.value = "2020-03-01";
+  date.dispatchEvent(new Event("change"));
+  await vi.waitFor(() => {
+    expect(root.querySelector(".row")?.textContent).toContain("Sam");
+  });
+  card.hass = {
+    ...hass,
+    states: {
+      "person.example": { attributes: { friendly_name: "Jamie" } },
+      "person.other": { attributes: { friendly_name: "Alex" } },
+    },
+  };
+  await card.updateComplete;
+  expect(root.querySelector(".row")?.textContent).toContain("Jamie");
+  expect(callWS).toHaveBeenCalledTimes(3);
+  expect([...root.querySelectorAll("nav button")].map((button) => button.getAttribute("aria-label"))).toEqual([
+    "All",
+    "Jamie",
+    "Custom",
+  ]);
+});
+
+it("fits the configured days on first load with live auto fit off", async () => {
+  const { card, callWS } = setup();
+  const previous = Promise.withResolvers<unknown>();
+  callWS
+    .mockResolvedValueOnce({ token: "sample" })
+    .mockResolvedValueOnce({ "person.example": [trip] })
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockReturnValueOnce(previous.promise);
+  card.setConfig({ days: 3, auto_fit: false });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelector(".row")?.textContent).toContain("Sam");
+  });
+  map.load();
+  previous.resolve({ "person.example": [{ ...stop, center: [2, 3] }] });
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row")).toHaveLength(2);
+  });
+  expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(3);
+});
+
+it("updates a tracker picture even when the name stays the same", async () => {
+  const { card, hass, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.other": [trip] });
+  card.setConfig({});
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelector(".row")?.textContent).toContain("person.other");
+  });
+  card.hass = { ...hass, states: { "person.other": { attributes: { entity_picture: "/new.png" } } } };
+  await card.updateComplete;
+  expect(root.querySelector("nav img")?.getAttribute("src")).toBe("/new.png");
+  card.hass = { ...hass, states: { "person.other": { attributes: { entity_picture: "/new.png", latitude: 4 } } } };
+  expect(card.isUpdatePending).toBe(false);
+  card.hass = hass;
+  await card.updateComplete;
+  expect(root.querySelector("nav img")).toBeNull();
+});
+
+it("fits all days when the server refreshes before the last outstanding request fails", async () => {
+  const { card, callWS, subscribeMessage } = setup();
+  const previous = Promise.withResolvers<unknown>();
+  callWS
+    .mockResolvedValueOnce({ token: "sample" })
+    .mockRejectedValueOnce(new Error("Offline"))
+    .mockReturnValueOnce(previous.promise)
+    .mockResolvedValueOnce({ "person.example": [trip] })
+    .mockResolvedValueOnce({ "person.example": [{ ...stop, center: [2, 3] }] });
+  card.setConfig({ days: 2, auto_fit: false });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(3);
+  });
+  map.load();
+  subscribeMessage.mock.calls[0][0]("*");
+  previous.reject(new Error("Offline"));
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row")).toHaveLength(2);
+  });
+  expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(3);
 });

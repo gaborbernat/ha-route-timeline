@@ -2,6 +2,9 @@
   "tracker": "Személy vagy nyomkövető",
   "title": "Útvonalak időrendben",
   "previous": "Előző nap",
+  "range": "Időszak",
+  "date": "Dátum",
+  "start": "Kezdés dátuma",
   "end": "Záró dátum",
   "next": "Következő nap",
   "satellite": "Műhold",
@@ -25,5 +28,10 @@
   "tiles": "Műholdas térképcsempék URL-je",
   "attribution": "Műholdképek forrása",
   "zoomIn": "Nagyítás",
-  "zoomOut": "Kicsinyítés"
+  "zoomOut": "Kicsinyítés",
+  "map": "Térkép",
+  "height": "Magasság",
+  "width": "Szélesség",
+  "direction": "Irány",
+  "fit": "Térkép igazítása"
 }

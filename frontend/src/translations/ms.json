@@ -2,6 +2,9 @@
   "tracker": "Orang atau penjejak",
   "title": "Garis masa laluan",
   "previous": "Hari sebelumnya",
+  "range": "Tempoh",
+  "date": "Tarikh",
+  "start": "Tarikh mula",
   "end": "Tarikh akhir",
   "next": "Hari berikutnya",
   "satellite": "Satelit",
@@ -25,5 +28,10 @@
   "tiles": "URL jubin peta satelit",
   "attribution": "Sumber imej satelit",
   "zoomIn": "Zum masuk",
-  "zoomOut": "Zum keluar"
+  "zoomOut": "Zum keluar",
+  "map": "Peta",
+  "height": "Ketinggian",
+  "width": "Lebar",
+  "direction": "Arah",
+  "fit": "Laraskan peta"
 }

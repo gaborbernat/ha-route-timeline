@@ -2,6 +2,9 @@
   "tracker": "人またはトラッカー",
   "title": "経路のタイムライン",
   "previous": "前日",
+  "range": "期間",
+  "date": "日付",
+  "start": "開始日",
   "end": "終了日",
   "next": "翌日",
   "satellite": "衛星写真",
@@ -25,5 +28,10 @@
   "tiles": "衛星画像タイルの URL",
   "attribution": "衛星画像の出典",
   "zoomIn": "拡大",
-  "zoomOut": "縮小"
+  "zoomOut": "縮小",
+  "map": "地図",
+  "height": "高さ",
+  "width": "幅",
+  "direction": "方向",
+  "fit": "地図全体を表示"
 }

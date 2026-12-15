@@ -2,6 +2,9 @@
   "tracker": "Orang atau pelacak",
   "title": "Linimasa rute",
   "previous": "Hari sebelumnya",
+  "range": "Rentang",
+  "date": "Tanggal",
+  "start": "Tanggal mulai",
   "end": "Tanggal akhir",
   "next": "Hari berikutnya",
   "satellite": "Satelit",
@@ -25,5 +28,10 @@
   "tiles": "URL ubin peta satelit",
   "attribution": "Sumber citra satelit",
   "zoomIn": "Perbesar",
-  "zoomOut": "Perkecil"
+  "zoomOut": "Perkecil",
+  "map": "Peta",
+  "height": "Tinggi",
+  "width": "Lebar",
+  "direction": "Arah",
+  "fit": "Sesuaikan peta"
 }

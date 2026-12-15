@@ -2,6 +2,9 @@
   "tracker": "Personne ou traceur",
   "title": "Historique des trajets",
   "previous": "Jour précédent",
+  "range": "Période",
+  "date": "Date",
+  "start": "Date de début",
   "end": "Date de fin",
   "next": "Jour suivant",
   "satellite": "Satellite",
@@ -25,5 +28,10 @@
   "tiles": "URL des tuiles satellite",
   "attribution": "Source des images satellite",
   "zoomIn": "Zoom avant",
-  "zoomOut": "Zoom arrière"
+  "zoomOut": "Zoom arrière",
+  "map": "Carte",
+  "height": "Hauteur",
+  "width": "Largeur",
+  "direction": "Direction",
+  "fit": "Ajuster la carte"
 }

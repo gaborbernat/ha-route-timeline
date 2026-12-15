@@ -2,6 +2,9 @@
   "tracker": "人員或追蹤器",
   "title": "路線時間軸",
   "previous": "前一天",
+  "range": "日期範圍",
+  "date": "日期",
+  "start": "開始日期",
   "end": "結束日期",
   "next": "後一天",
   "satellite": "衛星",
@@ -25,5 +28,10 @@
   "tiles": "衛星地圖圖磚網址",
   "attribution": "衛星影像來源",
   "zoomIn": "放大",
-  "zoomOut": "縮小"
+  "zoomOut": "縮小",
+  "map": "地圖",
+  "height": "高度",
+  "width": "寬度",
+  "direction": "方向",
+  "fit": "調整地圖範圍"
 }

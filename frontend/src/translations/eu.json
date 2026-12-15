@@ -2,6 +2,9 @@
   "tracker": "Pertsona edo lokalizagailua",
   "title": "Ibilbideen historia",
   "previous": "Aurreko eguna",
+  "range": "Tartea",
+  "date": "Data",
+  "start": "Hasiera data",
   "end": "Amaiera-data",
   "next": "Hurrengo eguna",
   "satellite": "Satelitea",
@@ -25,5 +28,10 @@
   "tiles": "Satelite-lauzen URLa",
   "attribution": "Satelite-irudien iturria",
   "zoomIn": "Handiagotu",
-  "zoomOut": "Txikiagotu"
+  "zoomOut": "Txikiagotu",
+  "map": "Mapa",
+  "height": "Altuera",
+  "width": "Zabalera",
+  "direction": "Norabidea",
+  "fit": "Egokitu mapa"
 }

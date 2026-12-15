@@ -2,6 +2,9 @@
   "tracker": "Persona vai izsekotājs",
   "title": "Maršrutu vēsture",
   "previous": "Iepriekšējā diena",
+  "range": "Periods",
+  "date": "Datums",
+  "start": "Sākuma datums",
   "end": "Beigu datums",
   "next": "Nākamā diena",
   "satellite": "Satelīts",
@@ -25,5 +28,10 @@
   "tiles": "Satelītkartes elementu URL",
   "attribution": "Satelītattēlu avots",
   "zoomIn": "Tuvināt",
-  "zoomOut": "Tālināt"
+  "zoomOut": "Tālināt",
+  "map": "Karte",
+  "height": "Augstums",
+  "width": "Platums",
+  "direction": "Virziens",
+  "fit": "Pielāgot karti"
 }

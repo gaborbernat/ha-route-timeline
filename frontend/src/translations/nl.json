@@ -2,6 +2,9 @@
   "tracker": "Persoon of tracker",
   "title": "Routetijdlijn",
   "previous": "Vorige dag",
+  "range": "Periode",
+  "date": "Datum",
+  "start": "Begindatum",
   "end": "Einddatum",
   "next": "Volgende dag",
   "satellite": "Satelliet",
@@ -25,5 +28,10 @@
   "tiles": "URL van satelliettegels",
   "attribution": "Bron van satellietbeelden",
   "zoomIn": "Inzoomen",
-  "zoomOut": "Uitzoomen"
+  "zoomOut": "Uitzoomen",
+  "map": "Kaart",
+  "height": "Hoogte",
+  "width": "Breedte",
+  "direction": "Richting",
+  "fit": "Kaart aanpassen"
 }
