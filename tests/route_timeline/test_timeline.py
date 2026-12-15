@@ -50,17 +50,45 @@ def test_activity_minimum(settings: Settings, resumed: int, expected: int) -> No
     assert sum(isinstance(segment, Stay) for segment in segments) == expected
 
 
-def test_sparse_drive(settings: Settings) -> None:
+@pytest.mark.parametrize(
+    "driving",
+    [
+        pytest.param("Driving", id="template"),
+        pytest.param("Automotive", id="ios"),
+        pytest.param("in_vehicle", id="android"),
+    ],
+)
+def test_sparse_drive(settings: Settings, driving: str) -> None:
     fixes = [
         Fix(time=time, position=(1, lat), accuracy=1) for time, lat in [(0, 1), (500, 1.01), (510, 1.01), (900, 1.02)]
     ]
-    before, stop, after = timeline(fixes, [(0, "Driving")], settings)
+    before, stop, after = timeline(fixes, [(0, driving)], settings)
     assert isinstance(stop, Stay)
     assert (before.end, (stop.start, stop.end, stop.center), after.start) == (
         pytest.approx(80, abs=1),
         (pytest.approx(80, abs=1), pytest.approx(820, abs=1), (1, 1.01)),
         pytest.approx(820, abs=1),
     )
+
+
+@pytest.mark.parametrize(
+    ("walking", "driving"),
+    [
+        pytest.param("Walking", "Driving", id="template"),
+        pytest.param("Stationary", "Automotive", id="ios"),
+        pytest.param("on_foot", "in_vehicle", id="android"),
+    ],
+)
+def test_check_trip_speed_by_vocabulary(settings: Settings, walking: str, driving: str) -> None:
+    fixes = [
+        Fix(time=time, position=(1, lat), accuracy=1) for time, lat in [(0, 1), (30, 1.01), (330, 1.012), (390, 1.02)]
+    ]
+    trips = timeline(fixes, [(0, walking), (30, driving), (330, "Train")], settings)
+    assert [(trip.activity, trip.start, trip.end) for trip in trips if isinstance(trip, Trip)] == [
+        ("Driving", 0, 30),
+        (None, 30, 330),
+        ("Train", 330, 390),
+    ]
 
 
 @pytest.mark.parametrize(
