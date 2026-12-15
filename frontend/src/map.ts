@@ -30,8 +30,14 @@ export class RouteMap extends LitElement {
       :host {
         display: block;
         position: relative;
+        /* Keeps MapLibre's controls and gesture hint below the timeline panel and the fit button. */
+        isolation: isolate;
         height: 100%;
         background: var(--secondary-background-color, #eee);
+      }
+      .maplibregl-cooperative-gesture-screen {
+        padding-left: var(--covered-left, 1rem);
+        padding-right: var(--covered-right, 1rem);
       }
       #map {
         position: absolute;
@@ -108,11 +114,11 @@ export class RouteMap extends LitElement {
       const data = await hass.callWS<{ token: string }>({ type: "map_tiles/access_token" });
       if (current === this.generation) this.token = data.token;
     };
+    const dark = config.theme_mode === "dark" || (config.theme_mode !== "light" && hass.themes?.darkMode);
+    this.toggleAttribute("dark", Boolean(dark));
     try {
       [maplibre] = await Promise.all([import("./maplibre"), renew(), this.updateComplete]);
       if (current !== this.generation) return;
-      const dark = config.theme_mode === "dark" || (config.theme_mode !== "light" && hass.themes?.darkMode);
-      this.toggleAttribute("dark", Boolean(dark));
       const rtl = document.documentElement.dir === "rtl";
       const container = this.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
       const map = (this.map = new maplibre.Map({
@@ -185,6 +191,10 @@ export class RouteMap extends LitElement {
         );
       this.resize = new ResizeObserver(() => {
         map.resize();
+        // Center the gesture hint on the part of the map the timeline panel leaves visible.
+        const { left, right } = this.insets();
+        this.style.setProperty("--covered-left", `${String(left)}px`);
+        this.style.setProperty("--covered-right", `${String(right)}px`);
         // Without auto fit, still fit once a map that started hidden or unsized gets its size.
         if (this.ready && (this.config.auto_fit !== false || !this.fitted)) this.fit();
       });
@@ -194,6 +204,7 @@ export class RouteMap extends LitElement {
         this.background(map);
         this.paths(map);
         this.ready = true;
+        this.toggleAttribute("ready", true);
         this.toggle(this.satellite);
         this.draw(this.selection, true);
       });
@@ -370,6 +381,7 @@ export class RouteMap extends LitElement {
   private stop() {
     this.generation++;
     this.ready = false;
+    this.toggleAttribute("ready", false);
     this.fitted = false;
     this.selection = { rows: [], markers: [], states: {} };
     this.markers.splice(0).forEach((marker) => marker.remove());

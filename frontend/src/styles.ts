@@ -386,6 +386,9 @@ export const styles = css`
   route-timeline-map[dark] ~ .fit {
     filter: invert(0.9);
   }
+  route-timeline-map:not([ready]) ~ .fit {
+    visibility: hidden;
+  }
   @media (hover: hover) {
     .fit:hover {
       background: #f0f4f6;
@@ -465,6 +468,16 @@ export const styles = css`
   article:dir(rtl) .fit {
     left: 10px;
     right: auto;
+  }
+  /* Two 44px zoom buttons reach past the desktop spot below them, so sit beside them instead. */
+  @media (pointer: coarse) {
+    .fit {
+      top: 10px;
+      right: 64px;
+    }
+    article:dir(rtl) .fit {
+      left: 64px;
+    }
   }
   @container (max-width:340px) {
     header,

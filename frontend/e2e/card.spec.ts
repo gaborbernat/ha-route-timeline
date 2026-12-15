@@ -230,7 +230,7 @@ test("browse synthetic history", async ({ page }) => {
   await page.getByLabel("Satellite", { exact: true }).click();
   await expect.poll(() => tiles.some((path) => path.startsWith("/imagery/"))).toBeTruthy();
   await page.evaluate(() => window.dispatchEvent(new Event("refresh")));
-  await expect.poll(() => calls.length).toBe(3);
+  await expect.poll(() => calls.length, { timeout: 15000 }).toBe(3);
   await page.getByLabel("Previous day").click();
   await expect(page.locator('time[datetime="2025-02-27"]')).toBeVisible();
   expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-27"]);

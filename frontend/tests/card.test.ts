@@ -359,6 +359,27 @@ it("keeps a queued refresh for a date that remains in the range", async () => {
   ]);
 });
 
+it("batches live reports for the shown day into one reload", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-01-01T12:00Z"));
+  const { card, callWS, subscribeMessage } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [stop] });
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  const change = subscribeMessage.mock.calls[0][0];
+  change("2025-01-01");
+  change("2025-01-01");
+  change("2025-01-01");
+  await vi.advanceTimersByTimeAsync(4999);
+  const early = callWS.mock.calls.length;
+  await vi.advanceTimersByTimeAsync(1);
+  expect([early, callWS.mock.calls.length]).toEqual([2, 3]);
+  change("2025-01-01");
+  card.remove();
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(callWS).toHaveBeenCalledTimes(3);
+});
+
 it("keeps range navigation inside the history API's supported years", async () => {
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
@@ -1072,6 +1093,7 @@ it("updates the zone polygon and bounds after a zone is removed", async () => {
 });
 
 it("retries a failed refresh when navigating to an overlapping range", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   const { card, callWS, subscribeMessage } = setup();
   callWS
     .mockResolvedValueOnce({ token: "demo" })
@@ -1086,6 +1108,7 @@ it("retries a failed refresh when navigating to an overlapping range", async () 
   });
   const previous = callWS.mock.calls[2][0];
   subscribeMessage.mock.calls[0][0](String(previous.date));
+  await vi.advanceTimersByTimeAsync(5000);
   await vi.waitFor(() => {
     expect(root.textContent).toContain("Unable to load");
   });
