@@ -33,5 +33,7 @@
   "height": "Hauteur",
   "width": "Largeur",
   "direction": "Direction",
-  "fit": "Ajuster la carte"
+  "fit": "Ajuster la carte",
+  "wheelZoom": "Utilisez Ctrl + molette pour zoomer sur la carte",
+  "twoFingers": "Utilisez deux doigts pour déplacer la carte"
 }

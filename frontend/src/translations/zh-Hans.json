@@ -33,5 +33,7 @@
   "height": "高度",
   "width": "宽度",
   "direction": "方向",
-  "fit": "适配地图"
+  "fit": "适配地图",
+  "wheelZoom": "使用 Ctrl + 滚动缩放地图",
+  "twoFingers": "使用两根手指移动地图"
 }

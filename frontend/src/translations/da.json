@@ -33,5 +33,7 @@
   "height": "Højde",
   "width": "Bredde",
   "direction": "Retning",
-  "fit": "Tilpas kort"
+  "fit": "Tilpas kort",
+  "wheelZoom": "Brug Ctrl + rul for at zoome på kortet",
+  "twoFingers": "Brug to fingre til at flytte kortet"
 }

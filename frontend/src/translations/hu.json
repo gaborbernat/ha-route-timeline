@@ -33,5 +33,7 @@
   "height": "Magasság",
   "width": "Szélesség",
   "direction": "Irány",
-  "fit": "Térkép igazítása"
+  "fit": "Térkép igazítása",
+  "wheelZoom": "A térkép nagyításához használja a Ctrl + görgetést",
+  "twoFingers": "A térkép mozgatásához használjon két ujjat"
 }

@@ -33,5 +33,7 @@
   "height": "Hoogte",
   "width": "Breedte",
   "direction": "Richting",
-  "fit": "Kaart aanpassen"
+  "fit": "Kaart aanpassen",
+  "wheelZoom": "Gebruik Ctrl + scrollen om in te zoomen op de kaart",
+  "twoFingers": "Gebruik twee vingers om de kaart te verplaatsen"
 }

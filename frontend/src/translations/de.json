@@ -33,5 +33,7 @@
   "height": "Höhe",
   "width": "Breite",
   "direction": "Richtung",
-  "fit": "Karte einpassen"
+  "fit": "Karte einpassen",
+  "wheelZoom": "Verwenden Sie Ctrl + Scrollen, um die Karte zu zoomen",
+  "twoFingers": "Verwenden Sie zwei Finger, um die Karte zu verschieben"
 }

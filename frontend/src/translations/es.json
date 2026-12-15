@@ -33,5 +33,7 @@
   "height": "Altura",
   "width": "Ancho",
   "direction": "Dirección",
-  "fit": "Ajustar mapa"
+  "fit": "Ajustar mapa",
+  "wheelZoom": "Usa Ctrl + desplazamiento para hacer zoom en el mapa",
+  "twoFingers": "Usa dos dedos para mover el mapa"
 }

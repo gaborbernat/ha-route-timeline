@@ -33,5 +33,7 @@
   "height": "Visina",
   "width": "Širina",
   "direction": "Smer",
-  "fit": "Prilagodi mapu"
+  "fit": "Prilagodi mapu",
+  "wheelZoom": "Koristite Ctrl + pomeranje za zumiranje mape",
+  "twoFingers": "Koristite dva prsta za pomeranje mape"
 }

@@ -33,5 +33,7 @@
   "height": "Lartësia",
   "width": "Gjerësia",
   "direction": "Drejtimi",
-  "fit": "Përshtat hartën"
+  "fit": "Përshtat hartën",
+  "wheelZoom": "Përdorni Ctrl + lëvizjen për të zmadhuar hartën",
+  "twoFingers": "Përdorni dy gishta për të lëvizur hartën"
 }

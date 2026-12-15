@@ -33,5 +33,7 @@
   "height": "Kõrgus",
   "width": "Laius",
   "direction": "Suund",
-  "fit": "Sobita kaart"
+  "fit": "Sobita kaart",
+  "wheelZoom": "Kaardi suumimiseks kasuta Ctrl + kerimist",
+  "twoFingers": "Kaardi liigutamiseks kasuta kahte sõrme"
 }

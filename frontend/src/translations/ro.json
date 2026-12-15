@@ -33,5 +33,7 @@
   "height": "Înălțime",
   "width": "Lățime",
   "direction": "Direcție",
-  "fit": "Ajustează harta"
+  "fit": "Ajustează harta",
+  "wheelZoom": "Folosiți Ctrl + derulare pentru a mări harta",
+  "twoFingers": "Folosiți două degete pentru a muta harta"
 }

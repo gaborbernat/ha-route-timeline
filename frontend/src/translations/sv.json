@@ -33,5 +33,7 @@
   "height": "Höjd",
   "width": "Bredd",
   "direction": "Riktning",
-  "fit": "Anpassa karta"
+  "fit": "Anpassa karta",
+  "wheelZoom": "Använd Ctrl + rullning för att zooma kartan",
+  "twoFingers": "Använd två fingrar för att flytta kartan"
 }

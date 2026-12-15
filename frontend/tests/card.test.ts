@@ -19,6 +19,7 @@ const map = vi.hoisted(() => ({
   remove: vi.fn(),
   resize: vi.fn(),
   observe: vi.fn<(callback: ResizeObserverCallback) => void>(),
+  gestures: vi.fn<(enabled: boolean) => void>(),
 }));
 vi.mock("maplibre-gl", async (original) => {
   const { LngLatBounds } = await original<typeof MapLibre>();
@@ -52,6 +53,14 @@ vi.mock("maplibre-gl", async (original) => {
       remove = map.remove;
       getLayer = () => map.source.mock.calls.some(([id]) => id === "satellite");
       setLayoutProperty = map.layout;
+      cooperativeGestures = {
+        enable: () => {
+          map.gestures(true);
+        },
+        disable: () => {
+          map.gestures(false);
+        },
+      };
       on(_event: string, callback: () => void) {
         map.load.mockImplementation(callback);
       }
@@ -707,6 +716,18 @@ it("uses the latest language if it changes before the first render", async () =>
   expect(map.options).toHaveBeenCalledTimes(1);
 });
 
+it("uses the latest theme if it changes before the first render", async () => {
+  const { card, hass, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "first" }).mockResolvedValue({});
+  card.setConfig({});
+  card.hass = { ...hass, themes: { darkMode: true } };
+  await vi.waitFor(() => {
+    expect(map.options).toHaveBeenCalledOnce();
+  });
+  expect(card.renderRoot.querySelectorAll("route-timeline-map")[0].hasAttribute("dark")).toBe(true);
+  expect(map.options.mock.calls[0][0].style).toHaveProperty(["layers", 0, "paint", "raster-hue-rotate"], 180);
+});
+
 it("renders completed days while updates keep arriving", async () => {
   const { card, callWS, subscribeMessage } = setup();
   const requests = Array.from({ length: 4 }, () => Promise.withResolvers<unknown>());
@@ -736,6 +757,33 @@ it("renders completed days while updates keep arriving", async () => {
   expect(card.renderRoot.textContent).toContain("Loading history");
   card.remove();
   requests[3].resolve(data);
+});
+
+it("leaves one finger and the wheel to the dashboard outside panel views", async () => {
+  const { card, callWS, hass } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.hass = { ...hass, language: "fr" };
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(map.options).toHaveBeenCalledOnce();
+  });
+  const { cooperativeGestures, locale } = map.options.mock.calls[0][0];
+  expect([
+    cooperativeGestures,
+    locale?.["CooperativeGesturesHandler.WindowsHelpText"],
+    locale?.["CooperativeGesturesHandler.MacHelpText"],
+    locale?.["CooperativeGesturesHandler.MobileHelpText"],
+  ]).toEqual([
+    true,
+    "Utilisez Ctrl + molette pour zoomer sur la carte",
+    "Utilisez ⌘ + molette pour zoomer sur la carte",
+    "Utilisez deux doigts pour déplacer la carte",
+  ]);
+  card.layout = "panel";
+  await card.updateComplete;
+  card.layout = "masonry";
+  await card.updateComplete;
+  expect(map.gestures.mock.calls).toEqual([[false], [true]]);
 });
 
 it("shows a stops-only panel with the selected dimensions and tracker photo", async () => {

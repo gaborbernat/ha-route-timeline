@@ -33,5 +33,7 @@
   "height": "Hichte",
   "width": "Breedte",
   "direction": "Rjochting",
-  "fit": "Kaart oanpasse"
+  "fit": "Kaart oanpasse",
+  "wheelZoom": "Brûk Ctrl + skowe om op de kaart yn te zoomen",
+  "twoFingers": "Brûk twa fingers om de kaart te ferpleatsen"
 }

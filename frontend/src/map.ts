@@ -48,6 +48,12 @@ export class RouteMap extends LitElement {
       :host([dark]) .maplibregl-ctrl-attrib {
         filter: invert(0.9);
       }
+      @media (pointer: coarse) {
+        .maplibregl-ctrl-group button {
+          width: 44px;
+          height: 44px;
+        }
+      }
       .person {
         width: 28px;
         height: 28px;
@@ -85,6 +91,14 @@ export class RouteMap extends LitElement {
   private fitted = false;
   private generation = 0;
   private satellite = false;
+  private gestures = true;
+
+  // Outside a panel view the card scrolls with the dashboard, so one finger and the wheel have to scroll the page.
+  set cooperative(enabled: boolean) {
+    this.gestures = enabled;
+    if (enabled) this.map?.cooperativeGestures.enable();
+    else this.map?.cooperativeGestures.disable();
+  }
 
   protected render() {
     return html`<div id="map"></div>
@@ -115,7 +129,11 @@ export class RouteMap extends LitElement {
           "NavigationControl.ZoomIn": this.text.zoomIn,
           "NavigationControl.ZoomOut": this.text.zoomOut,
           "AttributionControl.ToggleAttribution": this.text.attribution,
+          "CooperativeGesturesHandler.WindowsHelpText": this.text.wheelZoom,
+          "CooperativeGesturesHandler.MacHelpText": this.text.wheelZoom.replace("Ctrl", "⌘"),
+          "CooperativeGesturesHandler.MobileHelpText": this.text.twoFingers,
         },
+        cooperativeGestures: this.gestures,
         center: [0, 0],
         zoom: 1,
         attributionControl: { compact: true },

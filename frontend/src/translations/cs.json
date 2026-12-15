@@ -33,5 +33,7 @@
   "height": "Výška",
   "width": "Šířka",
   "direction": "Směr",
-  "fit": "Přizpůsobit mapu"
+  "fit": "Přizpůsobit mapu",
+  "wheelZoom": "Mapu přiblížíte pomocí Ctrl + posouvání",
+  "twoFingers": "Mapu posunete dvěma prsty"
 }

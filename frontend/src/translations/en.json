@@ -33,5 +33,7 @@
   "height": "Height",
   "width": "Width",
   "direction": "Direction",
-  "fit": "Fit map"
+  "fit": "Fit map",
+  "wheelZoom": "Use Ctrl + scroll to zoom the map",
+  "twoFingers": "Use two fingers to move the map"
 }

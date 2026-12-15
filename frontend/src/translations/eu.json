@@ -33,5 +33,7 @@
   "height": "Altuera",
   "width": "Zabalera",
   "direction": "Norabidea",
-  "fit": "Egokitu mapa"
+  "fit": "Egokitu mapa",
+  "wheelZoom": "Erabili Ctrl + korritu mapa zoomatzeko",
+  "twoFingers": "Erabili bi hatz mapa mugitzeko"
 }

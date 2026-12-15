@@ -33,5 +33,7 @@
   "height": "Korkeus",
   "width": "Leveys",
   "direction": "Suunta",
-  "fit": "Sovita kartta"
+  "fit": "Sovita kartta",
+  "wheelZoom": "Zoomaa karttaa painamalla Ctrl ja vierittämällä",
+  "twoFingers": "Siirrä karttaa kahdella sormella"
 }
