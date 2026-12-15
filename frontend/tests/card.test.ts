@@ -86,7 +86,7 @@ function setup() {
   const callWS = vi.fn<Hass["callWS"]>();
   const hass: Hass = {
     connected: true,
-    config: { time_zone: "UTC", unit_system: { length: "km" } },
+    config: { time_zone: "UTC", unit_system: { length: "km" }, components: ["route_timeline"] },
     states: {
       "person.example": { attributes: { friendly_name: "Sam" } },
       "zone.removed": undefined,
@@ -338,6 +338,26 @@ it("keeps range navigation inside the history API's supported years", async () =
   expect(card.renderRoot.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.disabled).toBe(true);
 });
 
+it("ignores a subscription that fails after a newer one replaced it", async () => {
+  vi.useFakeTimers();
+  const { card, hass, callWS, subscribeMessage } = setup();
+  const stale = Promise.withResolvers<() => Promise<void>>();
+  subscribeMessage.mockReturnValueOnce(stale.promise);
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(type === "route_timeline/day" ? { "person.example": [trip] } : { token: "demo" }),
+  );
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
+  await vi.advanceTimersByTimeAsync(0);
+  stale.reject({ code: 3, message: "Connection lost" });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(subscribeMessage).toHaveBeenCalledTimes(2);
+  expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+});
+
 it("reports missing permissions", async () => {
   const { card, callWS, subscribeMessage } = setup();
   callWS.mockResolvedValue({ token: "example" });
@@ -473,25 +493,37 @@ it("reports a failed tile token refresh", async () => {
   expect(view.renderRoot.textContent).not.toContain("Map unavailable");
 });
 
-it("refreshes the selected date after reconnection on the same socket", async () => {
-  const { card, hass, callWS, subscribeMessage } = setup();
-  callWS
-    .mockResolvedValueOnce({ token: "demo" })
-    .mockResolvedValueOnce({})
-    .mockResolvedValueOnce({ "person.example": [trip] })
-    .mockResolvedValue({ token: "new" });
+it("resubscribes once Home Assistant loads the integration after a restart", async () => {
+  const { card, hass, callWS, subscribeMessage, unsubscribe } = setup();
+  const days = [{}, { "person.example": [trip] }, { "person.example": [trip, stop] }];
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(type === "route_timeline/day" ? days.shift() : { token: "demo" }),
+  );
   card.setConfig({});
   await vi.waitFor(() => {
     expect(card.renderRoot.textContent).toContain("No trips or stops");
   });
+  unsubscribe.mockRejectedValueOnce({ code: 3, message: "Connection lost" });
+  subscribeMessage.mockRejectedValueOnce({ code: "not_loaded", message: "Route Timeline is not configured" });
+  const loading = (components: string[]) => ({ ...hass, config: { ...hass.config, components } });
   card.hass = { ...hass, connected: false };
   card.hass = hass;
   await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Cannot subscribe");
+  });
+  card.hass = loading(["http"]);
+  card.hass = loading(["http", "route_timeline"]);
+  await vi.waitFor(() => {
     expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
   });
-  expect(subscribeMessage).toHaveBeenCalledTimes(1);
-  expect(callWS.mock.calls[2]).toEqual(callWS.mock.calls[1]);
-  expect(callWS.mock.calls[3]).toEqual(callWS.mock.calls[0]);
+  card.hass = loading(["http", "route_timeline", "zone"]);
+  expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
+  expect(unsubscribe).toHaveBeenCalledOnce();
+  expect(subscribeMessage.mock.calls.map((call) => call[2])).toEqual(Array(3).fill({ resubscribe: false }));
+  subscribeMessage.mock.calls[2][0]("*");
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
 });
 
 it.each([

@@ -118,7 +118,7 @@ test("browse synthetic history", async ({ page }) => {
           attributes: { friendly_name: "River", longitude: arcadeLon, latitude: arcadeLat },
         },
       },
-      config: { time_zone: "UTC", unit_system: { length: "km" } },
+      config: { time_zone: "UTC", unit_system: { length: "km" }, components: ["route_timeline"] },
       connection: {
         subscribeMessage: (callback: (date: string) => void) => {
           window.addEventListener("refresh", () => {
