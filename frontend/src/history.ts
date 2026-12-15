@@ -24,7 +24,7 @@ export interface Hass {
   localize?: (key: string, values?: Record<string, string>) => string;
   themes?: { darkMode: boolean };
   connected: boolean;
-  config: { time_zone: string; unit_system: { length: string } };
+  config: { time_zone: string; unit_system: { length: string }; components: string[] };
   states: Partial<
     Record<
       string,
@@ -42,7 +42,11 @@ export interface Hass {
   >;
   callWS<T>(request: Record<string, unknown>): Promise<T>;
   connection: {
-    subscribeMessage(callback: (day: string) => void, request: { type: string }): Promise<() => Promise<void>>;
+    subscribeMessage(
+      callback: (day: string) => void,
+      request: { type: string },
+      options: { resubscribe: boolean },
+    ): Promise<() => Promise<void>>;
   };
 }
 
@@ -70,6 +74,7 @@ export class History {
   private inFlight?: string;
   private active = true;
   private unsubscribe?: () => Promise<void>;
+  private attempt = 0;
 
   constructor(
     private readonly hass: Hass,
@@ -99,28 +104,39 @@ export class History {
     return this.inFlight !== undefined;
   }
 
+  // The websocket client resubscribes once, as soon as the socket reopens, and drops the subscription if Home
+  // Assistant has not loaded the integration yet, which is the normal case right after a restart.
   reconnect() {
-    if (this.subscriptionError) void this.start();
-    else this.refresh();
+    this.attempt++;
+    void this.unsubscribe?.().catch(() => undefined);
+    this.unsubscribe = undefined;
+    void this.start();
+  }
+
+  loaded() {
+    if (this.subscriptionError) this.reconnect();
   }
 
   async start() {
-    this.subscriptionError = false;
+    const attempt = this.attempt;
     try {
       const release = await this.hass.connection.subscribeMessage(
         (changed) => {
           this.refresh(changed);
         },
         { type: "route_timeline/subscribe" },
+        { resubscribe: false },
       );
-      if (!this.active) {
+      if (!this.active || attempt !== this.attempt) {
         await release();
         return;
       }
+      this.subscriptionError = false;
       this.unsubscribe = release;
       this.refresh();
       this.update();
     } catch {
+      if (attempt !== this.attempt) return;
       this.subscriptionError = true;
       this.update();
     }
