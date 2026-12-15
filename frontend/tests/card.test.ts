@@ -193,6 +193,31 @@ it("retains recorded names when place lookup fails", async () => {
   expect(card.renderRoot.querySelectorAll("route-timeline-map")[0].renderRoot.textContent).toContain("Map unavailable");
 });
 
+it("looks stops up again once Google Places loads", async () => {
+  const { card, hass, callWS } = setup();
+  const nearby = vi
+    .fn<() => Promise<unknown>>()
+    .mockRejectedValueOnce({ code: "not_loaded", message: "Google Places is not set up" })
+    .mockResolvedValue({ name: "Gallery" });
+  callWS.mockImplementation(({ type }) => {
+    if (type === "map_tiles/access_token") return Promise.resolve({ token: "demo" });
+    if (type === "google_places/nearby") return nearby();
+    return Promise.resolve({ "person.example": [{ ...stop, center: [1, 3] }] });
+  });
+  card.setConfig({ google_places: true });
+  await vi.waitFor(() => {
+    expect(nearby).toHaveBeenCalledOnce();
+  });
+  const loading = (components: string[]) => ({ ...hass, config: { ...hass.config, components } });
+  card.hass = loading(["route_timeline"]);
+  card.hass = loading(["route_timeline", "google_places"]);
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Gallery");
+  });
+  card.hass = loading(["route_timeline", "google_places", "zone"]);
+  expect(nearby).toHaveBeenCalledTimes(2);
+});
+
 it("shows empty dates and errors", async () => {
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "example" }).mockResolvedValueOnce({}).mockRejectedValue(new Error("Offline"));
