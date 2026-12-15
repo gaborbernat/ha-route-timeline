@@ -22,6 +22,11 @@ Use Home Assistant 2026.10.4 or later. You need an administrator account to view
 The setup form and card use your Home Assistant profile language. Tracker names, places and activity values keep the
 text reported by their source.
 
+The activity sensor can report the companion app states directly. Route Timeline estimates travel at driving speed for
+``Driving``, ``Automotive`` (iOS) and ``in_vehicle`` (Android). A trip that moves faster than 15 km/h while the sensor
+reports ``Walking``, ``on_foot``, ``Still``, ``Stationary``, ``tilting`` or ``Unknown`` shows as ``Driving``. Matching
+ignores case. Other states, such as ``Cycling`` or ``Bike``, keep their name.
+
 .. tab:: Choose tracks
 
    Under **Tracks**, select **Add** for each person or tracker. For example, choose a phone's GPS tracker, its

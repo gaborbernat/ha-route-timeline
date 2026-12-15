@@ -13,6 +13,9 @@ from operator import itemgetter
 from typing import Final
 
 MAX_GAP_S: Final[int] = 12 * 3600
+# Activity states from Home Assistant's iOS and Android companion apps and common template sensors, case-folded.
+_DRIVING: Final[frozenset[str]] = frozenset({"driving", "automotive", "in_vehicle"})
+_SLOW: Final[frozenset[str]] = frozenset({"walking", "on_foot", "still", "stationary", "tilting", "unknown"})
 Position = tuple[float, float]
 Changes = Sequence[tuple[float, str]]
 
@@ -254,7 +257,11 @@ def _continuous_cluster(fixes: list[Fix], center: Position, radius: float) -> bo
 
 
 def _speed(outside: Fix, inside: Fix, activities: Changes) -> float:
-    return 13.9 if "Driving" in {_at(activities, outside.time), _at(activities, inside.time)} else 1.4
+    return 13.9 if _driving(_at(activities, outside.time)) or _driving(_at(activities, inside.time)) else 1.4
+
+
+def _driving(activity: str | None) -> bool:
+    return activity is not None and activity.casefold() in _DRIVING
 
 
 def _at(changes: Changes, time: float) -> str | None:
@@ -296,9 +303,9 @@ def _trips(points: list[Fix], activities: Changes, start: float, end: float) -> 
             path = tuple(points[first : index + 1])
             speed = length * 3.6 / (finish - start) if finish > start else 0
             walking_limit, driving_minimum = 15, 6
-            if activities and speed > walking_limit and activity in {None, "Walking", "Still", "Unknown"}:
+            if activities and speed > walking_limit and (activity is None or activity.casefold() in _SLOW):
                 activity = "Driving"
-            elif speed < driving_minimum and activity == "Driving":
+            elif speed < driving_minimum and _driving(activity):
                 activity = None
             yield Trip(start=start, end=finish, path=path, distance_m=length, activity=activity)
             first, start, activity, length = index, finish, following, 0.0
