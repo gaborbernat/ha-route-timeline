@@ -33,5 +33,7 @@
   "height": "Hæð",
   "width": "Breidd",
   "direction": "Stefna",
-  "fit": "Aðlaga kort"
+  "fit": "Aðlaga kort",
+  "wheelZoom": "Notaðu Ctrl + skrun til að þysja kortið",
+  "twoFingers": "Notaðu tvo fingur til að færa kortið"
 }

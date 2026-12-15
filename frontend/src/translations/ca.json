@@ -33,5 +33,7 @@
   "height": "Alçada",
   "width": "Amplada",
   "direction": "Direcció",
-  "fit": "Ajusta el mapa"
+  "fit": "Ajusta el mapa",
+  "wheelZoom": "Utilitzeu Ctrl + desplaçament per ampliar el mapa",
+  "twoFingers": "Utilitzeu dos dits per moure el mapa"
 }

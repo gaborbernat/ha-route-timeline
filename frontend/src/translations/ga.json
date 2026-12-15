@@ -33,5 +33,7 @@
   "height": "Airde",
   "width": "Leithead",
   "direction": "Treo",
-  "fit": "Coigeartaigh an léarscáil"
+  "fit": "Coigeartaigh an léarscáil",
+  "wheelZoom": "Úsáid Ctrl + scrollú chun zúmáil ar an léarscáil",
+  "twoFingers": "Úsáid dhá mhéar chun an léarscáil a bhogadh"
 }

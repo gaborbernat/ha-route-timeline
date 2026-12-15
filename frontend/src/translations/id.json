@@ -33,5 +33,7 @@
   "height": "Tinggi",
   "width": "Lebar",
   "direction": "Arah",
-  "fit": "Sesuaikan peta"
+  "fit": "Sesuaikan peta",
+  "wheelZoom": "Gunakan Ctrl + gulir untuk memperbesar peta",
+  "twoFingers": "Gunakan dua jari untuk menggeser peta"
 }

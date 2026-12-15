@@ -33,5 +33,7 @@
   "height": "Višina",
   "width": "Širina",
   "direction": "Smer",
-  "fit": "Prilagodi zemljevid"
+  "fit": "Prilagodi zemljevid",
+  "wheelZoom": "Za povečavo zemljevida uporabite Ctrl + drsenje",
+  "twoFingers": "Za premikanje zemljevida uporabite dva prsta"
 }

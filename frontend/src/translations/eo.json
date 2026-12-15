@@ -33,5 +33,7 @@
   "height": "Alto",
   "width": "Larĝo",
   "direction": "Direkto",
-  "fit": "Alĝustigi mapon"
+  "fit": "Alĝustigi mapon",
+  "wheelZoom": "Uzu Ctrl + rulumon por zomi la mapon",
+  "twoFingers": "Uzu du fingrojn por movi la mapon"
 }

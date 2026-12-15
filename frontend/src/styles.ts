@@ -46,6 +46,8 @@ export const styles = css`
     overflow: auto;
     max-height: 430px;
     scrollbar-width: thin;
+  }
+  :host([panel]) section {
     overscroll-behavior: contain;
   }
   :host([panel]) article.vertical section {
@@ -62,6 +64,10 @@ export const styles = css`
   i {
     display: flex;
     align-items: center;
+  }
+  header,
+  nav {
+    flex: none;
   }
   header {
     display: grid;
@@ -104,9 +110,11 @@ export const styles = css`
     min-height: 36px;
     min-width: 36px;
   }
-  button:hover,
-  summary:hover {
-    background: color-mix(in srgb, currentColor 6%, transparent);
+  @media (hover: hover) {
+    button:hover,
+    summary:hover {
+      background: color-mix(in srgb, currentColor 6%, transparent);
+    }
   }
   button:focus-visible,
   label:focus-within,
@@ -117,6 +125,7 @@ export const styles = css`
   .tools {
     grid-column: 2;
     grid-row: 1;
+    gap: 4px;
     color: var(--subtle);
   }
   .tools button[aria-pressed="true"],
@@ -223,6 +232,7 @@ export const styles = css`
     white-space: nowrap;
     padding: 4px 12px 4px 6px;
     min-height: 34px;
+    flex: none;
   }
   nav button:first-child {
     padding-inline-start: 12px;
@@ -376,8 +386,18 @@ export const styles = css`
   route-timeline-map[dark] ~ .fit {
     filter: invert(0.9);
   }
-  .fit:hover {
-    background: #f0f4f6;
+  @media (hover: hover) {
+    .fit:hover {
+      background: #f0f4f6;
+    }
+  }
+  @media (pointer: coarse) {
+    button,
+    nav button,
+    .fit {
+      min-height: 44px;
+      min-width: 44px;
+    }
   }
   [folded] section,
   [map-hidden] route-timeline-map,

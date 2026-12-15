@@ -33,5 +33,7 @@
   "height": "Høgd",
   "width": "Breidd",
   "direction": "Retning",
-  "fit": "Tilpass kart"
+  "fit": "Tilpass kart",
+  "wheelZoom": "Bruk Ctrl + rulling for å zoome i kartet",
+  "twoFingers": "Bruk to fingrar for å flytte kartet"
 }

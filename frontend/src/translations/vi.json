@@ -33,5 +33,7 @@
   "height": "Chiều cao",
   "width": "Chiều rộng",
   "direction": "Hướng",
-  "fit": "Điều chỉnh bản đồ"
+  "fit": "Điều chỉnh bản đồ",
+  "wheelZoom": "Dùng Ctrl + cuộn để thu phóng bản đồ",
+  "twoFingers": "Dùng hai ngón tay để di chuyển bản đồ"
 }

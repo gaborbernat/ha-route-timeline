@@ -33,5 +33,7 @@
   "height": "Yükseklik",
   "width": "Genişlik",
   "direction": "Yön",
-  "fit": "Haritayı sığdır"
+  "fit": "Haritayı sığdır",
+  "wheelZoom": "Haritayı yakınlaştırmak için Ctrl + kaydırmayı kullanın",
+  "twoFingers": "Haritayı taşımak için iki parmağınızı kullanın"
 }

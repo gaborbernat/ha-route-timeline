@@ -33,5 +33,7 @@
   "height": "Höchi",
   "width": "Breiti",
   "direction": "Richtig",
-  "fit": "Charte aapasse"
+  "fit": "Charte aapasse",
+  "wheelZoom": "Bruuch Ctrl + Scrolle zum d Charte zoome",
+  "twoFingers": "Bruuch zwei Finger zum d Charte verschiebe"
 }

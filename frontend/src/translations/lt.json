@@ -33,5 +33,7 @@
   "height": "Aukštis",
   "width": "Plotis",
   "direction": "Kryptis",
-  "fit": "Pritaikyti žemėlapį"
+  "fit": "Pritaikyti žemėlapį",
+  "wheelZoom": "Norėdami keisti žemėlapio mastelį, naudokite Ctrl + slinkimą",
+  "twoFingers": "Norėdami perkelti žemėlapį, naudokite du pirštus"
 }

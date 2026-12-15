@@ -33,5 +33,7 @@
   "height": "Visina",
   "width": "Širina",
   "direction": "Smjer",
-  "fit": "Prilagodi kartu"
+  "fit": "Prilagodi kartu",
+  "wheelZoom": "Koristite Ctrl + pomicanje za zumiranje karte",
+  "twoFingers": "Koristite dva prsta za pomicanje karte"
 }

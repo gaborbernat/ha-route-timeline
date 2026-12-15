@@ -33,5 +33,7 @@
   "height": "높이",
   "width": "너비",
   "direction": "방향",
-  "fit": "지도 맞춤"
+  "fit": "지도 맞춤",
+  "wheelZoom": "지도를 확대/축소하려면 Ctrl + 스크롤을 사용하세요",
+  "twoFingers": "지도를 이동하려면 두 손가락을 사용하세요"
 }

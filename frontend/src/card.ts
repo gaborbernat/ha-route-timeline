@@ -56,6 +56,7 @@ class RouteTimeline extends LitElement {
 
   set layout(value: string) {
     this.toggleAttribute("panel", value === "panel");
+    this.requestUpdate();
   }
 
   setConfig(config: Config) {
@@ -156,8 +157,9 @@ class RouteTimeline extends LitElement {
     this.history = history;
     this.requestUpdate();
     void this.updateComplete.then(() => {
-      if (this.history !== history) return;
-      void this.routeMap.start(hass, config, this.text);
+      if (this.history !== history || !this.instance) return;
+      // A theme or unit change before the first render has no map to restart yet.
+      void this.routeMap.start(this.instance, config, this.text);
       this.routeMap.toggle(this.satellite);
       void history.start();
     });
@@ -230,7 +232,7 @@ class RouteTimeline extends LitElement {
       ?map-hidden=${this.mapHidden}
       style=${styleMap(dimensions)}
     >
-      <route-timeline-map .insets=${this.insets}></route-timeline-map>
+      <route-timeline-map .insets=${this.insets} .cooperative=${!this.hasAttribute("panel")}></route-timeline-map>
       <aside>
         <header>
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
@@ -254,6 +256,7 @@ class RouteTimeline extends LitElement {
             }
             <button
               aria-label=${text.map}
+              title=${text.map}
               aria-expanded=${!this.mapHidden}
               @click=${() => {
                 this.mapHidden = !this.mapHidden;
@@ -265,6 +268,7 @@ class RouteTimeline extends LitElement {
             </button>
             <button
               aria-label=${text.title}
+              title=${text.title}
               aria-expanded=${!this.folded}
               @click=${() => {
                 this.folded = !this.folded;
@@ -293,6 +297,7 @@ class RouteTimeline extends LitElement {
       <button
         class="fit"
         aria-label=${text.fit}
+        title=${text.fit}
         @click=${() => {
           this.highlight = undefined;
           this.draw(true);
