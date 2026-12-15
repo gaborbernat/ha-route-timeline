@@ -206,7 +206,7 @@ test("browse synthetic history", async ({ page }) => {
       document.documentElement.lang = "ar";
       card.hass = { ...hass, language: "ar" };
     });
-  }, test.info().project.name === "grouped");
+  }, test.info().project.name.startsWith("grouped-"));
   await expect(page.getByText("Museum")).toHaveCount(1);
   await expect(page.locator("canvas")).toBeVisible();
   await expect.poll(() => tiles.some((path) => path.startsWith("/api/map_tiles/raster/1"))).toBeTruthy();

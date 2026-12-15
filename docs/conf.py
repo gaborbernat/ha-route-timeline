@@ -54,6 +54,9 @@ def setup(app: Sphinx) -> None:
 def _render_markdown_nodes(app: Sphinx, tree: nodes.document, _docname: str) -> None:
     if app.builder.format != "markdown":
         return
+    for image in list(tree.findall(nodes.image)):
+        if "only-dark" in image["classes"]:
+            image.parent.remove(image)
     for label in tree.findall(nodes.label):
         if isinstance(label.parent, nodes.container) and label.parent.get("type") == "tab":
             label.replace_self(nodes.paragraph("", "", nodes.strong("", "", *label.children)))

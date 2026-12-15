@@ -27,7 +27,13 @@ text reported by their source.
    Under **Tracks**, select **Add** for each person or tracker. For example, choose a phone's GPS tracker, its
    motion sensor for **Activity** and a sensor that records the nearest shop for **Place**.
 
-   .. image:: _static/setup/track.png
+   .. image:: _static/setup/track-light.png
+      :class: only_light
+      :width: 420px
+      :alt: Add a track with optional activity and place sensors
+
+   .. image:: _static/setup/track-dark.png
+      :class: only_dark
       :width: 420px
       :alt: Add a track with optional activity and place sensors
 
@@ -35,7 +41,13 @@ text reported by their source.
 
    Start with the defaults. You can change them later under **Reconfigure**.
 
-   .. image:: _static/setup/settings.png
+   .. image:: _static/setup/settings-light.png
+      :class: only_light
+      :width: 420px
+      :alt: Choose tracks form with the default stop and GPS settings
+
+   .. image:: _static/setup/settings-dark.png
+      :class: only_dark
       :width: 420px
       :alt: Choose tracks form with the default stop and GPS settings
 
@@ -74,7 +86,13 @@ If a visit to a large park splits into several stops, try **120 m**. A position 
 outside the default **75 m** radius but inside the larger one. Reduce the radius if the card combines visits to
 neighboring shops.
 
-.. image:: _static/setup/radius.png
+.. image:: _static/setup/radius-light.png
+   :class: only_light
+   :width: 398px
+   :alt: Stay radius set to 120 meters
+
+.. image:: _static/setup/radius-dark.png
+   :class: only_dark
    :width: 398px
    :alt: Stay radius set to 120 meters
 
@@ -84,7 +102,13 @@ Minimum stay
 If a nine-minute coffee break is missing, lower the minimum from **10 min** to **8 min**. A stop from
 09:00 to 09:09 now qualifies. A six-minute wait at a crossing still counts as part of the trip.
 
-.. image:: _static/setup/minimum.png
+.. image:: _static/setup/minimum-light.png
+   :class: only_light
+   :width: 398px
+   :alt: Minimum stay set to eight minutes
+
+.. image:: _static/setup/minimum-dark.png
+   :class: only_dark
    :width: 398px
    :alt: Minimum stay set to eight minutes
 
@@ -95,7 +119,13 @@ To keep a 12-minute rest on a walk in the same trip, select **Add** under **Mini
 Enter the exact activity sensor state, for example ``Walking``, and set **15 min**. Other activities keep the
 **10 min** minimum.
 
-.. image:: _static/setup/activity.png
+.. image:: _static/setup/activity-light.png
+   :class: only_light
+   :width: 420px
+   :alt: Activity rule with Walking and a 15-minute minimum stay
+
+.. image:: _static/setup/activity-dark.png
+   :class: only_dark
    :width: 420px
    :alt: Activity rule with Walking and a 15-minute minimum stay
 
@@ -110,7 +140,13 @@ If a phone reports positions on nearby streets while indoors, try **50 m**. The 
 80 m of reported uncertainty that the default **100 m** would accept. This value describes the accuracy reported by
 the device. It doesn't measure the distance from the previous position.
 
-.. image:: _static/setup/accuracy.png
+.. image:: _static/setup/accuracy-light.png
+   :class: only_light
+   :width: 398px
+   :alt: Maximum GPS uncertainty set to 50 meters
+
+.. image:: _static/setup/accuracy-dark.png
+   :class: only_dark
    :width: 398px
    :alt: Maximum GPS uncertainty set to 50 meters
 
@@ -121,7 +157,13 @@ If a route jumps 1 km away in 15 seconds and returns 15 seconds later, the outwa
 Lower the limit from **300 km/h** to **180 km/h** to remove that isolated point. The filter checks that the next
 position is reachable from the previous one. It can keep a fast train journey that continues in the same direction.
 
-.. image:: _static/setup/speed.png
+.. image:: _static/setup/speed-light.png
+   :class: only_light
+   :width: 398px
+   :alt: Maximum speed set to 180 kilometers per hour
+
+.. image:: _static/setup/speed-dark.png
+   :class: only_dark
    :width: 398px
    :alt: Maximum speed set to 180 kilometers per hour
 
@@ -151,7 +193,13 @@ on a phone and a month on a wall display.
    height and the timeline **355 px** of width. A panel view fills the available height. **Unit** follows Home
    Assistant unless you pick kilometers or miles.
 
-   .. image:: _static/setup/appearance.png
+   .. image:: _static/setup/appearance-light.png
+      :class: only_light
+      :width: 370px
+      :alt: Appearance settings for a Weekend card with a horizontal layout
+
+   .. image:: _static/setup/appearance-dark.png
+      :class: only_dark
       :width: 370px
       :alt: Appearance settings for a Weekend card with a horizontal layout
 
@@ -164,7 +212,13 @@ on a phone and a month on a wall display.
    **Theme mode** follows Home Assistant by default. Choose **Dark** for light street labels on a dark base map.
    This setting leaves route colors and satellite images unchanged.
 
-   .. image:: _static/setup/map.png
+   .. image:: _static/setup/map-light.png
+      :class: only_light
+      :width: 370px
+      :alt: Map settings with direction arrows, a distance scale, automatic fitting and visible zones
+
+   .. image:: _static/setup/map-dark.png
+      :class: only_dark
       :width: 370px
       :alt: Map settings with direction arrows, a distance scale, automatic fitting and visible zones
 
@@ -173,7 +227,13 @@ on a phone and a month on a wall display.
    Use **Collapse** to start with the timeline folded, or **Hide · Trip** to list only stops. The map still shows
    the route, and the date heading includes the distance traveled.
 
-   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-phone-linux.png
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-phone-light-linux.png
+      :class: only_light
+      :width: 320px
+      :alt: Stacked phone view of two fictional tracks with the timeline open
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-phone-dark-linux.png
+      :class: only_dark
       :width: 320px
       :alt: Stacked phone view of two fictional tracks with the timeline open
 

@@ -6,13 +6,23 @@ and how far they traveled.
 
 .. tab:: All trips
 
-   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-wide-linux.png
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-wide-light-linux.png
+      :class: only_light
       :alt: Two synthetic routes and a 40-minute stop at a museum
 
-.. tab:: Grouped by tracker · Dark mode
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-wide-dark-linux.png
+      :class: only_dark
+      :alt: Two synthetic routes and a 40-minute stop at a museum
 
-   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-grouped-linux.png
-      :alt: A dark map with separate timelines for two fictional trackers
+.. tab:: Grouped by tracker
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-grouped-light-linux.png
+      :class: only_light
+      :alt: Separate timelines for two fictional trackers
+
+   .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-grouped-dark-linux.png
+      :class: only_dark
+      :alt: Separate timelines for two fictional trackers
 
 Select a stop to zoom in. The route colors match the timeline and tracker buttons.
 :ref:`Tune stop detection <tune-stop-detection>` or :ref:`customize the card <customize-the-card>` for your dashboard.
