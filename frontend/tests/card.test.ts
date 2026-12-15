@@ -143,7 +143,7 @@ it("renders tracks, maps a selection and switches imagery", async () => {
     coordinates: trip.path,
   });
   const root = card.renderRoot;
-  root.querySelectorAll<HTMLButtonElement>("header button")[2].click();
+  root.querySelectorAll<HTMLButtonElement>(".tools button")[0].click();
   expect(map.layout).toHaveBeenCalledWith("imagery", "visibility", "visible");
   root.querySelectorAll<HTMLButtonElement>("nav button")[2].click();
   await card.updateComplete;
@@ -213,6 +213,131 @@ it("shows empty dates and errors", async () => {
   });
 });
 
+it("blocks tomorrow in the Home Assistant time zone even when UTC is a day ahead", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-03-10T03:59:30Z"));
+  const { card, hass, callWS } = setup();
+  card.hass = { ...hass, config: { ...hass.config, time_zone: "America/New_York" } };
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  const root = card.renderRoot;
+  const date = root.querySelectorAll("input")[0];
+  const next = root.querySelectorAll<HTMLButtonElement>('[aria-label="Next day"]')[0];
+  expect(date.value).toBe("2025-03-09");
+  expect(date.max).toBe("2025-03-09");
+  expect(next.disabled).toBe(true);
+  next.click();
+  date.value = "2025-03-10";
+  date.dispatchEvent(new Event("change"));
+  expect(date.value).toBe("2025-03-09");
+  expect(callWS.mock.calls.slice(1)).toEqual([[{ type: "route_timeline/day", date: "2025-03-09" }]]);
+  await vi.advanceTimersByTimeAsync(60000);
+  expect(date.max).toBe("2025-03-10");
+  expect(callWS.mock.calls.at(-1)?.[0].date).toBe("2025-03-10");
+});
+
+it("changes the range across leap day and reuses the days already loaded", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2024-03-02T12:00Z"));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.demo": [trip] });
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  const root = card.renderRoot;
+  const toggle = root.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0];
+  toggle.click();
+  await vi.advanceTimersByTimeAsync(0);
+  const [start, end] = root.querySelectorAll("input");
+  expect(start.min).toBe("2024-02-02");
+  expect(start.max).toBe("2024-03-01");
+  expect(end.max).toBe("2024-03-02");
+  start.value = "2024-02-01";
+  start.dispatchEvent(new Event("change"));
+  expect(start.value).toBe("2024-03-01");
+  start.value = "2024-02-28";
+  start.dispatchEvent(new Event("change"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(root.querySelectorAll(".row")).toHaveLength(4);
+  end.value = "2024-03-01";
+  end.dispatchEvent(new Event("change"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect([...root.querySelectorAll("time[datetime]")].map((item) => item.getAttribute("datetime"))).toEqual([
+    "2024-02-28",
+    "2024-02-29",
+    "2024-03-01",
+  ]);
+  toggle.click();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(root.querySelectorAll("input")).toHaveLength(1);
+  expect(root.querySelectorAll("input")[0].value).toBe("2024-03-01");
+  expect(root.querySelectorAll(".row")).toHaveLength(1);
+  expect(callWS.mock.calls.slice(1).map(([request]) => request.date)).toEqual([
+    "2024-03-02",
+    "2024-03-01",
+    "2024-02-29",
+    "2024-02-28",
+  ]);
+});
+
+it("reuses the outstanding request for today when opening range mode", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-01-01T12:00Z"));
+  const { card, callWS } = setup();
+  const today = Promise.withResolvers<unknown>();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockReturnValueOnce(today.promise).mockResolvedValue({});
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  expect(card.renderRoot.querySelector('[role="status"]')?.textContent).toContain("Loading history");
+  card.renderRoot.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0].click();
+  today.resolve({ "person.demo": [trip] });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(card.renderRoot.querySelectorAll("details")).toHaveLength(2);
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  expect(callWS.mock.calls.slice(1).map(([request]) => request.date)).toEqual(["2025-01-01", "2024-12-31"]);
+});
+
+it("keeps a queued refresh for a date that remains in the range", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2025-01-01T12:00Z"));
+  const { card, callWS, subscribeMessage } = setup();
+  const today = Promise.withResolvers<unknown>();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockReturnValueOnce(today.promise)
+    .mockResolvedValue({
+      "person.example": [stop],
+    });
+  card.setConfig({});
+  await vi.advanceTimersByTimeAsync(0);
+  subscribeMessage.mock.calls[0][0]("2025-01-01");
+  card.renderRoot.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0].click();
+  today.resolve({});
+  await vi.advanceTimersByTimeAsync(0);
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  expect(callWS.mock.calls.slice(1).map(([request]) => request.date)).toEqual([
+    "2025-01-01",
+    "2025-01-01",
+    "2024-12-31",
+  ]);
+});
+
+it("keeps range navigation inside the history API's supported years", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({ days: 2 });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("details")).toHaveLength(2);
+  });
+  const [start, end] = card.renderRoot.querySelectorAll("input");
+  end.value = "0002-01-02";
+  end.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  expect(start.min).toBe("0002-01-01");
+  expect(start.value).toBe(start.min);
+  expect(card.renderRoot.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.disabled).toBe(true);
+});
+
 it("reports missing permissions", async () => {
   const { card, callWS, subscribeMessage } = setup();
   callWS.mockResolvedValue({ token: "example" });
@@ -255,7 +380,7 @@ it("drops queued days and ignores failures for a previous date", async () => {
   await vi.waitFor(() => {
     expect(callWS).toHaveBeenCalledTimes(2);
   });
-  const date = card.renderRoot.querySelectorAll("input")[0];
+  const date = card.renderRoot.querySelectorAll("input")[1];
   date.value = "2020-02-15";
   date.dispatchEvent(new Event("change"));
   pending.reject(new Error("Offline"));

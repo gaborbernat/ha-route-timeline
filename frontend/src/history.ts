@@ -57,7 +57,7 @@ export function dates(end: string, count: number) {
 
 export class History {
   readonly groups = new Map<string, { rows: Row[]; trackers: Tracker[] }>();
-  range: string[] = [];
+  range: string[];
   private readonly colors = new Map<string, string>();
   private readonly failures = new Set<string>();
   private subscriptionError = false;
@@ -67,15 +67,18 @@ export class History {
     return this.failures.size ? text.loadError + " " + [...this.failures].join(", ") : "";
   }
   private readonly pending = new Set<string>();
-  private reading = false;
+  private inFlight?: string;
   private active = true;
   private unsubscribe?: () => Promise<void>;
 
   constructor(
     private readonly hass: Hass,
     private readonly config: Config,
+    day: string,
     private readonly update: () => void,
-  ) {}
+  ) {
+    this.range = dates(day, config.days ?? 1);
+  }
 
   get trackers() {
     const result = new Map<string, Tracker>();
@@ -93,15 +96,15 @@ export class History {
   }
 
   get loading() {
-    return this.reading;
+    return this.inFlight !== undefined;
   }
 
-  reconnect(day: string) {
-    if (this.subscriptionError) void this.start(day);
+  reconnect() {
+    if (this.subscriptionError) void this.start();
     else this.refresh();
   }
 
-  async start(day: string) {
+  async start() {
     this.subscriptionError = false;
     try {
       const release = await this.hass.connection.subscribeMessage(
@@ -115,7 +118,8 @@ export class History {
         return;
       }
       this.unsubscribe = release;
-      this.navigate(this.range[0] ?? day);
+      this.refresh();
+      this.update();
     } catch {
       this.subscriptionError = true;
       this.update();
@@ -128,24 +132,25 @@ export class History {
     void this.read();
   }
 
-  navigate(day: string) {
-    this.range = dates(day, this.config.days ?? 1);
+  navigate(day: string, count: number) {
+    this.range = dates(day, count);
     this.failures.clear();
     for (const old of this.groups.keys()) if (!this.range.includes(old)) this.groups.delete(old);
-    for (const old of this.pending) this.groups.delete(old);
-    this.pending.clear();
-    for (const current of this.range) if (!this.groups.has(current)) this.pending.add(current);
+    for (const old of this.pending) if (!this.range.includes(old)) this.pending.delete(old);
+    for (const current of this.range) {
+      if (current !== this.inFlight && !this.groups.has(current)) this.pending.add(current);
+    }
     void this.read();
     this.update();
   }
 
   private async read() {
-    if (!this.unsubscribe || this.reading || !this.pending.size) return;
-    this.reading = true;
+    if (!this.unsubscribe || this.inFlight || !this.pending.size) return;
     // Publish each batch even when live updates keep the queue nonempty.
     let remaining = this.pending.size;
     while (this.pending.size) {
       const [date] = this.pending;
+      this.inFlight = date;
       this.pending.delete(date);
       try {
         const tracks = await this.hass.callWS<Tracks>({ type: "route_timeline/day", date });
@@ -163,7 +168,7 @@ export class History {
       if (this.pending.size && (remaining === 0 || this.groups.size === 1)) this.update();
       if (remaining === 0) remaining = this.pending.size;
     }
-    this.reading = false;
+    this.inFlight = undefined;
     if (this.active) this.update();
   }
 

@@ -42,6 +42,7 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
   return {
     clock,
     day,
+    shortDay: new Intl.DateTimeFormat(language, { dateStyle: "short", timeZone: "UTC" }),
     duration(seconds: number) {
       const total = Math.round(seconds / 60);
       if (total < 60) return minutes.format(total);

@@ -125,15 +125,55 @@ export const styles = css`
     color: var(--accent);
   }
   .calendar {
+    container-type: inline-size;
     grid-column: 1/-1;
     justify-content: space-between;
     border-radius: 10px;
     background: color-mix(in srgb, var(--subtle) 8%, var(--paper));
   }
-  .calendar button:dir(rtl) {
+  .calendar button:disabled {
+    cursor: default;
+    opacity: 0.35;
+    background: transparent;
+  }
+  .calendar button:not(.range):dir(rtl) {
     transform: scaleX(-1);
   }
+  .range {
+    gap: 5px;
+    padding-inline: 8px;
+    color: var(--subtle);
+    font-size: 13px;
+    font-weight: 600;
+    border-inline-start: 1px solid var(--border);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    align-self: stretch;
+    max-width: 32%;
+    overflow-wrap: anywhere;
+  }
+  .range[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+    color: var(--accent);
+  }
+  .calendar[range] label {
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+    gap: 0;
+    padding-block: 4px;
+    font-size: 13px;
+  }
+  .calendar[range] label + label {
+    border-inline-start: 1px solid var(--border);
+  }
+  .calendar small {
+    font-weight: 500;
+    color: var(--subtle);
+  }
   label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
     position: relative;
     justify-content: center;
     gap: 8px;
@@ -160,6 +200,14 @@ export const styles = css`
     margin: 0;
     padding: 0;
     cursor: pointer;
+  }
+  @container (max-width:320px) {
+    .range span {
+      display: none;
+    }
+    .calendar[range] label {
+      font-size: 12px;
+    }
   }
   nav {
     gap: 8px;

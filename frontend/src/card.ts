@@ -5,11 +5,8 @@ import {
   mdiAccountMultiple,
   mdiBike,
   mdiBus,
-  mdiCalendarMonthOutline,
   mdiCar,
   mdiChevronDown,
-  mdiChevronLeft,
-  mdiChevronRight,
   mdiChevronUp,
   mdiCrosshairsGps,
   mdiLayersOutline,
@@ -24,8 +21,10 @@ import { html, LitElement } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 
+import { dateControls } from "./calendar";
 import type { Config } from "./editor";
-import { dates, type Hass, History, type Row, type Tracker } from "./history";
+import { type Hass, History, type Row, type Tracker } from "./history";
+import { icon } from "./icon";
 import { formatters, messages } from "./locale";
 import type { LocationMarker, RouteMap } from "./map";
 import { Places } from "./places";
@@ -41,7 +40,6 @@ class RouteTimeline extends LitElement {
   static styles = styles;
   private config?: Config;
   private instance?: Hass;
-  private selected = "";
   private filter = "";
   private satellite = false;
   private highlight?: Row;
@@ -86,7 +84,7 @@ class RouteTimeline extends LitElement {
     this.instance = value;
     if (changed) this.restart();
     else {
-      if (restored) this.history?.reconnect(this.selected);
+      if (restored) this.history?.reconnect();
       if ((restored || languageChanged || themeChanged || unitsChanged) && this.history && this.config) {
         const map = this.renderRoot.querySelector("route-timeline-map");
         if (!map) return;
@@ -132,13 +130,13 @@ class RouteTimeline extends LitElement {
     this.format = formatters(hass, config.distance_unit);
     const timeZone = hass.config.time_zone;
     const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone });
-    this.selected = this.today = calendar.format(new Date());
+    this.today = calendar.format(new Date());
     this.midnight = window.setInterval(() => {
       const day = calendar.format(new Date());
       if (this.today === day) return;
-      const follow = this.selected === this.today;
+      const follow = history.range[0] === this.today;
       this.today = day;
-      if (follow) this.navigate(day);
+      if (follow) this.navigate(day, history.range.length);
       else this.draw();
     }, 60000);
     this.places = config.google_places
@@ -147,7 +145,7 @@ class RouteTimeline extends LitElement {
         })
       : undefined;
     let initial = true;
-    const history = new History(hass, config, () => {
+    const history = new History(hass, config, this.today, () => {
       const fit = initial && history.hasInitialRoutes;
       if (fit) initial = false;
       this.draw(fit);
@@ -158,7 +156,7 @@ class RouteTimeline extends LitElement {
       if (this.history !== history) return;
       void this.routeMap.start(hass, config, this.text);
       this.routeMap.toggle(this.satellite);
-      void history.start(this.selected);
+      void history.start();
     });
   }
 
@@ -166,13 +164,11 @@ class RouteTimeline extends LitElement {
     return this.renderRoot.querySelectorAll<RouteMap>("route-timeline-map")[0];
   }
 
-  private navigate(date: string) {
-    if (!date) return;
-    this.selected = date;
+  private readonly navigate = (date: string, count: number) => {
     this.highlight = undefined;
     this.filter = "";
-    this.history?.navigate(date);
-  }
+    this.history?.navigate(date, count);
+  };
 
   private draw(force = false) {
     if (!this.history || !this.instance) return;
@@ -235,37 +231,7 @@ class RouteTimeline extends LitElement {
       <aside>
         <header>
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
-          <div class="calendar">
-            <button
-              aria-label=${text.previous}
-              @click=${() => {
-                this.navigate(dates(this.selected, 2)[1]);
-              }}
-            >
-              ${icon(mdiChevronLeft)}
-            </button>
-            <label
-              >${icon(mdiCalendarMonthOutline)}${this.format.day.format(new Date(this.selected))}
-              <input
-                type="date"
-                aria-label=${text.end}
-                .value=${this.selected}
-                @change=${(event: Event) => {
-                  this.navigate((event.target as HTMLInputElement).value);
-                }}
-              />
-            </label>
-            <button
-              aria-label=${text.next}
-              @click=${() => {
-                const next = new Date(this.selected);
-                next.setUTCDate(next.getUTCDate() + 1);
-                this.navigate(next.toISOString().slice(0, 10));
-              }}
-            >
-              ${icon(mdiChevronRight)}
-            </button>
-          </div>
+          ${dateControls(this.history.range, this.today, this.format, text, this.navigate)}
           <div class="tools">
             ${
               config.satellite_tile_url
@@ -424,10 +390,6 @@ class RouteTimeline extends LitElement {
       </span>
     </button>`;
   }
-}
-
-function icon(path: string) {
-  return html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path}></path></svg>`;
 }
 
 function activityIcon(activity: string) {

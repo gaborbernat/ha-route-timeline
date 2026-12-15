@@ -54,8 +54,17 @@ text reported by their source.
 Choose a date range
 -------------------
 
-**Calendar days** counts back from the selected date in the Home Assistant time zone. For example, choose March 1
-and set the range to 2 to see February 28 and March 1 in a non-leap year. The card can display up to 30 days.
+The card opens on today in the Home Assistant time zone. Pick a date or use the arrows to move one day at a time.
+You cannot select a future date.
+
+Turn on **Range** to include the previous day. Pick the **End date** first, then the **Start date**.
+For example, choose March 1 and February 27 in a leap year to see four days, including February 29.
+The arrows move both dates by one day. Turn off **Range** to keep just the end date.
+
+The card can show up to 30 days. To open in range mode every time, set **Calendar days** in the card editor.
+For example, set it to **7** to open on the past week, including today. Changing dates on the card leaves that
+setting intact.
+
 `Recorder <https://www.home-assistant.io/integrations/recorder/>`_ must retain the data you want to see.
 Check its retention and exclusion settings if older days are empty.
 

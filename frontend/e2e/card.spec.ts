@@ -89,7 +89,6 @@ test("browse synthetic history", async ({ page }) => {
     };
     card.layout = "panel";
     card.setConfig({
-      days: 2,
       group_by_tracker: grouped,
       show_zones: true,
       reverse_timeline_order: true,
@@ -210,9 +209,20 @@ test("browse synthetic history", async ({ page }) => {
   await expect(page.getByText("Museum")).toHaveCount(1);
   await expect(page.locator("canvas")).toBeVisible();
   await expect.poll(() => tiles.some((path) => path.startsWith("/api/map_tiles/raster/1"))).toBeTruthy();
-  expect(calls).toEqual(["2025-03-01", "2025-02-28"]);
+  expect(calls).toEqual(["2025-03-01"]);
+  await expect(page.getByLabel("Next day")).toBeDisabled();
+  await expect(page.getByLabel("Date", { exact: true })).toHaveAttribute("max", "2025-03-01");
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("route-timeline-card")).toHaveScreenshot("timeline.png");
+  const phone = test.info().project.name.startsWith("phone-");
+  const card = page.locator("route-timeline-card");
+  if (phone) await expect(card).toHaveScreenshot("timeline.png");
+  const range = page.getByRole("button", { name: "Range" });
+  await range.click();
+  await expect(page.getByLabel("Start date")).toHaveValue("2025-02-28");
+  await expect(page.getByLabel("End date")).toHaveValue("2025-03-01");
+  await expect(page.getByText("City Library")).toBeVisible();
+  expect(calls).toEqual(["2025-03-01", "2025-02-28"]);
+  if (!phone) await expect(card).toHaveScreenshot("timeline.png");
   await page.getByRole("button", { name: "Sam", exact: true }).click();
   await expect(page.getByText("Trip", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "All", exact: true }).click();
@@ -224,11 +234,18 @@ test("browse synthetic history", async ({ page }) => {
   await page.getByLabel("Previous day").click();
   await expect(page.locator('time[datetime="2025-02-27"]')).toBeVisible();
   expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-27"]);
+  await page.getByLabel("Start date").fill("2025-02-25");
+  await expect(page.locator("section details")).toHaveCount(4);
+  await page.getByLabel("End date").fill("2025-02-27");
+  await expect(page.locator("section details")).toHaveCount(3);
+  await range.click();
+  await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2025-02-27");
+  await expect(page.locator("section details")).toHaveCount(1);
   await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
   await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
   await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();
   await expect(page.getByLabel("اليوم السابق")).toHaveCSS("direction", "rtl");
-  await expect(page.locator('time[datetime="2025-02-27"]')).toBeVisible();
+  await expect(page.getByLabel("تاريخ", { exact: true })).toHaveValue("2025-02-27");
   await page.locator("route-timeline-card").evaluate((card) => {
     card.remove();
   });
