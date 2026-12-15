@@ -44,5 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: integration
-          path: build/route_timeline.zip
+          path: |
+            build/route_timeline.zip
+            build/route-timeline-card.cdx.json
           if-no-files-found: error

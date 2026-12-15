@@ -1,5 +1,11 @@
 # Contributing
 
+## Tests
+
+Add a test for every new feature and bug fix. A change without a test needs a reason in the pull request description.
+
+## Development
+
 Run `tox run -e dev` to create the development environment. Run `tox` to build the Python wheel, run tests, build the
 documentation and check formatting, types and package metadata.
 
