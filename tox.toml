@@ -121,7 +121,7 @@ commands = [
 ]
 
 [env.bundle]
-description = "build the integration and dashboard card for HACS"
+description = "build the integration and dashboard card for HACS, with their SBOMs"
 skip_install = true
 dependency_groups = []
 pass_env = [ "VERSION" ]
@@ -156,6 +156,23 @@ archive = shutil.make_archive('build/route_timeline', 'zip', target)
 with ZipFile(archive) as bundle:
     if not bundle.getinfo('www/route-timeline-card.js').file_size or bundle.testzip():
         raise ValueError('Invalid integration archive')
+""",
+  ],
+  [
+    "python",
+    "-c",
+    """
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+command = [shutil.which('npm'), '--prefix', 'frontend', 'sbom', '--sbom-format', 'cyclonedx', '--omit', 'dev']
+sbom = json.loads(subprocess.run([*command, '--sbom-type', 'application'], check=True, capture_output=True).stdout)
+sbom['metadata']['component'] |= {'name': 'route-timeline-card'}
+sbom['metadata']['component']['version'] = os.getenv('VERSION', '0.0.0').removeprefix('v')
+Path('build/route-timeline-card.cdx.json').write_text(json.dumps(sbom, indent=2), encoding='utf-8')
 """,
   ],
 ]

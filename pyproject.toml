@@ -1,24 +1,39 @@
 [build-system]
-build-backend = "hatchling.build"
+build-backend = "python_sbom_backend:hatchling"
 requires = [
   "hatch-fancy-pypi-readme>=25.1",
   "hatch-vcs>=0.5",
   "hatchling>=1.33",
-  "python-sbom[hatch]>=0.5",
+  "python-sbom-backend>=0.1",
 ]
 
 [project]
 name = "ha-route-timeline"
 import-names = [ "route_timeline" ]
 description = "Trips and stays from Home Assistant location history"
+keywords = [
+  "hacs",
+  "home-assistant",
+  "location-history",
+  "timeline",
+]
+license = "MIT"
+license-files = [ "LICENSE" ]
+maintainers = [
+  { name = "Bernát Gábor", email = "gaborjbernat@gmail.com" },
+]
 requires-python = ">=3.11"
 classifiers = [
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
+  "Programming Language :: Python :: Implementation :: CPython",
+  "Topic :: Home Automation",
 ]
 dynamic = [ "readme", "version" ]
 dependencies = []
@@ -27,6 +42,7 @@ optional-dependencies.host = [
   "lru-dict>=1.4.1; python_version=='3.14'",
   "probatio>=0.13; python_version=='3.14'",
 ]
+urls.Changelog = "https://ha-route-timeline.readthedocs.io/en/latest/changelog.html"
 urls.Documentation = "https://ha-route-timeline.readthedocs.io/en/latest/"
 urls.Homepage = "https://github.com/gaborbernat/ha-route-timeline"
 urls.Source = "https://github.com/gaborbernat/ha-route-timeline"
@@ -65,7 +81,8 @@ build = [
   "hatch-fancy-pypi-readme>=25.1",
   "hatch-vcs>=0.5",
   "hatchling>=1.33",
-  "python-sbom[hatch]>=0.5",
+  "python-sbom>=0.6",
+  "python-sbom-backend>=0.1",
   "setuptools>=84.2.1",
 ]
 lint = [ "pre-commit-uv>=4.4.6" ]
@@ -88,7 +105,6 @@ version.source = "vcs"
 metadata.hooks.fancy-pypi-readme.content-type = "text/markdown"
 metadata.hooks.fancy-pypi-readme.fragments = [ { path = "README.md" } ]
 build.hooks.vcs.version-file = "src/route_timeline/version.py"
-build.hooks.python-sbom = {}
 build.targets.wheel.packages = [ "src/route_timeline" ]
 
 [tool.uv]
@@ -192,12 +208,16 @@ type = [
 ]
 
 [tool.python-sbom]
-supplier = { name = "gaborbernat", url = [ "https://github.com/gaborbernat" ] }
+supplier = { name = "Bernát Gábor", url = [ "https://bernat.tech" ] }
 
 [tool.nab]
 mode = "universal"
 base-group = "project-runtime"
 uploaded-prior-to = "P7D"
+# expires 2026-12-29
+packages.python-sbom.uploaded-prior-to = 2026-12-14T23:04:06Z
+# expires 2026-12-29
+packages.python-sbom-backend.uploaded-prior-to = 2026-12-14T23:46:04Z
 # expires 2026-12-29
 packages.release-creator.uploaded-prior-to = 2026-12-14T03:33:00Z
 # expires 2026-12-29

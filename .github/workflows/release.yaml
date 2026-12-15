@@ -31,7 +31,9 @@ jobs:
     runs-on: ubuntu-26.04
     environment: release
     permissions:
+      attestations: write
       contents: write
+      id-token: write
     steps:
       - uses: actions/download-artifact@v8.0.2
         with:
@@ -41,6 +43,29 @@ jobs:
         with:
           artifact-ids: ${{ needs.notes.outputs.artifact-id }}
           path: ${{ runner.temp }}
+      - name: 📩 Download distributions
+        uses: actions/download-artifact@v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.distributions-artifact-id }}
+          path: ${{ runner.temp }}/distributions
+      - name: 📋 Take the integration SBOM from the wheel
+        run: |
+          unzip -j -o "$RUNNER_TEMP"/distributions/*.whl '*.dist-info/sboms/*.cdx.json' -d "$RUNNER_TEMP/sboms"
+          mv "$RUNNER_TEMP"/sboms/*.cdx.json dist/route-timeline-integration.cdx.json
+      - name: 🔏 Attest build provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/*
+      - name: 🔏 Attest the integration SBOM
+        uses: actions/attest-sbom@v4.1.0
+        with:
+          subject-path: dist/route_timeline.zip
+          sbom-path: dist/route-timeline-integration.cdx.json
+      - name: 🔏 Attest the card SBOM
+        uses: actions/attest-sbom@v4.1.0
+        with:
+          subject-path: dist/route_timeline.zip
+          sbom-path: dist/route-timeline-card.cdx.json
       - uses: tox-dev/github-workflows/publish-github-release@6.9.0
         env:
           GH_TOKEN: ${{ github.token }}
