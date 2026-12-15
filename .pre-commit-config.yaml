@@ -2,6 +2,8 @@
 # file; pre-commit ignores the key and runs hooks in file order.
 ci:
   autoupdate_schedule: quarterly
+  # pre-commit.ci has no npm; the Dashboard workflow lints and type-checks the frontend instead
+  skip: [frontend]
 default_language_version:
   python: python3.15
 repos:
