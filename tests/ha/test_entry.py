@@ -124,20 +124,30 @@ async def test_stay_from_before_the_window(
     assert await stops(client, selected) == [(start, dt_util.now().timestamp(), [2, 1])][:expected]
 
 
+@pytest.mark.parametrize("days_after_arrival", [0, 1, 2])
 async def test_stay_outliving_the_purged_history(
-    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, freezer: FrozenDateTimeFactory, days_after_arrival: int
 ) -> None:
-    freezer.move_to(dt_util.start_of_local_day() - timedelta(days=12))
+    # Clock jumps close open websockets, and a new one only authenticates near the time its token was issued.
+    now = dt_util.now()
+    arrival = dt_util.start_of_local_day() - timedelta(days=12) + timedelta(hours=22)
+    freezer.move_to(arrival)
+    hass.states.async_set("sensor.label", "Home")
     hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
     await get_instance(hass).async_block_till_done()
-    for _ in range(12 * 24 + 12):
+    while dt_util.now() + timedelta(hours=1) <= now:
         freezer.tick(3600)
         hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
     await hass.services.async_call("recorder", "purge", {"keep_days": 10}, blocking=True)
     await async_wait_purge_done(hass)
-    selected = dt_util.now().date()
-    start = dt_util.start_of_local_day(selected).timestamp()
-    assert await stops(client, selected) == [(start, dt_util.now().timestamp(), [2, 1])]
+    selected = arrival.date() + timedelta(days=days_after_arrival)
+    freezer.move_to(now)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": selected.isoformat()})
+    rows = (await client.receive_json())["result"]["person.demo"]
+    start = max(dt_util.start_of_local_day(selected), arrival).timestamp()
+    end = dt_util.start_of_local_day(selected + timedelta(days=1)).timestamp()
+    assert [(row["start"], row["end"], row["place"]) for row in rows] == [(start, end, "Home")]
 
 
 @pytest.mark.parametrize(

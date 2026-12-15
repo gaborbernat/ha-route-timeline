@@ -140,7 +140,7 @@ class Days:
             await recorder.async_block_till_done()
             start = dt_util.start_of_local_day(selected).astimezone(UTC)
             end = dt_util.start_of_local_day(selected + timedelta(days=1)).astimezone(UTC)
-            live = {entity: state for entity in missing if (state := self.hass.states.get(entity))}
+            live = {entity: state for entity in _sources(missing) if (state := self.hass.states.get(entity))}
             samples = await recorder.async_add_executor_job(_history, self.hass, missing, live, start, end)
             result = await self.hass.async_add_executor_job(
                 self._calculate, samples, zones, start.timestamp(), end.timestamp()
@@ -182,18 +182,20 @@ def _history(
     states = history.get_significant_states(hass, lower, upper, list(entities), significant_changes_only=False)
     reported = _reported(hass, tracks, live, lower, upper)
 
+    def recorded(entity: str) -> list[State]:
+        rows = [row for row in states.get(entity, []) if isinstance(row, State)]
+        if not rows and (current := live.get(entity)) and current.last_updated < upper:
+            return [current]
+        return rows
+
     def changes(entity: str) -> list[tuple[float, str]]:
-        return [(row.last_updated.timestamp(), row.state) for row in states.get(entity, []) if isinstance(row, State)]
+        return [(row.last_updated.timestamp(), row.state) for row in recorded(entity)]
 
     result = {}
     for entity, sensors in tracks.items():
         fixes = []
-        rows = states.get(entity, [])
-        # Purges drop rows by age, including the one still current for a tracker that has not moved since.
-        if not rows and (current := live.get(entity)) and current.last_updated <= lower:
-            rows = [current]
-        for row in rows:
-            if not isinstance(row, State) or row.state in {"unknown", "unavailable"}:
+        for row in recorded(entity):
+            if row.state in {"unknown", "unavailable"}:
                 continue
             updated = max(row.last_updated, lower).timestamp()
             until = min(reported.get((entity, updated), updated), upper.timestamp())
@@ -243,7 +245,9 @@ def _reported(
             found.extend(session.execute(before.order_by(States.last_updated_ts.desc()).limit(1)))
     # The recorder writes last_reported to a row only when the next state change arrives.
     found.extend(
-        (entity, state.last_updated_timestamp, state.last_reported_timestamp) for entity, state in live.items()
+        (entity, state.last_updated_timestamp, state.last_reported_timestamp)
+        for entity, state in live.items()
+        if entity in tracks
     )
     # The history API dates the state current at the window start to the window start.
     return {(entity, max(updated, lower.timestamp())): last for entity, updated, last in found if last}
