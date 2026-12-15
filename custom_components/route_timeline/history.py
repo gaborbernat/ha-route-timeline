@@ -117,7 +117,7 @@ class Days:
 
     async def read(self, selected: date) -> Snapshot:
         async with self.lock:
-            zones = [
+            zones = tuple(
                 Zone(
                     name=state.name,
                     center=(state.attributes["longitude"], state.attributes["latitude"]),
@@ -126,8 +126,8 @@ class Days:
                 for state in self.hass.states.async_all("zone")
                 if not state.attributes.get("passive")
                 and {"longitude", "latitude", "radius"} <= state.attributes.keys()
-            ]
-            context = (dt_util.now().date(), self.hass.config.time_zone, tuple(zones))
+            )
+            context = (dt_util.now().date(), self.hass.config.time_zone, zones)
             if self.context != context:
                 self.cache.clear()
                 self.context = context
@@ -147,17 +147,22 @@ class Days:
             )
             cached.update(result)
             result = {entity: cached[entity] for entity in self.tracks}
-            # Nightly purges bypass service calls. Do not cache data that can expire before the next local midnight.
-            tomorrow = dt_util.start_of_local_day(context[0] + timedelta(days=1)).astimezone(UTC)
-            oldest = start - _PADDING
-            retained = not recorder.auto_purge or oldest >= tomorrow - timedelta(days=recorder.keep_days)
-            current = self.revision, self.day_revisions.get(selected, 0)
-            if retained and version == current and (self.purged_before is None or oldest > self.purged_before):
+            if self._cacheable(selected, context[0], version):
                 self.cache[selected] = result
             return result
 
-    def _calculate(self, samples: dict[str, Samples], zones: list[Zone], start: float, end: float) -> Snapshot:
+    def _calculate(self, samples: dict[str, Samples], zones: tuple[Zone, ...], start: float, end: float) -> Snapshot:
         return {entity: day(track, self.settings, zones, start, end) for entity, track in samples.items()}
+
+    def _cacheable(self, selected: date, today: date, version: tuple[int, int]) -> bool:
+        if version != (self.revision, self.day_revisions.get(selected, 0)):
+            return False
+        recorder = get_instance(self.hass)
+        oldest = dt_util.start_of_local_day(selected).astimezone(UTC) - _PADDING
+        # Nightly purges bypass service calls. Do not cache data that can expire before the next local midnight.
+        tomorrow = dt_util.start_of_local_day(today + timedelta(days=1)).astimezone(UTC)
+        retained = not recorder.auto_purge or oldest >= tomorrow - timedelta(days=recorder.keep_days)
+        return retained and (self.purged_before is None or oldest > self.purged_before)
 
 
 def _sources(tracks: Tracks) -> set[str]:
@@ -178,19 +183,19 @@ def _history(
     reported = _reported(hass, tracks, live, lower, upper)
 
     def changes(entity: str) -> list[tuple[float, str]]:
-        return [
-            (row.last_updated.timestamp(), row.state)
-            for row in states.get(entity, [])
-            if isinstance(row, State) and row.state not in {"", "unknown", "unavailable"}
-        ]
+        return [(row.last_updated.timestamp(), row.state) for row in states.get(entity, []) if isinstance(row, State)]
 
     result = {}
     for entity, sensors in tracks.items():
         fixes = []
-        for row in states.get(entity, []):
+        rows = states.get(entity, [])
+        # Purges drop rows by age, including the one still current for a tracker that has not moved since.
+        if not rows and (current := live.get(entity)) and current.last_updated <= lower:
+            rows = [current]
+        for row in rows:
             if not isinstance(row, State) or row.state in {"unknown", "unavailable"}:
                 continue
-            updated = row.last_updated.timestamp()
+            updated = max(row.last_updated, lower).timestamp()
             until = min(reported.get((entity, updated), updated), upper.timestamp())
             if row.last_updated <= lower and until <= updated:
                 continue
@@ -206,7 +211,14 @@ def _history(
             ):
                 fixes.extend(Fix(time=time, position=(lon, lat), accuracy=accuracy) for time in _span(updated, until))
         result[entity] = Samples(
-            fixes=fixes, activities=changes(sensors.get("activity", "")), places=changes(sensors.get("places", ""))
+            fixes=fixes,
+            # An offline activity sensor keeps the last known activity rather than splitting the trip. Unknown is a real
+            # reading: Android reports it when it cannot tell the activity.
+            activities=[
+                change for change in changes(sensors.get("activity", "")) if change[1] not in {"", "unavailable"}
+            ],
+            # Unknown places still count as time without a name when picking a stop's place.
+            places=changes(sensors.get("places", "")),
         )
     return result
 

@@ -13,12 +13,15 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from itertools import pairwise
 from operator import itemgetter
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, Final, TypedDict
 
 from .timeline import Changes, Fix, Position, Settings, Stay, Trip, distance, interpolate, timeline
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+# Sensor states that name no activity or place.
+_UNKNOWN: Final[frozenset[str]] = frozenset({"", "unknown", "unavailable"})
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -35,7 +38,7 @@ class Zone:
     radius: float
 
 
-def day(samples: Samples, settings: Settings, zones: list[Zone], start: float, end: float) -> list[Visit | Route]:
+def day(samples: Samples, settings: Settings, zones: Sequence[Zone], start: float, end: float) -> list[Visit | Route]:
     result: list[Visit | Route] = []
     for segment in timeline(samples.fixes, samples.activities, settings):
         left = max(start, segment.start)
@@ -75,7 +78,7 @@ def _place(places: Changes, stay: Stay) -> str | None:
         if time >= stay.end:
             break
         until = places[offset + 1][0] if offset + 1 < len(places) else stay.end
-        if name not in {"unknown", "unavailable", ""}:
+        if name.casefold() not in _UNKNOWN:
             duration[name] = duration.get(name, 0) + min(until, stay.end) - max(time, stay.start)
     return max(duration, key=duration.__getitem__, default=None)
 

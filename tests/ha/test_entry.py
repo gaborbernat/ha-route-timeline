@@ -124,11 +124,38 @@ async def test_stay_from_before_the_window(
     assert await stops(client, selected) == [(start, dt_util.now().timestamp(), [2, 1])][:expected]
 
 
-async def test_unavailable_activity_keeps_one_trip(
+async def test_stay_outliving_the_purged_history(
     hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
 ) -> None:
+    freezer.move_to(dt_util.start_of_local_day() - timedelta(days=12))
+    hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
+    await get_instance(hass).async_block_till_done()
+    for _ in range(12 * 24 + 12):
+        freezer.tick(3600)
+        hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
+    await hass.services.async_call("recorder", "purge", {"keep_days": 10}, blocking=True)
+    await async_wait_purge_done(hass)
+    selected = dt_util.now().date()
+    start = dt_util.start_of_local_day(selected).timestamp()
+    assert await stops(client, selected) == [(start, dt_util.now().timestamp(), [2, 1])]
+
+
+@pytest.mark.parametrize(
+    ("offline", "expected"),
+    [
+        pytest.param("unavailable", ["Automotive"], id="unavailable"),
+        pytest.param("unknown", ["Automotive", "Driving", "Automotive"], id="unknown"),
+    ],
+)
+async def test_offline_activity_keeps_one_trip(
+    hass: HomeAssistant,
+    client: MockHAClientWebSocket,
+    freezer: FrozenDateTimeFactory,
+    offline: str,
+    expected: list[str],
+) -> None:
     freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
-    for mode, minutes in (("Automotive", range(4)), ("unavailable", range(4, 6)), ("Automotive", range(6, 10))):
+    for mode, minutes in (("Automotive", range(4)), (offline, range(4, 6)), ("Automotive", range(6, 10))):
         hass.states.async_set("sensor.mode", mode)
         for minute in minutes:
             hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1 + minute / 100})
@@ -136,7 +163,23 @@ async def test_unavailable_activity_keeps_one_trip(
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
     rows = (await client.receive_json())["result"]["person.demo"]
-    assert [row["activity"] for row in rows] == ["Automotive"]
+    assert [row["activity"] for row in rows] == expected
+
+
+async def test_unknown_place_counts_as_unnamed_time(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    for label, minutes in (("Cafe", 10), ("unknown", 30), ("Gym", 20)):
+        hass.states.async_set("sensor.label", label)
+        for _ in range(minutes):
+            hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+            freezer.tick(60)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.1})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    rows = (await client.receive_json())["result"]["person.demo"]
+    assert [row["place"] for row in rows if "center" in row] == ["Gym"]
 
 
 async def test_live_update(hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory) -> None:
@@ -233,17 +276,21 @@ async def test_change_during_read_of_older_day(
 
 
 @pytest.mark.parametrize(
-    ("selected", "hours"), [pytest.param("2025-03-30", 23, id="spring"), pytest.param("2025-10-26", 25, id="autumn")]
+    ("selected", "hours"),
+    [pytest.param(date(2025, 3, 30), 23, id="spring"), pytest.param(date(2025, 10, 26), 25, id="autumn")],
 )
 async def test_local_day(
-    hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture, selected: str, hours: int
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, selected: date, hours: int
 ) -> None:
     await hass.config.async_set_time_zone("Europe/Paris")
-    reads = mocker.spy(history, "get_significant_states")
-    await client.send_json_auto_id({"type": "route_timeline/day", "date": selected})
-    assert (await client.receive_json())["success"]
-    start, end = reads.call_args.args[1:3]
-    assert end - start == timedelta(hours=hours + 48)
+    freezer.move_to(dt_util.start_of_local_day(selected) - timedelta(hours=2))
+    hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
+    for _ in range(hours + 4):
+        freezer.tick(3600)
+        hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
+    await hass.async_block_till_done()
+    ((start, end, _),) = await stops(client, selected)
+    assert (start, end - start) == (dt_util.start_of_local_day(selected).timestamp(), hours * 3600)
 
 
 async def test_card(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
