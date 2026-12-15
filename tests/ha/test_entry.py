@@ -374,6 +374,7 @@ async def test_invalid_config(
     "message",
     [
         pytest.param({"type": "route_timeline/day", "date": "2025-01-01"}, id="day"),
+        pytest.param({"type": "route_timeline/days", "start": "2025-01-01", "end": "2025-01-02"}, id="days"),
         pytest.param({"type": "route_timeline/subscribe"}, id="subscribe"),
     ],
 )
@@ -383,6 +384,36 @@ async def test_unloaded(
     assert await hass.config_entries.async_unload(integration.entry_id)
     await client.send_json_auto_id(message)
     assert (await client.receive_json())["error"]["code"] == "not_loaded"
+
+
+async def test_range_matches_single_days(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    start = dt_util.start_of_local_day() - timedelta(days=2)
+    freezer.move_to(start + timedelta(hours=8))
+    for hour in range(0, 60, 3):
+        hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1 + (hour // 12) / 100})
+        hass.states.async_set("device_tracker.demo_van", "away", {"longitude": 3, "latitude": 1 + hour / 1000})
+        freezer.tick(3 * 3600)
+    await hass.async_block_till_done()
+    selected = [(start + timedelta(days=offset)).date().isoformat() for offset in range(3)]
+    singles = {}
+    for date_ in selected:
+        await client.send_json_auto_id({"type": "route_timeline/day", "date": date_})
+        singles[date_] = (await client.receive_json())["result"]
+    assert all(singles[date_]["person.demo"] and singles[date_]["device_tracker.demo_van"] for date_ in selected)
+    await hass.config_entries.async_reload(hass.config_entries.async_entries("route_timeline")[0].entry_id)
+    await client.send_json_auto_id({"type": "route_timeline/days", "start": selected[0], "end": selected[-1]})
+    assert (await client.receive_json())["result"] == singles
+
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [pytest.param("2025-01-02", "2025-01-01", id="reversed"), pytest.param("2025-01-01", "2025-02-01", id="long")],
+)
+async def test_range_limits(client: MockHAClientWebSocket, start: str, end: str) -> None:
+    await client.send_json_auto_id({"type": "route_timeline/days", "start": start, "end": end})
+    assert (await client.receive_json())["error"]["code"] == "invalid_format"
 
 
 async def test_overnight_distance(

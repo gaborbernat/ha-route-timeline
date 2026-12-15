@@ -130,74 +130,83 @@ test("browse synthetic history", async ({ page }) => {
           });
         },
       },
-      callWS: ({ date, type }: { date: string; type: string }) => {
+      callWS: ({ date, type, start, end }: { date: string; type: string; start: string; end: string }) => {
         if (type === "map_tiles/access_token") return Promise.resolve({ token: "synthetic" });
-        record(date);
-        const start = Date.parse(date + "T09:00Z") / 1000;
-        if (date !== "2025-03-01")
-          return {
-            "device_tracker.demo_van": [
-              {
-                start,
-                end: start + 1800,
-                activity: null,
-                distance_m: 3200,
-                path: [garden, [541, 111], [520, 164], [490, 241], [450, 338], [555, 378]].map(position),
-              },
-              {
-                start: start + 1800,
-                end: start + 7200,
-                center: position([555, 378]),
-                zone: "City Library",
-                place: null,
-              },
-            ],
-          };
-        return {
-          "person.demo": [
-            {
-              start,
-              end: start + 840,
-              activity: "Bike",
-              distance_m: 2350,
-              path: [station, [111, 244], [167, 234], [227, 227], [330, 164], museum].map(position),
-            },
-            { start: start + 840, end: start + 3240, center: position(museum), zone: "Museum", place: null },
-            {
-              start: start + 3240,
-              end: start + 3840,
-              activity: "Walking",
-              distance_m: 640,
-              path: [museum, [541, 111], garden].map(position),
-            },
-            { start: start + 3840, end: start + 8100, center: position(garden), zone: "Botanic Gardens", place: null },
-          ],
-          "device_tracker.demo_van": [
-            { start: start - 3600, end: start - 2700, center: position([55, 374]), place: "Station Café", zone: null },
-            {
-              start: start - 2700,
-              end: start - 2100,
-              activity: "Driving",
-              distance_m: 2810,
-              path: [
-                [55, 374],
-                [132, 342],
-                [171, 328],
-                [288, 303],
-                [359, 303],
-                [378, 243],
-                [403, 191],
-                [422, 164],
-                [441, 111],
-                [358, 111],
-                arcade,
-              ].map(position),
-            },
-            { start: start - 2100, end: start + 300, center: position(arcade), zone: "The Arcade", place: null },
-          ],
-        };
+        if (type === "route_timeline/days") {
+          const days: string[] = [];
+          for (let day = new Date(end); day >= new Date(start); day.setUTCDate(day.getUTCDate() - 1))
+            days.push(day.toISOString().slice(0, 10));
+          return Object.fromEntries(days.map((day) => [day, tracks(day)]));
+        }
+        return tracks(date);
       },
     };
+    function tracks(date: string) {
+      record(date);
+      const start = Date.parse(date + "T09:00Z") / 1000;
+      if (date !== "2025-03-01")
+        return {
+          "device_tracker.demo_van": [
+            {
+              start,
+              end: start + 1800,
+              activity: null,
+              distance_m: 3200,
+              path: [garden, [541, 111], [520, 164], [490, 241], [450, 338], [555, 378]].map(position),
+            },
+            {
+              start: start + 1800,
+              end: start + 7200,
+              center: position([555, 378]),
+              zone: "City Library",
+              place: null,
+            },
+          ],
+        };
+      return {
+        "person.demo": [
+          {
+            start,
+            end: start + 840,
+            activity: "Bike",
+            distance_m: 2350,
+            path: [station, [111, 244], [167, 234], [227, 227], [330, 164], museum].map(position),
+          },
+          { start: start + 840, end: start + 3240, center: position(museum), zone: "Museum", place: null },
+          {
+            start: start + 3240,
+            end: start + 3840,
+            activity: "Walking",
+            distance_m: 640,
+            path: [museum, [541, 111], garden].map(position),
+          },
+          { start: start + 3840, end: start + 8100, center: position(garden), zone: "Botanic Gardens", place: null },
+        ],
+        "device_tracker.demo_van": [
+          { start: start - 3600, end: start - 2700, center: position([55, 374]), place: "Station Café", zone: null },
+          {
+            start: start - 2700,
+            end: start - 2100,
+            activity: "Driving",
+            distance_m: 2810,
+            path: [
+              [55, 374],
+              [132, 342],
+              [171, 328],
+              [288, 303],
+              [359, 303],
+              [378, 243],
+              [403, 191],
+              [422, 164],
+              [441, 111],
+              [358, 111],
+              arcade,
+            ].map(position),
+          },
+          { start: start - 2100, end: start + 300, center: position(arcade), zone: "The Arcade", place: null },
+        ],
+      };
+    }
     card.hass = hass;
     document.body.append(card);
     window.addEventListener("arabic", () => {

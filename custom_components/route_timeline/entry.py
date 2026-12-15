@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, TypedDict
 
@@ -36,6 +36,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     ])
     websocket_api.async_register_command(hass, _subscribe)
     websocket_api.async_register_command(hass, _fetch)
+    websocket_api.async_register_command(hass, _fetch_range)
     return True
 
 
@@ -66,12 +67,39 @@ async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     if (days := hass.data.get(_DAYS)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return
-    connection.send_result(msg["id"], await days.read(msg["date"]))
+    connection.send_result(msg["id"], (await days.read([msg["date"]]))[msg["date"]])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "route_timeline/days",
+    vol.Required("start"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
+    vol.Required("end"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
+})
+@websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
+async def _fetch_range(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest) -> None:
+    if (days := hass.data.get(_DAYS)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
+        return
+    count = (msg["end"] - msg["start"]).days + 1
+    # The card shows at most 30 days, and each day holds every tracker's history.
+    longest = 31
+    if not 1 <= count <= longest:
+        connection.send_error(msg["id"], "invalid_format", f"A range spans 1 to {longest} days")
+        return
+    snapshots = await days.read([msg["start"] + timedelta(days=offset) for offset in range(count)])
+    connection.send_result(msg["id"], {day.isoformat(): snapshot for day, snapshot in snapshots.items()})
 
 
 class _Request(TypedDict):
     id: int
     date: date
+
+
+class _RangeRequest(TypedDict):
+    id: int
+    start: date
+    end: date
 
 
 async def async_setup_entry(
