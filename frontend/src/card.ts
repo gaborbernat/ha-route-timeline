@@ -86,8 +86,10 @@ class RouteTimeline extends LitElement {
     else {
       const { components } = value.config;
       if (restored) this.history?.reconnect();
-      else if (previous.config.components !== components && components.includes("route_timeline"))
-        this.history?.loaded();
+      else if (previous.config.components !== components) {
+        if (components.includes("route_timeline")) this.history?.loaded();
+        if (components.includes("google_places") && this.places?.loaded()) this.draw();
+      }
       if ((restored || languageChanged || themeChanged || unitsChanged) && this.history && this.config) {
         const map = this.renderRoot.querySelector("route-timeline-map");
         if (!map) return;

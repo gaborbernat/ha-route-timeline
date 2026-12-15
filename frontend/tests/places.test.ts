@@ -80,3 +80,22 @@ it.each(["not_loaded", "unknown_command", "unauthorized", "invalid_format"])(
     expect([nearby.mock.calls.length, places.name([3, 1])]).toEqual([2, null]);
   },
 );
+
+it("looks a stop up again once Google Places loads", async () => {
+  const nearby = vi
+    .fn<Hass["callWS"]>()
+    .mockRejectedValueOnce({ code: "unknown_command", message: "Unknown command." })
+    .mockRejectedValueOnce({ code: "unauthorized", message: "Unauthorized" })
+    .mockResolvedValue({ name: "Harbor" });
+  const places = new Places({ callWS: nearby as Hass["callWS"] }, vi.fn());
+  places.show([visit(1), visit(5)]);
+  await vi.waitFor(() => {
+    expect(nearby).toHaveBeenCalledTimes(2);
+  });
+  expect(places.loaded()).toBe(true);
+  places.show([visit(1), visit(5)]);
+  await vi.waitFor(() => {
+    expect(places.name([3, 1])).toBe("Harbor");
+  });
+  expect([nearby.mock.calls.length, places.name([3, 5]), places.loaded()]).toEqual([3, null, false]);
+});
