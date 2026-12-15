@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from route_timeline.day import Samples, Zone, day
+from route_timeline.day import Samples, Zone, day, days
 from route_timeline.timeline import Fix, Settings
 
 
@@ -72,3 +72,10 @@ def test_sparse_trip_between_stays(settings: Settings) -> None:
     assert trip["distance_m"] == pytest.approx(1111.95, abs=0.1)
     assert (before["end"], after["start"]) == (trip["start"], trip["end"])
     assert trip["end"] > trip["start"]
+
+
+def test_days_clip_one_timeline(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(5, t / 1000), accuracy=1) for t in (0, 10, 20, 30, 40)]
+    samples = Samples(fixes=fixes, activities=[], places=[])
+    windows = [(0, 20), (20, 40)]
+    assert days(samples, settings, [], windows) == [day(samples, settings, [], *window) for window in windows]

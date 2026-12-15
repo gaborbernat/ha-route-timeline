@@ -71,7 +71,7 @@ export class History {
     return this.failures.size ? text.loadError + " " + [...this.failures].join(", ") : "";
   }
   private readonly pending = new Set<string>();
-  private inFlight?: string;
+  private inFlight?: Set<string>;
   private active = true;
   private unsubscribe?: () => Promise<void>;
   private attempt = 0;
@@ -163,7 +163,7 @@ export class History {
     for (const old of this.groups.keys()) if (!this.range.includes(old)) this.groups.delete(old);
     for (const old of this.pending) if (!this.range.includes(old)) this.pending.delete(old);
     for (const current of this.range) {
-      if (current !== this.inFlight && !this.groups.has(current)) this.pending.add(current);
+      if (!this.inFlight?.has(current) && !this.groups.has(current)) this.pending.add(current);
     }
     void this.read();
     this.update();
@@ -171,27 +171,33 @@ export class History {
 
   private async read() {
     if (!this.unsubscribe || this.inFlight || !this.pending.size) return;
-    // Publish each batch even when live updates keep the queue nonempty.
-    let remaining = this.pending.size;
     while (this.pending.size) {
-      const [date] = this.pending;
-      this.inFlight = date;
-      this.pending.delete(date);
+      const batch = [...this.pending].sort();
+      this.pending.clear();
+      this.inFlight = new Set(batch);
       try {
-        const tracks = await this.hass.callWS<Tracks>({ type: "route_timeline/day", date });
-        if (this.active && this.range.includes(date)) {
+        const days =
+          batch.length === 1
+            ? { [batch[0]]: await this.hass.callWS<Tracks>({ type: "route_timeline/day", date: batch[0] }) }
+            : await this.hass.callWS<Record<string, Tracks>>({
+                type: "route_timeline/days",
+                start: batch[0],
+                end: batch[batch.length - 1],
+              });
+        for (const date of batch) {
+          if (!this.active || !this.range.includes(date)) continue;
           this.failures.delete(date);
-          this.groups.set(date, this.rows(tracks));
+          this.groups.set(date, this.rows(days[date]));
         }
       } catch {
-        if (this.range.includes(date)) {
+        for (const date of batch) {
+          if (!this.range.includes(date)) continue;
           this.groups.delete(date);
           this.failures.add(date);
         }
       }
-      remaining--;
-      if (this.pending.size && (remaining === 0 || this.groups.size === 1)) this.update();
-      if (remaining === 0) remaining = this.pending.size;
+      // Publish each batch even when live updates keep the queue nonempty.
+      if (this.pending.size) this.update();
     }
     this.inFlight = undefined;
     if (this.active) this.update();

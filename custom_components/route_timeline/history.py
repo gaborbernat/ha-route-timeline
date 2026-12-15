@@ -24,7 +24,7 @@ from homeassistant.util import dt as dt_util
 from lru import LRU
 from sqlalchemy import select
 
-from .engine.day import Route, Samples, Visit, Zone, day
+from .engine.day import Route, Samples, Visit, Zone, days
 from .engine.timeline import MAX_GAP_S, Fix, Settings
 
 if TYPE_CHECKING:
@@ -119,7 +119,7 @@ class Days:
         self.purged_before = cutoff if self.purged_before is None else max(self.purged_before, cutoff)
         async_dispatcher_send(self.hass, CHANGED, "*")
 
-    async def read(self, selected: date) -> Snapshot:
+    async def read(self, selected: list[date]) -> dict[date, Snapshot]:
         async with self.lock:
             zones = tuple(
                 Zone(
@@ -135,19 +135,26 @@ class Days:
             if self.context != context:
                 self.cache.clear()
                 self.context = context
-            cached = self.cache.get(selected, {}).copy()
-            missing = {entity: sensors for entity, sensors in self.tracks.items() if entity not in cached}
-            if not missing:
+            cached = {day: self.cache.get(day, {}).copy() for day in selected}
+            missing = {day: [entity for entity in self.tracks if entity not in cached[day]] for day in selected}
+            wanted = {entity: self.tracks[entity] for entities in missing.values() for entity in entities}
+            if not wanted:
                 return cached
-            version = self.revision, self.day_revisions.get(selected, 0)
+            versions = {day: (self.revision, self.day_revisions.get(day, 0)) for day in selected}
             recorder = get_instance(self.hass)
             await recorder.async_block_till_done()
             # A purge batch that does not finish requeues itself behind the barrier, so an empty queue means it is done.
             if self.purged_before is not None and not recorder.backlog:
                 self.purged_before = None
-            start = dt_util.start_of_local_day(selected).astimezone(UTC)
-            end = dt_util.start_of_local_day(selected + timedelta(days=1)).astimezone(UTC)
-            live = {entity: state for entity in _sources(missing) if (state := self.hass.states.get(entity))}
+            windows = {
+                day: (
+                    dt_util.start_of_local_day(day).astimezone(UTC),
+                    dt_util.start_of_local_day(day + timedelta(days=1)).astimezone(UTC),
+                )
+                for day in selected
+                if missing[day]
+            }
+            live = {entity: state for entity in _sources(wanted) if (state := self.hass.states.get(entity))}
             # The recorder writes last_reported to a row only when the next state change arrives.
             reports = [
                 *self.spans.ended,
@@ -156,18 +163,32 @@ class Days:
                     for entity, state in live.items()
                 ),
             ]
-            samples = await recorder.async_add_executor_job(_history, self.hass, missing, live, reports, (start, end))
-            result = await self.hass.async_add_executor_job(
-                self._calculate, samples, zones, start.timestamp(), end.timestamp()
+            samples = await recorder.async_add_executor_job(
+                _history,
+                self.hass,
+                wanted,
+                live,
+                reports,
+                (min(start for start, _ in windows.values()), max(end for _, end in windows.values())),
             )
-            cached.update(result)
-            result = {entity: cached[entity] for entity in self.tracks}
-            if self._cacheable(selected, context[0], version):
-                self.cache[selected] = result
-            return result
+            calculated = await self.hass.async_add_executor_job(self._calculate, samples, zones, windows, missing)
+            for day, result in calculated.items():
+                cached[day].update(result)
+                cached[day] = {entity: cached[day][entity] for entity in self.tracks}
+                if self._cacheable(day, context[0], versions[day]):
+                    self.cache[day] = cached[day]
+            return cached
 
-    def _calculate(self, samples: dict[str, Samples], zones: tuple[Zone, ...], start: float, end: float) -> Snapshot:
-        return {entity: day(track, self.settings, zones, start, end) for entity, track in samples.items()}
+    def _calculate(
+        self,
+        samples: dict[str, Samples],
+        zones: tuple[Zone, ...],
+        windows: dict[date, tuple[datetime, datetime]],
+        missing: dict[date, list[str]],
+    ) -> dict[date, Snapshot]:
+        spans = [(start.timestamp(), end.timestamp()) for start, end in windows.values()]
+        computed = {entity: days(track, self.settings, zones, spans) for entity, track in samples.items()}
+        return {day: {entity: computed[entity][index] for entity in missing[day]} for index, day in enumerate(windows)}
 
     def _cacheable(self, selected: date, today: date, version: tuple[int, int]) -> bool:
         if version != (self.revision, self.day_revisions.get(selected, 0)):

@@ -39,8 +39,21 @@ class Zone:
 
 
 def day(samples: Samples, settings: Settings, zones: Sequence[Zone], start: float, end: float) -> list[Visit | Route]:
+    return days(samples, settings, zones, [(start, end)])[0]
+
+
+def days(
+    samples: Samples, settings: Settings, zones: Sequence[Zone], windows: Sequence[tuple[float, float]]
+) -> list[list[Visit | Route]]:
+    segments = list(timeline(samples.fixes, samples.activities, settings))
+    return [_clip(segments, samples.places, zones, start, end) for start, end in windows]
+
+
+def _clip(
+    segments: Sequence[Stay | Trip], places: Changes, zones: Sequence[Zone], start: float, end: float
+) -> list[Visit | Route]:
     result: list[Visit | Route] = []
-    for segment in timeline(samples.fixes, samples.activities, settings):
+    for segment in segments:
         left = max(start, segment.start)
         right = min(end, segment.end)
         if left >= right:
@@ -54,7 +67,7 @@ def day(samples: Samples, settings: Settings, zones: Sequence[Zone], start: floa
                     end=right,
                     center=segment.center,
                     zone=nearest[1].name if nearest else None,
-                    place=_place(samples.places, segment),
+                    place=_place(places, segment),
                 )
             )
         else:
@@ -122,4 +135,5 @@ __all__ = [
     "Visit",
     "Zone",
     "day",
+    "days",
 ]

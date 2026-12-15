@@ -5,7 +5,7 @@ import type { MapOptions } from "maplibre-gl";
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { Config } from "../src/editor";
-import type { Hass } from "../src/history";
+import { dates, type Hass } from "../src/history";
 
 // The map loads MapLibre on demand. Loading it up front keeps each test's map start as quick as before.
 await import("../src/maplibre");
@@ -96,6 +96,17 @@ function setup() {
   const unsubscribe = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const subscribeMessage = vi.fn<Hass["connection"]["subscribeMessage"]>().mockResolvedValue(unsubscribe);
   const callWS = vi.fn<Hass["callWS"]>();
+  // Like the integration, answer a range from the same per-day results.
+  const requests = vi.fn((request: Parameters<Hass["callWS"]>[0]) => {
+    if (request.type !== "route_timeline/days") return callWS(request);
+    const days = dates(
+      String(request.end),
+      (Date.parse(String(request.end)) - Date.parse(String(request.start))) / 864e5 + 1,
+    );
+    return Promise.all(days.map((date) => callWS({ type: "route_timeline/day", date }))).then((results) =>
+      Object.fromEntries(days.map((date, index) => [date, results[index]])),
+    );
+  });
   const hass: Hass = {
     connected: true,
     config: { time_zone: "UTC", unit_system: { length: "km" }, components: ["route_timeline"] },
@@ -105,11 +116,11 @@ function setup() {
       "zone.a": { attributes: { latitude: 1, longitude: 1, radius: 10 } },
     },
     connection: { subscribeMessage },
-    callWS: callWS as Hass["callWS"],
+    callWS: requests as Hass["callWS"],
   };
   card.hass = hass;
   document.body.append(card);
-  return { card, hass, unsubscribe, subscribeMessage, callWS };
+  return { card, hass, unsubscribe, subscribeMessage, callWS, requests };
 }
 
 const trip = {
@@ -451,21 +462,22 @@ it("validates the range and forwards visual editor updates", async () => {
 });
 
 it("drops queued days and ignores failures for a previous date", async () => {
-  const { card, callWS } = setup();
+  const { card, callWS, subscribeMessage } = setup();
   const pending = Promise.withResolvers<unknown>();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockReturnValueOnce(pending.promise).mockResolvedValue({});
   card.setConfig({ days: 2 });
   await vi.waitFor(() => {
-    expect(callWS).toHaveBeenCalledTimes(2);
+    expect(callWS).toHaveBeenCalledTimes(3);
   });
+  subscribeMessage.mock.calls[0][0]("*");
   const date = card.renderRoot.querySelectorAll("input")[1];
   date.value = "2020-02-15";
   date.dispatchEvent(new Event("change"));
   pending.reject(new Error("Offline"));
   await vi.waitFor(() => {
-    expect(callWS).toHaveBeenCalledTimes(4);
+    expect(callWS).toHaveBeenCalledTimes(5);
   });
-  expect(callWS.mock.calls.slice(2).map(([request]) => request.date)).toEqual(["2020-02-15", "2020-02-14"]);
+  expect(callWS.mock.calls.slice(3).map(([request]) => request.date)).toEqual(["2020-02-15", "2020-02-14"]);
   expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
 });
 
@@ -753,34 +765,31 @@ it("uses the latest theme if it changes before the first render", async () => {
 });
 
 it("renders completed days while updates keep arriving", async () => {
-  const { card, callWS, subscribeMessage } = setup();
-  const requests = Array.from({ length: 4 }, () => Promise.withResolvers<unknown>());
-  callWS
-    .mockResolvedValueOnce({ token: "demo" })
-    .mockReturnValueOnce(requests[0].promise)
-    .mockReturnValueOnce(requests[1].promise)
-    .mockReturnValueOnce(requests[2].promise)
-    .mockReturnValueOnce(requests[3].promise);
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.setSystemTime(new Date("2025-03-09T12:00Z"));
+  const { card, callWS, subscribeMessage, requests } = setup();
+  const days = Array.from({ length: 6 }, () => Promise.withResolvers<unknown>());
+  callWS.mockResolvedValueOnce({ token: "demo" });
+  for (const day of days) callWS.mockReturnValueOnce(day.promise);
   card.setConfig({ days: 3 });
   await vi.waitFor(() => {
-    expect(callWS).toHaveBeenCalledTimes(2);
+    expect(callWS).toHaveBeenCalledTimes(4);
   });
   const refresh = subscribeMessage.mock.calls[0][0];
   const data = { "person.example": [trip] };
   refresh("*");
-  requests[0].resolve(data);
-  await requests[0].promise;
-  refresh("*");
-  requests[1].resolve(data);
-  await requests[1].promise;
-  refresh("*");
-  requests[2].resolve(data);
+  for (const day of days.slice(0, 3)) day.resolve(data);
   await vi.waitFor(() => {
     expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(3);
   });
   expect(card.renderRoot.textContent).toContain("Loading history");
+  const range = { type: "route_timeline/days", start: "2025-03-07", end: "2025-03-09" };
+  expect(requests.mock.calls.filter(([request]) => String(request.type).startsWith("route_timeline/"))).toEqual([
+    [range],
+    [range],
+  ]);
   card.remove();
-  requests[3].resolve(data);
+  for (const day of days.slice(3)) day.resolve(data);
 });
 
 it("leaves one finger and the wheel to the dashboard outside panel views", async () => {
@@ -1160,12 +1169,12 @@ it("fits the configured days on first load with live auto fit off", async () => 
   callWS
     .mockResolvedValueOnce({ token: "sample" })
     .mockResolvedValueOnce({ "person.example": [trip] })
-    .mockRejectedValueOnce(new Error("Offline"))
+    .mockResolvedValueOnce({})
     .mockReturnValueOnce(previous.promise);
   card.setConfig({ days: 3, auto_fit: false });
   const root = card.renderRoot;
   await vi.waitFor(() => {
-    expect(root.querySelector(".row")?.textContent).toContain("Sam");
+    expect(callWS).toHaveBeenCalledTimes(4);
   });
   map.load();
   previous.resolve({ "person.example": [{ ...stop, center: [2, 3] }] });
