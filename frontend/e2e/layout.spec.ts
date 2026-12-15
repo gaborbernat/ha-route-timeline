@@ -40,7 +40,7 @@ test("keeps chips, headers and touch targets usable in a dashboard column", asyn
       connection: { subscribeMessage: () => Promise.resolve(() => Promise.resolve()) },
       callWS: ({ type }: { type: string }) =>
         type === "map_tiles/access_token"
-          ? Promise.reject(new Error("Offline"))
+          ? Promise.resolve({ token: "synthetic" })
           : Promise.resolve(Object.fromEntries(Object.keys(states).map((entity) => [entity, stays]))),
     };
     document.body.append(card);
@@ -62,4 +62,15 @@ test("keeps chips, headers and touch targets usable in a dashboard column", asyn
   expect(Math.min(...sizes.flatMap(({ width, height }) => [width, height]), ...chips.map(({ height }) => height))).toBe(
     44,
   );
+  const [zoom, fit] = await Promise.all(
+    [".maplibregl-ctrl-group", ".fit"].map((selector) =>
+      page.locator(`route-timeline-card ${selector}`).evaluate((element) => {
+        const { top, right, bottom, left } = element.getBoundingClientRect();
+        return { top, right, bottom, left };
+      }),
+    ),
+  );
+  expect(
+    [fit.right <= zoom.left, fit.left >= zoom.right, fit.bottom <= zoom.top, fit.top >= zoom.bottom].some(Boolean),
+  ).toBe(true);
 });

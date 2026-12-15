@@ -75,6 +75,7 @@ export class History {
   private active = true;
   private unsubscribe?: () => Promise<void>;
   private attempt = 0;
+  private batch?: ReturnType<typeof setTimeout>;
 
   constructor(
     private readonly hass: Hass,
@@ -145,7 +146,15 @@ export class History {
   refresh(changed = "*") {
     if (!this.active) return;
     for (const date of this.range) if (changed === "*" || changed === date) this.pending.add(date);
-    void this.read();
+    if (changed === "*") {
+      void this.read();
+      return;
+    }
+    // Trackers and their sensors report together, and each report makes the server rebuild the whole day.
+    this.batch ??= setTimeout(() => {
+      this.batch = undefined;
+      void this.read();
+    }, 5000);
   }
 
   navigate(day: string, count: number) {
@@ -216,6 +225,7 @@ export class History {
   stop() {
     this.active = false;
     this.pending.clear();
+    clearTimeout(this.batch);
     void this.unsubscribe?.().catch(() => undefined);
   }
 }
