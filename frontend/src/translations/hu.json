@@ -12,6 +12,7 @@
   "empty": "Nincsenek utak vagy megállások",
   "loading": "Előzmények betöltése…",
   "stop": "Megállás",
+  "stops": "Megállások: {count}",
   "trip": "Út",
   "waiting": "Várakozás a Home Assistantra",
   "mapError": "A térkép nem érhető el",

@@ -12,6 +12,7 @@
   "empty": "Sõite ega peatusi pole",
   "loading": "Ajaloo laadimine…",
   "stop": "Peatus",
+  "stops": "Peatused: {count}",
   "trip": "Sõit",
   "waiting": "Home Assistanti ootamine",
   "mapError": "Kaart pole saadaval",

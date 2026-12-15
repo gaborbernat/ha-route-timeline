@@ -12,6 +12,7 @@
   "empty": "Nessun viaggio o sosta",
   "loading": "Caricamento cronologia…",
   "stop": "Sosta",
+  "stops": "Soste: {count}",
   "trip": "Viaggio",
   "waiting": "In attesa di Home Assistant",
   "mapError": "Mappa non disponibile",

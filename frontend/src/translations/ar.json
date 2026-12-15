@@ -12,6 +12,7 @@
   "empty": "لا توجد رحلات أو توقفات",
   "loading": "جارٍ تحميل السجل…",
   "stop": "توقف",
+  "stops": "التوقفات: {count}",
   "trip": "رحلة",
   "waiting": "بانتظار Home Assistant",
   "mapError": "الخريطة غير متاحة",

@@ -12,6 +12,7 @@
   "empty": "Cap viatge ni parada",
   "loading": "S’està carregant l’historial…",
   "stop": "Parada",
+  "stops": "Parades: {count}",
   "trip": "Viatge",
   "waiting": "S’està esperant Home Assistant",
   "mapError": "Mapa no disponible",

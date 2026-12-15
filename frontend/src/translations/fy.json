@@ -12,6 +12,7 @@
   "empty": "Gjin ritten of stops",
   "loading": "Skiednis lade…",
   "stop": "Stop",
+  "stops": "Stops: {count}",
   "trip": "Rit",
   "waiting": "Wachtsje op Home Assistant",
   "mapError": "Kaart net beskikber",

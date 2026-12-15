@@ -79,3 +79,9 @@ def test_days_clip_one_timeline(settings: Settings) -> None:
     samples = Samples(fixes=fixes, activities=[], places=[])
     windows = [(0, 20), (20, 40)]
     assert days(samples, settings, [], windows) == [day(samples, settings, [], *window) for window in windows]
+
+
+def test_offline_activity_keeps_the_last_one(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(5, t / 1000), accuracy=1) for t in (0, 10, 20, 30, 40)]
+    samples = Samples(fixes=fixes, activities=[(0, "Automotive"), (15, "unavailable"), (25, "Automotive")], places=[])
+    assert [row.get("activity") for row in day(samples, settings, [], 0, 40)] == ["Automotive"]

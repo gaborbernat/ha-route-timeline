@@ -12,6 +12,7 @@
   "empty": "Nuk ka udhëtime ose ndalesa",
   "loading": "Po ngarkohet historiku…",
   "stop": "Ndalesë",
+  "stops": "Ndalesa: {count}",
   "trip": "Udhëtim",
   "waiting": "Në pritje të Home Assistant",
   "mapError": "Harta nuk është e disponueshme",

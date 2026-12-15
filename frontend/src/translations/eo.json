@@ -12,6 +12,7 @@
   "empty": "Neniuj vojaĝoj aŭ haltoj",
   "loading": "Ŝargante historion…",
   "stop": "Halto",
+  "stops": "Haltoj: {count}",
   "trip": "Vojaĝo",
   "waiting": "Atendante Home Assistant",
   "mapError": "Mapo nedisponebla",

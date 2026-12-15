@@ -12,6 +12,7 @@
   "empty": "Inga resor eller stopp",
   "loading": "Läser in historik…",
   "stop": "Stopp",
+  "stops": "Stopp: {count}",
   "trip": "Resa",
   "waiting": "Väntar på Home Assistant",
   "mapError": "Kartan är inte tillgänglig",

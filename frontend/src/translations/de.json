@@ -12,6 +12,7 @@
   "empty": "Keine Fahrten oder Aufenthalte",
   "loading": "Verlauf wird geladen…",
   "stop": "Aufenthalt",
+  "stops": "Aufenthalte: {count}",
   "trip": "Fahrt",
   "waiting": "Warten auf Home Assistant",
   "mapError": "Karte nicht verfügbar",

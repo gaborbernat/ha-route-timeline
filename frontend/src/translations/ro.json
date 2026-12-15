@@ -12,6 +12,7 @@
   "empty": "Nicio călătorie sau oprire",
   "loading": "Se încarcă istoricul…",
   "stop": "Oprire",
+  "stops": "Opriri: {count}",
   "trip": "Călătorie",
   "waiting": "Se așteaptă Home Assistant",
   "mapError": "Hartă indisponibilă",

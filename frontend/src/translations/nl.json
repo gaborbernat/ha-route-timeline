@@ -12,6 +12,7 @@
   "empty": "Geen ritten of stops",
   "loading": "Geschiedenis laden…",
   "stop": "Stop",
+  "stops": "Stops: {count}",
   "trip": "Rit",
   "waiting": "Wachten op Home Assistant",
   "mapError": "Kaart niet beschikbaar",

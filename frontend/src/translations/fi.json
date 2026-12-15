@@ -12,6 +12,7 @@
   "empty": "Ei matkoja tai pysähdyksiä",
   "loading": "Ladataan historiaa…",
   "stop": "Pysähdys",
+  "stops": "Pysähdykset: {count}",
   "trip": "Matka",
   "waiting": "Odotetaan Home Assistantia",
   "mapError": "Kartta ei ole käytettävissä",

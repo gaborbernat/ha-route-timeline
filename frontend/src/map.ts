@@ -1,7 +1,6 @@
 import type { FeatureCollection } from "geojson";
-import { css, html, LitElement, unsafeCSS } from "lit";
+import { adoptStyles, css, html, LitElement, unsafeCSS } from "lit";
 import type { GeoJSONSource, Map as MapLibre, Marker } from "maplibre-gl";
-import sheet from "maplibre-gl/dist/maplibre-gl.css?inline";
 
 import type { Config } from "./editor";
 import type { Hass, Position, Row } from "./history";
@@ -25,7 +24,6 @@ interface Selection {
 
 export class RouteMap extends LitElement {
   static styles = [
-    unsafeCSS(sheet),
     css`
       :host {
         display: block;
@@ -116,9 +114,12 @@ export class RouteMap extends LitElement {
     };
     const dark = config.theme_mode === "dark" || (config.theme_mode !== "light" && hass.themes?.darkMode);
     this.toggleAttribute("dark", Boolean(dark));
+    this.toggleAttribute("scale", Boolean(config.scale_ruler));
     try {
       [maplibre] = await Promise.all([import("./maplibre"), renew(), this.updateComplete]);
       if (current !== this.generation) return;
+      // MapLibre's stylesheet ships in its chunk and goes first, so the overrides below still win.
+      adoptStyles(this.renderRoot as ShadowRoot, [unsafeCSS(maplibre.sheet), ...RouteMap.elementStyles]);
       const rtl = document.documentElement.dir === "rtl";
       const container = this.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
       const map = (this.map = new maplibre.Map({
@@ -190,13 +191,7 @@ export class RouteMap extends LitElement {
           rtl ? "bottom-left" : "bottom-right",
         );
       this.resize = new ResizeObserver(() => {
-        map.resize();
-        // Center the gesture hint on the part of the map the timeline panel leaves visible.
-        const { left, right } = this.insets();
-        this.style.setProperty("--covered-left", `${String(left)}px`);
-        this.style.setProperty("--covered-right", `${String(right)}px`);
-        // Without auto fit, still fit once a map that started hidden or unsized gets its size.
-        if (this.ready && (this.config.auto_fit !== false || !this.fitted)) this.fit();
+        this.relayout();
       });
       this.resize.observe(container);
       map.on("load", () => {
@@ -313,13 +308,25 @@ export class RouteMap extends LitElement {
     }
   }
 
+  // Folding the timeline panel over the map changes the visible area without resizing the map.
+  relayout() {
+    if (!this.map) return;
+    this.map.resize();
+    // Center the gesture hint on the part of the map the timeline panel leaves visible.
+    const { left, right } = this.insets();
+    this.style.setProperty("--covered-left", `${String(left)}px`);
+    this.style.setProperty("--covered-right", `${String(right)}px`);
+    // Without auto fit, still fit once a map that started hidden or unsized gets its size.
+    if (this.ready && (this.config.auto_fit !== false || !this.fitted)) this.fit();
+  }
+
   draw(selection: Selection, force: boolean) {
     const initial = !this.selection.rows.length;
     const previous = this.selection.states;
     this.selection = selection;
     const map = this.map;
     if (!this.ready || !map) return;
-    if (this.config.show_zones && selection.states !== previous) {
+    if (this.config.show_zones && !sameZones(previous, selection.states)) {
       this.areas = [];
       void map.getSource<GeoJSONSource>("zones")?.setData(zones(selection.states, this.areas));
     }
@@ -412,6 +419,13 @@ function longitudeWindow() {
     anchor = longitude + 360 * Math.round(((anchor ?? longitude) - longitude) / 360);
     return [anchor, latitude];
   };
+}
+
+// Home Assistant keeps a state object while it is unchanged, so identity tells whether a zone changed.
+function sameZones(before: Hass["states"], after: Hass["states"]) {
+  if (before === after) return true;
+  const ids = [...Object.keys(before), ...Object.keys(after)].filter((id) => id.startsWith("zone."));
+  return ids.every((id) => before[id] === after[id]);
 }
 
 function zones(states: Hass["states"], areas: Position[]): FeatureCollection {

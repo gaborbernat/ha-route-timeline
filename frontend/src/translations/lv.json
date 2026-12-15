@@ -12,6 +12,7 @@
   "empty": "Nav braucienu vai pieturu",
   "loading": "Ielādē vēsturi…",
   "stop": "Pietura",
+  "stops": "Pieturas: {count}",
   "trip": "Brauciens",
   "waiting": "Gaida Home Assistant",
   "mapError": "Karte nav pieejama",

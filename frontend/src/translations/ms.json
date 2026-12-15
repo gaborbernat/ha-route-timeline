@@ -12,6 +12,7 @@
   "empty": "Tiada perjalanan atau hentian",
   "loading": "Memuatkan sejarah…",
   "stop": "Hentian",
+  "stops": "Hentian: {count}",
   "trip": "Perjalanan",
   "waiting": "Menunggu Home Assistant",
   "mapError": "Peta tidak tersedia",

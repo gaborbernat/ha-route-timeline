@@ -20,8 +20,10 @@ from .timeline import Changes, Fix, Position, Settings, Stay, Trip, distance, in
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-# Sensor states that name no activity or place.
-_UNKNOWN: Final[frozenset[str]] = frozenset({"", "unknown", "unavailable"})
+# A sensor that is offline reports nothing. Unknown is a real activity reading, since Android reports it when it cannot
+# tell the activity, but it names no place.
+_OFFLINE: Final[frozenset[str]] = frozenset({"", "unavailable"})
+_UNKNOWN: Final[frozenset[str]] = _OFFLINE | {"unknown"}
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -45,7 +47,9 @@ def day(samples: Samples, settings: Settings, zones: Sequence[Zone], start: floa
 def days(
     samples: Samples, settings: Settings, zones: Sequence[Zone], windows: Sequence[tuple[float, float]]
 ) -> list[list[Visit | Route]]:
-    segments = list(timeline(samples.fixes, samples.activities, settings))
+    # An offline activity sensor keeps the last known activity rather than splitting the trip.
+    activities = [change for change in samples.activities if change[1] not in _OFFLINE]
+    segments = list(timeline(samples.fixes, activities, settings))
     return [_clip(segments, samples.places, zones, start, end) for start, end in windows]
 
 

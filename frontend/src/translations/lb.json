@@ -12,6 +12,7 @@
   "empty": "Keng Faarten oder Arrêten",
   "loading": "Verlaf gëtt gelueden…",
   "stop": "Arrêt",
+  "stops": "Arrêten: {count}",
   "trip": "Faart",
   "waiting": "Waarden op Home Assistant",
   "mapError": "Kaart net disponibel",

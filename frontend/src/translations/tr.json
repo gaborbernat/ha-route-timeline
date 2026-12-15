@@ -12,6 +12,7 @@
   "empty": "Yolculuk veya duraklama yok",
   "loading": "Geçmiş yükleniyor…",
   "stop": "Duraklama",
+  "stops": "Duraklamalar: {count}",
   "trip": "Yolculuk",
   "waiting": "Home Assistant bekleniyor",
   "mapError": "Harita kullanılamıyor",

@@ -12,6 +12,7 @@
   "empty": "Kelionių ir sustojimų nėra",
   "loading": "Įkeliama istorija…",
   "stop": "Sustojimas",
+  "stops": "Sustojimai: {count}",
   "trip": "Kelionė",
   "waiting": "Laukiama Home Assistant",
   "mapError": "Žemėlapis nepasiekiamas",

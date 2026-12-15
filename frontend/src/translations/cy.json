@@ -12,6 +12,7 @@
   "empty": "Dim teithiau nac arosiadau",
   "loading": "Yn llwytho hanes…",
   "stop": "Arhosiad",
+  "stops": "Arosiadau: {count}",
   "trip": "Taith",
   "waiting": "Yn aros am Home Assistant",
   "mapError": "Map ddim ar gael",

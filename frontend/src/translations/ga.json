@@ -12,6 +12,7 @@
   "empty": "Gan turais ná stadanna",
   "loading": "Stair á lódáil…",
   "stop": "Stad",
+  "stops": "Stadanna: {count}",
   "trip": "Turas",
   "waiting": "Ag fanacht le Home Assistant",
   "mapError": "Níl an léarscáil ar fáil",

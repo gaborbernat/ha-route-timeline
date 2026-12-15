@@ -51,12 +51,13 @@ export interface Hass {
 }
 
 export function dates(end: string, count: number) {
-  const date = new Date(end + "T00:00:00Z");
-  return Array.from({ length: count }, () => {
-    const day = date.toISOString().slice(0, 10);
-    date.setUTCDate(date.getUTCDate() - 1);
-    return day;
-  });
+  return Array.from({ length: count }, (_, index) => shift(end, -index));
+}
+
+export function shift(day: string, delta: number) {
+  const date = new Date(day);
+  date.setUTCDate(date.getUTCDate() + delta);
+  return date.toISOString().slice(0, 10);
 }
 
 export class History {

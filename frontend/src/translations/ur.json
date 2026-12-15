@@ -12,6 +12,7 @@
   "empty": "کوئی سفر یا قیام نہیں",
   "loading": "ریکارڈ لوڈ ہو رہا ہے…",
   "stop": "قیام",
+  "stops": "قیام: {count}",
   "trip": "سفر",
   "waiting": "Home Assistant کا انتظار ہے",
   "mapError": "نقشہ دستیاب نہیں",

@@ -12,6 +12,7 @@
   "empty": "Žádné cesty ani zastávky",
   "loading": "Načítání historie…",
   "stop": "Zastávka",
+  "stops": "Zastávky: {count}",
   "trip": "Cesta",
   "waiting": "Čekání na Home Assistant",
   "mapError": "Mapa není dostupná",

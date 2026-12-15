@@ -12,6 +12,7 @@
   "empty": "No trips or stops",
   "loading": "Loading history…",
   "stop": "Stop",
+  "stops": "Stops: {count}",
   "trip": "Trip",
   "waiting": "Waiting for Home Assistant",
   "mapError": "Map unavailable",

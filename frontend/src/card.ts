@@ -72,40 +72,49 @@ class RouteTimeline extends LitElement {
 
   set hass(value: Hass) {
     const previous = this.instance;
-    const changed = previous?.connection !== value.connection || previous.config.time_zone !== value.config.time_zone;
-    const restored = previous?.connected === false && value.connected;
-    const languageChanged = previous?.language !== value.language;
-    const themeChanged = previous?.themes?.darkMode !== value.themes?.darkMode;
-    const unitsChanged = previous?.config.unit_system.length !== value.config.unit_system.length;
-    if (changed || languageChanged || unitsChanged || previous.locale?.time_format !== value.locale?.time_format) {
-      this.format = formatters(value, this.config?.distance_unit);
-      this.text = messages(value.language);
-      this.requestUpdate();
-    }
     this.instance = value;
-    if (changed) this.restart();
-    else {
-      const { components } = value.config;
-      if (restored) this.history?.reconnect();
-      else if (previous.config.components !== components) {
-        if (components.includes("route_timeline")) this.history?.loaded();
-        if (components.includes("google_places") && this.places?.loaded()) this.draw();
-      }
-      if ((restored || languageChanged || themeChanged || unitsChanged) && this.history && this.config) {
-        const map = this.renderRoot.querySelector("route-timeline-map");
-        if (!map) return;
-        void map.start(value, this.config, this.text);
-        map.toggle(this.satellite);
+    if (previous?.connection !== value.connection || previous.config.time_zone !== value.config.time_zone) {
+      this.localize(value);
+      this.restart();
+      return;
+    }
+    const restored = !previous.connected && value.connected;
+    const units = previous.config.unit_system.length !== value.config.unit_system.length;
+    const language = previous.language !== value.language;
+    if (language || units || previous.locale?.time_format !== value.locale?.time_format) this.localize(value);
+    if (restored) this.history?.reconnect();
+    else if (previous.config.components !== value.config.components) this.loaded(value.config.components);
+    if (restored || language || units || previous.themes?.darkMode !== value.themes?.darkMode) this.restyle(value);
+    else if (previous.states !== value.states) this.rename(previous.states, value.states);
+  }
+
+  private localize(hass: Hass) {
+    this.format = formatters(hass, this.config?.distance_unit);
+    this.text = messages(hass.language);
+    this.requestUpdate();
+  }
+
+  private loaded(components: string[]) {
+    if (components.includes("route_timeline")) this.history?.loaded();
+    if (components.includes("google_places") && this.places?.loaded()) this.draw();
+  }
+
+  private restyle(hass: Hass) {
+    const map = this.renderRoot.querySelector("route-timeline-map");
+    if (!this.history || !this.config || !map) return;
+    void map.start(hass, this.config, this.text);
+    map.toggle(this.satellite);
+    this.draw();
+  }
+
+  // Redraw when a tracker's name or picture changes, not on every state update.
+  private rename(previous: Hass["states"], states: Hass["states"]) {
+    for (const entity of this.trackers.keys()) {
+      const before = previous[entity]?.attributes;
+      const after = states[entity]?.attributes;
+      if (before?.friendly_name !== after?.friendly_name || before?.entity_picture !== after?.entity_picture) {
         this.draw();
-      } else if (previous.states !== value.states) {
-        for (const entity of this.trackers.keys()) {
-          const before = previous.states[entity]?.attributes;
-          const after = value.states[entity]?.attributes;
-          if (before?.friendly_name !== after?.friendly_name || before?.entity_picture !== after?.entity_picture) {
-            this.draw();
-            break;
-          }
-        }
+        return;
       }
     }
   }
@@ -272,10 +281,12 @@ class RouteTimeline extends LitElement {
               aria-label=${text.title}
               title=${text.title}
               aria-expanded=${!this.folded}
-              @click=${() => {
+              @click=${async () => {
                 this.folded = !this.folded;
                 this.mapHidden = false;
                 this.requestUpdate();
+                await this.updateComplete;
+                this.routeMap.relayout();
               }}
             >
               ${icon(this.folded ? mdiChevronDown : mdiChevronUp)}
@@ -341,15 +352,14 @@ class RouteTimeline extends LitElement {
     const total = rows.reduce((sum, { segment }) => sum + ("distance_m" in segment ? segment.distance_m : 0), 0);
     const visible = this.config?.hide_moving ? rows.filter(({ segment }) => "center" in segment) : rows;
     const groups = Map.groupBy(visible, (row) => (this.config?.group_by_tracker ? row.entity : ""));
+    const stops = rows.filter(({ segment }) => "center" in segment).length;
     const heading =
       this.history.range.length === 1
-        ? html`<span class="count"
-            >${icon(mdiMapMarker)}${rows.filter(({ segment }) => "center" in segment).length}</span
-          >`
+        ? html`<span class="count" aria-hidden="true">${icon(mdiMapMarker)}${stops}</span>`
         : html`<time datetime=${day}>${this.format.day.format(new Date(day))}</time>`;
     return html`<details open>
       <summary>
-        ${heading}
+        ${heading}<span class="spoken">${this.text.stops.replace("{count}", String(stops))}</span>
         <span>${total ? this.format.distance(total) : ""}</span>${icon(mdiChevronDown)}
       </summary>
       ${
