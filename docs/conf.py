@@ -8,6 +8,7 @@ from tomllib import loads
 from typing import TYPE_CHECKING, Final
 
 from docutils import nodes
+from sphinx.util.osutil import relative_uri
 from sphinx_design.shared import PassthroughTextElement
 
 if TYPE_CHECKING:
@@ -51,12 +52,14 @@ def setup(app: Sphinx) -> None:
     app.connect("source-read", _include_unreleased)
 
 
-def _render_markdown_nodes(app: Sphinx, tree: nodes.document, _docname: str) -> None:
+def _render_markdown_nodes(app: Sphinx, tree: nodes.document, docname: str) -> None:
     if app.builder.format != "markdown":
         return
     for image in list(tree.findall(nodes.image)):
         if "only-dark" in image["classes"]:
             image.parent.remove(image)
+        elif (uri := image["uri"]) in app.env.images:
+            image["uri"] = relative_uri(docname, f"_images/{app.env.images[uri][1]}")
     for label in tree.findall(nodes.label):
         if isinstance(label.parent, nodes.container) and label.parent.get("type") == "tab":
             label.replace_self(nodes.paragraph("", "", nodes.strong("", "", *label.children)))
