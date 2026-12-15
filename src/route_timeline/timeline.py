@@ -86,7 +86,9 @@ def _continuous(points: list[Fix], activities: Changes, settings: Settings) -> I
         yield stop.stay
         cursor = stop.last
         departure = stop.stay.end
-    yield from _trips(points[cursor:], activities, departure, points[-1].time)
+    # A track that never left its first fix's radius and was too short for a stay is neither a stay nor a trip.
+    if cursor or any(distance(points[0].position, point.position) > settings.radius_m for point in points):
+        yield from _trips(points[cursor:], activities, departure, points[-1].time)
 
 
 def _merge(stops: Iterator[_Stop], radius: float) -> Iterator[_Stop]:
