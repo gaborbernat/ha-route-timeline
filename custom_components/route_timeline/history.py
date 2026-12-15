@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, date, timedelta
+from math import ceil
 from typing import TYPE_CHECKING, Final, TypedDict
 
 from homeassistant.components.recorder import get_instance, history
@@ -174,31 +175,24 @@ def _history(
     upper = end + _PADDING
     latitude_limit, longitude_limit = 90, 180
     states = history.get_significant_states(hass, lower, upper, list(entities), significant_changes_only=False)
-    # The history API omits last_reported, so read it from the states table.
-    query = (
-        select(StatesMeta.entity_id, States.last_updated_ts, States.last_reported_ts)
-        .join(StatesMeta, States.metadata_id == StatesMeta.metadata_id)
-        .where(
-            StatesMeta.entity_id.in_(tracks),
-            States.last_updated_ts > lower.timestamp(),
-            States.last_updated_ts < upper.timestamp(),
-            States.last_reported_ts.is_not(None),
-        )
-    )
-    with session_scope(hass=hass, read_only=True) as session:
-        reported = {(entity, updated): last for entity, updated, last in session.execute(query)}
-    # The recorder writes last_reported to a row only when the next state change arrives.
-    for entity, state in live.items():
-        reported[entity, state.last_updated_timestamp] = state.last_reported_timestamp
+    reported = _reported(hass, tracks, live, lower, upper)
 
     def changes(entity: str) -> list[tuple[float, str]]:
-        return [(row.last_updated.timestamp(), row.state) for row in states.get(entity, []) if isinstance(row, State)]
+        return [
+            (row.last_updated.timestamp(), row.state)
+            for row in states.get(entity, [])
+            if isinstance(row, State) and row.state not in {"", "unknown", "unavailable"}
+        ]
 
     result = {}
     for entity, sensors in tracks.items():
         fixes = []
         for row in states.get(entity, []):
-            if not isinstance(row, State) or row.last_updated <= lower or row.state in {"unknown", "unavailable"}:
+            if not isinstance(row, State) or row.state in {"unknown", "unavailable"}:
+                continue
+            updated = row.last_updated.timestamp()
+            until = min(reported.get((entity, updated), updated), upper.timestamp())
+            if row.last_updated <= lower and until <= updated:
                 continue
             lat = row.attributes.get("latitude")
             lon = row.attributes.get("longitude")
@@ -210,19 +204,49 @@ def _history(
                 and -latitude_limit <= lat <= latitude_limit
                 and -longitude_limit <= lon <= longitude_limit
             ):
-                updated = row.last_updated.timestamp()
-                fixes.append(Fix(time=updated, position=(lon, lat), accuracy=accuracy))
-                # Repeated identical reports keep the tracker at this position until the last of them.
-                if updated < (until := min(reported.get((entity, updated), updated), upper.timestamp())):
-                    fixes.append(Fix(time=until, position=(lon, lat), accuracy=accuracy))
+                fixes.extend(Fix(time=time, position=(lon, lat), accuracy=accuracy) for time in _span(updated, until))
         result[entity] = Samples(
             fixes=fixes, activities=changes(sensors.get("activity", "")), places=changes(sensors.get("places", ""))
         )
     return result
 
 
+def _reported(
+    hass: HomeAssistant, tracks: Tracks, live: dict[str, State], lower: datetime, upper: datetime
+) -> dict[tuple[str, float], float]:
+    # The history API omits last_reported, so read it from the states table.
+    rows = select(StatesMeta.entity_id, States.last_updated_ts, States.last_reported_ts).join(
+        StatesMeta, States.metadata_id == StatesMeta.metadata_id
+    )
+    query = rows.where(
+        StatesMeta.entity_id.in_(tracks),
+        States.last_updated_ts > lower.timestamp(),
+        States.last_updated_ts < upper.timestamp(),
+        States.last_reported_ts.is_not(None),
+    )
+    with session_scope(hass=hass, read_only=True) as session:
+        found = [*session.execute(query)]
+        for entity in tracks:
+            before = rows.where(StatesMeta.entity_id == entity, States.last_updated_ts <= lower.timestamp())
+            found.extend(session.execute(before.order_by(States.last_updated_ts.desc()).limit(1)))
+    # The recorder writes last_reported to a row only when the next state change arrives.
+    found.extend(
+        (entity, state.last_updated_timestamp, state.last_reported_timestamp) for entity, state in live.items()
+    )
+    # The history API dates the state current at the window start to the window start.
+    return {(entity, max(updated, lower.timestamp())): last for entity, updated, last in found if last}
+
+
+def _span(start: float, end: float) -> list[float]:
+    # Repeated identical reports keep the tracker in place until the last of them. Fill the span densely enough that
+    # the engine does not read it as a gap in the data.
+    steps = ceil((end - start) / _REPORTED_STEP_S)
+    return [start + (end - start) * step / steps for step in range(steps + 1)] if steps else [start]
+
+
 # Include a second fix on either side of a trip that straddles midnight to establish adjacent stops.
 _PADDING: Final[timedelta] = timedelta(seconds=2 * MAX_GAP_S)
+_REPORTED_STEP_S: Final[float] = MAX_GAP_S / 2
 
 __all__ = [
     "CHANGED",

@@ -130,7 +130,7 @@ def test_walk_with_drift(settings: Settings) -> None:
 
 
 def test_short_recording_preserves_every_fix(settings: Settings) -> None:
-    fixes = [Fix(time=index / 10, position=(1, 1 + index / 10000000), accuracy=5) for index in range(1200)]
+    fixes = [Fix(time=index / 10, position=(1, 1 + index / 100000), accuracy=5) for index in range(1200)]
     (trip,) = timeline(fixes, [], settings)
     assert isinstance(trip, Trip)
     assert trip.path == tuple(fixes)
@@ -145,6 +145,11 @@ def test_activity_between_fixes(settings: Settings) -> None:
         ("Walking", 90, 240),
     ]
     assert sum(item.distance_m for item in trips if isinstance(item, Trip)) == pytest.approx(444.78, abs=0.1)
+
+
+def test_short_pause_without_movement(settings: Settings) -> None:
+    fixes = [Fix(time=time, position=(1, 1), accuracy=5) for time in (0, 0.003, 60, 120)]
+    assert list(timeline(fixes, [], settings)) == []
 
 
 def test_offline_gap(settings: Settings) -> None:
