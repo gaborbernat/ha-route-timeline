@@ -152,6 +152,26 @@ async def test_change_during_read(hass: HomeAssistant, client: MockHAClientWebSo
     assert reads.call_count == len([first, second])
 
 
+async def test_change_during_read_of_older_day(
+    hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture
+) -> None:
+    recorder = get_instance(hass)
+    sync = recorder.async_block_till_done
+
+    async def change_position() -> None:
+        block.side_effect = sync
+        hass.states.async_set("person.demo", "away", {"latitude": 1, "longitude": 3})
+        await sync()
+
+    reads = mocker.spy(history, "get_significant_states")
+    block = mocker.patch.object(recorder, "async_block_till_done", autospec=True, side_effect=change_position)
+    query = {"type": "route_timeline/day", "date": (dt_util.now().date() - timedelta(days=5)).isoformat()}
+    for _ in range(2):
+        await client.send_json_auto_id(dict(query))
+        assert (await client.receive_json())["success"]
+    assert reads.call_count == 1
+
+
 @pytest.mark.parametrize(
     ("selected", "hours"), [pytest.param("2025-03-30", 23, id="spring"), pytest.param("2025-10-26", 25, id="autumn")]
 )
