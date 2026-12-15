@@ -117,7 +117,6 @@ async def async_setup_entry(
     )
     days = hass.data[_DAYS] = Days(hass, tracks, settings)
     await days.spans.load()
-    entry.async_on_unload(days.unsubscribe)
     entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
     async_dispatcher_send(hass, CHANGED, "*")
     # Browsers keep the old module after an upgrade unless its URL changes.
@@ -131,7 +130,10 @@ async def async_unload_entry(
     hass: HomeAssistant,
     _entry: ConfigEntry,
 ) -> bool:
-    await hass.data.pop(_DAYS).spans.save()
+    days = hass.data.pop(_DAYS)
+    # Stop listening first, so no report schedules a write after the final save or the removal.
+    days.unsubscribe()
+    await days.spans.save()
     return True
 
 

@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+from bisect import bisect_left, bisect_right
 from datetime import UTC, date, timedelta
 from math import ceil
+from operator import itemgetter
 from typing import TYPE_CHECKING, Final, NamedTuple, TypedDict
 
 from homeassistant.components.recorder import get_instance, history
@@ -261,7 +263,9 @@ def _history(
 ) -> _Recorded:
     entities = _sources(tracks)
     lower, upper = window[0] - _PADDING, window[1] + _PADDING
-    states = history.get_significant_states(hass, lower, upper, list(entities), significant_changes_only=False)
+    # The history API leaves out a row dated exactly at its start, which a wider window would include.
+    start = lower - timedelta(microseconds=1)
+    states = history.get_significant_states(hass, start, upper, list(entities), significant_changes_only=False)
     rows: dict[str, list[tuple[float, State]]] = {}
     for entity in entities:
         found = [row for row in states.get(entity, []) if isinstance(row, State)]
@@ -312,8 +316,12 @@ def _samples(recorded: _Recorded, tracks: Tracks, window: tuple[float, float]) -
     # Match a fetch of this window alone: the row current at its start counts from its start.
     def rows(entity: str) -> list[tuple[float, float, State]]:
         found = recorded.rows.get(entity, [])
-        before = [(key, lower, row) for key, row in found if key <= lower][-1:]
-        return [*before, *((key, key, row) for key, row in found if lower < key < upper)]
+        first = bisect_right(found, lower, key=itemgetter(0))
+        inside = found[first : bisect_left(found, upper, key=itemgetter(0))]
+        return [
+            *((key, lower, row) for key, row in found[max(first - 1, 0) : first]),
+            *((key, key, row) for key, row in inside),
+        ]
 
     def changes(entity: str) -> list[tuple[float, str]]:
         return [(updated, row.state) for _, updated, row in rows(entity)]

@@ -46,12 +46,13 @@ export const styles = css`
   :host([panel]) route-timeline-map[scale] {
     min-height: 190px;
   }
-  /* A landscape phone cannot fit the map controls, header and chips, so the whole panel scrolls instead. */
+  /* A landscape phone cannot fit the map controls, header and chips when they stack, so the panel scrolls instead.
+     Side by side layouts place the timeline over the map and never overflow. */
   @media (max-height: 420px) {
-    :host([panel]) article.vertical {
+    :host([panel]) article:not([map-hidden]) {
       overflow-y: auto;
     }
-    :host([panel]) article.vertical aside {
+    :host([panel]) article:not([map-hidden]) aside {
       flex-shrink: 0;
     }
   }
