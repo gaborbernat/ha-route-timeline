@@ -767,6 +767,24 @@ it.each(["rtl", "ltr"])("fits zones and focuses a selected trip in %s", async (d
   expect(map.data.mock.calls.at(-1)?.[0]).toHaveProperty("features.length", 2);
 });
 
+it("keeps the full map width when the panel sits a fraction of a pixel into it", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.demo": [trip, stop] });
+  card.setConfig({});
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row")).toHaveLength(2);
+  });
+  vi.spyOn(root.querySelectorAll("route-timeline-map")[0], "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 56, 411.43, 388.4732399),
+  );
+  vi.spyOn(root.querySelectorAll("aside")[0], "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 444.4732361, 411.43, 455.53),
+  );
+  map.load();
+  expect(map.fit.mock.calls[0]).toMatchObject([{}, { padding: { top: 46, bottom: 54, left: 38, right: 38 } }]);
+});
+
 it("dims other routes until the map is reset", async () => {
   const { card, callWS } = setup();
   callWS
