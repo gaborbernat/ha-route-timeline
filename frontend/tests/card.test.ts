@@ -7,6 +7,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { Config } from "../src/editor";
 import type { Hass } from "../src/history";
 
+// The map loads MapLibre on demand. Loading it up front keeps each test's map start as quick as before.
+await import("../src/maplibre");
+
 const map = vi.hoisted(() => ({
   marker: vi.fn<(element: HTMLElement) => void>(),
   clearMarker: vi.fn(),

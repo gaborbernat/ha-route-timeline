@@ -132,6 +132,7 @@ commands = [
     "python",
     "-c",
     """
+import gzip
 import json
 import os
 import shutil
@@ -148,6 +149,9 @@ engine.mkdir()
 for module in ('day.py', 'timeline.py'):
     shutil.copyfile(Path('src/route_timeline') / module, engine / module)
 shutil.copytree('frontend/dist', target / 'www')
+# Home Assistant's static files skip on-the-fly compression but serve a .gz copy next to the file.
+for script in (target / 'www').rglob('*.js'):
+    script.with_name(script.name + '.gz').write_bytes(gzip.compress(script.read_bytes(), compresslevel=9, mtime=0))
 manifest = target / 'manifest.json'
 metadata = json.loads(manifest.read_text(encoding='utf-8'))
 metadata['version'] = os.getenv('VERSION', '0.0.0').removeprefix('v')

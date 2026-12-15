@@ -172,16 +172,20 @@ async def test_card(hass: HomeAssistant, client: MockHAClientWebSocket, integrat
     module = f"/route_timeline/route-timeline-card.js?v={version}"
     assert module in hass.data[DATA_EXTRA_MODULE_URL].urls
     async with client.client.get(module) as response:
-        assert (await response.read(), "Cache-Control" in response.headers) == (
+        assert (await response.read(), "Cache-Control" in response.headers, response.headers["Content-Encoding"]) == (
             (www / "route-timeline-card.js").read_bytes(),
             False,
+            "gzip",
         )
-    (worker,) = (www / "assets").iterdir()
-    async with client.client.get(f"/route_timeline/assets/{worker.name}") as response:
-        assert (await response.read(), response.headers["Cache-Control"]) == (
-            worker.read_bytes(),
-            "public, max-age=2678400",
-        )
+    chunks = sorted((www / "assets").glob("*.js"))
+    assert [chunk.name.split("-")[0] for chunk in chunks] == ["maplibre", "maplibre"]
+    for chunk in chunks:
+        async with client.client.get(f"/route_timeline/assets/{chunk.name}") as response:
+            assert (await response.read(), response.headers["Cache-Control"], response.headers["Content-Encoding"]) == (
+                chunk.read_bytes(),
+                "public, max-age=2678400",
+                "gzip",
+            )
     assert await hass.config_entries.async_unload(integration.entry_id)
     assert module not in hass.data[DATA_EXTRA_MODULE_URL].urls
 

@@ -1,22 +1,15 @@
 import type { FeatureCollection } from "geojson";
 import { css, html, LitElement, unsafeCSS } from "lit";
-import {
-  type GeoJSONSource,
-  LngLatBounds,
-  Map as MapLibre,
-  Marker,
-  NavigationControl,
-  ScaleControl,
-  setWorkerUrl,
-} from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibre, Marker } from "maplibre-gl";
 import sheet from "maplibre-gl/dist/maplibre-gl.css?inline";
-import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
 import type { Config } from "./editor";
 import type { Hass, Position, Row } from "./history";
 import { imperial, type Messages, messages } from "./locale";
+import type * as Library from "./maplibre";
 
-setWorkerUrl(worker);
+// Home Assistant loads the card module on every page, so only pages that show a map load MapLibre.
+let maplibre: typeof Library;
 
 export interface LocationMarker {
   name: string;
@@ -102,13 +95,13 @@ export class RouteMap extends LitElement {
       if (current === this.generation) this.token = data.token;
     };
     try {
-      await Promise.all([renew(), this.updateComplete]);
+      [maplibre] = await Promise.all([import("./maplibre"), renew(), this.updateComplete]);
       if (current !== this.generation) return;
       const dark = config.theme_mode === "dark" || (config.theme_mode !== "light" && hass.themes?.darkMode);
       this.toggleAttribute("dark", Boolean(dark));
       const rtl = document.documentElement.dir === "rtl";
       const container = this.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
-      const map = (this.map = new MapLibre({
+      const map = (this.map = new maplibre.Map({
         container,
         locale: {
           "Map.Title": this.text.title,
@@ -164,10 +157,10 @@ export class RouteMap extends LitElement {
           ),
         1200000,
       );
-      map.addControl(new NavigationControl({ showCompass: false }), rtl ? "top-left" : "top-right");
+      map.addControl(new maplibre.NavigationControl({ showCompass: false }), rtl ? "top-left" : "top-right");
       if (config.scale_ruler)
         map.addControl(
-          new ScaleControl({
+          new maplibre.ScaleControl({
             unit: imperial(hass.config.unit_system.length, config.distance_unit) ? "imperial" : "metric",
           }),
           rtl ? "bottom-left" : "bottom-right",
@@ -310,7 +303,7 @@ export class RouteMap extends LitElement {
       element.title = name;
       element.textContent = name.slice(0, 1);
       if (this.markers[index]) this.markers[index].setLngLat(position);
-      else this.markers.push(new Marker({ element }).setLngLat(position).addTo(map));
+      else this.markers.push(new maplibre.Marker({ element }).setLngLat(position).addTo(map));
     });
     const project = longitudeWindow();
     const data: FeatureCollection = {
@@ -331,7 +324,7 @@ export class RouteMap extends LitElement {
   private fit() {
     const { highlight, markers } = this.selection;
     const rows = highlight ? [highlight] : this.selection.rows;
-    const bounds = new LngLatBounds();
+    const bounds = new maplibre.LngLatBounds();
     const project = longitudeWindow();
     for (const marker of markers) bounds.extend(project(marker.position));
     if (!markers.length || this.config.default_fit !== "current_location")
