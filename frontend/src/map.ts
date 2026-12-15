@@ -1,5 +1,5 @@
 import type { FeatureCollection } from "geojson";
-import { adoptStyles, css, html, LitElement, unsafeCSS } from "lit";
+import { adoptStyles, css, html, LitElement } from "lit";
 import type { GeoJSONSource, Map as MapLibre, Marker } from "maplibre-gl";
 
 import type { Config } from "./editor";
@@ -31,6 +31,7 @@ export class RouteMap extends LitElement {
         /* Keeps MapLibre's controls and gesture hint below the timeline panel and the fit button. */
         isolation: isolate;
         height: 100%;
+        container-type: size;
         background: var(--secondary-background-color, #eee);
       }
       .maplibregl-cooperative-gesture-screen {
@@ -49,6 +50,12 @@ export class RouteMap extends LitElement {
         .maplibregl-ctrl-group button {
           width: 44px;
           height: 44px;
+        }
+      }
+      /* Below this height the scale ruler runs into the zoom and fit buttons, so a short card drops it. */
+      @container (max-height: 189px) {
+        .maplibregl-ctrl-scale {
+          display: none;
         }
       }
       .person {
@@ -119,7 +126,7 @@ export class RouteMap extends LitElement {
       [maplibre] = await Promise.all([import("./maplibre"), renew(), this.updateComplete]);
       if (current !== this.generation) return;
       // MapLibre's stylesheet ships in its chunk and goes first, so the overrides below still win.
-      adoptStyles(this.renderRoot as ShadowRoot, [unsafeCSS(maplibre.sheet), ...RouteMap.elementStyles]);
+      adoptStyles(this.renderRoot as ShadowRoot, [maplibre.sheet, ...RouteMap.elementStyles]);
       const rtl = document.documentElement.dir === "rtl";
       const container = this.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
       const map = (this.map = new maplibre.Map({

@@ -13,6 +13,7 @@ from homeassistant.components.recorder.util import session_scope
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_purge_done
 from sqlalchemy import update
 
@@ -412,6 +413,42 @@ async def test_range_matches_single_days(
     await hass.config_entries.async_reload(hass.config_entries.async_entries("route_timeline")[0].entry_id)
     await client.send_json_auto_id({"type": "route_timeline/days", "start": selected[0], "end": selected[-1]})
     assert (await client.receive_json())["result"] == singles
+
+
+async def test_range_reads_like_single_days(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    start = dt_util.start_of_local_day() - timedelta(days=7)
+    freezer.move_to(start)
+    for step, label in enumerate(["Cabin"] * 26 + ["Lodge"] * 23):
+        hass.states.async_set("sensor.label", label)
+        drift = step / 1_000_000
+        hass.states.async_set("person.demo", "away", {"longitude": 2 + drift, "latitude": 1 + drift})
+        freezer.tick(3 * 3600)
+    await hass.async_block_till_done()
+    selected = (start + timedelta(days=3)).date().isoformat()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": selected})
+    single = (await client.receive_json())["result"]
+    await hass.config_entries.async_reload(hass.config_entries.async_entries("route_timeline")[0].entry_id)
+    range_ = {"start": start.date().isoformat(), "end": (start + timedelta(days=5)).date().isoformat()}
+    await client.send_json_auto_id({"type": "route_timeline/days", **range_})
+    assert (await client.receive_json())["result"][selected] == single
+
+
+async def test_restart_spans_saved_until_removal(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    hass_storage: dict[str, dict[str, dict[str, dict[str, list[float]]]]],
+    integration: ConfigEntry,
+) -> None:
+    for _ in range(4):
+        hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
+        freezer.tick(30)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    saved = set(hass_storage["route_timeline.reports"]["data"]["current"])
+    await hass.config_entries.async_remove(integration.entry_id)
+    assert (saved, "route_timeline.reports" in hass_storage) == ({"person.demo"}, False)
 
 
 @pytest.mark.parametrize(

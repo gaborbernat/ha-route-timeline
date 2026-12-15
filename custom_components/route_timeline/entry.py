@@ -17,7 +17,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util.hass_dict import HassKey
 
 from .engine.timeline import Settings
-from .history import CHANGED, Days
+from .history import CHANGED, Days, remove_reports
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -135,7 +135,12 @@ async def async_unload_entry(
     return True
 
 
+async def async_remove_entry(hass: HomeAssistant, _entry: ConfigEntry) -> None:
+    await remove_reports(hass)
+
+
 __all__ = [
+    "async_remove_entry",
     "async_setup",
     "async_setup_entry",
     "async_unload_entry",

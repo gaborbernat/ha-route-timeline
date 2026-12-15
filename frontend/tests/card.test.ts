@@ -619,7 +619,10 @@ it.each([
   const root = card.renderRoot;
   await vi.waitFor(() => {
     expect(root.querySelector("h3")?.textContent).toBe("Sam");
+    expect(map.options).toHaveBeenCalledOnce();
   });
+  const sheets = () => root.querySelector("route-timeline-map")?.shadowRoot?.adoptedStyleSheets ?? [];
+  const [maplibre] = sheets();
   card.hass = { ...hass, themes: { darkMode: true } };
   await vi.waitFor(() => {
     expect(map.options).toHaveBeenCalledTimes(2);
@@ -627,6 +630,8 @@ it.each([
   expect(root.querySelector("article[dark][grouped]")).not.toBeNull();
   expect(root.querySelector("route-timeline-map")?.hasAttribute("dark")).toBe(dark);
   expect(map.options.mock.calls[1][0].style).toHaveProperty("layers.0.paint", paint);
+  expect(sheets()).toHaveLength(2);
+  expect(sheets()[0]).toBe(maplibre);
 });
 
 it("keeps both ends of a date-line crossing in one viewport", async () => {
@@ -998,9 +1003,9 @@ it("shows current positions only for the selected trackers on today's map", asyn
   expect(map.marker).toHaveBeenCalledTimes(1);
   root.querySelectorAll<HTMLButtonElement>("header button")[0].click();
   await vi.waitFor(() => {
-    expect(map.clearMarker).toHaveBeenCalledOnce();
+    expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(2);
   });
-  expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(2);
+  expect(map.clearMarker).toHaveBeenCalledOnce();
   root.querySelectorAll<HTMLButtonElement>("header button")[1].click();
   await vi.waitFor(() => {
     expect(map.marker).toHaveBeenCalledTimes(2);
@@ -1169,6 +1174,10 @@ it("uses current tracker names and preserves explicit labels", async () => {
   const date = root.querySelectorAll("input")[0];
   date.value = "2020-03-01";
   date.dispatchEvent(new Event("change"));
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(3);
+  });
+  await callWS.mock.results[2].value;
   await vi.waitFor(() => {
     expect(root.querySelector(".row")?.textContent).toContain("Sam");
   });
@@ -1350,4 +1359,25 @@ it.each([
   });
   expect([...root.querySelectorAll("summary .spoken")].map((element) => element.textContent)).toEqual(spoken);
   expect([...root.querySelectorAll("summary .count")].every((count) => count.getAttribute("aria-hidden"))).toBe(true);
+});
+
+it.each([
+  { code: "unknown_command", details: 2, error: "" },
+  { code: "home_assistant_error", details: 0, error: "Unable to load 2025-03-08, 2025-03-09" },
+])("loads a range day by day only from a backend without range reads ($code)", async ({ code, details, error }) => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2025-03-09T12:00:00Z") });
+  const { card, callWS, requests } = setup();
+  requests.mockImplementation((request) =>
+    request.type === "route_timeline/days" ? Promise.reject(Object.assign(new Error(code), { code })) : callWS(request),
+  );
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [stop] });
+  card.setConfig({ days: 2 });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll("details").length + root.querySelectorAll('[role="alert"]').length).toBeGreaterThan(0);
+  });
+  expect([root.querySelectorAll("details").length, root.querySelector('[role="alert"]')?.textContent ?? ""]).toEqual([
+    details,
+    error,
+  ]);
 });

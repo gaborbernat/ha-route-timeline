@@ -177,14 +177,7 @@ export class History {
       this.pending.clear();
       this.inFlight = new Set(batch);
       try {
-        const days =
-          batch.length === 1
-            ? { [batch[0]]: await this.hass.callWS<Tracks>({ type: "route_timeline/day", date: batch[0] }) }
-            : await this.hass.callWS<Record<string, Tracks>>({
-                type: "route_timeline/days",
-                start: batch[0],
-                end: batch[batch.length - 1],
-              });
+        const days = await this.fetch(batch);
         for (const date of batch) {
           if (!this.active || !this.range.includes(date)) continue;
           this.failures.delete(date);
@@ -202,6 +195,22 @@ export class History {
     }
     this.inFlight = undefined;
     if (this.active) this.update();
+  }
+
+  private async fetch(batch: string[]) {
+    if (batch.length > 1)
+      try {
+        return await this.hass.callWS<Record<string, Tracks>>({
+          type: "route_timeline/days",
+          start: batch[0],
+          end: batch[batch.length - 1],
+        });
+      } catch (error) {
+        // A card updated before Home Assistant restarts still talks to the previous backend.
+        if ((error as { code?: string }).code !== "unknown_command") throw error;
+      }
+    const days = await Promise.all(batch.map((date) => this.hass.callWS<Tracks>({ type: "route_timeline/day", date })));
+    return Object.fromEntries(batch.map((date, index) => [date, days[index]]));
   }
 
   private rows(tracks: Tracks) {

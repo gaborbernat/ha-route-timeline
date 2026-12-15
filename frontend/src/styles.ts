@@ -43,8 +43,17 @@ export const styles = css`
     min-height: 170px;
   }
   /* The scale ruler sits above the attribution and needs room below the zoom and fit buttons. */
-  :host route-timeline-map[scale] {
+  :host([panel]) route-timeline-map[scale] {
     min-height: 190px;
+  }
+  /* A landscape phone cannot fit the map controls, header and chips, so the whole panel scrolls instead. */
+  @media (max-height: 420px) {
+    :host([panel]) article.vertical {
+      overflow-y: auto;
+    }
+    :host([panel]) article.vertical aside {
+      flex-shrink: 0;
+    }
   }
   section {
     overflow: auto;
