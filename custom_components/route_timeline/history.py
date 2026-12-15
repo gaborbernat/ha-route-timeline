@@ -49,6 +49,8 @@ class Days:
         self.context: tuple[date, str, tuple[Zone, ...]] | None = None
         self.lock = asyncio.Lock()
         self.revision = 0
+        # Reports only touch nearby days, so a busy tracker must not keep older days from caching.
+        self.day_revisions: LRU[date, int] = LRU(62)
         self.purged_before: datetime | None = None
         changes = async_track_state_change_filtered(
             hass, TrackStates(all_states=False, entities=_sources(tracks), domains={"zone"}), self.changed
@@ -80,11 +82,11 @@ class Days:
     @callback
     def reported(self, event: Event[EventStateChangedData] | Event[EventStateReportedData]) -> None:
         source = event.data["entity_id"]
-        self.revision += 1
         timestamp = event.time_fired
         first = dt_util.as_local(timestamp - _PADDING).date()
         for offset in range((dt_util.as_local(timestamp + _PADDING).date() - first).days + 1):
             selected = first + timedelta(days=offset)
+            self.day_revisions[selected] = self.day_revisions.get(selected, 0) + 1
             cached = self.cache.get(selected, {})
             for entity, sensors in self.tracks.items():
                 if source == entity or source in sensors.values():
@@ -132,7 +134,7 @@ class Days:
             missing = {entity: sensors for entity, sensors in self.tracks.items() if entity not in cached}
             if not missing:
                 return cached
-            version = self.revision
+            version = self.revision, self.day_revisions.get(selected, 0)
             recorder = get_instance(self.hass)
             await recorder.async_block_till_done()
             start = dt_util.start_of_local_day(selected).astimezone(UTC)
@@ -148,7 +150,8 @@ class Days:
             tomorrow = dt_util.start_of_local_day(context[0] + timedelta(days=1)).astimezone(UTC)
             oldest = start - _PADDING
             retained = not recorder.auto_purge or oldest >= tomorrow - timedelta(days=recorder.keep_days)
-            if retained and version == self.revision and (self.purged_before is None or oldest > self.purged_before):
+            current = self.revision, self.day_revisions.get(selected, 0)
+            if retained and version == current and (self.purged_before is None or oldest > self.purged_before):
                 self.cache[selected] = result
             return result
 
