@@ -88,6 +88,7 @@ async def async_setup_entry(
         speed_kmh=data["speed_kmh"],
     )
     days = hass.data[_DAYS] = Days(hass, tracks, settings)
+    await days.spans.load()
     entry.async_on_unload(days.unsubscribe)
     entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
     async_dispatcher_send(hass, CHANGED, "*")
@@ -98,11 +99,11 @@ async def async_setup_entry(
     return True
 
 
-async def async_unload_entry(  # ruff: ignore[unused-async]  # HA awaits entry hooks.
+async def async_unload_entry(
     hass: HomeAssistant,
     _entry: ConfigEntry,
 ) -> bool:
-    del hass.data[_DAYS]
+    await hass.data.pop(_DAYS).spans.save()
     return True
 
 
