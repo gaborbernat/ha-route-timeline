@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from .entry import async_setup, async_setup_entry, async_unload_entry
+from .entry import async_remove_entry, async_setup, async_setup_entry, async_unload_entry
 
 __all__ = [
+    "async_remove_entry",
     "async_setup",
     "async_setup_entry",
     "async_unload_entry",

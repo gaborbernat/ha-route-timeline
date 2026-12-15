@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+from bisect import bisect_left, bisect_right
 from datetime import UTC, date, timedelta
 from math import ceil
-from typing import TYPE_CHECKING, Final, TypedDict
+from operator import itemgetter
+from typing import TYPE_CHECKING, Final, NamedTuple, TypedDict
 
 from homeassistant.components.recorder import get_instance, history
 from homeassistant.components.recorder.db_schema import States, StatesMeta
@@ -24,7 +26,7 @@ from homeassistant.util import dt as dt_util
 from lru import LRU
 from sqlalchemy import select
 
-from .engine.day import Route, Samples, Visit, Zone, days
+from .engine.day import Route, Samples, Visit, Zone, day
 from .engine.timeline import MAX_GAP_S, Fix, Settings
 
 if TYPE_CHECKING:
@@ -135,24 +137,24 @@ class Days:
             if self.context != context:
                 self.cache.clear()
                 self.context = context
-            cached = {day: self.cache.get(day, {}).copy() for day in selected}
-            missing = {day: [entity for entity in self.tracks if entity not in cached[day]] for day in selected}
+            cached = {when: self.cache.get(when, {}).copy() for when in selected}
+            missing = {when: [entity for entity in self.tracks if entity not in cached[when]] for when in selected}
             wanted = {entity: self.tracks[entity] for entities in missing.values() for entity in entities}
             if not wanted:
                 return cached
-            versions = {day: (self.revision, self.day_revisions.get(day, 0)) for day in selected}
+            versions = {when: (self.revision, self.day_revisions.get(when, 0)) for when in selected}
             recorder = get_instance(self.hass)
             await recorder.async_block_till_done()
             # A purge batch that does not finish requeues itself behind the barrier, so an empty queue means it is done.
             if self.purged_before is not None and not recorder.backlog:
                 self.purged_before = None
             windows = {
-                day: (
-                    dt_util.start_of_local_day(day).astimezone(UTC),
-                    dt_util.start_of_local_day(day + timedelta(days=1)).astimezone(UTC),
+                when: (
+                    dt_util.start_of_local_day(when).astimezone(UTC),
+                    dt_util.start_of_local_day(when + timedelta(days=1)).astimezone(UTC),
                 )
-                for day in selected
-                if missing[day]
+                for when in selected
+                if missing[when]
             }
             live = {entity: state for entity in _sources(wanted) if (state := self.hass.states.get(entity))}
             # The recorder writes last_reported to a row only when the next state change arrives.
@@ -163,7 +165,7 @@ class Days:
                     for entity, state in live.items()
                 ),
             ]
-            samples = await recorder.async_add_executor_job(
+            recorded = await recorder.async_add_executor_job(
                 _history,
                 self.hass,
                 wanted,
@@ -171,24 +173,31 @@ class Days:
                 reports,
                 (min(start for start, _ in windows.values()), max(end for _, end in windows.values())),
             )
-            calculated = await self.hass.async_add_executor_job(self._calculate, samples, zones, windows, missing)
-            for day, result in calculated.items():
-                cached[day].update(result)
-                cached[day] = {entity: cached[day][entity] for entity in self.tracks}
-                if self._cacheable(day, context[0], versions[day]):
-                    self.cache[day] = cached[day]
+            calculated = await self.hass.async_add_executor_job(self._calculate, recorded, zones, windows, missing)
+            for when, result in calculated.items():
+                cached[when].update(result)
+                cached[when] = {entity: cached[when][entity] for entity in self.tracks}
+                if self._cacheable(when, context[0], versions[when]):
+                    self.cache[when] = cached[when]
             return cached
 
     def _calculate(
         self,
-        samples: dict[str, Samples],
+        recorded: _Recorded,
         zones: tuple[Zone, ...],
         windows: dict[date, tuple[datetime, datetime]],
         missing: dict[date, list[str]],
     ) -> dict[date, Snapshot]:
-        spans = [(start.timestamp(), end.timestamp()) for start, end in windows.values()]
-        computed = {entity: days(track, self.settings, zones, spans) for entity, track in samples.items()}
-        return {day: {entity: computed[entity][index] for entity in missing[day]} for index, day in enumerate(windows)}
+        # Each day sees only its own padded window, so a day reads the same whichever range fetched it.
+        result: dict[date, Snapshot] = {}
+        for selected, (start, end) in windows.items():
+            tracks = {entity: self.tracks[entity] for entity in missing[selected]}
+            samples = _samples(recorded, tracks, (start.timestamp(), end.timestamp()))
+            result[selected] = {
+                entity: day(track, self.settings, zones, start.timestamp(), end.timestamp())
+                for entity, track in samples.items()
+            }
+        return result
 
     def _cacheable(self, selected: date, today: date, version: tuple[int, int]) -> bool:
         if version != (self.revision, self.day_revisions.get(selected, 0)):
@@ -205,9 +214,10 @@ class Days:
 class _Spans:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self.store: Store[_Stored] = Store(hass, 1, "route_timeline.reports")
+        self.store: Store[_Stored] = Store(hass, 1, _STORE)
         self.ended: list[tuple[str, float, float]] = []
         self.current: dict[str, tuple[float, float]] = {}
+        self.dirty = False
 
     async def load(self) -> None:
         stored = await self.store.async_load() or _Stored(ended=[], current={})
@@ -219,9 +229,13 @@ class _Spans:
     @callback
     def record(self, entity: str, state: State) -> None:
         self.current[entity] = state.last_updated_timestamp, state.last_reported_timestamp
-        self.store.async_delay_save(self.stored, 60)
+        # Each delayed save pushes the write back, so trackers reporting more often than the delay would starve it.
+        if not self.dirty:
+            self.dirty = True
+            self.store.async_delay_save(self.stored, 60)
 
     def stored(self) -> _Stored:
+        self.dirty = False
         return _Stored(ended=self.ended, current=self.current)
 
     async def save(self) -> None:
@@ -246,49 +260,25 @@ def _history(
     live: dict[str, State],
     reports: list[tuple[str, float, float]],
     window: tuple[datetime, datetime],
-) -> dict[str, Samples]:
+) -> _Recorded:
     entities = _sources(tracks)
     lower, upper = window[0] - _PADDING, window[1] + _PADDING
-    latitude_limit, longitude_limit = 90, 180
-    states = history.get_significant_states(hass, lower, upper, list(entities), significant_changes_only=False)
-    reported = _reported(hass, tracks, reports, lower, upper)
+    # The history API leaves out a row dated exactly at its start, which a wider window would include.
+    start = lower - timedelta(microseconds=1)
+    states = history.get_significant_states(hass, start, upper, list(entities), significant_changes_only=False)
+    rows: dict[str, list[tuple[float, State]]] = {}
+    for entity in entities:
+        found = [row for row in states.get(entity, []) if isinstance(row, State)]
+        if not found and (current := live.get(entity)) and current.last_updated < upper:
+            found = [current]
+        rows[entity] = [(max(row.last_updated, lower).timestamp(), row) for row in found]
+    return _Recorded(rows=rows, reported=_reported(hass, tracks, reports, lower, upper))
 
-    def recorded(entity: str) -> list[State]:
-        rows = [row for row in states.get(entity, []) if isinstance(row, State)]
-        if not rows and (current := live.get(entity)) and current.last_updated < upper:
-            return [current]
-        return rows
 
-    def changes(entity: str) -> list[tuple[float, str]]:
-        return [(row.last_updated.timestamp(), row.state) for row in recorded(entity)]
-
-    result = {}
-    for entity, sensors in tracks.items():
-        fixes = []
-        for row in recorded(entity):
-            if row.state in {"unknown", "unavailable"}:
-                continue
-            updated = max(row.last_updated, lower).timestamp()
-            until = min(reported.get((entity, updated), updated), upper.timestamp())
-            if row.last_updated <= lower and until <= updated:
-                continue
-            lat = row.attributes.get("latitude")
-            lon = row.attributes.get("longitude")
-            accuracy = row.attributes.get("gps_accuracy") or 0
-            if (
-                isinstance(lat, int | float)
-                and isinstance(lon, int | float)
-                and isinstance(accuracy, int | float)
-                and -latitude_limit <= lat <= latitude_limit
-                and -longitude_limit <= lon <= longitude_limit
-            ):
-                fixes.extend(Fix(time=time, position=(lon, lat), accuracy=accuracy) for time in _span(updated, until))
-        result[entity] = Samples(
-            fixes=fixes,
-            activities=changes(sensors.get("activity", "")),
-            places=changes(sensors.get("places", "")),
-        )
-    return result
+class _Recorded(NamedTuple):
+    # Rows keyed by their time within the fetched window, which is also their key in reported.
+    rows: dict[str, list[tuple[float, State]]]
+    reported: dict[tuple[str, float], float]
 
 
 def _reported(
@@ -319,6 +309,51 @@ def _reported(
     return reported
 
 
+def _samples(recorded: _Recorded, tracks: Tracks, window: tuple[float, float]) -> dict[str, Samples]:
+    lower, upper = window[0] - _PADDING.total_seconds(), window[1] + _PADDING.total_seconds()
+    latitude_limit, longitude_limit = 90, 180
+
+    # Match a fetch of this window alone: the row current at its start counts from its start.
+    def rows(entity: str) -> list[tuple[float, float, State]]:
+        found = recorded.rows.get(entity, [])
+        first = bisect_right(found, lower, key=itemgetter(0))
+        inside = found[first : bisect_left(found, upper, key=itemgetter(0))]
+        return [
+            *((key, lower, row) for key, row in found[max(first - 1, 0) : first]),
+            *((key, key, row) for key, row in inside),
+        ]
+
+    def changes(entity: str) -> list[tuple[float, str]]:
+        return [(updated, row.state) for _, updated, row in rows(entity)]
+
+    result = {}
+    for entity, sensors in tracks.items():
+        fixes = []
+        for key, updated, row in rows(entity):
+            if row.state in {"unknown", "unavailable"}:
+                continue
+            until = min(recorded.reported.get((entity, key), updated), upper)
+            if key <= lower and until <= updated:
+                continue
+            lat = row.attributes.get("latitude")
+            lon = row.attributes.get("longitude")
+            accuracy = row.attributes.get("gps_accuracy") or 0
+            if (
+                isinstance(lat, int | float)
+                and isinstance(lon, int | float)
+                and isinstance(accuracy, int | float)
+                and -latitude_limit <= lat <= latitude_limit
+                and -longitude_limit <= lon <= longitude_limit
+            ):
+                fixes.extend(Fix(time=time, position=(lon, lat), accuracy=accuracy) for time in _span(updated, until))
+        result[entity] = Samples(
+            fixes=fixes,
+            activities=changes(sensors.get("activity", "")),
+            places=changes(sensors.get("places", "")),
+        )
+    return result
+
+
 def _span(start: float, end: float) -> list[float]:
     # Repeated identical reports keep the tracker in place until the last of them. Fill the span densely enough that
     # the engine does not read it as a gap in the data.
@@ -326,6 +361,11 @@ def _span(start: float, end: float) -> list[float]:
     return [start + (end - start) * step / steps for step in range(steps + 1)] if steps else [start]
 
 
+async def remove_reports(hass: HomeAssistant) -> None:
+    await Store[_Stored](hass, 1, _STORE).async_remove()
+
+
+_STORE: Final[str] = "route_timeline.reports"
 # Include a second fix on either side of a trip that straddles midnight to establish adjacent stops.
 _PADDING: Final[timedelta] = timedelta(seconds=2 * MAX_GAP_S)
 _REPORTED_STEP_S: Final[float] = MAX_GAP_S / 2
@@ -335,4 +375,5 @@ __all__ = [
     "Days",
     "ServiceCalled",
     "Snapshot",
+    "remove_reports",
 ]

@@ -1,7 +1,6 @@
 import { setWorkerUrl } from "maplibre-gl";
-import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-
 export { default as sheet } from "maplibre-gl/dist/maplibre-gl.css?inline";
+import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 
 setWorkerUrl(worker);
 

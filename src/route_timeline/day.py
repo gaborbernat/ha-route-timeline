@@ -41,16 +41,9 @@ class Zone:
 
 
 def day(samples: Samples, settings: Settings, zones: Sequence[Zone], start: float, end: float) -> list[Visit | Route]:
-    return days(samples, settings, zones, [(start, end)])[0]
-
-
-def days(
-    samples: Samples, settings: Settings, zones: Sequence[Zone], windows: Sequence[tuple[float, float]]
-) -> list[list[Visit | Route]]:
     # An offline activity sensor keeps the last known activity rather than splitting the trip.
     activities = [change for change in samples.activities if change[1] not in _OFFLINE]
-    segments = list(timeline(samples.fixes, activities, settings))
-    return [_clip(segments, samples.places, zones, start, end) for start, end in windows]
+    return _clip(list(timeline(samples.fixes, activities, settings)), samples.places, zones, start, end)
 
 
 def _clip(
@@ -139,5 +132,4 @@ __all__ = [
     "Visit",
     "Zone",
     "day",
-    "days",
 ]

@@ -118,3 +118,37 @@ for (const { touch, width, height } of [
     });
   });
 }
+
+for (const { width, height, layout } of [
+  { width: 844, height: 334, layout: "vertical" },
+  { width: 640, height: 304, layout: "auto" },
+  { width: 640, height: 304, layout: "horizontal" },
+]) {
+  test.describe(`on a ${String(width)}x${String(height)} landscape phone`, () => {
+    test.use({ hasTouch: true, viewport: { width, height } });
+
+    test(`scrolls a stacked ${layout} panel rather than clipping the timeline header and chips`, async ({ page }) => {
+      await open(page, { layout, scale_ruler: true }, true);
+      const sizes = await page.locator("route-timeline-card").evaluate((card) => {
+        const height = (selector: string) =>
+          card.shadowRoot?.querySelector(selector)?.getBoundingClientRect().height ?? 0;
+        return {
+          aside: height("aside"),
+          header: height("header"),
+          nav: height("nav"),
+          map: height("route-timeline-map"),
+        };
+      });
+      expect([sizes.aside >= sizes.header + sizes.nav, sizes.map]).toEqual([true, 190]);
+    });
+  });
+}
+
+test("keeps a short card's map height and drops the scale ruler", async ({ page }) => {
+  await open(page, { map_height_px: 150, scale_ruler: true }, false);
+  const map = page.locator("route-timeline-card route-timeline-map");
+  expect([
+    await map.evaluate((element) => element.getBoundingClientRect().height),
+    await page.locator("route-timeline-card .maplibregl-ctrl-scale").isVisible(),
+  ]).toEqual([150, false]);
+});
