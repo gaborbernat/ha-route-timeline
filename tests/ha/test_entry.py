@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
@@ -165,12 +166,20 @@ async def test_local_day(
 
 
 async def test_card(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
-    module = "/route_timeline/route-timeline-card.js"
+    www = Path(route_timeline.__file__).parent / "www"
+    version = json.loads((www.parent / "manifest.json").read_text())["version"]
+    module = f"/route_timeline/route-timeline-card.js?v={version}"
     assert module in hass.data[DATA_EXTRA_MODULE_URL].urls
     async with client.client.get(module) as response:
-        assert (
-            await response.read()
-            == (Path(route_timeline.__file__).parent / "www" / "route-timeline-card.js").read_bytes()
+        assert (await response.read(), "Cache-Control" in response.headers) == (
+            (www / "route-timeline-card.js").read_bytes(),
+            False,
+        )
+    (worker,) = (www / "assets").iterdir()
+    async with client.client.get(f"/route_timeline/assets/{worker.name}") as response:
+        assert (await response.read(), response.headers["Cache-Control"]) == (
+            worker.read_bytes(),
+            "public, max-age=2678400",
         )
     assert await hass.config_entries.async_unload(integration.entry_id)
     assert module not in hass.data[DATA_EXTRA_MODULE_URL].urls

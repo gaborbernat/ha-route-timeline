@@ -13,6 +13,7 @@ from homeassistant.const import EVENT_CALL_SERVICE
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
+from homeassistant.loader import async_get_integration
 from homeassistant.util.hass_dict import HassKey
 
 from .engine.timeline import Settings
@@ -27,8 +28,11 @@ _DAYS: Final[HassKey[Days]] = HassKey("route_timeline")
 
 
 async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
+    www = Path(__file__).parent / "www"
+    # Vite names chunks by content hash, so only the entry module needs revalidation.
     await hass.http.async_register_static_paths([
-        StaticPathConfig("/route_timeline", str(Path(__file__).parent / "www"), cache_headers=False)
+        StaticPathConfig("/route_timeline/assets", str(www / "assets"), cache_headers=True),
+        StaticPathConfig("/route_timeline", str(www), cache_headers=False),
     ])
     websocket_api.async_register_command(hass, _subscribe)
     websocket_api.async_register_command(hass, _fetch)
@@ -70,7 +74,7 @@ class _Request(TypedDict):
     date: date
 
 
-async def async_setup_entry(  # ruff: ignore[unused-async]  # HA awaits entry hooks.
+async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
 ) -> bool:
@@ -87,7 +91,8 @@ async def async_setup_entry(  # ruff: ignore[unused-async]  # HA awaits entry ho
     entry.async_on_unload(days.unsubscribe)
     entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
     async_dispatcher_send(hass, CHANGED, "*")
-    module = "/route_timeline/route-timeline-card.js"
+    # Browsers keep the old module after an upgrade unless its URL changes.
+    module = f"/route_timeline/route-timeline-card.js?v={(await async_get_integration(hass, entry.domain)).version}"
     frontend.add_extra_js_url(hass, module)
     entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, module))
     return True
