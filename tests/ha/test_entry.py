@@ -10,6 +10,7 @@ from homeassistant.components.recorder import get_instance, history
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.components.recorder.common import async_wait_purge_done
 
 from custom_components import route_timeline
 
@@ -260,7 +261,7 @@ async def test_purge_history(
     await client.send_json_auto_id(dict(query))
     assert (await client.receive_json())["result"]["person.demo"][0]["distance_m"] == pytest.approx(1111.95, abs=0.1)
     await hass.services.async_call("recorder", "purge_entities", {"entity_id": "person.demo"}, blocking=True)
-    await get_instance(hass).async_block_till_done()
+    await async_wait_purge_done(hass)
     reads = mocker.spy(history, "get_significant_states")
     await client.send_json_auto_id(dict(query))
     assert (await client.receive_json())["result"]["person.demo"] == []
@@ -363,3 +364,29 @@ async def test_repeated_reports_extend_stop(
     assert [(stay["start"], stay["end"], stay["center"]) for stay in stays] == [
         (pytest.approx(arrival, abs=60), arrival + 900, [2, 1.01])
     ]
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        pytest.param(("purge", {"keep_days": 2}), id="older-days"),
+        pytest.param(("purge_entities", {"entity_id": "sensor.other"}), id="other-entity"),
+        pytest.param(("purge_entities", {"domains": "light", "entity_globs": "sensor.other_*"}), id="other-filter"),
+    ],
+)
+async def test_purge_keeps_unaffected_days_cached(
+    hass: HomeAssistant,
+    client: MockHAClientWebSocket,
+    freezer: FrozenDateTimeFactory,
+    mocker: MockerFixture,
+    call: tuple[str, dict[str, str | int]],
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    await hass.services.async_call("recorder", *call, blocking=True)
+    await async_wait_purge_done(hass)
+    reads = mocker.spy(history, "get_significant_states")
+    query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
+    for _ in range(2):
+        await client.send_json_auto_id(dict(query))
+        assert (await client.receive_json())["success"]
+    assert reads.call_count == 1

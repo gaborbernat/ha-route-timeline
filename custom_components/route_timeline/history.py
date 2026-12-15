@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, date, timedelta
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, TypedDict
 
 from homeassistant.components.recorder import get_instance, history
 from homeassistant.components.recorder.db_schema import States, StatesMeta
+from homeassistant.components.recorder.services import SERVICE_PURGE_ENTITIES_SCHEMA, SERVICE_PURGE_SCHEMA
 from homeassistant.components.recorder.util import session_scope
 from homeassistant.core import Event, EventStateChangedData, EventStateReportedData, HomeAssistant, State, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.entityfilter import generate_filter
 from homeassistant.helpers.event import (
     TrackStates,
     async_track_state_change_filtered,
@@ -30,6 +32,12 @@ if TYPE_CHECKING:
 CHANGED: Final[str] = "route_timeline_changed"
 Tracks = dict[str, dict[str, str]]
 Snapshot = dict[str, list[Visit | Route]]
+
+
+class ServiceCalled(TypedDict):
+    domain: str
+    service: str
+    service_data: dict[str, str | int | bool | list[str]]
 
 
 class Days:
@@ -84,13 +92,25 @@ class Days:
             async_dispatcher_send(self.hass, CHANGED, selected.isoformat())
 
     @callback
-    def purge(self, event: Event[dict[str, str]]) -> None:
-        if event.data["domain"] == "recorder" and event.data["service"] in {"purge", "purge_entities"}:
-            self.revision += 1
-            self.cache.clear()
-            # Recorder can requeue batches after a synchronization barrier and has no purge-complete event.
-            self.purged_before = event.time_fired
-            async_dispatcher_send(self.hass, CHANGED, "*")
+    def purge(self, event: Event[ServiceCalled]) -> None:
+        if event.data["domain"] != "recorder" or event.data["service"] not in {"purge", "purge_entities"}:
+            return
+        # The event carries the caller's raw data, so apply the recorder's defaults and normalization.
+        if event.data["service"] == "purge":
+            data = SERVICE_PURGE_SCHEMA(event.data["service_data"])
+            keep_days = data.get("keep_days", get_instance(self.hass).keep_days)
+        else:
+            data = SERVICE_PURGE_ENTITIES_SCHEMA(event.data["service_data"])
+            keep_days = data["keep_days"]
+            purged = generate_filter(data["domains"], data["entity_id"], [], [], data["entity_globs"])
+            if not any(map(purged, _sources(self.tracks))):
+                return
+        self.revision += 1
+        self.cache.clear()
+        # Recorder can requeue batches after a synchronization barrier and has no purge-complete event.
+        cutoff = event.time_fired - timedelta(days=keep_days)
+        self.purged_before = cutoff if self.purged_before is None else max(self.purged_before, cutoff)
+        async_dispatcher_send(self.hass, CHANGED, "*")
 
     async def read(self, selected: date) -> Snapshot:
         async with self.lock:
@@ -204,5 +224,6 @@ _PADDING: Final[timedelta] = timedelta(seconds=2 * MAX_GAP_S)
 __all__ = [
     "CHANGED",
     "Days",
+    "ServiceCalled",
     "Snapshot",
 ]
