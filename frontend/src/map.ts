@@ -82,6 +82,7 @@ export class RouteMap extends LitElement {
   private token = "";
   private error = false;
   private ready = false;
+  private fitted = false;
   private generation = 0;
   private satellite = false;
 
@@ -173,7 +174,8 @@ export class RouteMap extends LitElement {
         );
       this.resize = new ResizeObserver(() => {
         map.resize();
-        if (this.ready) this.fit();
+        // Without auto fit, still fit once a map that started hidden or unsized gets its size.
+        if (this.ready && (this.config.auto_fit !== false || !this.fitted)) this.fit();
       });
       this.resize.observe(container);
       map.on("load", () => {
@@ -346,6 +348,7 @@ export class RouteMap extends LitElement {
       maxZoom: this.config.default_zoom ?? 16,
       duration: 0,
     });
+    this.fitted = clientWidth > 0 && clientHeight > 0;
   }
 
   disconnectedCallback() {
@@ -356,6 +359,7 @@ export class RouteMap extends LitElement {
   private stop() {
     this.generation++;
     this.ready = false;
+    this.fitted = false;
     this.selection = { rows: [], markers: [], states: {} };
     this.markers.splice(0).forEach((marker) => marker.remove());
     this.areas = [];

@@ -1109,3 +1109,21 @@ it.each([
     padding,
   );
 });
+
+it("keeps the view on resize with auto fit off once the map has been fitted at its size", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig({ auto_fit: false, collapsed: "map" });
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const view = root.querySelectorAll("route-timeline-map")[0];
+  const container = view.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
+  const resize = map.observe.mock.calls[0][0];
+  map.load();
+  Object.defineProperties(container, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
+  resize([], new ResizeObserver(vi.fn()));
+  resize([], new ResizeObserver(vi.fn()));
+  expect(map.fit).toHaveBeenCalledTimes(2);
+});
