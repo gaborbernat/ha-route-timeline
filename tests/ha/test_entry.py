@@ -335,3 +335,30 @@ async def test_zone_refresh_ignores_occupancy(hass: HomeAssistant, client: MockH
     assert (await client.receive_json())["event"] == "*"
     await client.send_json_auto_id({"type": "unsubscribe_events", "subscription": response["id"]})
     assert (await client.receive_json())["success"]
+
+
+@pytest.mark.parametrize("departures", [pytest.param([], id="ongoing"), pytest.param([1.02], id="left")])
+async def test_repeated_reports_extend_stop(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, departures: list[float]
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(300)
+    arrival = dt_util.now().timestamp()
+    query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id(dict(query))
+    assert (await client.receive_json())["success"]
+    for _ in range(3):
+        freezer.tick(300)
+        hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    for latitude in departures:
+        freezer.tick(300)
+        hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": latitude})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id(dict(query))
+    stays = [row for row in (await client.receive_json())["result"]["person.demo"] if "center" in row]
+    assert [(stay["start"], stay["end"], stay["center"]) for stay in stays] == [
+        (pytest.approx(arrival, abs=60), arrival + 900, [2, 1.01])
+    ]

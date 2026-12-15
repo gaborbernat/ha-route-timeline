@@ -7,11 +7,18 @@ from datetime import UTC, date, timedelta
 from typing import TYPE_CHECKING, Final
 
 from homeassistant.components.recorder import get_instance, history
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.components.recorder.db_schema import States, StatesMeta
+from homeassistant.components.recorder.util import session_scope
+from homeassistant.core import Event, EventStateChangedData, EventStateReportedData, HomeAssistant, State, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import TrackStates, async_track_state_change_filtered
+from homeassistant.helpers.event import (
+    TrackStates,
+    async_track_state_change_filtered,
+    async_track_state_report_event,
+)
 from homeassistant.util import dt as dt_util
 from lru import LRU
+from sqlalchemy import select
 
 from .engine.day import Route, Samples, Visit, Zone, day
 from .engine.timeline import MAX_GAP_S, Fix, Settings
@@ -35,14 +42,21 @@ class Days:
         self.lock = asyncio.Lock()
         self.revision = 0
         self.purged_before: datetime | None = None
-        self.unsubscribe = async_track_state_change_filtered(
+        changes = async_track_state_change_filtered(
             hass, TrackStates(all_states=False, entities=_sources(tracks), domains={"zone"}), self.changed
         ).async_remove
+        # A stationary tracker repeats its position without a state change, which only moves last_reported.
+        reports = async_track_state_report_event(hass, list(tracks), self.reported)
+
+        def unsubscribe() -> None:
+            changes()
+            reports()
+
+        self.unsubscribe = unsubscribe
 
     @callback
     def changed(self, event: Event[EventStateChangedData]) -> None:
-        source = event.data["entity_id"]
-        if source.startswith("zone."):
+        if event.data["entity_id"].startswith("zone."):
             previous, current = event.data["old_state"], event.data["new_state"]
             fields = ("latitude", "longitude", "passive", "radius", "friendly_name")
             if (
@@ -53,6 +67,11 @@ class Days:
                 return
             async_dispatcher_send(self.hass, CHANGED, "*")
             return
+        self.reported(event)
+
+    @callback
+    def reported(self, event: Event[EventStateChangedData] | Event[EventStateReportedData]) -> None:
+        source = event.data["entity_id"]
         self.revision += 1
         timestamp = event.time_fired
         first = dt_util.as_local(timestamp - _PADDING).date()
@@ -98,7 +117,8 @@ class Days:
             await recorder.async_block_till_done()
             start = dt_util.start_of_local_day(selected).astimezone(UTC)
             end = dt_util.start_of_local_day(selected + timedelta(days=1)).astimezone(UTC)
-            samples = await recorder.async_add_executor_job(_history, self.hass, missing, start, end)
+            live = {entity: state for entity in missing if (state := self.hass.states.get(entity))}
+            samples = await recorder.async_add_executor_job(_history, self.hass, missing, live, start, end)
             result = await self.hass.async_add_executor_job(
                 self._calculate, samples, zones, start.timestamp(), end.timestamp()
             )
@@ -123,11 +143,30 @@ def _sources(tracks: Tracks) -> set[str]:
     return entities
 
 
-def _history(hass: HomeAssistant, tracks: Tracks, start: datetime, end: datetime) -> dict[str, Samples]:
+def _history(
+    hass: HomeAssistant, tracks: Tracks, live: dict[str, State], start: datetime, end: datetime
+) -> dict[str, Samples]:
     entities = _sources(tracks)
     lower = start - _PADDING
+    upper = end + _PADDING
     latitude_limit, longitude_limit = 90, 180
-    states = history.get_significant_states(hass, lower, end + _PADDING, list(entities), significant_changes_only=False)
+    states = history.get_significant_states(hass, lower, upper, list(entities), significant_changes_only=False)
+    # The history API omits last_reported, so read it from the states table.
+    query = (
+        select(StatesMeta.entity_id, States.last_updated_ts, States.last_reported_ts)
+        .join(StatesMeta, States.metadata_id == StatesMeta.metadata_id)
+        .where(
+            StatesMeta.entity_id.in_(tracks),
+            States.last_updated_ts > lower.timestamp(),
+            States.last_updated_ts < upper.timestamp(),
+            States.last_reported_ts.is_not(None),
+        )
+    )
+    with session_scope(hass=hass, read_only=True) as session:
+        reported = {(entity, updated): last for entity, updated, last in session.execute(query)}
+    # The recorder writes last_reported to a row only when the next state change arrives.
+    for entity, state in live.items():
+        reported[entity, state.last_updated_timestamp] = state.last_reported_timestamp
 
     def changes(entity: str) -> list[tuple[float, str]]:
         return [(row.last_updated.timestamp(), row.state) for row in states.get(entity, []) if isinstance(row, State)]
@@ -148,7 +187,11 @@ def _history(hass: HomeAssistant, tracks: Tracks, start: datetime, end: datetime
                 and -latitude_limit <= lat <= latitude_limit
                 and -longitude_limit <= lon <= longitude_limit
             ):
-                fixes.append(Fix(time=row.last_updated.timestamp(), position=(lon, lat), accuracy=accuracy))
+                updated = row.last_updated.timestamp()
+                fixes.append(Fix(time=updated, position=(lon, lat), accuracy=accuracy))
+                # Repeated identical reports keep the tracker at this position until the last of them.
+                if updated < (until := min(reported.get((entity, updated), updated), upper.timestamp())):
+                    fixes.append(Fix(time=until, position=(lon, lat), accuracy=accuracy))
         result[entity] = Samples(
             fixes=fixes, activities=changes(sensors.get("activity", "")), places=changes(sensors.get("places", ""))
         )
