@@ -303,7 +303,8 @@ class RouteTimeline extends LitElement {
   private readonly insets = () => {
     const panel = this.renderRoot.querySelectorAll("aside")[0].getBoundingClientRect();
     const map = this.routeMap.getBoundingClientRect();
-    const inset = this.config?.layout !== "horizontal" && panel.top < map.bottom ? panel.width + 16 : 0;
+    // At fractional device pixel ratios a panel stacked below the map can start a fraction of a pixel above its bottom.
+    const inset = this.config?.layout !== "horizontal" && panel.top < map.bottom - 1 ? panel.width + 16 : 0;
     return document.documentElement.dir === "rtl" ? { left: 38, right: 38 + inset } : { left: 38 + inset, right: 38 };
   };
 
