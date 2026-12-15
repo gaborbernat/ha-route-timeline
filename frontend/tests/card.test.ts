@@ -13,7 +13,7 @@ const map = vi.hoisted(() => ({
   load: vi.fn<() => void>(),
   options: vi.fn<(options: MapOptions) => void>(),
   data: vi.fn(),
-  fit: vi.fn<(bounds: MapLibre.LngLatBounds) => void>(),
+  fit: vi.fn<(bounds: MapLibre.LngLatBounds, options: MapLibre.FitBoundsOptions) => void>(),
   source: vi.fn(),
   layout: vi.fn(),
   remove: vi.fn(),
@@ -1083,4 +1083,29 @@ it("fits all days when the server refreshes before the last outstanding request 
     expect(root.querySelectorAll(".row")).toHaveLength(2);
   });
   expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(3);
+});
+
+it.each([
+  { width: 411, height: 300, padding: { top: 46, bottom: 54, left: 345.66, right: 33.34 } },
+  { width: 1100, height: 80, padding: { top: 22.08, bottom: 25.92, left: 394, right: 38 } },
+])("shrinks the fit padding to leave room on a $width × $height map", async ({ width, height, padding }) => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const view = root.querySelectorAll("route-timeline-map")[0];
+  vi.spyOn(view, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1100, 600));
+  vi.spyOn(root.querySelectorAll("aside")[0], "getBoundingClientRect").mockReturnValue(new DOMRect(16, 16, 340, 520));
+  Object.defineProperties(view.renderRoot.querySelectorAll("#map")[0], {
+    clientWidth: { value: width },
+    clientHeight: { value: height },
+  });
+  map.load();
+  const actual = map.fit.mock.calls[0][1].padding as Record<string, number>;
+  expect(Object.fromEntries(Object.entries(actual).map(([side, value]) => [side, Number(value.toFixed(2))]))).toEqual(
+    padding,
+  );
 });

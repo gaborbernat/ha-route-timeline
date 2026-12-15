@@ -336,12 +336,16 @@ export class RouteMap extends LitElement {
       for (const { segment } of rows)
         for (const point of "center" in segment ? [segment.center] : segment.path) bounds.extend(project(point));
     if (this.config.fit_zones && !highlight) for (const point of this.areas) bounds.extend(project(point));
-    if (!bounds.isEmpty())
-      this.map?.fitBounds(bounds, {
-        padding: { top: 46, bottom: 54, ...this.insets() },
-        maxZoom: this.config.default_zoom ?? 16,
-        duration: 0,
-      });
+    if (bounds.isEmpty()) return;
+    const { clientWidth, clientHeight } = this.renderRoot.querySelectorAll<HTMLElement>("#map")[0];
+    const { left, right } = this.insets();
+    const [top, bottom] = room(46, 54, clientHeight);
+    const [start, end] = room(left, right, clientWidth);
+    this.map?.fitBounds(bounds, {
+      padding: { top, bottom, left: start, right: end },
+      maxZoom: this.config.default_zoom ?? 16,
+      duration: 0,
+    });
   }
 
   disconnectedCallback() {
@@ -365,6 +369,14 @@ export class RouteMap extends LitElement {
   }
 }
 customElements.define("route-timeline-map", RouteMap);
+
+// MapLibre skips fitBounds when the padding leaves no room, so shrink the padding instead of losing the fit.
+function room(near: number, far: number, size: number) {
+  const minimum = 32;
+  if (!size || near + far <= size - minimum) return [near, far];
+  const scale = Math.max(size - minimum, 0) / (near + far);
+  return [near * scale, far * scale];
+}
 
 // Keep routes across the date line in the same copy of the world.
 function longitudeWindow() {
