@@ -19,6 +19,7 @@ from homeassistant.helpers.event import (
     async_track_state_change_filtered,
     async_track_state_report_event,
 )
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from lru import LRU
 from sqlalchemy import select
@@ -53,6 +54,7 @@ class Days:
         # Reports only touch nearby days, so a busy tracker must not keep older days from caching.
         self.day_revisions: LRU[date, int] = LRU(62)
         self.purged_before: datetime | None = None
+        self.spans = _Spans(hass)
         changes = async_track_state_change_filtered(
             hass, TrackStates(all_states=False, entities=_sources(tracks), domains={"zone"}), self.changed
         ).async_remove
@@ -84,6 +86,8 @@ class Days:
     def reported(self, event: Event[EventStateChangedData] | Event[EventStateReportedData]) -> None:
         source = event.data["entity_id"]
         timestamp = event.time_fired
+        if source in self.tracks and (state := self.hass.states.get(source)):
+            self.spans.record(source, state)
         first = dt_util.as_local(timestamp - _PADDING).date()
         for offset in range((dt_util.as_local(timestamp + _PADDING).date() - first).days + 1):
             selected = first + timedelta(days=offset)
@@ -138,10 +142,21 @@ class Days:
             version = self.revision, self.day_revisions.get(selected, 0)
             recorder = get_instance(self.hass)
             await recorder.async_block_till_done()
+            # A purge batch that does not finish requeues itself behind the barrier, so an empty queue means it is done.
+            if self.purged_before is not None and not recorder.backlog:
+                self.purged_before = None
             start = dt_util.start_of_local_day(selected).astimezone(UTC)
             end = dt_util.start_of_local_day(selected + timedelta(days=1)).astimezone(UTC)
             live = {entity: state for entity in _sources(missing) if (state := self.hass.states.get(entity))}
-            samples = await recorder.async_add_executor_job(_history, self.hass, missing, live, start, end)
+            # The recorder writes last_reported to a row only when the next state change arrives.
+            reports = [
+                *self.spans.ended,
+                *(
+                    (entity, state.last_updated_timestamp, state.last_reported_timestamp)
+                    for entity, state in live.items()
+                ),
+            ]
+            samples = await recorder.async_add_executor_job(_history, self.hass, missing, live, reports, (start, end))
             result = await self.hass.async_add_executor_job(
                 self._calculate, samples, zones, start.timestamp(), end.timestamp()
             )
@@ -165,6 +180,38 @@ class Days:
         return retained and (self.purged_before is None or oldest > self.purged_before)
 
 
+# Report spans of the rows current at a restart, whose last_reported the recorder never writes.
+class _Spans:
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+        self.store: Store[_Stored] = Store(hass, 1, "route_timeline.reports")
+        self.ended: list[tuple[str, float, float]] = []
+        self.current: dict[str, tuple[float, float]] = {}
+
+    async def load(self) -> None:
+        stored = await self.store.async_load() or _Stored(ended=[], current={})
+        oldest = (dt_util.utcnow() - timedelta(days=get_instance(self.hass).keep_days) - _PADDING).timestamp()
+        # The state current when Home Assistant stopped got a new row on start, so its report span ended there.
+        ended = [*stored["ended"], *((entity, *span) for entity, span in stored["current"].items())]
+        self.ended = [(entity, updated, last) for entity, updated, last in ended if last >= oldest]
+
+    @callback
+    def record(self, entity: str, state: State) -> None:
+        self.current[entity] = state.last_updated_timestamp, state.last_reported_timestamp
+        self.store.async_delay_save(self.stored, 60)
+
+    def stored(self) -> _Stored:
+        return _Stored(ended=self.ended, current=self.current)
+
+    async def save(self) -> None:
+        await self.store.async_save(self.stored())
+
+
+class _Stored(TypedDict):
+    ended: list[tuple[str, float, float]]
+    current: dict[str, tuple[float, float]]
+
+
 def _sources(tracks: Tracks) -> set[str]:
     entities = set(tracks)
     for sensors in tracks.values():
@@ -173,14 +220,17 @@ def _sources(tracks: Tracks) -> set[str]:
 
 
 def _history(
-    hass: HomeAssistant, tracks: Tracks, live: dict[str, State], start: datetime, end: datetime
+    hass: HomeAssistant,
+    tracks: Tracks,
+    live: dict[str, State],
+    reports: list[tuple[str, float, float]],
+    window: tuple[datetime, datetime],
 ) -> dict[str, Samples]:
     entities = _sources(tracks)
-    lower = start - _PADDING
-    upper = end + _PADDING
+    lower, upper = window[0] - _PADDING, window[1] + _PADDING
     latitude_limit, longitude_limit = 90, 180
     states = history.get_significant_states(hass, lower, upper, list(entities), significant_changes_only=False)
-    reported = _reported(hass, tracks, live, lower, upper)
+    reported = _reported(hass, tracks, reports, lower, upper)
 
     def recorded(entity: str) -> list[State]:
         rows = [row for row in states.get(entity, []) if isinstance(row, State)]
@@ -226,7 +276,7 @@ def _history(
 
 
 def _reported(
-    hass: HomeAssistant, tracks: Tracks, live: dict[str, State], lower: datetime, upper: datetime
+    hass: HomeAssistant, tracks: Tracks, reports: list[tuple[str, float, float]], lower: datetime, upper: datetime
 ) -> dict[tuple[str, float], float]:
     # The history API omits last_reported, so read it from the states table.
     rows = select(StatesMeta.entity_id, States.last_updated_ts, States.last_reported_ts).join(
@@ -239,18 +289,18 @@ def _reported(
         States.last_reported_ts.is_not(None),
     )
     with session_scope(hass=hass, read_only=True) as session:
-        found = [*session.execute(query)]
+        found = [*reports, *session.execute(query)]
         for entity in tracks:
             before = rows.where(StatesMeta.entity_id == entity, States.last_updated_ts <= lower.timestamp())
             found.extend(session.execute(before.order_by(States.last_updated_ts.desc()).limit(1)))
-    # The recorder writes last_reported to a row only when the next state change arrives.
-    found.extend(
-        (entity, state.last_updated_timestamp, state.last_reported_timestamp)
-        for entity, state in live.items()
-        if entity in tracks
-    )
-    # The history API dates the state current at the window start to the window start.
-    return {(entity, max(updated, lower.timestamp())): last for entity, updated, last in found if last}
+    # The history API dates the state current at the window start to the window start. Each source only ever learns
+    # a later report, so the latest one wins.
+    reported: dict[tuple[str, float], float] = {}
+    for entity, updated, last in found:
+        if entity in tracks and last:
+            key = entity, max(updated, lower.timestamp())
+            reported[key] = max(last, reported.get(key, last))
+    return reported
 
 
 def _span(start: float, end: float) -> list[float]:

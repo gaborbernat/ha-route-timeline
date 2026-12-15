@@ -8,10 +8,13 @@ from typing import TYPE_CHECKING, Final
 import pytest
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.components.recorder import get_instance, history
+from homeassistant.components.recorder.db_schema import States
+from homeassistant.components.recorder.util import session_scope
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_purge_done
+from sqlalchemy import update
 
 from custom_components import route_timeline
 
@@ -398,9 +401,15 @@ async def test_overnight_distance(
     assert [row["distance_m"] for row in evening + morning] == pytest.approx([972.96, 138.99], abs=0.1)
 
 
+@pytest.mark.parametrize("queue", [pytest.param((0, 1), id="done"), pytest.param((1, 3), id="pending")])
 async def test_purge_history(
-    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, mocker: MockerFixture
+    hass: HomeAssistant,
+    client: MockHAClientWebSocket,
+    freezer: FrozenDateTimeFactory,
+    mocker: MockerFixture,
+    queue: tuple[int, int],
 ) -> None:
+    backlog, reads = queue
     freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=11))
     hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
     freezer.tick(60)
@@ -412,13 +421,44 @@ async def test_purge_history(
     assert (await client.receive_json())["result"]["person.demo"][0]["distance_m"] == pytest.approx(1111.95, abs=0.1)
     await hass.services.async_call("recorder", "purge_entities", {"entity_id": "person.demo"}, blocking=True)
     await async_wait_purge_done(hass)
-    reads = mocker.spy(history, "get_significant_states")
-    await client.send_json_auto_id(dict(query))
-    assert (await client.receive_json())["result"]["person.demo"] == []
-    await client.send_json_auto_id(dict(query))
-    assert (await client.receive_json())["result"]["person.demo"] == []
-    expected_start = dt_util.start_of_local_day() - timedelta(days=1)
-    assert [call.args[1] for call in reads.call_args_list] == [expected_start, expected_start]
+    # A purge that has not finished requeues itself, which keeps the recorder's queue nonempty.
+    mocker.patch.object(type(get_instance(hass)), "backlog", new_callable=mocker.PropertyMock, return_value=backlog)
+    spy = mocker.spy(history, "get_significant_states")
+    for _ in range(3):
+        await client.send_json_auto_id(dict(query))
+        assert (await client.receive_json())["result"]["person.demo"] == []
+    # Once the purge is done the result is stable again, so the first read is cached.
+    assert spy.call_count == reads
+
+
+async def test_stay_across_a_restart(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    freezer: FrozenDateTimeFactory,
+    integration: ConfigEntry,
+) -> None:
+    # Clock jumps close open websockets, and a new one only authenticates near the time its token was issued.
+    now = dt_util.now()
+    arrival = now - timedelta(hours=15)
+    freezer.move_to(arrival)
+    hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
+    while dt_util.now() + timedelta(hours=1) <= now:
+        freezer.tick(3600)
+        hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
+    await hass.async_block_till_done()
+    await hass.config_entries.async_reload(integration.entry_id)
+    freezer.move_to(now)
+    hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1}, force_update=True)
+    await get_instance(hass).async_block_till_done()
+    # After a restart the first row has no old state, so the recorder never writes the previous row's last report.
+    with session_scope(hass=hass) as session:
+        session.execute(
+            update(States).where(States.last_updated_ts == arrival.timestamp()).values(last_reported_ts=None)
+        )
+    client = await hass_ws_client(hass)
+    assert await stops(client, now.date()) == [
+        (max(arrival, dt_util.start_of_local_day()).timestamp(), now.timestamp(), [2, 1])
+    ]
 
 
 async def test_translated_settings(hass: HomeAssistant) -> None:
