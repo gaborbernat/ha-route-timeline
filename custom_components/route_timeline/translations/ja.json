@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "経路を選択",
-        "description": "人または GPS トラッカーを追加します。管理者は履歴を閲覧できます。精度または速度を 0 に設定すると、そのフィルターが無効になります。",
+        "title": "滞在の検出",
+        "description": "これらの設定はすべての経路に適用されます。経路の追加、編集、削除は Route Timeline 統合のページで行います。精度または速度を 0 に設定すると、そのフィルターが無効になります。",
         "data": {
-          "tracks": "経路",
           "radius_m": "滞在半径",
           "minimum_minutes": "最短滞在時間",
           "activity_minutes": "アクティビティ別の最短滞在時間",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "最短滞在時間"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "経路",
+      "initiate_flow": {
+        "user": "経路を追加",
+        "reconfigure": "経路を編集"
+      },
+      "step": {
+        "user": {
+          "title": "経路を追加",
+          "data": {
+            "entity": "人またはトラッカー",
+            "activity": "アクティビティ",
+            "places": "場所"
+          }
+        },
+        "reconfigure": {
+          "title": "経路を編集",
+          "data": {
+            "activity": "アクティビティ",
+            "places": "場所"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "同じトラッカーを複数回選択しないでください。"
       }
     }
   }

@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Trieu els recorreguts",
-        "description": "Afegiu persones o localitzadors GPS. Els administradors en poden veure l’historial. Poseu la precisió o la velocitat a zero per desactivar el filtre corresponent.",
+        "title": "Detecció d’aturades",
+        "description": "Aquesta configuració s’aplica a tots els recorreguts. Afegiu, editeu o suprimiu recorreguts a la pàgina de la integració Route Timeline. Poseu la precisió o la velocitat a zero per desactivar el filtre corresponent.",
         "data": {
-          "tracks": "Recorreguts",
           "radius_m": "Radi de parada",
           "minimum_minutes": "Parada mínima",
           "activity_minutes": "Parada mínima per activitat",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Parada mínima"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Recorregut",
+      "initiate_flow": {
+        "user": "Afegeix un recorregut",
+        "reconfigure": "Edita el recorregut"
+      },
+      "step": {
+        "user": {
+          "title": "Afegeix un recorregut",
+          "data": {
+            "entity": "Persona o localitzador",
+            "activity": "Activitat",
+            "places": "Lloc"
+          }
+        },
+        "reconfigure": {
+          "title": "Edita el recorregut",
+          "data": {
+            "activity": "Activitat",
+            "places": "Lloc"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Trieu cada localitzador una sola vegada."
       }
     }
   }

@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Pilih laluan",
-        "description": "Tambah orang atau penjejak GPS. Pentadbir boleh melihat sejarah mereka. Tetapkan ketepatan atau kelajuan kepada sifar untuk mematikan penapis itu.",
+        "title": "Pengesanan persinggahan",
+        "description": "Tetapan ini digunakan untuk setiap laluan. Tambah, edit atau alih keluar laluan di halaman integrasi Route Timeline. Tetapkan ketepatan atau kelajuan kepada sifar untuk mematikan penapis itu.",
         "data": {
-          "tracks": "Laluan",
           "radius_m": "Jejari hentian",
           "minimum_minutes": "Tempoh berhenti minimum",
           "activity_minutes": "Tempoh berhenti minimum mengikut aktiviti",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Tempoh berhenti minimum"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Laluan",
+      "initiate_flow": {
+        "user": "Tambah laluan",
+        "reconfigure": "Edit laluan"
+      },
+      "step": {
+        "user": {
+          "title": "Tambah laluan",
+          "data": {
+            "entity": "Orang atau penjejak",
+            "activity": "Aktiviti",
+            "places": "Tempat"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit laluan",
+          "data": {
+            "activity": "Aktiviti",
+            "places": "Tempat"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Pilih setiap penjejak sekali sahaja."
       }
     }
   }

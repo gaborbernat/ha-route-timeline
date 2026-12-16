@@ -4,27 +4,29 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from pathlib import Path
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, TypedDict
 
 import probatio as vol
 from homeassistant.components import frontend, websocket_api
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.const import EVENT_CALL_SERVICE
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
+from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
-from homeassistant.util.hass_dict import HassKey
 
+from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
 from .history import CHANGED, Days, remove_reports
 
 if TYPE_CHECKING:
-    from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.typing import ConfigType
 
-_DAYS: Final[HassKey[Days]] = HassKey("route_timeline")
+RouteTimelineEntry = ConfigEntry[Days]
 
 
 async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
@@ -45,7 +47,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
 @callback
 def _subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, int]) -> None:
     request_id = msg["id"]
-    if _DAYS not in hass.data:
+    if _loaded(hass) is None:
         connection.send_error(request_id, "not_loaded", "Route Timeline is not configured")
         return
 
@@ -57,6 +59,11 @@ def _subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     connection.send_result(request_id)
 
 
+def _loaded(hass: HomeAssistant) -> Days | None:
+    entries: list[RouteTimelineEntry] = hass.config_entries.async_loaded_entries("route_timeline")
+    return entries[0].runtime_data if entries else None
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "route_timeline/day",
@@ -64,7 +71,7 @@ def _subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
 })
 @websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
 async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _Request) -> None:
-    if (days := hass.data.get(_DAYS)) is None:
+    if (days := _loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return
     connection.send_result(msg["id"], (await days.read([msg["date"]]))[msg["date"]])
@@ -78,7 +85,7 @@ async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 })
 @websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
 async def _fetch_range(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest) -> None:
-    if (days := hass.data.get(_DAYS)) is None:
+    if (days := _loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return
     count = (msg["end"] - msg["start"]).days + 1
@@ -102,12 +109,38 @@ class _RangeRequest(TypedDict):
     end: date
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    # Home Assistant only migrates older entries, and version 1 is the only older one.
+    # Keep the original settings, since an older release cannot read the migrated entry.
+    await Store[dict[str, object]](hass, 1, _V1_BACKUP).async_save(dict(entry.data))
+    tracks = entry.data["tracks"]
+    hass.config_entries.async_update_entry(
+        entry, data={key: value for key, value in entry.data.items() if key != "tracks"}, version=2
+    )
+    for track in tracks:
+        data = subentry(track)
+        hass.config_entries.async_add_subentry(
+            entry,
+            ConfigSubentry(
+                data=MappingProxyType(data["data"]),
+                subentry_type=data["subentry_type"],
+                title=data["title"],
+                unique_id=data["unique_id"],
+            ),
+        )
+    return True
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: RouteTimelineEntry,
 ) -> bool:
     data = entry.data
-    tracks = {row["entity"]: {key: value for key, value in row.items() if key != "entity"} for row in data["tracks"]}
+    tracks = {
+        track.data["entity"]: {key: track.data[key] for key in ("activity", "places") if track.data.get(key)}
+        for track in entry.subentries.values()
+        if track.subentry_type == TRACK
+    }
     settings = Settings(
         radius_m=data["radius_m"],
         minimum_s=data["minimum_minutes"] * 60,
@@ -115,8 +148,10 @@ async def async_setup_entry(
         accuracy_m=data["accuracy_m"],
         speed_kmh=data["speed_kmh"],
     )
-    days = hass.data[_DAYS] = Days(hass, tracks, settings)
+    days = entry.runtime_data = Days(hass, tracks, settings)
     await days.spans.load()
+    # Adding, editing or removing a track changes the entry, and a reload applies it.
+    entry.async_on_unload(entry.add_update_listener(_reload))
     entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
     async_dispatcher_send(hass, CHANGED, "*")
     # Browsers keep the old module after an upgrade unless its URL changes.
@@ -126,11 +161,15 @@ async def async_setup_entry(
     return True
 
 
+async def _reload(hass: HomeAssistant, entry: RouteTimelineEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
 async def async_unload_entry(
-    hass: HomeAssistant,
-    _entry: ConfigEntry,
+    _hass: HomeAssistant,
+    entry: RouteTimelineEntry,
 ) -> bool:
-    days = hass.data.pop(_DAYS)
+    days = entry.runtime_data
     # Stop listening first, so no report schedules a write after the final save or the removal.
     days.unsubscribe()
     await days.spans.save()
@@ -139,9 +178,14 @@ async def async_unload_entry(
 
 async def async_remove_entry(hass: HomeAssistant, _entry: ConfigEntry) -> None:
     await remove_reports(hass)
+    await Store[dict[str, object]](hass, 1, _V1_BACKUP).async_remove()
 
+
+_V1_BACKUP: Final[str] = "route_timeline.v1_entry"
 
 __all__ = [
+    "RouteTimelineEntry",
+    "async_migrate_entry",
     "async_remove_entry",
     "async_setup",
     "async_setup_entry",

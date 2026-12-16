@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "選擇軌跡",
-        "description": "新增人員或 GPS 追蹤器。管理員可以查看其歷史紀錄。將精確度或速度設為零即可停用對應的篩選條件。",
+        "title": "停留偵測",
+        "description": "這些設定適用於所有軌跡。請在 Route Timeline 整合頁面新增、編輯或移除軌跡。將精確度或速度設為零即可停用對應的篩選條件。",
         "data": {
-          "tracks": "軌跡",
           "radius_m": "停留半徑",
           "minimum_minutes": "最短停留時間",
           "activity_minutes": "各活動的最短停留時間",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "最短停留時間"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "軌跡",
+      "initiate_flow": {
+        "user": "新增軌跡",
+        "reconfigure": "編輯軌跡"
+      },
+      "step": {
+        "user": {
+          "title": "新增軌跡",
+          "data": {
+            "entity": "人員或追蹤器",
+            "activity": "活動",
+            "places": "地點"
+          }
+        },
+        "reconfigure": {
+          "title": "編輯軌跡",
+          "data": {
+            "activity": "活動",
+            "places": "地點"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "請勿重複選取同一個追蹤器。"
       }
     }
   }

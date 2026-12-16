@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Vælg ruter",
-        "description": "Tilføj personer eller GPS-trackere. Administratorer kan se deres historik. Sæt nøjagtighed eller hastighed til nul for at slå det filter fra.",
+        "title": "Registrering af ophold",
+        "description": "Disse indstillinger gælder for alle ruter. Tilføj, redigér eller fjern ruter på integrationssiden for Route Timeline. Sæt nøjagtighed eller hastighed til nul for at slå det filter fra.",
         "data": {
-          "tracks": "Ruter",
           "radius_m": "Stopradius",
           "minimum_minutes": "Korteste stop",
           "activity_minutes": "Korteste stop pr. aktivitet",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Korteste stop"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Rute",
+      "initiate_flow": {
+        "user": "Tilføj rute",
+        "reconfigure": "Redigér rute"
+      },
+      "step": {
+        "user": {
+          "title": "Tilføj rute",
+          "data": {
+            "entity": "Person eller tracker",
+            "activity": "Aktivitet",
+            "places": "Sted"
+          }
+        },
+        "reconfigure": {
+          "title": "Redigér rute",
+          "data": {
+            "activity": "Aktivitet",
+            "places": "Sted"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Vælg kun hver tracker én gang."
       }
     }
   }

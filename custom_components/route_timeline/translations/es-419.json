@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Elegir recorridos",
-        "description": "Agrega personas o rastreadores GPS. Los administradores pueden ver su historial. Establece la precisión o la velocidad en cero para desactivar ese filtro.",
+        "title": "Detección de paradas",
+        "description": "Esta configuración se aplica a todos los recorridos. Agrega, edita o quita recorridos en la página de la integración Route Timeline. Establece la precisión o la velocidad en cero para desactivar ese filtro.",
         "data": {
-          "tracks": "Recorridos",
           "radius_m": "Radio de parada",
           "minimum_minutes": "Parada mínima",
           "activity_minutes": "Parada mínima por actividad",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Parada mínima"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Recorrido",
+      "initiate_flow": {
+        "user": "Agregar recorrido",
+        "reconfigure": "Editar recorrido"
+      },
+      "step": {
+        "user": {
+          "title": "Agregar recorrido",
+          "data": {
+            "entity": "Persona o rastreador",
+            "activity": "Actividad",
+            "places": "Lugar"
+          }
+        },
+        "reconfigure": {
+          "title": "Editar recorrido",
+          "data": {
+            "activity": "Actividad",
+            "places": "Lugar"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Elige cada rastreador una sola vez."
       }
     }
   }

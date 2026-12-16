@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Valitse reitit",
-        "description": "Lisää henkilöitä tai GPS-paikantimia. Ylläpitäjät näkevät niiden historian. Poista suodatin käytöstä asettamalla tarkkuudeksi tai nopeudeksi nolla.",
+        "title": "Pysähdysten tunnistus",
+        "description": "Nämä asetukset koskevat kaikkia reittejä. Lisää, muokkaa tai poista reittejä Route Timeline -integraation sivulla. Poista suodatin käytöstä asettamalla tarkkuudeksi tai nopeudeksi nolla.",
         "data": {
-          "tracks": "Reitit",
           "radius_m": "Pysähdyksen säde",
           "minimum_minutes": "Lyhin pysähdys",
           "activity_minutes": "Lyhin pysähdys toiminnoittain",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Lyhin pysähdys"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Reitti",
+      "initiate_flow": {
+        "user": "Lisää reitti",
+        "reconfigure": "Muokkaa reittiä"
+      },
+      "step": {
+        "user": {
+          "title": "Lisää reitti",
+          "data": {
+            "entity": "Henkilö tai paikannin",
+            "activity": "Toiminto",
+            "places": "Paikka"
+          }
+        },
+        "reconfigure": {
+          "title": "Muokkaa reittiä",
+          "data": {
+            "activity": "Toiminto",
+            "places": "Paikka"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Valitse kukin paikannin vain kerran."
       }
     }
   }

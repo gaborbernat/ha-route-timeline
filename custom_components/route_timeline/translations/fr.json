@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Choisir les parcours",
-        "description": "Ajoutez des personnes ou des traceurs GPS. Les administrateurs peuvent consulter leur historique. Réglez la précision ou la vitesse sur zéro pour désactiver le filtre correspondant.",
+        "title": "Détection des arrêts",
+        "description": "Ces réglages s’appliquent à tous les parcours. Ajoutez, modifiez ou supprimez des parcours sur la page de l’intégration Route Timeline. Réglez la précision ou la vitesse sur zéro pour désactiver le filtre correspondant.",
         "data": {
-          "tracks": "Parcours",
           "radius_m": "Rayon d’arrêt",
           "minimum_minutes": "Durée minimale d’arrêt",
           "activity_minutes": "Durée minimale par activité",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Durée minimale d’arrêt"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Parcours",
+      "initiate_flow": {
+        "user": "Ajouter un parcours",
+        "reconfigure": "Modifier le parcours"
+      },
+      "step": {
+        "user": {
+          "title": "Ajouter un parcours",
+          "data": {
+            "entity": "Personne ou traceur",
+            "activity": "Activité",
+            "places": "Lieu"
+          }
+        },
+        "reconfigure": {
+          "title": "Modifier le parcours",
+          "data": {
+            "activity": "Activité",
+            "places": "Lieu"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Ne choisissez chaque traceur qu’une fois."
       }
     }
   }

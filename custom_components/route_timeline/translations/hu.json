@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Útvonalak kiválasztása",
-        "description": "Adj hozzá személyeket vagy GPS-nyomkövetőket. A rendszergazdák láthatják az előzményeket. A pontosság vagy a sebesség nullára állításával kikapcsolhatod az adott szűrőt.",
+        "title": "Megállások felismerése",
+        "description": "Ezek a beállítások minden útvonalra érvényesek. Útvonalat a Route Timeline integráció oldalán adhatsz hozzá, szerkeszthetsz vagy távolíthatsz el. A pontosság vagy a sebesség nullára állításával kikapcsolhatod az adott szűrőt.",
         "data": {
-          "tracks": "Útvonalak",
           "radius_m": "Megállás sugara",
           "minimum_minutes": "Legrövidebb megállás",
           "activity_minutes": "Legrövidebb megállás tevékenységenként",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Legrövidebb megállás"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Útvonal",
+      "initiate_flow": {
+        "user": "Útvonal hozzáadása",
+        "reconfigure": "Útvonal szerkesztése"
+      },
+      "step": {
+        "user": {
+          "title": "Útvonal hozzáadása",
+          "data": {
+            "entity": "Személy vagy nyomkövető",
+            "activity": "Tevékenység",
+            "places": "Hely"
+          }
+        },
+        "reconfigure": {
+          "title": "Útvonal szerkesztése",
+          "data": {
+            "activity": "Tevékenység",
+            "places": "Hely"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Minden nyomkövetőt csak egyszer válassz ki."
       }
     }
   }

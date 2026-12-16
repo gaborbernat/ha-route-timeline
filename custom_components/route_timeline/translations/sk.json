@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Vyberte trasy",
-        "description": "Pridajte osoby alebo GPS lokátory. Správcovia vidia ich históriu. Nastavením presnosti alebo rýchlosti na nulu vypnete príslušný filter.",
+        "title": "Rozpoznávanie zastávok",
+        "description": "Tieto nastavenia platia pre všetky trasy. Trasy pridáte, upravíte alebo odstránite na stránke integrácie Route Timeline. Nastavením presnosti alebo rýchlosti na nulu vypnete príslušný filter.",
         "data": {
-          "tracks": "Trasy",
           "radius_m": "Polomer zastávky",
           "minimum_minutes": "Najkratšia zastávka",
           "activity_minutes": "Najkratšia zastávka podľa aktivity",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Najkratšia zastávka"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Trasa",
+      "initiate_flow": {
+        "user": "Pridať trasu",
+        "reconfigure": "Upraviť trasu"
+      },
+      "step": {
+        "user": {
+          "title": "Pridať trasu",
+          "data": {
+            "entity": "Osoba alebo lokátor",
+            "activity": "Aktivita",
+            "places": "Miesto"
+          }
+        },
+        "reconfigure": {
+          "title": "Upraviť trasu",
+          "data": {
+            "activity": "Aktivita",
+            "places": "Miesto"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Každý lokátor vyberte iba raz."
       }
     }
   }

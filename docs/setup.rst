@@ -46,6 +46,10 @@ ignores case. Other states, such as ``Cycling`` or ``Bike``, keep their name.
 
    Start with the defaults. You can change them later under **Reconfigure**.
 
+Each track then appears as an entry under the integration. Use **Add track** on the integration page to follow
+another person or tracker, the track's edit button to change its activity or place sensor, and its menu to delete
+it. To follow a different tracker, add a track for it and delete the old one.
+
    .. image:: _static/setup/settings-light.png
       :class: only_light
       :width: 420px

@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Roghnaigh bealaí",
-        "description": "Cuir daoine nó lorgairí GPS leis. Is féidir le riarthóirí a stair a fheiceáil. Socraigh cruinneas nó luas go nialas chun an scagaire sin a mhúchadh.",
+        "title": "Braith stadanna",
+        "description": "Baineann na socruithe seo le gach bealach. Cuir bealaí leis, cuir in eagar nó bain iad ar leathanach comhtháthaithe Route Timeline. Socraigh cruinneas nó luas go nialas chun an scagaire sin a mhúchadh.",
         "data": {
-          "tracks": "Bealaí",
           "radius_m": "Ga stad",
           "minimum_minutes": "Íosfhad stad",
           "activity_minutes": "Íosfhad stad de réir gníomhaíochta",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Íosfhad stad"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Bealach",
+      "initiate_flow": {
+        "user": "Cuir bealach leis",
+        "reconfigure": "Cuir an bealach in eagar"
+      },
+      "step": {
+        "user": {
+          "title": "Cuir bealach leis",
+          "data": {
+            "entity": "Duine nó lorgaire",
+            "activity": "Gníomhaíocht",
+            "places": "Áit"
+          }
+        },
+        "reconfigure": {
+          "title": "Cuir an bealach in eagar",
+          "data": {
+            "activity": "Gníomhaíocht",
+            "places": "Áit"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Ná roghnaigh aon lorgaire faoi dhó."
       }
     }
   }

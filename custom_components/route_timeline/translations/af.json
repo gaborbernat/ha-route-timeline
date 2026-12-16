@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Kies roetes",
-        "description": "Voeg mense of GPS-spoorders by. Administrateurs kan hul geskiedenis sien. Stel akkuraatheid of spoed op nul om daardie filter af te skakel.",
+        "title": "Stilstandbespeuring",
+        "description": "Hierdie instellings geld vir elke roete. Voeg roetes by, wysig of verwyder hulle op die Route Timeline-integrasiebladsy. Stel akkuraatheid of spoed op nul om daardie filter af te skakel.",
         "data": {
-          "tracks": "Roetes",
           "radius_m": "Stopradius",
           "minimum_minutes": "Minimum stoptyd",
           "activity_minutes": "Minimum stoptyd per aktiwiteit",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Minimum stoptyd"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Roete",
+      "initiate_flow": {
+        "user": "Voeg roete by",
+        "reconfigure": "Wysig roete"
+      },
+      "step": {
+        "user": {
+          "title": "Voeg roete by",
+          "data": {
+            "entity": "Persoon of spoorder",
+            "activity": "Aktiwiteit",
+            "places": "Plek"
+          }
+        },
+        "reconfigure": {
+          "title": "Wysig roete",
+          "data": {
+            "activity": "Aktiwiteit",
+            "places": "Plek"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Kies elke spoorder net een keer."
       }
     }
   }

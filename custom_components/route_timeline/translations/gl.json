@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Escolle os percorridos",
-        "description": "Engade persoas ou localizadores GPS. Os administradores poden ver o seu historial. Pon a precisión ou a velocidade a cero para desactivar ese filtro.",
+        "title": "Detección de paradas",
+        "description": "Esta configuración aplícase a todos os percorridos. Engade, edita ou quita percorridos na páxina da integración Route Timeline. Pon a precisión ou a velocidade a cero para desactivar ese filtro.",
         "data": {
-          "tracks": "Percorridos",
           "radius_m": "Raio de parada",
           "minimum_minutes": "Parada mínima",
           "activity_minutes": "Parada mínima por actividade",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Parada mínima"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Percorrido",
+      "initiate_flow": {
+        "user": "Engadir percorrido",
+        "reconfigure": "Editar percorrido"
+      },
+      "step": {
+        "user": {
+          "title": "Engadir percorrido",
+          "data": {
+            "entity": "Persoa ou localizador",
+            "activity": "Actividade",
+            "places": "Lugar"
+          }
+        },
+        "reconfigure": {
+          "title": "Editar percorrido",
+          "data": {
+            "activity": "Actividade",
+            "places": "Lugar"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Escolle cada localizador unha soa vez."
       }
     }
   }

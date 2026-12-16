@@ -30,7 +30,8 @@ it("ships the English setup strings unchanged", () => {
 it.each(locales)("ships complete setup and dashboard translations for %s", (locale) => {
   const setup = integration["../../custom_components/route_timeline/translations/" + locale + ".json"];
   expect(shape(setup)).toEqual(shape(source));
-  expect(setup.config.step.reconfigure).toEqual(setup.config.step.user);
+  const { tracks, ...settings } = setup.config.step.user.data;
+  expect([tracks, setup.config.step.reconfigure.data]).toEqual([expect.any(String), settings]);
   expect(shape(dashboard["../src/translations/" + locale + ".json"])).toEqual(shape(english));
   expect(dashboard["../src/translations/" + locale + ".json"].stops).toContain("{count}");
 });

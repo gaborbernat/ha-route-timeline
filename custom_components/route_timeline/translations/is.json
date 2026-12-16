@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Veldu leiðir",
-        "description": "Bættu við fólki eða GPS-feriltækjum. Stjórnendur geta séð feril þeirra. Stilltu nákvæmni eða hraða á núll til að slökkva á þeirri síu.",
+        "title": "Greining viðdvala",
+        "description": "Þessar stillingar gilda um allar leiðir. Bættu við, breyttu eða fjarlægðu leiðir á samþættingarsíðu Route Timeline. Stilltu nákvæmni eða hraða á núll til að slökkva á þeirri síu.",
         "data": {
-          "tracks": "Leiðir",
           "radius_m": "Radíus viðkomu",
           "minimum_minutes": "Stysta viðkoma",
           "activity_minutes": "Stysta viðkoma eftir virkni",
@@ -58,6 +57,35 @@
         "minutes": {
           "name": "Stysta viðkoma"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Leið",
+      "initiate_flow": {
+        "user": "Bæta við leið",
+        "reconfigure": "Breyta leið"
+      },
+      "step": {
+        "user": {
+          "title": "Bæta við leið",
+          "data": {
+            "entity": "Einstaklingur eða feriltæki",
+            "activity": "Virkni",
+            "places": "Staður"
+          }
+        },
+        "reconfigure": {
+          "title": "Breyta leið",
+          "data": {
+            "activity": "Virkni",
+            "places": "Staður"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Veldu hvert feriltæki aðeins einu sinni."
       }
     }
   }
