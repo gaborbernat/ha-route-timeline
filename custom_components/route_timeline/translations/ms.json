@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Bukan laluan Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Laluan {track} tiada penjejak",
+      "description": "Route Timeline tidak menemui {entity}, jadi laluan {track} kekal kosong. Pulihkan entiti itu, atau padam laluan di halaman integrasi Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Laluan {track} tidak dirakam",
+      "description": "Perakam mengecualikan {entity}, jadi Route Timeline tiada sejarah untuk laluan {track}. Keluarkannya daripada pengecualian perakam, atau padam laluan."
+    },
+    "missing_sensor": {
+      "title": "Laluan {track} menggunakan penderia yang hilang",
+      "description": "Route Timeline tidak dapat menemui {entity}, yang dibaca oleh laluan {track}. Pulihkan penderia, atau sunting laluan untuk memilih yang lain."
+    },
+    "short_retention": {
+      "title": "Perakam menyimpan lebih sedikit hari daripada yang ditunjukkan kad",
+      "description": "Kad meminta hari dari {requested} hari lalu, tetapi perakam menyimpan {kept} hari, jadi hari yang lebih lama kosong. Naikkan purge_keep_days perakam untuk menyimpan lebih banyak sejarah."
+    },
+    "disabled_entity": {
+      "title": "Laluan {track} menggunakan entiti yang dinyahdayakan",
+      "description": "{entity}, yang digunakan oleh laluan {track}, dinyahdayakan, jadi Route Timeline tidak dapat membacanya. Dayakan dalam tetapan entiti, atau sunting laluan."
+    },
+    "excluded_sensor": {
+      "title": "Laluan {track} menggunakan penderia yang tidak dirakam",
+      "description": "Perakam mengecualikan {entity}, yang dibaca oleh laluan {track}, jadi perjalanan dan hentiannya tiada data itu. Buang daripada pengecualian perakam, atau sunting laluan untuk memilih penderia lain."
+    }
   }
 }

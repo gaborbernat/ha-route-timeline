@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Pole Route Timeline'i marsruut: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Marsruudil {track} pole jälgijat",
+      "description": "Route Timeline ei leia olemit {entity}, seega jääb marsruut {track} tühjaks. Taasta olem või kustuta marsruut Route Timeline'i sidumise lehel."
+    },
+    "excluded_tracker": {
+      "title": "Marsruuti {track} ei salvestata",
+      "description": "Salvesti jätab {entity} välja, seega pole Route Timeline'il marsruudi {track} ajalugu. Eemalda see salvesti välistustest või kustuta marsruut."
+    },
+    "missing_sensor": {
+      "title": "Marsruut {track} kasutab puuduvat andurit",
+      "description": "Route Timeline ei leia andurit {entity}, mida marsruut {track} loeb. Taasta andur või muuda marsruuti, et valida teine."
+    },
+    "short_retention": {
+      "title": "Salvesti hoiab vähem päevi, kui kaart näitab",
+      "description": "Kaart küsis päeva {requested} päeva tagant, kuid salvesti hoiab {kept} päeva, seega on vanemad päevad tühjad. Suurenda salvesti purge_keep_days väärtust, et hoida rohkem ajalugu."
+    },
+    "disabled_entity": {
+      "title": "Marsruut {track} kasutab keelatud olemit",
+      "description": "Olem {entity}, mida marsruut {track} kasutab, on keelatud, seega ei saa Route Timeline seda lugeda. Luba see olemi seadetes või muuda marsruuti."
+    },
+    "excluded_sensor": {
+      "title": "Marsruut {track} kasutab salvestamata andurit",
+      "description": "Salvesti jätab välja anduri {entity}, mida marsruut {track} loeb, seega puuduvad need andmed selle sõitudel ja peatustel. Eemalda see salvesti välistustest või muuda marsruuti, et valida teine andur."
+    }
   }
 }

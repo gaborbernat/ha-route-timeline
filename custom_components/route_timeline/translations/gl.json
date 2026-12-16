@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Non é un percorrido de Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "O percorrido {track} non ten localizador",
+      "description": "Route Timeline non atopa {entity}, así que o percorrido {track} queda baleiro. Restaura a entidade ou elimina o percorrido na páxina da integración Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "O percorrido {track} non se rexistra",
+      "description": "O rexistrador exclúe {entity}, así que Route Timeline non ten historial do percorrido {track}. Quítao das exclusións do rexistrador ou elimina o percorrido."
+    },
+    "missing_sensor": {
+      "title": "O percorrido {track} usa un sensor que falta",
+      "description": "Route Timeline non atopa {entity}, que le o percorrido {track}. Restaura o sensor ou edita o percorrido para escoller outro."
+    },
+    "short_retention": {
+      "title": "O rexistrador garda menos días dos que amosa a tarxeta",
+      "description": "A tarxeta pediu un día de hai {requested} días, pero o rexistrador garda {kept} días, así que os días anteriores están baleiros. Aumenta purge_keep_days do rexistrador para gardar máis historial."
+    },
+    "disabled_entity": {
+      "title": "O percorrido {track} usa unha entidade desactivada",
+      "description": "{entity}, que usa o percorrido {track}, está desactivada, así que Route Timeline non a pode ler. Actívaa na configuración da entidade ou edita o percorrido."
+    },
+    "excluded_sensor": {
+      "title": "O percorrido {track} usa un sensor non rexistrado",
+      "description": "O rexistrador exclúe {entity}, que le o percorrido {track}, así que as súas viaxes e paradas non teñen eses datos. Quítao das exclusións do rexistrador ou edita o percorrido para escoller outro sensor."
+    }
   }
 }

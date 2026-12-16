@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Bukan rute Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Rute {track} tidak punya pelacak",
+      "description": "Route Timeline tidak menemukan {entity}, jadi rute {track} tetap kosong. Pulihkan entitasnya, atau hapus rute di halaman integrasi Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Rute {track} tidak direkam",
+      "description": "Perekam mengecualikan {entity}, jadi Route Timeline tidak punya riwayat untuk rute {track}. Hapus dari pengecualian perekam, atau hapus rutenya."
+    },
+    "missing_sensor": {
+      "title": "Rute {track} memakai sensor yang hilang",
+      "description": "Route Timeline tidak dapat menemukan {entity}, yang dibaca rute {track}. Pulihkan sensor, atau edit rute untuk memilih yang lain."
+    },
+    "short_retention": {
+      "title": "Perekam menyimpan lebih sedikit hari daripada yang ditampilkan kartu",
+      "description": "Kartu meminta hari dari {requested} hari lalu, tetapi perekam menyimpan {kept} hari, jadi hari yang lebih lama kosong. Naikkan purge_keep_days perekam untuk menyimpan riwayat lebih lama."
+    },
+    "disabled_entity": {
+      "title": "Rute {track} memakai entitas yang dinonaktifkan",
+      "description": "{entity}, yang dipakai rute {track}, dinonaktifkan, sehingga Route Timeline tidak dapat membacanya. Aktifkan di pengaturan entitas, atau edit rute."
+    },
+    "excluded_sensor": {
+      "title": "Rute {track} memakai sensor yang tidak direkam",
+      "description": "Perekam mengecualikan {entity}, yang dibaca rute {track}, sehingga perjalanan dan persinggahannya tidak memiliki data itu. Hapus dari pengecualian perekam, atau edit rute untuk memilih sensor lain."
+    }
   }
 }

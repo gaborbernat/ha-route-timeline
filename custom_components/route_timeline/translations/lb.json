@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Keng Strecke vu Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "D’Strecke {track} huet keen Tracker",
+      "description": "Route Timeline fënnt {entity} net, dofir bleift d’Strecke {track} eidel. Stellt d’Entitéit erëm hier oder läscht d’Strecke op der Integratiounssäit vu Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "D’Strecke {track} gëtt net opgeholl",
+      "description": "De Recorder schléisst {entity} aus, dofir huet Route Timeline keen Historique fir d’Strecke {track}. Huelt se aus den Ausschlëss vum Recorder eraus oder läscht d’Strecke."
+    },
+    "missing_sensor": {
+      "title": "D’Strecke {track} benotzt e feelende Sensor",
+      "description": "Route Timeline fënnt {entity} net, deen d'Route {track} liest. Stell de Sensor erëm hier oder beaarbecht d'Route fir en aneren ze wielen."
+    },
+    "short_retention": {
+      "title": "De Recorder behält manner Deeg wéi d’Kaart weist",
+      "description": "D’Kaart huet en Dag vu viru {requested} Deeg gefrot, mä de Recorder behält {kept} Deeg, dofir sinn eeler Deeg eidel. Erhéicht purge_keep_days vum Recorder fir méi Historique ze halen."
+    },
+    "disabled_entity": {
+      "title": "D'Route {track} benotzt eng desaktivéiert Entitéit",
+      "description": "{entity}, déi d'Route {track} benotzt, ass desaktivéiert, dofir kann Route Timeline se net liesen. Aktivéier se an den Astellunge vun der Entitéit oder beaarbecht d'Route."
+    },
+    "excluded_sensor": {
+      "title": "D'Route {track} benotzt e Sensor, deen net opgeholl gëtt",
+      "description": "De Recorder schléisst {entity} aus, deen d'Route {track} liest, dofir feelen dës Donnéeën hire Fahrten an Openthalter. Huel en aus den Ausschlëss vum Recorder eraus oder beaarbecht d'Route fir en anere Sensor ze wielen."
+    }
   }
 }

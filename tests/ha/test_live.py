@@ -438,4 +438,8 @@ async def test_failed_unload_keeps_listening(
     unloaded = await hass.config_entries.async_unload(integration.entry_id)
     hass.states.async_set("person.demo", "home", {"latitude": 1.5, "longitude": 2})
     await hass.async_block_till_done()
+    # The tracker's first state also starts the Repairs check; let it run and its cooldown end.
+    for delay in (6, 12):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=delay))
+        await hass.async_block_till_done()
     assert (unloaded, bool(fired)) == (False, True)

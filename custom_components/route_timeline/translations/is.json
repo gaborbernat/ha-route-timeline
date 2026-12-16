@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Ekki leið í Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Leiðin {track} hefur ekkert feriltæki",
+      "description": "Route Timeline finnur ekki {entity}, svo leiðin {track} er tóm. Endurheimtu eininguna eða eyddu leiðinni á samþættingarsíðu Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Leiðin {track} er ekki skráð",
+      "description": "Skráningin útilokar {entity}, svo Route Timeline hefur engan feril fyrir leiðina {track}. Fjarlægðu hana úr útilokunum skráningarinnar eða eyddu leiðinni."
+    },
+    "missing_sensor": {
+      "title": "Leiðin {track} notar skynjara sem vantar",
+      "description": "Route Timeline finnur ekki {entity}, sem leiðin {track} les. Endurheimtu skynjarann eða breyttu leiðinni til að velja annan."
+    },
+    "short_retention": {
+      "title": "Skráningin geymir færri daga en spjaldið sýnir",
+      "description": "Spjaldið bað um dag fyrir {requested} dögum, en skráningin geymir {kept} daga, svo eldri dagar eru tómir. Hækkaðu purge_keep_days í skráningunni til að geyma meiri feril."
+    },
+    "disabled_entity": {
+      "title": "Leiðin {track} notar óvirka einingu",
+      "description": "{entity}, sem leiðin {track} notar, er óvirk, svo Route Timeline getur ekki lesið hana. Virkjaðu hana í stillingum einingarinnar eða breyttu leiðinni."
+    },
+    "excluded_sensor": {
+      "title": "Leiðin {track} notar skynjara sem er ekki skráður",
+      "description": "Skráningin útilokar {entity}, sem leiðin {track} les, svo ferðir hennar og viðdvalir vantar þau gögn. Fjarlægðu hann úr útilokunum skráningarinnar eða breyttu leiðinni til að velja annan skynjara."
+    }
   }
 }

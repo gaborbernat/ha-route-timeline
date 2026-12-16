@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Nid yw’n llwybr Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Nid oes traciwr gan y llwybr {track}",
+      "description": "Ni all Route Timeline ddod o hyd i {entity}, felly mae’r llwybr {track} yn aros yn wag. Adferwch yr endid, neu dilëwch y llwybr ar dudalen integreiddio Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Nid yw’r llwybr {track} yn cael ei gofnodi",
+      "description": "Mae’r cofnodydd yn eithrio {entity}, felly nid oes gan Route Timeline hanes ar gyfer y llwybr {track}. Tynnwch ef o eithriadau’r cofnodydd, neu dilëwch y llwybr."
+    },
+    "missing_sensor": {
+      "title": "Mae’r llwybr {track} yn defnyddio synhwyrydd coll",
+      "description": "Ni all Route Timeline ddod o hyd i {entity}, y mae'r llwybr {track} yn ei ddarllen. Adferwch y synhwyrydd, neu golygwch y llwybr i ddewis un arall."
+    },
+    "short_retention": {
+      "title": "Mae’r cofnodydd yn cadw llai o ddyddiau nag y mae’r cerdyn yn eu dangos",
+      "description": "Gofynnodd y cerdyn am ddiwrnod {requested} diwrnod yn ôl, ond mae’r cofnodydd yn cadw {kept} diwrnod, felly mae dyddiau hŷn yn wag. Codwch purge_keep_days y cofnodydd i gadw mwy o hanes."
+    },
+    "disabled_entity": {
+      "title": "Mae'r llwybr {track} yn defnyddio endid sydd wedi'i analluogi",
+      "description": "Mae {entity}, y mae'r llwybr {track} yn ei ddefnyddio, wedi'i analluogi, felly ni all Route Timeline ei ddarllen. Galluogwch ef yng ngosodiadau'r endid, neu golygwch y llwybr."
+    },
+    "excluded_sensor": {
+      "title": "Mae'r llwybr {track} yn defnyddio synhwyrydd heb ei gofnodi",
+      "description": "Mae'r cofnodwr yn eithrio {entity}, y mae'r llwybr {track} yn ei ddarllen, felly nid yw'r data hwnnw yn ei deithiau a'i arosfannau. Tynnwch ef o eithriadau'r cofnodwr, neu golygwch y llwybr i ddewis synhwyrydd arall."
+    }
   }
 }

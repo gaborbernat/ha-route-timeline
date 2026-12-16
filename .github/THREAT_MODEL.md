@@ -75,19 +75,20 @@ An attacker who controls any of these already has what Route Timeline could give
 
 ## Threats and controls
 
-| STRIDE                 | Threat                                                                    | Control                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Spoofing               | An unauthenticated client calls `route_timeline/day`.                     | Commands register on Home Assistant's authenticated websocket only.                                       |
-| Tampering              | A zone named `<img onerror=…>` runs script in the card.                   | Lit escapes interpolated text; the card never assigns `innerHTML`.                                        |
-| Information disclosure | A cached day is served without authentication.                            | The cache is read only from inside the authenticated command handlers.                                    |
-| Information disclosure | Stop coordinates leave the house while Google Places is off.              | The card creates no Places lookup unless the option is on.                                                |
-| Tampering              | A zone or place name carries instructions for the conversation agent.     | Tools collapse whitespace and control characters, cut names to 64 characters, and only read.              |
-| Information disclosure | A non-admin user lists another person's photos through the card.          | `route_timeline/photos` is admin only, like the history commands.                                         |
-| Information disclosure | A copied thumbnail link keeps working.                                    | Each signed path opens one thumbnail for one day, while the requesting login stays valid.                 |
-| Information disclosure | A non-administrator reads history through the action or an Assist tool.   | The action is an admin service; tools check the caller is an administrator.                               |
-| Information disclosure | Assist answers about a tracker the user did not expose.                   | Tools are offered only for trackers exposed to Assist.                                                    |
-| Information disclosure | A non-administrator reads a track's movements from its entities.          | Entities exist only for tracks an administrator opted in; no coordinates.                                 |
-| Denial of service      | A request for year 1 or year 9999 makes the recorder scan without bounds. | Dates are bounded by the schema; the card reads one day per request, the action and the tools at most 31. |
+| STRIDE                 | Threat                                                                    | Control                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Spoofing               | An unauthenticated client calls `route_timeline/day`.                     | Commands register on Home Assistant's authenticated websocket only.                                                       |
+| Tampering              | A zone named `<img onerror=…>` runs script in the card.                   | Lit escapes interpolated text; the card never assigns `innerHTML`.                                                        |
+| Information disclosure | A cached day is served without authentication.                            | The cache is read only from inside the authenticated command handlers.                                                    |
+| Information disclosure | Stop coordinates leave the house while Google Places is off.              | The card creates no Places lookup unless the option is on.                                                                |
+| Tampering              | A zone or place name carries instructions for the conversation agent.     | Tools collapse whitespace and control characters, cut names to 64 characters, and only read.                              |
+| Information disclosure | A non-admin user lists another person's photos through the card.          | `route_timeline/photos` is admin only, like the history commands.                                                         |
+| Information disclosure | A copied thumbnail link keeps working.                                    | Each signed path opens one thumbnail for one day, while the requesting login stays valid.                                 |
+| Information disclosure | A non-administrator reads history through the action or an Assist tool.   | The action is an admin service; tools check the caller is an administrator.                                               |
+| Information disclosure | Assist answers about a tracker the user did not expose.                   | Tools are offered only for trackers exposed to Assist.                                                                    |
+| Information disclosure | A non-administrator reads a track's movements from its entities.          | Entities exist only for tracks an administrator opted in; no coordinates.                                                 |
+| Information disclosure | Diagnostics attached to a public issue show where someone was.            | Diagnostics leave out coordinates, zone names, addresses and places; a tracker's state shows only home, not_home or zone. |
+| Denial of service      | A request for year 1 or year 9999 makes the recorder scan without bounds. | Dates are bounded by the schema; the card reads one day per request, the action and the tools at most 31.                 |
 
 ## Release chain
 

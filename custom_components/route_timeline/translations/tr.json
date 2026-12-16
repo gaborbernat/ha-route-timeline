@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Route Timeline rotası değil: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "{track} rotasının takip cihazı yok",
+      "description": "Route Timeline {entity} varlığını bulamıyor, bu yüzden {track} rotası boş kalıyor. Varlığı geri getirin veya rotayı Route Timeline entegrasyon sayfasında silin."
+    },
+    "excluded_tracker": {
+      "title": "{track} rotası kaydedilmiyor",
+      "description": "Kaydedici {entity} varlığını hariç tutuyor, bu yüzden Route Timeline'da {track} rotasının geçmişi yok. Kaydedicinin hariç tutulanlarından çıkarın veya rotayı silin."
+    },
+    "missing_sensor": {
+      "title": "{track} rotası eksik bir sensör kullanıyor",
+      "description": "Route Timeline, {track} rotasının okuduğu {entity} sensörünü bulamıyor. Sensörü geri yükleyin veya başka birini seçmek için rotayı düzenleyin."
+    },
+    "short_retention": {
+      "title": "Kaydedici, kartın gösterdiğinden daha az gün tutuyor",
+      "description": "Kart {requested} gün önceki bir günü istedi, ancak kaydedici {kept} gün tutuyor, bu yüzden daha eski günler boş. Daha fazla geçmiş tutmak için kaydedicinin purge_keep_days değerini artırın."
+    },
+    "disabled_entity": {
+      "title": "{track} rotası devre dışı bir varlık kullanıyor",
+      "description": "{track} rotasının kullandığı {entity} devre dışı, bu yüzden Route Timeline onu okuyamıyor. Varlığın ayarlarından etkinleştirin veya rotayı düzenleyin."
+    },
+    "excluded_sensor": {
+      "title": "{track} rotası kaydedilmeyen bir sensör kullanıyor",
+      "description": "Kaydedici, {track} rotasının okuduğu {entity} sensörünü hariç tutuyor, bu yüzden yolculuklarında ve duraklarında bu veriler yok. Kaydedicinin hariç tutulanlarından çıkarın veya başka bir sensör seçmek için rotayı düzenleyin."
+    }
   }
 }

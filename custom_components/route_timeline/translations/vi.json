@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Không phải lộ trình của Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Lộ trình {track} không có thiết bị định vị",
+      "description": "Route Timeline không tìm thấy {entity}, nên lộ trình {track} vẫn trống. Khôi phục thực thể, hoặc xóa lộ trình trên trang tích hợp Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Lộ trình {track} không được ghi lại",
+      "description": "Bộ ghi loại trừ {entity}, nên Route Timeline không có lịch sử cho lộ trình {track}. Bỏ nó khỏi danh sách loại trừ của bộ ghi, hoặc xóa lộ trình."
+    },
+    "missing_sensor": {
+      "title": "Lộ trình {track} dùng một cảm biến bị thiếu",
+      "description": "Route Timeline không tìm thấy {entity}, mà lộ trình {track} đọc. Khôi phục cảm biến, hoặc chỉnh sửa lộ trình để chọn cái khác."
+    },
+    "short_retention": {
+      "title": "Bộ ghi giữ ít ngày hơn số ngày thẻ hiển thị",
+      "description": "Thẻ đã yêu cầu một ngày cách đây {requested} ngày, nhưng bộ ghi chỉ giữ {kept} ngày, nên các ngày cũ hơn bị trống. Tăng purge_keep_days của bộ ghi để giữ nhiều lịch sử hơn."
+    },
+    "disabled_entity": {
+      "title": "Lộ trình {track} dùng một thực thể đã tắt",
+      "description": "{entity}, mà lộ trình {track} dùng, đã bị tắt nên Route Timeline không đọc được. Bật nó trong cài đặt của thực thể, hoặc chỉnh sửa lộ trình."
+    },
+    "excluded_sensor": {
+      "title": "Lộ trình {track} dùng một cảm biến không được ghi",
+      "description": "Bộ ghi loại trừ {entity}, mà lộ trình {track} đọc, nên các chuyến đi và điểm dừng của nó thiếu dữ liệu này. Gỡ nó khỏi danh sách loại trừ của bộ ghi, hoặc chỉnh sửa lộ trình để chọn cảm biến khác."
+    }
   }
 }

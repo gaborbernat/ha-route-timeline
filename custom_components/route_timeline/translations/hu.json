@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Nem Route Timeline útvonal: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "A(z) {track} útvonalnak nincs nyomkövetője",
+      "description": "A Route Timeline nem találja a(z) {entity} entitást, ezért a(z) {track} útvonal üres marad. Állítsd vissza az entitást, vagy töröld az útvonalat a Route Timeline integráció oldalán."
+    },
+    "excluded_tracker": {
+      "title": "A(z) {track} útvonal nincs rögzítve",
+      "description": "A rögzítő kizárja a(z) {entity} entitást, ezért a Route Timeline-nak nincs előzménye a(z) {track} útvonalhoz. Vedd ki a rögzítő kizárásai közül, vagy töröld az útvonalat."
+    },
+    "missing_sensor": {
+      "title": "A(z) {track} útvonal hiányzó érzékelőt használ",
+      "description": "A Route Timeline nem találja a(z) {entity} érzékelőt, amelyet a(z) {track} útvonal olvas. Állítsd vissza az érzékelőt, vagy szerkeszd az útvonalat, és válassz másikat."
+    },
+    "short_retention": {
+      "title": "A rögzítő kevesebb napot őriz meg, mint amennyit a kártya mutat",
+      "description": "A kártya egy {requested} nappal ezelőtti napot kért, de a rögzítő {kept} napot őriz meg, ezért a régebbi napok üresek. Növeld a rögzítő purge_keep_days értékét, hogy több előzményt őrizzen meg."
+    },
+    "disabled_entity": {
+      "title": "A(z) {track} útvonal letiltott entitást használ",
+      "description": "A(z) {entity}, amelyet a(z) {track} útvonal használ, le van tiltva, így a Route Timeline nem tudja olvasni. Engedélyezd az entitás beállításaiban, vagy szerkeszd az útvonalat."
+    },
+    "excluded_sensor": {
+      "title": "A(z) {track} útvonal nem rögzített érzékelőt használ",
+      "description": "A rögzítő kizárja a(z) {entity} érzékelőt, amelyet a(z) {track} útvonal olvas, így az útjaiból és megállóiból ezek az adatok hiányoznak. Vedd ki a rögzítő kizárásai közül, vagy szerkeszd az útvonalat, és válassz másik érzékelőt."
+    }
   }
 }

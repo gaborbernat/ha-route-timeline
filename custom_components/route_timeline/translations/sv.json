@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Inte en rutt i Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Rutten {track} har ingen spårare",
+      "description": "Route Timeline hittar inte {entity}, så rutten {track} förblir tom. Återställ entiteten, eller ta bort rutten på integrationssidan för Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Rutten {track} spelas inte in",
+      "description": "Inspelaren utesluter {entity}, så Route Timeline har ingen historik för rutten {track}. Ta bort den från inspelarens undantag, eller ta bort rutten."
+    },
+    "missing_sensor": {
+      "title": "Rutten {track} använder en saknad sensor",
+      "description": "Route Timeline hittar inte {entity}, som rutten {track} läser. Återställ sensorn eller redigera rutten för att välja en annan."
+    },
+    "short_retention": {
+      "title": "Inspelaren behåller färre dagar än kortet visar",
+      "description": "Kortet bad om en dag för {requested} dagar sedan, men inspelaren behåller {kept} dagar, så äldre dagar är tomma. Höj inspelarens purge_keep_days för att behålla mer historik."
+    },
+    "disabled_entity": {
+      "title": "Rutten {track} använder en inaktiverad entitet",
+      "description": "{entity}, som rutten {track} använder, är inaktiverad, så Route Timeline kan inte läsa den. Aktivera den i entitetens inställningar eller redigera rutten."
+    },
+    "excluded_sensor": {
+      "title": "Rutten {track} använder en sensor som inte spelas in",
+      "description": "Inspelaren utesluter {entity}, som rutten {track} läser, så dess resor och uppehåll saknar de uppgifterna. Ta bort den från inspelarens undantag eller redigera rutten för att välja en annan sensor."
+    }
   }
 }

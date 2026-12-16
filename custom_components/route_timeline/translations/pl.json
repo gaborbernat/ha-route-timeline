@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "To nie jest trasa Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Trasa {track} nie ma lokalizatora",
+      "description": "Route Timeline nie znajduje {entity}, więc trasa {track} pozostaje pusta. Przywróć encję lub usuń trasę na stronie integracji Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Trasa {track} nie jest rejestrowana",
+      "description": "Rejestrator wyklucza {entity}, więc Route Timeline nie ma historii dla trasy {track}. Usuń ją z wykluczeń rejestratora lub usuń trasę."
+    },
+    "missing_sensor": {
+      "title": "Trasa {track} używa brakującego czujnika",
+      "description": "Route Timeline nie znajduje {entity}, który odczytuje trasa {track}. Przywróć czujnik lub edytuj trasę, aby wybrać inny."
+    },
+    "short_retention": {
+      "title": "Rejestrator przechowuje mniej dni, niż pokazuje karta",
+      "description": "Karta poprosiła o dzień sprzed {requested} dni, ale rejestrator przechowuje {kept} dni, więc starsze dni są puste. Zwiększ purge_keep_days rejestratora, aby przechowywać więcej historii."
+    },
+    "disabled_entity": {
+      "title": "Trasa {track} używa wyłączonej encji",
+      "description": "Encja {entity}, której używa trasa {track}, jest wyłączona, więc Route Timeline nie może jej odczytać. Włącz ją w ustawieniach encji lub edytuj trasę."
+    },
+    "excluded_sensor": {
+      "title": "Trasa {track} używa nienagrywanego czujnika",
+      "description": "Rejestrator wyklucza {entity}, który odczytuje trasa {track}, więc jej przejazdom i postojom brakuje tych danych. Usuń go z wykluczeń rejestratora lub edytuj trasę, aby wybrać inny czujnik."
+    }
   }
 }

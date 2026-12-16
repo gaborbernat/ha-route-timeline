@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Route Timeline 경로가 아닙니다: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "경로 {track}에 추적기가 없습니다",
+      "description": "Route Timeline이 {entity}을(를) 찾을 수 없어 경로 {track}이(가) 비어 있습니다. 엔터티를 복원하거나 Route Timeline 통합 페이지에서 경로를 삭제하세요."
+    },
+    "excluded_tracker": {
+      "title": "경로 {track}이(가) 기록되지 않습니다",
+      "description": "레코더가 {entity}을(를) 제외하므로 Route Timeline에 경로 {track}의 기록이 없습니다. 레코더 제외 설정에서 빼거나 경로를 삭제하세요."
+    },
+    "missing_sensor": {
+      "title": "경로 {track}이(가) 없는 센서를 사용합니다",
+      "description": "Route Timeline이 경로 {track}이(가) 읽는 {entity}을(를) 찾을 수 없습니다. 센서를 복원하거나 경로를 편집해 다른 센서를 선택하세요."
+    },
+    "short_retention": {
+      "title": "레코더가 카드에 표시되는 기간보다 짧게 보관합니다",
+      "description": "카드가 {requested}일 전의 날을 요청했지만 레코더는 {kept}일만 보관하므로 이전 날은 비어 있습니다. 더 많은 기록을 보관하려면 레코더의 purge_keep_days를 늘리세요."
+    },
+    "disabled_entity": {
+      "title": "경로 {track}이(가) 비활성화된 엔터티를 사용합니다",
+      "description": "경로 {track}이(가) 사용하는 {entity}이(가) 비활성화되어 Route Timeline이 읽을 수 없습니다. 엔터티 설정에서 활성화하거나 경로를 편집하세요."
+    },
+    "excluded_sensor": {
+      "title": "경로 {track}이(가) 기록되지 않는 센서를 사용합니다",
+      "description": "레코더가 경로 {track}이(가) 읽는 {entity}을(를) 제외하므로 이동과 머문 곳에 해당 데이터가 없습니다. 레코더 제외 설정에서 빼거나 경로를 편집해 다른 센서를 선택하세요."
+    }
   }
 }

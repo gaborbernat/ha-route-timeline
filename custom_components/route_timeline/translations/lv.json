@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Nav Route Timeline maršruts: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Maršrutam {track} nav izsekotāja",
+      "description": "Route Timeline nevar atrast {entity}, tāpēc maršruts {track} paliek tukšs. Atjaunojiet entītiju vai izdzēsiet maršrutu Route Timeline integrācijas lapā."
+    },
+    "excluded_tracker": {
+      "title": "Maršruts {track} netiek ierakstīts",
+      "description": "Ierakstītājs izslēdz {entity}, tāpēc Route Timeline nav maršruta {track} vēstures. Izņemiet to no ierakstītāja izslēgumiem vai izdzēsiet maršrutu."
+    },
+    "missing_sensor": {
+      "title": "Maršruts {track} izmanto trūkstošu sensoru",
+      "description": "Route Timeline nevar atrast {entity}, ko nolasa maršruts {track}. Atjaunojiet sensoru vai rediģējiet maršrutu, lai izvēlētos citu."
+    },
+    "short_retention": {
+      "title": "Ierakstītājs glabā mazāk dienu, nekā rāda kartīte",
+      "description": "Kartīte pieprasīja dienu pirms {requested} dienām, bet ierakstītājs glabā {kept} dienas, tāpēc vecākas dienas ir tukšas. Palieliniet ierakstītāja purge_keep_days, lai glabātu vairāk vēstures."
+    },
+    "disabled_entity": {
+      "title": "Maršruts {track} izmanto atspējotu vienību",
+      "description": "{entity}, ko izmanto maršruts {track}, ir atspējota, tāpēc Route Timeline to nevar nolasīt. Iespējojiet to vienības iestatījumos vai rediģējiet maršrutu."
+    },
+    "excluded_sensor": {
+      "title": "Maršruts {track} izmanto neierakstītu sensoru",
+      "description": "Ierakstītājs izslēdz {entity}, ko nolasa maršruts {track}, tāpēc tā braucieniem un pieturām šo datu trūkst. Noņemiet to no ierakstītāja izslēgumiem vai rediģējiet maršrutu, lai izvēlētos citu sensoru."
+    }
   }
 }

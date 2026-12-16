@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Não é um percurso do Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "O percurso {track} não tem localizador",
+      "description": "O Route Timeline não encontra {entity}, por isso o percurso {track} fica vazio. Restaure a entidade ou elimine o percurso na página da integração Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "O percurso {track} não é gravado",
+      "description": "O gravador exclui {entity}, por isso o Route Timeline não tem histórico do percurso {track}. Retire-o das exclusões do gravador ou elimine o percurso."
+    },
+    "missing_sensor": {
+      "title": "O percurso {track} usa um sensor em falta",
+      "description": "O Route Timeline não encontra {entity}, que o percurso {track} lê. Restaure o sensor ou edite o percurso para escolher outro."
+    },
+    "short_retention": {
+      "title": "O gravador guarda menos dias do que o cartão mostra",
+      "description": "O cartão pediu um dia de há {requested} dias, mas o gravador guarda {kept} dias, por isso os dias mais antigos estão vazios. Aumente o purge_keep_days do gravador para guardar mais histórico."
+    },
+    "disabled_entity": {
+      "title": "O percurso {track} usa uma entidade desativada",
+      "description": "{entity}, que o percurso {track} usa, está desativada, por isso o Route Timeline não a consegue ler. Ative-a nas definições da entidade ou edite o percurso."
+    },
+    "excluded_sensor": {
+      "title": "O percurso {track} usa um sensor não gravado",
+      "description": "O gravador exclui {entity}, que o percurso {track} lê, por isso as suas viagens e paragens não têm esses dados. Retire-o das exclusões do gravador ou edite o percurso para escolher outro sensor."
+    }
   }
 }

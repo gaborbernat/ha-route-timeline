@@ -26,6 +26,7 @@ from .engine.timeline import Settings
 from .history import CHANGED, Days, remove_reports
 from .live import DAY, Runtime, Today, loaded
 from .photos import photos
+from .repairs import check_retention, clear_issues, watch_tracks
 from .vehicle import SENSORS, detect
 
 if TYPE_CHECKING:
@@ -81,6 +82,7 @@ async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     if (days := loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return
+    check_retention(hass, msg["date"])
     connection.send_result(msg["id"], (await days.read([msg["date"]]))[msg["date"]])
 
 
@@ -107,6 +109,7 @@ async def _read_range(
     if not 1 <= count <= longest:
         connection.send_error(msg["id"], "invalid_format", f"A range spans 1 to {longest} days")
         return None
+    check_retention(hass, msg["start"])
     return await days.read([msg["start"] + timedelta(days=offset) for offset in range(count)])
 
 
@@ -188,7 +191,8 @@ async def async_setup_entry(
     entry: RouteTimelineEntry,
 ) -> bool:
     data = entry.data
-    subentries = [track.data for track in entry.subentries.values() if track.subentry_type == TRACK]
+    tracked = [track for track in entry.subentries.values() if track.subentry_type == TRACK]
+    subentries = [track.data for track in tracked]
     tracks = {
         track["entity"]: {key: track[key] for key in ("activity", "places") if track.get(key)} for track in subentries
     }
@@ -215,7 +219,7 @@ async def async_setup_entry(
     }
     days = Days(hass, tracks, settings, vehicles)
     try:
-        await _start(hass, entry, days)
+        await _start(hass, entry, days, tracked)
     except BaseException:
         # A retried or failed setup builds a new Days, so this one must stop listening.
         days.unsubscribe()
@@ -223,11 +227,9 @@ async def async_setup_entry(
     return True
 
 
-async def _start(hass: HomeAssistant, entry: RouteTimelineEntry, days: Days) -> None:
+async def _start(hass: HomeAssistant, entry: RouteTimelineEntry, days: Days, subentries: list[ConfigSubentry]) -> None:
     await days.spans.load()
-    exposed = [
-        track for track in entry.subentries.values() if track.subentry_type == TRACK and track.data.get("expose")
-    ]
+    exposed = [track for track in subentries if track.data.get("expose")]
     today = Today(hass, entry, days, [track.data["entity"] for track in exposed])
     if exposed:
         await today.async_config_entry_first_refresh()
@@ -249,6 +251,7 @@ async def _start(hass: HomeAssistant, entry: RouteTimelineEntry, days: Days) -> 
     frontend.add_extra_js_url(hass, module)
     entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, module))
     await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)
+    entry.async_on_unload(watch_tracks(hass, subentries))
 
 
 async def _reload(hass: HomeAssistant, entry: RouteTimelineEntry) -> None:
@@ -265,12 +268,16 @@ async def async_unload_entry(
     # Stop listening first, so no report schedules a write after the final save or the removal.
     days.unsubscribe()
     await days.spans.save()
+    # Disabling the integration leaves nothing to repair; a reload keeps the issues, and with them any the user ignored.
+    if entry.disabled_by is not None:
+        clear_issues(hass)
     return True
 
 
 async def async_remove_entry(hass: HomeAssistant, _entry: ConfigEntry) -> None:
     await remove_reports(hass)
     await Store[dict[str, object]](hass, 1, _V1_BACKUP).async_remove()
+    clear_issues(hass)
 
 
 _V1_BACKUP: Final[str] = "route_timeline.v1_entry"
