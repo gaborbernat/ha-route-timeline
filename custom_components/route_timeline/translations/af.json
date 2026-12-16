@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persoon of spoorder",
             "activity": "Aktiwiteit",
-            "places": "Plek"
+            "places": "Plek",
+            "expose": "Skep sensors en gebeure"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktiwiteit sonder sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Voeg vandag se afstand en rytyd, die huidige stilstand, die laaste rit, en rit- en stilstandgebeure by. Anders as die kaart is hierdie entiteite vir elke gebruiker sigbaar en kan dit met stemassistente gedeel word."
           }
         },
         "reconfigure": {
           "title": "Wysig roete",
           "data": {
             "activity": "Aktiwiteit",
-            "places": "Plek"
+            "places": "Plek",
+            "expose": "Skep sensors en gebeure"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktiwiteit sonder sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Voeg vandag se afstand en rytyd, die huidige stilstand, die laaste rit, en rit- en stilstandgebeure by. Anders as die kaart is hierdie entiteite vir elke gebruiker sigbaar en kan dit met stemassistente gedeel word."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Roete bygewerk."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Afstand vandag"
+      },
+      "driving_time_today": {
+        "name": "Rytyd vandag"
+      },
+      "stay_started": {
+        "name": "Stilstand begin",
+        "state_attributes": {
+          "zone": {
+            "name": "Sone"
+          },
+          "place": {
+            "name": "Plek"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Laaste rit",
+        "state_attributes": {
+          "start": {
+            "name": "Begin"
+          },
+          "distance_km": {
+            "name": "Afstand"
+          },
+          "activity": {
+            "name": "Aktiwiteit"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Beweging",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Rit klaar",
+              "stay_started": "Stilstand begin"
+            }
+          },
+          "start": {
+            "name": "Begin"
+          },
+          "end": {
+            "name": "Einde"
+          },
+          "distance_km": {
+            "name": "Afstand"
+          },
+          "activity": {
+            "name": "Aktiwiteit"
+          },
+          "zone": {
+            "name": "Sone"
+          },
+          "place": {
+            "name": "Plek"
+          }
+        }
       }
     }
   }

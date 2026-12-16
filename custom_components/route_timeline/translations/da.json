@@ -81,7 +81,8 @@
           "data": {
             "entity": "Person eller tracker",
             "activity": "Aktivitet",
-            "places": "Sted"
+            "places": "Sted",
+            "expose": "Opret sensorer og hændelser"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivitet uden sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Tilføjer dagens distance og køretid, det aktuelle ophold, den seneste tur samt hændelser for ture og ophold. I modsætning til kortet kan alle brugere se disse enheder, og de kan deles med stemmeassistenter."
           }
         },
         "reconfigure": {
           "title": "Redigér rute",
           "data": {
             "activity": "Aktivitet",
-            "places": "Sted"
+            "places": "Sted",
+            "expose": "Opret sensorer og hændelser"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivitet uden sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Tilføjer dagens distance og køretid, det aktuelle ophold, den seneste tur samt hændelser for ture og ophold. I modsætning til kortet kan alle brugere se disse enheder, og de kan deles med stemmeassistenter."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Ruten er opdateret."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distance i dag"
+      },
+      "driving_time_today": {
+        "name": "Køretid i dag"
+      },
+      "stay_started": {
+        "name": "Ophold startet",
+        "state_attributes": {
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Sted"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Seneste tur",
+        "state_attributes": {
+          "start": {
+            "name": "Start"
+          },
+          "distance_km": {
+            "name": "Distance"
+          },
+          "activity": {
+            "name": "Aktivitet"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Bevægelse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Tur afsluttet",
+              "stay_started": "Ophold startet"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "Slut"
+          },
+          "distance_km": {
+            "name": "Distance"
+          },
+          "activity": {
+            "name": "Aktivitet"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Sted"
+          }
+        }
       }
     }
   }

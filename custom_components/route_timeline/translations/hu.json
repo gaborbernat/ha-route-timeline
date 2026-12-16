@@ -81,7 +81,8 @@
           "data": {
             "entity": "Személy vagy nyomkövető",
             "activity": "Tevékenység",
-            "places": "Hely"
+            "places": "Hely",
+            "expose": "Érzékelők és események létrehozása"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Tevékenység érzékelő nélkül"
               }
             }
+          },
+          "data_description": {
+            "expose": "Hozzáadja a mai távolságot és vezetési időt, az aktuális megállást, az utolsó utat, valamint az utak és megállások eseményeit. A kártyával ellentétben ezeket az entitásokat minden felhasználó látja, és hangasszisztensekkel is megoszthatók."
           }
         },
         "reconfigure": {
           "title": "Útvonal szerkesztése",
           "data": {
             "activity": "Tevékenység",
-            "places": "Hely"
+            "places": "Hely",
+            "expose": "Érzékelők és események létrehozása"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Tevékenység érzékelő nélkül"
               }
             }
+          },
+          "data_description": {
+            "expose": "Hozzáadja a mai távolságot és vezetési időt, az aktuális megállást, az utolsó utat, valamint az utak és megállások eseményeit. A kártyával ellentétben ezeket az entitásokat minden felhasználó látja, és hangasszisztensekkel is megoszthatók."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Az útvonal frissült."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Mai távolság"
+      },
+      "driving_time_today": {
+        "name": "Mai vezetési idő"
+      },
+      "stay_started": {
+        "name": "Megállás kezdete",
+        "state_attributes": {
+          "zone": {
+            "name": "Zóna"
+          },
+          "place": {
+            "name": "Hely"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Utolsó út",
+        "state_attributes": {
+          "start": {
+            "name": "Kezdete"
+          },
+          "distance_km": {
+            "name": "Távolság"
+          },
+          "activity": {
+            "name": "Tevékenység"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Mozgás",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Út vége",
+              "stay_started": "Megállás kezdete"
+            }
+          },
+          "start": {
+            "name": "Kezdete"
+          },
+          "end": {
+            "name": "Vége"
+          },
+          "distance_km": {
+            "name": "Távolság"
+          },
+          "activity": {
+            "name": "Tevékenység"
+          },
+          "zone": {
+            "name": "Zóna"
+          },
+          "place": {
+            "name": "Hely"
+          }
+        }
       }
     }
   }

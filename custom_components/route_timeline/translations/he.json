@@ -81,7 +81,8 @@
           "data": {
             "entity": "אדם או התקן מעקב",
             "activity": "פעילות",
-            "places": "מקום"
+            "places": "מקום",
+            "expose": "יצירת חיישנים ואירועים"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "פעילות ללא חיישן"
               }
             }
+          },
+          "data_description": {
+            "expose": "מוסיף את המרחק וזמן הנהיגה של היום, העצירה הנוכחית, הנסיעה האחרונה ואירועי נסיעות ועצירות. בניגוד לכרטיס, הישויות האלה גלויות לכל המשתמשים ואפשר לשתף אותן עם עוזרים קוליים."
           }
         },
         "reconfigure": {
           "title": "עריכת מסלול",
           "data": {
             "activity": "פעילות",
-            "places": "מקום"
+            "places": "מקום",
+            "expose": "יצירת חיישנים ואירועים"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "פעילות ללא חיישן"
               }
             }
+          },
+          "data_description": {
+            "expose": "מוסיף את המרחק וזמן הנהיגה של היום, העצירה הנוכחית, הנסיעה האחרונה ואירועי נסיעות ועצירות. בניגוד לכרטיס, הישויות האלה גלויות לכל המשתמשים ואפשר לשתף אותן עם עוזרים קוליים."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "המסלול עודכן."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "מרחק היום"
+      },
+      "driving_time_today": {
+        "name": "זמן נהיגה היום"
+      },
+      "stay_started": {
+        "name": "תחילת העצירה",
+        "state_attributes": {
+          "zone": {
+            "name": "אזור"
+          },
+          "place": {
+            "name": "מקום"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "הנסיעה האחרונה",
+        "state_attributes": {
+          "start": {
+            "name": "התחלה"
+          },
+          "distance_km": {
+            "name": "מרחק"
+          },
+          "activity": {
+            "name": "פעילות"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "תנועה",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "הנסיעה הסתיימה",
+              "stay_started": "תחילת העצירה"
+            }
+          },
+          "start": {
+            "name": "התחלה"
+          },
+          "end": {
+            "name": "סיום"
+          },
+          "distance_km": {
+            "name": "מרחק"
+          },
+          "activity": {
+            "name": "פעילות"
+          },
+          "zone": {
+            "name": "אזור"
+          },
+          "place": {
+            "name": "מקום"
+          }
+        }
       }
     }
   }

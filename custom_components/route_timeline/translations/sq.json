@@ -81,7 +81,8 @@
           "data": {
             "entity": "Person ose gjurmues",
             "activity": "Aktiviteti",
-            "places": "Vendi"
+            "places": "Vendi",
+            "expose": "Krijo sensorë dhe ngjarje"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivitet pa sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Shton distancën dhe kohën e drejtimit të sotme, ndalesën aktuale, udhëtimin e fundit, si dhe ngjarje për udhëtimet dhe ndalesat. Ndryshe nga karta, këto entitete i shohin të gjithë përdoruesit dhe mund të ndahen me asistentët zanorë."
           }
         },
         "reconfigure": {
           "title": "Ndrysho itinerarin",
           "data": {
             "activity": "Aktiviteti",
-            "places": "Vendi"
+            "places": "Vendi",
+            "expose": "Krijo sensorë dhe ngjarje"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivitet pa sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Shton distancën dhe kohën e drejtimit të sotme, ndalesën aktuale, udhëtimin e fundit, si dhe ngjarje për udhëtimet dhe ndalesat. Ndryshe nga karta, këto entitete i shohin të gjithë përdoruesit dhe mund të ndahen me asistentët zanorë."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Itinerari u përditësua."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distanca sot"
+      },
+      "driving_time_today": {
+        "name": "Koha e drejtimit sot"
+      },
+      "stay_started": {
+        "name": "Fillimi i ndalesës",
+        "state_attributes": {
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Vendi"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Udhëtimi i fundit",
+        "state_attributes": {
+          "start": {
+            "name": "Fillimi"
+          },
+          "distance_km": {
+            "name": "Distanca"
+          },
+          "activity": {
+            "name": "Aktiviteti"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Lëvizja",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Udhëtimi përfundoi",
+              "stay_started": "Fillimi i ndalesës"
+            }
+          },
+          "start": {
+            "name": "Fillimi"
+          },
+          "end": {
+            "name": "Fundi"
+          },
+          "distance_km": {
+            "name": "Distanca"
+          },
+          "activity": {
+            "name": "Aktiviteti"
+          },
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Vendi"
+          }
+        }
       }
     }
   }

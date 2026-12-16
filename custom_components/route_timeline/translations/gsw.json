@@ -81,7 +81,8 @@
           "data": {
             "entity": "Person oder Tracker",
             "activity": "Aktivität",
-            "places": "Ort"
+            "places": "Ort",
+            "expose": "Sensore und Ereignis erstelle"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivität ohni Sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Füegt di hüttig Strecki und Fahrziit, de aktuell Halt, di letscht Fahrt und Ereignis für Fahrte und Halt dezue. Andersch als d Charte gsehnd alli Benutzer die Entitäte, und si chönd mit Sprachassistänte teilt werde."
           }
         },
         "reconfigure": {
           "title": "Route bearbeite",
           "data": {
             "activity": "Aktivität",
-            "places": "Ort"
+            "places": "Ort",
+            "expose": "Sensore und Ereignis erstelle"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivität ohni Sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Füegt di hüttig Strecki und Fahrziit, de aktuell Halt, di letscht Fahrt und Ereignis für Fahrte und Halt dezue. Andersch als d Charte gsehnd alli Benutzer die Entitäte, und si chönd mit Sprachassistänte teilt werde."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Route aktualisiert."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Strecki hütt"
+      },
+      "driving_time_today": {
+        "name": "Fahrziit hütt"
+      },
+      "stay_started": {
+        "name": "Halt aagfange",
+        "state_attributes": {
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Ort"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Letschti Fahrt",
+        "state_attributes": {
+          "start": {
+            "name": "Aafang"
+          },
+          "distance_km": {
+            "name": "Strecki"
+          },
+          "activity": {
+            "name": "Aktivität"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Bewegig",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Fahrt fertig",
+              "stay_started": "Halt aagfange"
+            }
+          },
+          "start": {
+            "name": "Aafang"
+          },
+          "end": {
+            "name": "Änd"
+          },
+          "distance_km": {
+            "name": "Strecki"
+          },
+          "activity": {
+            "name": "Aktivität"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Ort"
+          }
+        }
       }
     }
   }

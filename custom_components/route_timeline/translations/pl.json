@@ -81,7 +81,8 @@
           "data": {
             "entity": "Osoba lub lokalizator",
             "activity": "Aktywność",
-            "places": "Miejsce"
+            "places": "Miejsce",
+            "expose": "Utwórz czujniki i zdarzenia"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktywność bez czujnika"
               }
             }
+          },
+          "data_description": {
+            "expose": "Dodaje dzisiejszy dystans i czas jazdy, bieżący postój, ostatnią podróż oraz zdarzenia podróży i postojów. W przeciwieństwie do karty te encje są widoczne dla wszystkich użytkowników i można je udostępnić asystentom głosowym."
           }
         },
         "reconfigure": {
           "title": "Edytuj trasę",
           "data": {
             "activity": "Aktywność",
-            "places": "Miejsce"
+            "places": "Miejsce",
+            "expose": "Utwórz czujniki i zdarzenia"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktywność bez czujnika"
               }
             }
+          },
+          "data_description": {
+            "expose": "Dodaje dzisiejszy dystans i czas jazdy, bieżący postój, ostatnią podróż oraz zdarzenia podróży i postojów. W przeciwieństwie do karty te encje są widoczne dla wszystkich użytkowników i można je udostępnić asystentom głosowym."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Zaktualizowano trasę."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Dystans dzisiaj"
+      },
+      "driving_time_today": {
+        "name": "Czas jazdy dzisiaj"
+      },
+      "stay_started": {
+        "name": "Początek postoju",
+        "state_attributes": {
+          "zone": {
+            "name": "Strefa"
+          },
+          "place": {
+            "name": "Miejsce"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Ostatnia podróż",
+        "state_attributes": {
+          "start": {
+            "name": "Początek"
+          },
+          "distance_km": {
+            "name": "Dystans"
+          },
+          "activity": {
+            "name": "Aktywność"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Ruch",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Podróż zakończona",
+              "stay_started": "Początek postoju"
+            }
+          },
+          "start": {
+            "name": "Początek"
+          },
+          "end": {
+            "name": "Koniec"
+          },
+          "distance_km": {
+            "name": "Dystans"
+          },
+          "activity": {
+            "name": "Aktywność"
+          },
+          "zone": {
+            "name": "Strefa"
+          },
+          "place": {
+            "name": "Miejsce"
+          }
+        }
       }
     }
   }

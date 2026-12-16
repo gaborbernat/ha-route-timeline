@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persoun oder Tracker",
             "activity": "Aktivitéit",
-            "places": "Plaz"
+            "places": "Plaz",
+            "expose": "Sensoren an Evenementer erstellen"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivitéit ouni Sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Füügt déi haiteg Distanz an Fuerzäit, den aktuellen Arrêt, déi lescht Fahrt an Evenementer fir Fahrten an Arrêten derbäi. Anescht wéi d’Kaart gesinn all Benotzer dës Entitéiten, a si kënne mat Sproochassistente gedeelt ginn."
           }
         },
         "reconfigure": {
           "title": "Strecke änneren",
           "data": {
             "activity": "Aktivitéit",
-            "places": "Plaz"
+            "places": "Plaz",
+            "expose": "Sensoren an Evenementer erstellen"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivitéit ouni Sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Füügt déi haiteg Distanz an Fuerzäit, den aktuellen Arrêt, déi lescht Fahrt an Evenementer fir Fahrten an Arrêten derbäi. Anescht wéi d’Kaart gesinn all Benotzer dës Entitéiten, a si kënne mat Sproochassistente gedeelt ginn."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Strecke aktualiséiert."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distanz haut"
+      },
+      "driving_time_today": {
+        "name": "Fuerzäit haut"
+      },
+      "stay_started": {
+        "name": "Arrêt ugefaangen",
+        "state_attributes": {
+          "zone": {
+            "name": "Zon"
+          },
+          "place": {
+            "name": "Plaz"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Lescht Fahrt",
+        "state_attributes": {
+          "start": {
+            "name": "Ufank"
+          },
+          "distance_km": {
+            "name": "Distanz"
+          },
+          "activity": {
+            "name": "Aktivitéit"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Beweegung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Fahrt eriwwer",
+              "stay_started": "Arrêt ugefaangen"
+            }
+          },
+          "start": {
+            "name": "Ufank"
+          },
+          "end": {
+            "name": "Enn"
+          },
+          "distance_km": {
+            "name": "Distanz"
+          },
+          "activity": {
+            "name": "Aktivitéit"
+          },
+          "zone": {
+            "name": "Zon"
+          },
+          "place": {
+            "name": "Plaz"
+          }
+        }
       }
     }
   }

@@ -81,7 +81,8 @@
           "data": {
             "entity": "Người hoặc thiết bị định vị",
             "activity": "Hoạt động",
-            "places": "Địa điểm"
+            "places": "Địa điểm",
+            "expose": "Tạo cảm biến và sự kiện"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Hoạt động khi không có cảm biến"
               }
             }
+          },
+          "data_description": {
+            "expose": "Thêm quãng đường và thời gian lái xe hôm nay, điểm dừng hiện tại, chuyến đi gần nhất, cùng các sự kiện chuyến đi và điểm dừng. Khác với thẻ, mọi người dùng đều thấy các thực thể này và có thể chia sẻ chúng với trợ lý giọng nói."
           }
         },
         "reconfigure": {
           "title": "Sửa lộ trình",
           "data": {
             "activity": "Hoạt động",
-            "places": "Địa điểm"
+            "places": "Địa điểm",
+            "expose": "Tạo cảm biến và sự kiện"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Hoạt động khi không có cảm biến"
               }
             }
+          },
+          "data_description": {
+            "expose": "Thêm quãng đường và thời gian lái xe hôm nay, điểm dừng hiện tại, chuyến đi gần nhất, cùng các sự kiện chuyến đi và điểm dừng. Khác với thẻ, mọi người dùng đều thấy các thực thể này và có thể chia sẻ chúng với trợ lý giọng nói."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Đã cập nhật lộ trình."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Quãng đường hôm nay"
+      },
+      "driving_time_today": {
+        "name": "Thời gian lái xe hôm nay"
+      },
+      "stay_started": {
+        "name": "Bắt đầu dừng",
+        "state_attributes": {
+          "zone": {
+            "name": "Khu vực"
+          },
+          "place": {
+            "name": "Địa điểm"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Chuyến đi gần nhất",
+        "state_attributes": {
+          "start": {
+            "name": "Bắt đầu"
+          },
+          "distance_km": {
+            "name": "Quãng đường"
+          },
+          "activity": {
+            "name": "Hoạt động"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Di chuyển",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Chuyến đi kết thúc",
+              "stay_started": "Bắt đầu dừng"
+            }
+          },
+          "start": {
+            "name": "Bắt đầu"
+          },
+          "end": {
+            "name": "Kết thúc"
+          },
+          "distance_km": {
+            "name": "Quãng đường"
+          },
+          "activity": {
+            "name": "Hoạt động"
+          },
+          "zone": {
+            "name": "Khu vực"
+          },
+          "place": {
+            "name": "Địa điểm"
+          }
+        }
       }
     }
   }

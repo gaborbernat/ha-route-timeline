@@ -81,7 +81,8 @@
           "data": {
             "entity": "Osoba ili uređaj za praćenje",
             "activity": "Aktivnost",
-            "places": "Mesto"
+            "places": "Mesto",
+            "expose": "Napravi senzore i događaje"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivnost bez senzora"
               }
             }
+          },
+          "data_description": {
+            "expose": "Dodaje današnju udaljenost i vreme vožnje, trenutno zaustavljanje, poslednju vožnju i događaje vožnji i zaustavljanja. Za razliku od kartice, ove entitete vide svi korisnici i mogu se deliti sa glasovnim asistentima."
           }
         },
         "reconfigure": {
           "title": "Uredi rutu",
           "data": {
             "activity": "Aktivnost",
-            "places": "Mesto"
+            "places": "Mesto",
+            "expose": "Napravi senzore i događaje"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivnost bez senzora"
               }
             }
+          },
+          "data_description": {
+            "expose": "Dodaje današnju udaljenost i vreme vožnje, trenutno zaustavljanje, poslednju vožnju i događaje vožnji i zaustavljanja. Za razliku od kartice, ove entitete vide svi korisnici i mogu se deliti sa glasovnim asistentima."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Ruta je ažurirana."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Udaljenost danas"
+      },
+      "driving_time_today": {
+        "name": "Vreme vožnje danas"
+      },
+      "stay_started": {
+        "name": "Početak zaustavljanja",
+        "state_attributes": {
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Mesto"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Poslednja vožnja",
+        "state_attributes": {
+          "start": {
+            "name": "Početak"
+          },
+          "distance_km": {
+            "name": "Udaljenost"
+          },
+          "activity": {
+            "name": "Aktivnost"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Kretanje",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Vožnja završena",
+              "stay_started": "Početak zaustavljanja"
+            }
+          },
+          "start": {
+            "name": "Početak"
+          },
+          "end": {
+            "name": "Kraj"
+          },
+          "distance_km": {
+            "name": "Udaljenost"
+          },
+          "activity": {
+            "name": "Aktivnost"
+          },
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Mesto"
+          }
+        }
       }
     }
   }

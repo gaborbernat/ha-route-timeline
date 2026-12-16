@@ -12,9 +12,10 @@ import probatio as vol
 from homeassistant.components import frontend, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
-from homeassistant.const import EVENT_CALL_SERVICE
+from homeassistant.const import EVENT_CALL_SERVICE, Platform
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
@@ -23,6 +24,7 @@ from homeassistant.util import dt as dt_util
 from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
 from .history import CHANGED, Days, remove_reports
+from .live import Runtime, Today
 from .photos import photos
 from .vehicle import SENSORS, detect
 
@@ -33,7 +35,7 @@ if TYPE_CHECKING:
     from .engine.day import Route, Visit
     from .history import Snapshot
 
-RouteTimelineEntry = ConfigEntry[Days]
+RouteTimelineEntry = ConfigEntry[Runtime]
 
 
 async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
@@ -70,7 +72,7 @@ def _subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
 
 def _loaded(hass: HomeAssistant) -> Days | None:
     entries: list[RouteTimelineEntry] = hass.config_entries.async_loaded_entries("route_timeline")
-    return entries[0].runtime_data if entries else None
+    return entries[0].runtime_data.days if entries else None
 
 
 @websocket_api.require_admin
@@ -215,8 +217,33 @@ async def async_setup_entry(
         )
         for track in subentries
     }
-    days = entry.runtime_data = Days(hass, tracks, settings, vehicles)
+    days = Days(hass, tracks, settings, vehicles)
+    try:
+        await _start(hass, entry, days)
+    except BaseException:
+        # A retried or failed setup builds a new Days, so this one must stop listening.
+        days.unsubscribe()
+        raise
+    return True
+
+
+async def _start(hass: HomeAssistant, entry: RouteTimelineEntry, days: Days) -> None:
     await days.spans.load()
+    exposed = [
+        track for track in entry.subentries.values() if track.subentry_type == TRACK and track.data.get("expose")
+    ]
+    today = Today(hass, entry, days, [track.data["entity"] for track in exposed])
+    if exposed:
+        await today.async_config_entry_first_refresh()
+    # Turning a track's sensors off, or deleting the track, takes its device and entities with it.
+    registry = dr.async_get(hass)
+    shown = {track.subentry_id for track in exposed}
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        for subentry_id in device.config_entries_subentries[entry.entry_id] - shown:
+            registry.async_update_device(
+                device.id, remove_config_entry_id=entry.entry_id, remove_config_subentry_id=subentry_id
+            )
+    entry.runtime_data = Runtime(days=days, today=today, exposed=exposed)
     # Adding, editing or removing a track changes the entry, and a reload applies it.
     entry.async_on_unload(entry.add_update_listener(_reload))
     entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
@@ -225,7 +252,7 @@ async def async_setup_entry(
     module = f"/route_timeline/route-timeline-card.js?v={(await async_get_integration(hass, entry.domain)).version}"
     frontend.add_extra_js_url(hass, module)
     entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, module))
-    return True
+    await hass.config_entries.async_forward_entry_setups(entry, _PLATFORMS)
 
 
 async def _reload(hass: HomeAssistant, entry: RouteTimelineEntry) -> None:
@@ -233,10 +260,12 @@ async def _reload(hass: HomeAssistant, entry: RouteTimelineEntry) -> None:
 
 
 async def async_unload_entry(
-    _hass: HomeAssistant,
+    hass: HomeAssistant,
     entry: RouteTimelineEntry,
 ) -> bool:
-    days = entry.runtime_data
+    if not await hass.config_entries.async_unload_platforms(entry, _PLATFORMS):
+        return False
+    days = entry.runtime_data.days
     # Stop listening first, so no report schedules a write after the final save or the removal.
     days.unsubscribe()
     await days.spans.save()
@@ -249,6 +278,7 @@ async def async_remove_entry(hass: HomeAssistant, _entry: ConfigEntry) -> None:
 
 
 _V1_BACKUP: Final[str] = "route_timeline.v1_entry"
+_PLATFORMS: Final[list[Platform]] = [Platform.EVENT, Platform.SENSOR]
 
 __all__ = [
     "RouteTimelineEntry",

@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persono aŭ spurilo",
             "activity": "Agado",
-            "places": "Loko"
+            "places": "Loko",
+            "expose": "Krei sensilojn kaj eventojn"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Agado sen sensilo"
               }
             }
+          },
+          "data_description": {
+            "expose": "Aldonas la hodiaŭan distancon kaj stirtempon, la nunan halton, la lastan vojaĝon, kaj eventojn pri vojaĝoj kaj haltoj. Malkiel la karto, ĉi tiujn entojn vidas ĉiuj uzantoj, kaj ili kundivideblas kun voĉaj asistantoj."
           }
         },
         "reconfigure": {
           "title": "Redakti itineron",
           "data": {
             "activity": "Agado",
-            "places": "Loko"
+            "places": "Loko",
+            "expose": "Krei sensilojn kaj eventojn"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Agado sen sensilo"
               }
             }
+          },
+          "data_description": {
+            "expose": "Aldonas la hodiaŭan distancon kaj stirtempon, la nunan halton, la lastan vojaĝon, kaj eventojn pri vojaĝoj kaj haltoj. Malkiel la karto, ĉi tiujn entojn vidas ĉiuj uzantoj, kaj ili kundivideblas kun voĉaj asistantoj."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Itinero ĝisdatigita."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distanco hodiaŭ"
+      },
+      "driving_time_today": {
+        "name": "Stirtempo hodiaŭ"
+      },
+      "stay_started": {
+        "name": "Halto komenciĝis",
+        "state_attributes": {
+          "zone": {
+            "name": "Zono"
+          },
+          "place": {
+            "name": "Loko"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Lasta vojaĝo",
+        "state_attributes": {
+          "start": {
+            "name": "Komenco"
+          },
+          "distance_km": {
+            "name": "Distanco"
+          },
+          "activity": {
+            "name": "Agado"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Movo",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Vojaĝo finiĝis",
+              "stay_started": "Halto komenciĝis"
+            }
+          },
+          "start": {
+            "name": "Komenco"
+          },
+          "end": {
+            "name": "Fino"
+          },
+          "distance_km": {
+            "name": "Distanco"
+          },
+          "activity": {
+            "name": "Agado"
+          },
+          "zone": {
+            "name": "Zono"
+          },
+          "place": {
+            "name": "Loko"
+          }
+        }
       }
     }
   }

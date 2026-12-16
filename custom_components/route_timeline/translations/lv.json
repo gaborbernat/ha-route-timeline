@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persona vai izsekotājs",
             "activity": "Aktivitāte",
-            "places": "Vieta"
+            "places": "Vieta",
+            "expose": "Izveidot sensorus un notikumus"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivitāte bez sensora"
               }
             }
+          },
+          "data_description": {
+            "expose": "Pievieno šodienas attālumu un braukšanas laiku, pašreizējo pieturu, pēdējo braucienu un braucienu un pieturu notikumus. Atšķirībā no kartītes šīs entītijas redz visi lietotāji, un tās var kopīgot ar balss asistentiem."
           }
         },
         "reconfigure": {
           "title": "Rediģēt maršrutu",
           "data": {
             "activity": "Aktivitāte",
-            "places": "Vieta"
+            "places": "Vieta",
+            "expose": "Izveidot sensorus un notikumus"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivitāte bez sensora"
               }
             }
+          },
+          "data_description": {
+            "expose": "Pievieno šodienas attālumu un braukšanas laiku, pašreizējo pieturu, pēdējo braucienu un braucienu un pieturu notikumus. Atšķirībā no kartītes šīs entītijas redz visi lietotāji, un tās var kopīgot ar balss asistentiem."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Maršruts atjaunināts."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Attālums šodien"
+      },
+      "driving_time_today": {
+        "name": "Braukšanas laiks šodien"
+      },
+      "stay_started": {
+        "name": "Pieturas sākums",
+        "state_attributes": {
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Vieta"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Pēdējais brauciens",
+        "state_attributes": {
+          "start": {
+            "name": "Sākums"
+          },
+          "distance_km": {
+            "name": "Attālums"
+          },
+          "activity": {
+            "name": "Aktivitāte"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Kustība",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Brauciens beidzies",
+              "stay_started": "Pieturas sākums"
+            }
+          },
+          "start": {
+            "name": "Sākums"
+          },
+          "end": {
+            "name": "Beigas"
+          },
+          "distance_km": {
+            "name": "Attālums"
+          },
+          "activity": {
+            "name": "Aktivitāte"
+          },
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Vieta"
+          }
+        }
       }
     }
   }

@@ -81,7 +81,8 @@
           "data": {
             "entity": "Orang atau penjejak",
             "activity": "Aktiviti",
-            "places": "Tempat"
+            "places": "Tempat",
+            "expose": "Cipta penderia dan peristiwa"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktiviti tanpa penderia"
               }
             }
+          },
+          "data_description": {
+            "expose": "Menambah jarak dan masa memandu hari ini, persinggahan semasa, perjalanan terakhir, serta peristiwa perjalanan dan persinggahan. Tidak seperti kad, entiti ini boleh dilihat oleh semua pengguna dan boleh dikongsi dengan pembantu suara."
           }
         },
         "reconfigure": {
           "title": "Edit laluan",
           "data": {
             "activity": "Aktiviti",
-            "places": "Tempat"
+            "places": "Tempat",
+            "expose": "Cipta penderia dan peristiwa"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktiviti tanpa penderia"
               }
             }
+          },
+          "data_description": {
+            "expose": "Menambah jarak dan masa memandu hari ini, persinggahan semasa, perjalanan terakhir, serta peristiwa perjalanan dan persinggahan. Tidak seperti kad, entiti ini boleh dilihat oleh semua pengguna dan boleh dikongsi dengan pembantu suara."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Laluan dikemas kini."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Jarak hari ini"
+      },
+      "driving_time_today": {
+        "name": "Masa memandu hari ini"
+      },
+      "stay_started": {
+        "name": "Persinggahan bermula",
+        "state_attributes": {
+          "zone": {
+            "name": "Zon"
+          },
+          "place": {
+            "name": "Tempat"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Perjalanan terakhir",
+        "state_attributes": {
+          "start": {
+            "name": "Mula"
+          },
+          "distance_km": {
+            "name": "Jarak"
+          },
+          "activity": {
+            "name": "Aktiviti"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Pergerakan",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Perjalanan tamat",
+              "stay_started": "Persinggahan bermula"
+            }
+          },
+          "start": {
+            "name": "Mula"
+          },
+          "end": {
+            "name": "Tamat"
+          },
+          "distance_km": {
+            "name": "Jarak"
+          },
+          "activity": {
+            "name": "Aktiviti"
+          },
+          "zone": {
+            "name": "Zon"
+          },
+          "place": {
+            "name": "Tempat"
+          }
+        }
       }
     }
   }

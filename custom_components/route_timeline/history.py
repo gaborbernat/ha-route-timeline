@@ -32,7 +32,7 @@ from .engine.timeline import MAX_GAP_S, Fix, Settings
 from .vehicle import annotate
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Collection, Mapping
     from datetime import datetime
 
 
@@ -143,17 +143,17 @@ class Days:
         self.purged_before = cutoff if self.purged_before is None else max(self.purged_before, cutoff)
         async_dispatcher_send(self.hass, CHANGED, "*")
 
-    async def read(self, selected: list[date]) -> dict[date, Snapshot]:
+    async def read(self, selected: list[date], entities: Collection[str] | None = None) -> dict[date, Snapshot]:
         # Rides are matched on every read, so a cached day picks up a car's day computed later. A car has vehicle
         # sensors or trips that default to driving.
         # Reports drop entities from the cached days on the event loop while the executor matches, so it gets copies.
-        recorded = {when: dict(snapshot) for when, snapshot in (await self._recorded(selected)).items()}
+        recorded = {when: dict(snapshot) for when, snapshot in (await self._recorded(selected, entities)).items()}
         cars = {entity for entity in self.tracks if self.vehicles.get(entity) or self.settings[entity].driving}
         # Matching dense tracks over a month takes too long for the event loop.
         defaulted = {entity for entity in self.tracks if self.settings[entity].default_activity}
         return await self.hass.async_add_executor_job(_linked, recorded, cars, defaulted)
 
-    async def _recorded(self, selected: list[date]) -> dict[date, Snapshot]:
+    async def _recorded(self, selected: list[date], entities: Collection[str] | None) -> dict[date, Snapshot]:
         async with self.lock:
             zones = tuple(
                 Zone(
@@ -170,7 +170,9 @@ class Days:
                 self.cache.clear()
                 self.context = context
             cached = {when: self.cache.get(when, {}).copy() for when in selected}
-            missing = {when: [entity for entity in self.tracks if entity not in cached[when]] for when in selected}
+            # Entities only show their own track, so they skip computing every other tracker.
+            asked = self.tracks.keys() if entities is None else entities
+            missing = {when: [entity for entity in asked if entity not in cached[when]] for when in selected}
             wanted = {entity: self.tracks[entity] for entities in missing.values() for entity in entities}
             if not wanted:
                 return cached
@@ -208,7 +210,7 @@ class Days:
             calculated = await self.hass.async_add_executor_job(self._calculate, recorded, zones, windows, missing)
             for when, result in calculated.items():
                 cached[when].update(result)
-                cached[when] = {entity: cached[when][entity] for entity in self.tracks}
+                cached[when] = {entity: cached[when][entity] for entity in self.tracks if entity in cached[when]}
                 if self._cacheable(when, context[0], versions[when]):
                     self.cache[when] = cached[when]
             return cached

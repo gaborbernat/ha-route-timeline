@@ -1,6 +1,7 @@
 {
   "domain": "route_timeline",
   "name": "Route Timeline",
+  "after_dependencies": ["device_tracker", "person"],
   "codeowners": ["@gaborbernat"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "recorder", "websocket_api"],

@@ -81,7 +81,8 @@
           "data": {
             "entity": "شخص یا ردیاب",
             "activity": "فعالیت",
-            "places": "مکان"
+            "places": "مکان",
+            "expose": "ایجاد حسگرها و رویدادها"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "فعالیت بدون حسگر"
               }
             }
+          },
+          "data_description": {
+            "expose": "مسافت و زمان رانندگی امروز، توقف فعلی، آخرین سفر و رویدادهای سفر و توقف را اضافه می‌کند. برخلاف کارت، این موجودیت‌ها برای همهٔ کاربران قابل مشاهده‌اند و می‌توان آن‌ها را با دستیارهای صوتی به اشتراک گذاشت."
           }
         },
         "reconfigure": {
           "title": "ویرایش مسیر",
           "data": {
             "activity": "فعالیت",
-            "places": "مکان"
+            "places": "مکان",
+            "expose": "ایجاد حسگرها و رویدادها"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "فعالیت بدون حسگر"
               }
             }
+          },
+          "data_description": {
+            "expose": "مسافت و زمان رانندگی امروز، توقف فعلی، آخرین سفر و رویدادهای سفر و توقف را اضافه می‌کند. برخلاف کارت، این موجودیت‌ها برای همهٔ کاربران قابل مشاهده‌اند و می‌توان آن‌ها را با دستیارهای صوتی به اشتراک گذاشت."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "مسیر به‌روزرسانی شد."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "مسافت امروز"
+      },
+      "driving_time_today": {
+        "name": "زمان رانندگی امروز"
+      },
+      "stay_started": {
+        "name": "شروع توقف",
+        "state_attributes": {
+          "zone": {
+            "name": "منطقه"
+          },
+          "place": {
+            "name": "مکان"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "آخرین سفر",
+        "state_attributes": {
+          "start": {
+            "name": "شروع"
+          },
+          "distance_km": {
+            "name": "مسافت"
+          },
+          "activity": {
+            "name": "فعالیت"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "حرکت",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "پایان سفر",
+              "stay_started": "شروع توقف"
+            }
+          },
+          "start": {
+            "name": "شروع"
+          },
+          "end": {
+            "name": "پایان"
+          },
+          "distance_km": {
+            "name": "مسافت"
+          },
+          "activity": {
+            "name": "فعالیت"
+          },
+          "zone": {
+            "name": "منطقه"
+          },
+          "place": {
+            "name": "مکان"
+          }
+        }
       }
     }
   }

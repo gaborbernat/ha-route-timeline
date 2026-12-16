@@ -391,6 +391,50 @@ on a phone and a month on a wall display.
           name: Sam
           color: "#007f83"
 
+Sensors and events
+------------------
+
+Route Timeline can turn a track into entities for automations and dashboards. Open the track on the integration page,
+select its edit button, and turn on **Create sensors and events**. It is off for every track until you turn it on.
+
+The track then gets a device with:
+
+- **Distance today** and **Driving time today**, which reset at local midnight and keep long-term statistics. The first
+  time you turn the option on, Route Timeline rebuilds each day's total for the days the recorder still holds, so the
+  history graph starts filled. The rebuilt days add nothing to the statistics card's change and sum views, which count
+  from the moment you turned the option on. Turning the option off removes the entities but keeps their statistics,
+  and the days while it is off stay empty. If it stays off longer than the recorder keeps its five-minute statistics,
+  Home Assistant restarts the sum at zero when you turn it on again, and the change view shows one drop that hour.
+  Delete the statistics under **Developer tools → Statistics** to remove them for good.
+  Driving time counts the trips the timeline labels as driving.
+- **Stay started**, the time the current stay began, with its zone and place. It is empty while the track moves.
+- **Last trip**, the time the last finished trip ended, with its start, distance and activity.
+- **Movement**, an event entity that fires ``trip_ended`` and then ``stay_started`` when a new stop is detected.
+
+A stop is detected once the tracker has stayed put for the minimum stay, so the event arrives that long after
+arrival, and its ``start`` attribute holds the arrival time. Events that happened while Home Assistant was stopped
+are not replayed. For example, to log every arrival at the office:
+
+.. code-block:: yaml
+
+   triggers:
+     - trigger: state
+       entity_id: event.person_sam_movement
+   conditions:
+     - condition: template
+       value_template: >-
+         {{ trigger.to_state.attributes.event_type == 'stay_started'
+            and trigger.to_state.attributes.zone == 'Office' }}
+   actions:
+     - action: logbook.log
+       data:
+         name: Sam
+         message: >-
+           arrived at the office at {{ trigger.to_state.attributes.start }}
+
+Unlike the card, these entities are not limited to administrators. Every user can see them, and you can expose them
+to voice assistants. Turning the option off removes the device and its entities.
+
 Location privacy
 ----------------
 
@@ -401,6 +445,8 @@ Zones take precedence over recorded place names. Two optional settings can share
   Leave it off to use only zones and recorded names.
 - **Satellite tile URL** lets the browser request imagery directly from a provider. The provider can infer the
   area in view from the requested tiles. Use a URL template with ``{z}``, ``{x}`` and ``{y}`` and include attribution.
+- **Create sensors and events** on a track publishes its daily totals, current stay, zone and place names to every
+  Home Assistant user. Coordinates stay out of these entities.
 
 .. _Route Timeline in HACS: https://my.home-assistant.io/redirect/hacs_repository/
    ?owner=gaborbernat&repository=ha-route-timeline&category=integration

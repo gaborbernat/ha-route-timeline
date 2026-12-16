@@ -81,7 +81,8 @@
           "data": {
             "entity": "Osoba nebo lokátor",
             "activity": "Aktivita",
-            "places": "Místo"
+            "places": "Místo",
+            "expose": "Vytvořit senzory a události"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivita bez senzoru"
               }
             }
+          },
+          "data_description": {
+            "expose": "Přidá dnešní vzdálenost a dobu jízdy, aktuální zastávku, poslední jízdu a události jízd a zastávek. Na rozdíl od karty tyto entity vidí všichni uživatelé a lze je sdílet s hlasovými asistenty."
           }
         },
         "reconfigure": {
           "title": "Upravit trasu",
           "data": {
             "activity": "Aktivita",
-            "places": "Místo"
+            "places": "Místo",
+            "expose": "Vytvořit senzory a události"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivita bez senzoru"
               }
             }
+          },
+          "data_description": {
+            "expose": "Přidá dnešní vzdálenost a dobu jízdy, aktuální zastávku, poslední jízdu a události jízd a zastávek. Na rozdíl od karty tyto entity vidí všichni uživatelé a lze je sdílet s hlasovými asistenty."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Trasa byla aktualizována."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Vzdálenost dnes"
+      },
+      "driving_time_today": {
+        "name": "Doba jízdy dnes"
+      },
+      "stay_started": {
+        "name": "Začátek zastávky",
+        "state_attributes": {
+          "zone": {
+            "name": "Zóna"
+          },
+          "place": {
+            "name": "Místo"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Poslední jízda",
+        "state_attributes": {
+          "start": {
+            "name": "Začátek"
+          },
+          "distance_km": {
+            "name": "Vzdálenost"
+          },
+          "activity": {
+            "name": "Aktivita"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Pohyb",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Jízda skončila",
+              "stay_started": "Začátek zastávky"
+            }
+          },
+          "start": {
+            "name": "Začátek"
+          },
+          "end": {
+            "name": "Konec"
+          },
+          "distance_km": {
+            "name": "Vzdálenost"
+          },
+          "activity": {
+            "name": "Aktivita"
+          },
+          "zone": {
+            "name": "Zóna"
+          },
+          "place": {
+            "name": "Místo"
+          }
+        }
       }
     }
   }

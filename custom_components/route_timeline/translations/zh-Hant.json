@@ -81,7 +81,8 @@
           "data": {
             "entity": "人員或追蹤器",
             "activity": "活動",
-            "places": "地點"
+            "places": "地點",
+            "expose": "建立感測器與事件"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "無感測器時的活動"
               }
             }
+          },
+          "data_description": {
+            "expose": "新增今日距離與駕駛時間、目前停留、最近一次行程，以及行程與停留事件。與卡片不同，所有使用者都能看到這些實體，並可分享給語音助理。"
           }
         },
         "reconfigure": {
           "title": "編輯軌跡",
           "data": {
             "activity": "活動",
-            "places": "地點"
+            "places": "地點",
+            "expose": "建立感測器與事件"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "無感測器時的活動"
               }
             }
+          },
+          "data_description": {
+            "expose": "新增今日距離與駕駛時間、目前停留、最近一次行程，以及行程與停留事件。與卡片不同，所有使用者都能看到這些實體，並可分享給語音助理。"
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "軌跡已更新。"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "今日距離"
+      },
+      "driving_time_today": {
+        "name": "今日駕駛時間"
+      },
+      "stay_started": {
+        "name": "停留開始",
+        "state_attributes": {
+          "zone": {
+            "name": "區域"
+          },
+          "place": {
+            "name": "地點"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "最近行程",
+        "state_attributes": {
+          "start": {
+            "name": "開始"
+          },
+          "distance_km": {
+            "name": "距離"
+          },
+          "activity": {
+            "name": "活動"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "移動",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "行程結束",
+              "stay_started": "停留開始"
+            }
+          },
+          "start": {
+            "name": "開始"
+          },
+          "end": {
+            "name": "結束"
+          },
+          "distance_km": {
+            "name": "距離"
+          },
+          "activity": {
+            "name": "活動"
+          },
+          "zone": {
+            "name": "區域"
+          },
+          "place": {
+            "name": "地點"
+          }
+        }
       }
     }
   }

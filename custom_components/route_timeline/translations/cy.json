@@ -81,7 +81,8 @@
           "data": {
             "entity": "Person neu draciwr",
             "activity": "Gweithgaredd",
-            "places": "Lle"
+            "places": "Lle",
+            "expose": "Creu synwyryddion a digwyddiadau"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Gweithgaredd heb synhwydd"
               }
             }
+          },
+          "data_description": {
+            "expose": "Yn ychwanegu pellter ac amser gyrru heddiw, yr arhosiad presennol, y daith olaf, a digwyddiadau teithiau ac arosiadau. Yn wahanol i’r cerdyn, mae pob defnyddiwr yn gallu gweld yr endidau hyn a gellir eu rhannu â chynorthwywyr llais."
           }
         },
         "reconfigure": {
           "title": "Golygu llwybr",
           "data": {
             "activity": "Gweithgaredd",
-            "places": "Lle"
+            "places": "Lle",
+            "expose": "Creu synwyryddion a digwyddiadau"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Gweithgaredd heb synhwydd"
               }
             }
+          },
+          "data_description": {
+            "expose": "Yn ychwanegu pellter ac amser gyrru heddiw, yr arhosiad presennol, y daith olaf, a digwyddiadau teithiau ac arosiadau. Yn wahanol i’r cerdyn, mae pob defnyddiwr yn gallu gweld yr endidau hyn a gellir eu rhannu â chynorthwywyr llais."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Diweddarwyd y llwybr."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Pellter heddiw"
+      },
+      "driving_time_today": {
+        "name": "Amser gyrru heddiw"
+      },
+      "stay_started": {
+        "name": "Dechrau’r arhosiad",
+        "state_attributes": {
+          "zone": {
+            "name": "Parth"
+          },
+          "place": {
+            "name": "Lle"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Taith olaf",
+        "state_attributes": {
+          "start": {
+            "name": "Dechrau"
+          },
+          "distance_km": {
+            "name": "Pellter"
+          },
+          "activity": {
+            "name": "Gweithgaredd"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Symud",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Taith wedi dod i ben",
+              "stay_started": "Dechrau’r arhosiad"
+            }
+          },
+          "start": {
+            "name": "Dechrau"
+          },
+          "end": {
+            "name": "Diwedd"
+          },
+          "distance_km": {
+            "name": "Pellter"
+          },
+          "activity": {
+            "name": "Gweithgaredd"
+          },
+          "zone": {
+            "name": "Parth"
+          },
+          "place": {
+            "name": "Lle"
+          }
+        }
       }
     }
   }

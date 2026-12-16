@@ -81,7 +81,8 @@
           "data": {
             "entity": "Pertsona edo lokalizagailua",
             "activity": "Jarduera",
-            "places": "Lekua"
+            "places": "Lekua",
+            "expose": "Sortu sentsoreak eta gertaerak"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Jarduera sentsorerik gabe"
               }
             }
+          },
+          "data_description": {
+            "expose": "Gaurko distantzia eta gidatze-denbora, uneko geldialdia, azken bidaia eta bidaia eta geldialdien gertaerak gehitzen ditu. Txartelak ez bezala, erabiltzaile guztiek ikusten dituzte entitate hauek, eta ahots-laguntzaileekin parteka daitezke."
           }
         },
         "reconfigure": {
           "title": "Editatu ibilbidea",
           "data": {
             "activity": "Jarduera",
-            "places": "Lekua"
+            "places": "Lekua",
+            "expose": "Sortu sentsoreak eta gertaerak"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Jarduera sentsorerik gabe"
               }
             }
+          },
+          "data_description": {
+            "expose": "Gaurko distantzia eta gidatze-denbora, uneko geldialdia, azken bidaia eta bidaia eta geldialdien gertaerak gehitzen ditu. Txartelak ez bezala, erabiltzaile guztiek ikusten dituzte entitate hauek, eta ahots-laguntzaileekin parteka daitezke."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Ibilbidea eguneratu da."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Gaurko distantzia"
+      },
+      "driving_time_today": {
+        "name": "Gaurko gidatze-denbora"
+      },
+      "stay_started": {
+        "name": "Geldialdiaren hasiera",
+        "state_attributes": {
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Lekua"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Azken bidaia",
+        "state_attributes": {
+          "start": {
+            "name": "Hasiera"
+          },
+          "distance_km": {
+            "name": "Distantzia"
+          },
+          "activity": {
+            "name": "Jarduera"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Mugimendua",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Bidaia amaitu da",
+              "stay_started": "Geldialdiaren hasiera"
+            }
+          },
+          "start": {
+            "name": "Hasiera"
+          },
+          "end": {
+            "name": "Amaiera"
+          },
+          "distance_km": {
+            "name": "Distantzia"
+          },
+          "activity": {
+            "name": "Jarduera"
+          },
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Lekua"
+          }
+        }
       }
     }
   }

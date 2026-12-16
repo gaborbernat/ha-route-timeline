@@ -81,7 +81,8 @@
           "data": {
             "entity": "Henkilö tai paikannin",
             "activity": "Toiminto",
-            "places": "Paikka"
+            "places": "Paikka",
+            "expose": "Luo anturit ja tapahtumat"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Toiminta ilman anturia"
               }
             }
+          },
+          "data_description": {
+            "expose": "Lisää tämän päivän matkan ja ajoajan, nykyisen pysähdyksen, viimeisimmän matkan sekä matka- ja pysähdystapahtumat. Toisin kuin kortti, nämä entiteetit näkyvät kaikille käyttäjille, ja ne voi jakaa ääniavustajille."
           }
         },
         "reconfigure": {
           "title": "Muokkaa reittiä",
           "data": {
             "activity": "Toiminto",
-            "places": "Paikka"
+            "places": "Paikka",
+            "expose": "Luo anturit ja tapahtumat"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Toiminta ilman anturia"
               }
             }
+          },
+          "data_description": {
+            "expose": "Lisää tämän päivän matkan ja ajoajan, nykyisen pysähdyksen, viimeisimmän matkan sekä matka- ja pysähdystapahtumat. Toisin kuin kortti, nämä entiteetit näkyvät kaikille käyttäjille, ja ne voi jakaa ääniavustajille."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Reitti päivitetty."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Matka tänään"
+      },
+      "driving_time_today": {
+        "name": "Ajoaika tänään"
+      },
+      "stay_started": {
+        "name": "Pysähdys alkoi",
+        "state_attributes": {
+          "zone": {
+            "name": "Alue"
+          },
+          "place": {
+            "name": "Paikka"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Viimeisin matka",
+        "state_attributes": {
+          "start": {
+            "name": "Alku"
+          },
+          "distance_km": {
+            "name": "Matka"
+          },
+          "activity": {
+            "name": "Toiminto"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Liike",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Matka päättyi",
+              "stay_started": "Pysähdys alkoi"
+            }
+          },
+          "start": {
+            "name": "Alku"
+          },
+          "end": {
+            "name": "Loppu"
+          },
+          "distance_km": {
+            "name": "Matka"
+          },
+          "activity": {
+            "name": "Toiminto"
+          },
+          "zone": {
+            "name": "Alue"
+          },
+          "place": {
+            "name": "Paikka"
+          }
+        }
       }
     }
   }

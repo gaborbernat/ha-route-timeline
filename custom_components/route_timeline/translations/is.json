@@ -81,7 +81,8 @@
           "data": {
             "entity": "Einstaklingur eða feriltæki",
             "activity": "Virkni",
-            "places": "Staður"
+            "places": "Staður",
+            "expose": "Búa til skynjara og atburði"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Virkni án skynjara"
               }
             }
+          },
+          "data_description": {
+            "expose": "Bætir við vegalengd og aksturstíma dagsins, núverandi viðdvöl, síðustu ferð og atburðum ferða og viðdvala. Ólíkt spjaldinu sjá allir notendur þessar einingar og hægt er að deila þeim með raddaðstoðarmönnum."
           }
         },
         "reconfigure": {
           "title": "Breyta leið",
           "data": {
             "activity": "Virkni",
-            "places": "Staður"
+            "places": "Staður",
+            "expose": "Búa til skynjara og atburði"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Virkni án skynjara"
               }
             }
+          },
+          "data_description": {
+            "expose": "Bætir við vegalengd og aksturstíma dagsins, núverandi viðdvöl, síðustu ferð og atburðum ferða og viðdvala. Ólíkt spjaldinu sjá allir notendur þessar einingar og hægt er að deila þeim með raddaðstoðarmönnum."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Leið uppfærð."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Vegalengd í dag"
+      },
+      "driving_time_today": {
+        "name": "Aksturstími í dag"
+      },
+      "stay_started": {
+        "name": "Viðdvöl hófst",
+        "state_attributes": {
+          "zone": {
+            "name": "Svæði"
+          },
+          "place": {
+            "name": "Staður"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Síðasta ferð",
+        "state_attributes": {
+          "start": {
+            "name": "Upphaf"
+          },
+          "distance_km": {
+            "name": "Vegalengd"
+          },
+          "activity": {
+            "name": "Virkni"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Hreyfing",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Ferð lokið",
+              "stay_started": "Viðdvöl hófst"
+            }
+          },
+          "start": {
+            "name": "Upphaf"
+          },
+          "end": {
+            "name": "Endir"
+          },
+          "distance_km": {
+            "name": "Vegalengd"
+          },
+          "activity": {
+            "name": "Virkni"
+          },
+          "zone": {
+            "name": "Svæði"
+          },
+          "place": {
+            "name": "Staður"
+          }
+        }
       }
     }
   }

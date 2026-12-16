@@ -81,7 +81,8 @@
           "data": {
             "entity": "Inimene või jälgija",
             "activity": "Tegevus",
-            "places": "Koht"
+            "places": "Koht",
+            "expose": "Loo andurid ja sündmused"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Tegevus ilma andurita"
               }
             }
+          },
+          "data_description": {
+            "expose": "Lisab tänase vahemaa ja sõiduaja, praeguse peatuse, viimase sõidu ning sõitude ja peatuste sündmused. Erinevalt kaardist näevad neid olemeid kõik kasutajad ja neid saab jagada häälassistentidega."
           }
         },
         "reconfigure": {
           "title": "Muuda marsruuti",
           "data": {
             "activity": "Tegevus",
-            "places": "Koht"
+            "places": "Koht",
+            "expose": "Loo andurid ja sündmused"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Tegevus ilma andurita"
               }
             }
+          },
+          "data_description": {
+            "expose": "Lisab tänase vahemaa ja sõiduaja, praeguse peatuse, viimase sõidu ning sõitude ja peatuste sündmused. Erinevalt kaardist näevad neid olemeid kõik kasutajad ja neid saab jagada häälassistentidega."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Marsruut on uuendatud."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Vahemaa täna"
+      },
+      "driving_time_today": {
+        "name": "Sõiduaeg täna"
+      },
+      "stay_started": {
+        "name": "Peatus algas",
+        "state_attributes": {
+          "zone": {
+            "name": "Tsoon"
+          },
+          "place": {
+            "name": "Koht"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Viimane sõit",
+        "state_attributes": {
+          "start": {
+            "name": "Algus"
+          },
+          "distance_km": {
+            "name": "Vahemaa"
+          },
+          "activity": {
+            "name": "Tegevus"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Liikumine",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Sõit lõppes",
+              "stay_started": "Peatus algas"
+            }
+          },
+          "start": {
+            "name": "Algus"
+          },
+          "end": {
+            "name": "Lõpp"
+          },
+          "distance_km": {
+            "name": "Vahemaa"
+          },
+          "activity": {
+            "name": "Tegevus"
+          },
+          "zone": {
+            "name": "Tsoon"
+          },
+          "place": {
+            "name": "Koht"
+          }
+        }
       }
     }
   }

@@ -81,7 +81,8 @@
           "data": {
             "entity": "فرد یا ٹریکر",
             "activity": "سرگرمی",
-            "places": "جگہ"
+            "places": "جگہ",
+            "expose": "سینسر اور ایونٹس بنائیں"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "سینسر کے بغیر سرگرمی"
               }
             }
+          },
+          "data_description": {
+            "expose": "آج کا فاصلہ اور ڈرائیونگ کا وقت، موجودہ ٹھہراؤ، آخری سفر، اور سفر اور ٹھہراؤ کے ایونٹس شامل کرتا ہے۔ کارڈ کے برعکس، یہ اینٹیٹیز ہر صارف کو نظر آتی ہیں اور صوتی معاونین کے ساتھ شیئر کی جا سکتی ہیں۔"
           }
         },
         "reconfigure": {
           "title": "راستے میں ترمیم کریں",
           "data": {
             "activity": "سرگرمی",
-            "places": "جگہ"
+            "places": "جگہ",
+            "expose": "سینسر اور ایونٹس بنائیں"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "سینسر کے بغیر سرگرمی"
               }
             }
+          },
+          "data_description": {
+            "expose": "آج کا فاصلہ اور ڈرائیونگ کا وقت، موجودہ ٹھہراؤ، آخری سفر، اور سفر اور ٹھہراؤ کے ایونٹس شامل کرتا ہے۔ کارڈ کے برعکس، یہ اینٹیٹیز ہر صارف کو نظر آتی ہیں اور صوتی معاونین کے ساتھ شیئر کی جا سکتی ہیں۔"
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "راستہ اپ ڈیٹ ہو گیا۔"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "آج کا فاصلہ"
+      },
+      "driving_time_today": {
+        "name": "آج ڈرائیونگ کا وقت"
+      },
+      "stay_started": {
+        "name": "ٹھہراؤ شروع",
+        "state_attributes": {
+          "zone": {
+            "name": "زون"
+          },
+          "place": {
+            "name": "جگہ"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "آخری سفر",
+        "state_attributes": {
+          "start": {
+            "name": "آغاز"
+          },
+          "distance_km": {
+            "name": "فاصلہ"
+          },
+          "activity": {
+            "name": "سرگرمی"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "نقل و حرکت",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "سفر ختم",
+              "stay_started": "ٹھہراؤ شروع"
+            }
+          },
+          "start": {
+            "name": "آغاز"
+          },
+          "end": {
+            "name": "اختتام"
+          },
+          "distance_km": {
+            "name": "فاصلہ"
+          },
+          "activity": {
+            "name": "سرگرمی"
+          },
+          "zone": {
+            "name": "زون"
+          },
+          "place": {
+            "name": "جگہ"
+          }
+        }
       }
     }
   }

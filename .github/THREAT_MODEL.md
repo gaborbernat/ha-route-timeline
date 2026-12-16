@@ -15,7 +15,9 @@ Base map tiles come through Home Assistant's tile proxy. Two options, both off b
 Places** names stops outside zones through an existing `google_places/nearby` service, and **Satellite tile URL** makes
 the browser fetch imagery straight from a provider. When Home Assistant's Immich integration is set up, the admin-only
 `route_timeline/photos` command asks each Immich server for the photos taken in the shown days and returns thumbnail
-paths signed for Home Assistant's Immich view; a card option turns this off.
+paths signed for Home Assistant's Immich view; a card option turns this off. A per-track option, also off by default,
+**Create sensors and events**, publishes that track's daily totals, current stay, last trip and trip and stay events as
+Home Assistant entities, which every user, automation and exposed voice assistant can read.
 
 ```mermaid
 flowchart LR
@@ -23,13 +25,14 @@ flowchart LR
     rec[("Recorder history<br/>(trusted store)")] --> ha
     trackers[("Tracker, zone and<br/>place text")] -->|"untrusted text"| ha
     ha <-->|"websocket, admin only"| card["Dashboard card<br/>in the browser"]
+    ha -->|"per-track opt-in"| states["Sensor and event<br/>entities"]
     places[("google_places/nearby")] -->|"untrusted names"| card
     tiles[("Satellite tile provider")] -->|"untrusted images"| card
     immich[("Immich server")] -->|"untrusted photo metadata"| ha
     classDef trusted fill:#cfe4ff,stroke:#1f6feb,color:#0b1f3a;
     classDef boundary fill:#ffe3a3,stroke:#d29200,color:#3a2c00;
     class admin,rec,ha trusted;
-    class trackers,places,tiles,immich,card boundary;
+    class trackers,places,tiles,immich,card,states boundary;
 ```
 
 ## Compared with similar tools
@@ -76,6 +79,7 @@ An attacker who controls any of these already has what Route Timeline could give
 | Information disclosure | Stop coordinates leave the house while Google Places is off.              | The card creates no Places lookup unless the option is on.                                |
 | Information disclosure | A non-admin user lists another person's photos through the card.          | `route_timeline/photos` is admin only, like the history commands.                         |
 | Information disclosure | A copied thumbnail link keeps working.                                    | Each signed path opens one thumbnail for one day, while the requesting login stays valid. |
+| Information disclosure | A non-administrator reads a track's movements from its entities.          | Entities exist only for tracks an administrator opted in; no coordinates.                 |
 | Denial of service      | A request for year 1 or year 9999 makes the recorder scan without bounds. | Dates are bounded by the schema; each request reads one day.                              |
 
 ## Release chain
@@ -95,6 +99,8 @@ third-party actions to a commit SHA.
 | A non-administrator user reads trips through the websocket                  | Bug                 | Home Assistant trusts every logged-in user.              |
 | A device name with markup runs script in an administrator's browser         | Vulnerability       | Untrusted text escaped the text context.                 |
 | An administrator sees every tracker's history                               | Not a vulnerability | Administrators can already read the recorder.            |
+| A user reads stays and trips from a track's sensor or event entities        | Not a vulnerability | An administrator opted that track in to entities.        |
+| A track's entities exist although its option is off                         | Bug                 | The opt-in failed; the data is still inside the house.   |
 | A stop is drawn in the wrong place                                          | Bug                 | Accuracy problem, no boundary.                           |
 
 ## Severity
@@ -109,6 +115,10 @@ third-party actions to a commit SHA.
 - A satellite tile provider learns the area in view; the setting is off by default and documented.
 - Google, through the `google_places` integration, learns the coordinates of stops outside zones while that option is
   on.
+- Every user, and any voice assistant the entities are exposed to, learns the zone and place names, stay times and daily
+  distances of a track whose **Create sensors and events** option is on. The option is off by default, and the entities
+  carry no coordinates. Their daily distance and driving time statistics stay after the option is turned off, until an
+  administrator deletes them.
 
 ## Keeping this current
 

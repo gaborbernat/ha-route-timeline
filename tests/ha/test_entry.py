@@ -11,7 +11,7 @@ from homeassistant.components.recorder import get_instance, history
 from homeassistant.components.recorder.db_schema import States
 from homeassistant.components.recorder.util import session_scope
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
@@ -36,30 +36,6 @@ pytestmark: Final[list[pytest.MarkDecorator]] = [
     pytest.mark.usefixtures("fixed_day", "recorder_mock", "enable_custom_integrations", "integration"),
     pytest.mark.filterwarnings("ignore:It is recommended to use web.*:aiohttp.web_exceptions.NotAppKeyWarning"),
 ]
-
-
-@pytest.fixture
-async def integration(hass: HomeAssistant) -> ConfigEntry:
-    flow = await hass.config_entries.flow.async_init("route_timeline", context={"source": "user"})
-    assert flow["type"] == FlowResultType.FORM
-    result = await hass.config_entries.flow.async_configure(
-        flow["flow_id"],
-        {
-            "tracks": [
-                {"entity": "person.demo", "activity": "sensor.mode", "places": "sensor.label"},
-                {"entity": "device_tracker.demo_van"},
-            ],
-            "activity_minutes": [{"name": "Bike", "minutes": 2}],
-        },
-    )
-    await hass.async_block_till_done()
-    assert result["type"] == FlowResultType.CREATE_ENTRY
-    return result["result"]
-
-
-@pytest.fixture
-async def client(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> MockHAClientWebSocket:
-    return await hass_ws_client(hass)
 
 
 async def test_history(hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory) -> None:
@@ -397,9 +373,11 @@ async def test_edit_track(
     assert "entity" not in schema.schema
     result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {"activity": "sensor.other"})
     await hass.async_block_till_done()
-    assert (result["reason"], dict(integration.subentries[track.subentry_id].data)) == (
+    # Without a translation domain the abort shows the integration's own "Track updated." text.
+    assert (result["reason"], "translation_domain" in result, dict(integration.subentries[track.subentry_id].data)) == (
         "reconfigure_successful",
-        {"entity": "person.demo", "activity": "sensor.other"},
+        False,
+        {"entity": "person.demo", "activity": "sensor.other", "expose": False},
     )
     hass.states.async_set("sensor.other", "Bike")
     hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
@@ -461,7 +439,7 @@ async def test_match_rides_on_a_copy_of_the_cached_day(
 
     def reported_while_matching(snapshot: Snapshot, vehicles: set[str], *, defaulted: set[str]) -> Snapshot:
         # A tracker's report drops it from the day just cached on the event loop while the executor walks the day.
-        cached = integration.runtime_data.cache[today]
+        cached = integration.runtime_data.days.cache[today]
         for entity in snapshot:
             cached.pop(entity, None)
         return matched(snapshot, vehicles, defaulted=defaulted)
@@ -470,7 +448,7 @@ async def test_match_rides_on_a_copy_of_the_cached_day(
     await client.send_json_auto_id({"type": "route_timeline/day", "date": today.isoformat()})
     result = await client.receive_json()
     assert sorted(result["result"]) == ["device_tracker.demo_van", "person.demo"]
-    assert integration.runtime_data.cache[today] == {}
+    assert integration.runtime_data.days.cache[today] == {}
 
 
 async def test_ride_to_the_car_keeps_the_tracker_default(
@@ -511,6 +489,16 @@ async def test_track_stay_radius(
     result = (await client.receive_json())["result"]
     assert [("path" in row) for row in result["person.demo"]] == [False]
     assert any("path" in row for row in result["device_tracker.demo_van"])
+
+
+async def test_new_entry_rejects_empty_fields(hass: HomeAssistant, integration: ConfigEntry) -> None:
+    # The form's schema rejects an empty field, so a track never stores the text "None".
+    await hass.config_entries.async_remove(integration.entry_id)
+    flow = await hass.config_entries.flow.async_init("route_timeline", context={"source": "user"})
+    with pytest.raises(InvalidData):
+        await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"tracks": [{"entity": "person.demo", "activity": None}]}
+        )
 
 
 async def test_remove_track(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:

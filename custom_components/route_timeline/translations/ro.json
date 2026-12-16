@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persoană sau dispozitiv de urmărire",
             "activity": "Activitate",
-            "places": "Loc"
+            "places": "Loc",
+            "expose": "Creează senzori și evenimente"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Activitate fără senzor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Adaugă distanța și timpul de condus de azi, oprirea curentă, ultima călătorie și evenimente pentru călătorii și opriri. Spre deosebire de card, aceste entități sunt vizibile pentru toți utilizatorii și pot fi partajate cu asistenții vocali."
           }
         },
         "reconfigure": {
           "title": "Editează traseul",
           "data": {
             "activity": "Activitate",
-            "places": "Loc"
+            "places": "Loc",
+            "expose": "Creează senzori și evenimente"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Activitate fără senzor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Adaugă distanța și timpul de condus de azi, oprirea curentă, ultima călătorie și evenimente pentru călătorii și opriri. Spre deosebire de card, aceste entități sunt vizibile pentru toți utilizatorii și pot fi partajate cu asistenții vocali."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Traseul a fost actualizat."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distanța de azi"
+      },
+      "driving_time_today": {
+        "name": "Timp de condus azi"
+      },
+      "stay_started": {
+        "name": "Începutul opririi",
+        "state_attributes": {
+          "zone": {
+            "name": "Zonă"
+          },
+          "place": {
+            "name": "Loc"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Ultima călătorie",
+        "state_attributes": {
+          "start": {
+            "name": "Început"
+          },
+          "distance_km": {
+            "name": "Distanță"
+          },
+          "activity": {
+            "name": "Activitate"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Mișcare",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Călătorie încheiată",
+              "stay_started": "Începutul opririi"
+            }
+          },
+          "start": {
+            "name": "Început"
+          },
+          "end": {
+            "name": "Sfârșit"
+          },
+          "distance_km": {
+            "name": "Distanță"
+          },
+          "activity": {
+            "name": "Activitate"
+          },
+          "zone": {
+            "name": "Zonă"
+          },
+          "place": {
+            "name": "Loc"
+          }
+        }
       }
     }
   }
