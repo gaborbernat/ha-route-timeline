@@ -71,5 +71,8 @@
   "custom": "טווח מותאם אישית",
   "previousMonth": "החודש הקודם",
   "nextMonth": "החודש הבא",
-  "riders": "עם {names}"
+  "riders": "עם {names}",
+  "exportTrip": "ייצוא נסיעה",
+  "exportDay": "ייצוא יום",
+  "exportDays": "ייצוא {count} ימים"
 }

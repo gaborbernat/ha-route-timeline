@@ -71,5 +71,8 @@
   "custom": "بازه دلخواه",
   "previousMonth": "ماه قبل",
   "nextMonth": "ماه بعد",
-  "riders": "همراه {names}"
+  "riders": "همراه {names}",
+  "exportTrip": "خروجی سفر",
+  "exportDay": "خروجی روز",
+  "exportDays": "خروجی {count} روز"
 }

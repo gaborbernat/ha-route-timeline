@@ -71,5 +71,8 @@
   "custom": "Interval personalizat",
   "previousMonth": "Luna anterioară",
   "nextMonth": "Luna următoare",
-  "riders": "Cu {names}"
+  "riders": "Cu {names}",
+  "exportTrip": "Exportă călătoria",
+  "exportDay": "Exportă ziua",
+  "exportDays": "Exportă {count} zile"
 }

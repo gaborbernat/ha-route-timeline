@@ -71,5 +71,8 @@
   "custom": "Προσαρμοσμένο διάστημα",
   "previousMonth": "Προηγούμενος μήνας",
   "nextMonth": "Επόμενος μήνας",
-  "riders": "Με {names}"
+  "riders": "Με {names}",
+  "exportTrip": "Εξαγωγή διαδρομής",
+  "exportDay": "Εξαγωγή ημέρας",
+  "exportDays": "Εξαγωγή {count} ημερών"
 }

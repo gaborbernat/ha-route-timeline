@@ -71,5 +71,8 @@
   "custom": "தனிப்பயன் வரம்பு",
   "previousMonth": "முந்தைய மாதம்",
   "nextMonth": "அடுத்த மாதம்",
-  "riders": "உடன்: {names}"
+  "riders": "உடன்: {names}",
+  "exportTrip": "பயணத்தை ஏற்றுமதி செய்",
+  "exportDay": "நாளை ஏற்றுமதி செய்",
+  "exportDays": "{count} நாட்களை ஏற்றுமதி செய்"
 }

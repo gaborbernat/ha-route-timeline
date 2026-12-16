@@ -164,6 +164,14 @@ export const styles = css`
     border-radius: 12px;
     box-shadow: 0 6px 24px #0003;
   }
+  #options > div {
+    display: grid;
+  }
+  #options > div + div {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
   #options h4 {
     margin: 6px 10px 4px;
     color: var(--subtle);

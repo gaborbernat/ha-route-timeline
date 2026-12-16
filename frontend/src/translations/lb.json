@@ -71,5 +71,8 @@
   "custom": "Eegene Zäitraum",
   "previousMonth": "Viregte Mount",
   "nextMonth": "Nächste Mount",
-  "riders": "Mat {names}"
+  "riders": "Mat {names}",
+  "exportTrip": "Fahrt exportéieren",
+  "exportDay": "Dag exportéieren",
+  "exportDays": "{count} Deeg exportéieren"
 }

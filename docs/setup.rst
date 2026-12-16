@@ -128,6 +128,9 @@ The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent t
 weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks
 every recorded position of a trip with a circle as wide as its reported accuracy; select a trip to show its points
 alone. **Satellite** appears once the card has a satellite tile URL. The browser remembers these choices for each card.
+Below the layers, **Export** downloads what the timeline shows as GPX or GeoJSON: the day, the whole range, or a
+selected trip alone. Each trip keeps the time of every recorded position, and each stop becomes a waypoint with its name
+and arrival time. The file is built in the browser; nothing leaves Home Assistant.
 
 A dashed route has too few recorded positions to follow the roads. When a person rides in a car that has its own
 tracker, the trip names the car, and selecting it also highlights the car's route. A car is a tracker with vehicle

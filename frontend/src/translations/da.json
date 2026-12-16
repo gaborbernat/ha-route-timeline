@@ -71,5 +71,8 @@
   "custom": "Tilpasset periode",
   "previousMonth": "Forrige måned",
   "nextMonth": "Næste måned",
-  "riders": "Med {names}"
+  "riders": "Med {names}",
+  "exportTrip": "Eksportér tur",
+  "exportDay": "Eksportér dag",
+  "exportDays": "Eksportér {count} dage"
 }

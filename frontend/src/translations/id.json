@@ -71,5 +71,8 @@
   "custom": "Rentang khusus",
   "previousMonth": "Bulan sebelumnya",
   "nextMonth": "Bulan berikutnya",
-  "riders": "Bersama {names}"
+  "riders": "Bersama {names}",
+  "exportTrip": "Ekspor perjalanan",
+  "exportDay": "Ekspor hari",
+  "exportDays": "Ekspor {count} hari"
 }

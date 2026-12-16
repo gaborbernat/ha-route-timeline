@@ -71,5 +71,8 @@
   "custom": "Персонализиран период",
   "previousMonth": "Предишен месец",
   "nextMonth": "Следващ месец",
-  "riders": "С {names}"
+  "riders": "С {names}",
+  "exportTrip": "Експорт на пътуването",
+  "exportDay": "Експорт на деня",
+  "exportDays": "Експорт на {count} дни"
 }

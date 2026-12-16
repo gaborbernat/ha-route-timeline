@@ -71,5 +71,8 @@
   "custom": "期間を指定",
   "previousMonth": "前の月",
   "nextMonth": "次の月",
-  "riders": "同乗: {names}"
+  "riders": "同乗: {names}",
+  "exportTrip": "移動をエクスポート",
+  "exportDay": "この日をエクスポート",
+  "exportDays": "{count}日分をエクスポート"
 }

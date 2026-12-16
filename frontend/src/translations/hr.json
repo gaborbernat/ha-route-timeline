@@ -71,5 +71,8 @@
   "custom": "Prilagođeno razdoblje",
   "previousMonth": "Prethodni mjesec",
   "nextMonth": "Sljedeći mjesec",
-  "riders": "S {names}"
+  "riders": "S {names}",
+  "exportTrip": "Izvezi vožnju",
+  "exportDay": "Izvezi dan",
+  "exportDays": "Izvezi dane: {count}"
 }

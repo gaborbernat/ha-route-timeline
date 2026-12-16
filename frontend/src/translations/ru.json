@@ -71,5 +71,8 @@
   "custom": "Свой период",
   "previousMonth": "Предыдущий месяц",
   "nextMonth": "Следующий месяц",
-  "riders": "Вместе с: {names}"
+  "riders": "Вместе с: {names}",
+  "exportTrip": "Экспорт поездки",
+  "exportDay": "Экспорт дня",
+  "exportDays": "Экспорт дней: {count}"
 }

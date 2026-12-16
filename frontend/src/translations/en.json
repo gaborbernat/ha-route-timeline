@@ -71,5 +71,8 @@
   "custom": "Custom range",
   "previousMonth": "Previous month",
   "nextMonth": "Next month",
-  "riders": "With {names}"
+  "riders": "With {names}",
+  "exportTrip": "Export trip",
+  "exportDay": "Export day",
+  "exportDays": "Export {count} days"
 }

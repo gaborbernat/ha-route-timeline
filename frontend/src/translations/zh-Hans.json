@@ -71,5 +71,8 @@
   "custom": "自定义范围",
   "previousMonth": "上个月",
   "nextMonth": "下个月",
-  "riders": "同行：{names}"
+  "riders": "同行：{names}",
+  "exportTrip": "导出行程",
+  "exportDay": "导出当天",
+  "exportDays": "导出 {count} 天"
 }

@@ -71,5 +71,8 @@
   "custom": "Pasirinktas laikotarpis",
   "previousMonth": "Ankstesnis mėnuo",
   "nextMonth": "Kitas mėnuo",
-  "riders": "Su {names}"
+  "riders": "Su {names}",
+  "exportTrip": "Eksportuoti kelionę",
+  "exportDay": "Eksportuoti dieną",
+  "exportDays": "Eksportuoti dienas: {count}"
 }

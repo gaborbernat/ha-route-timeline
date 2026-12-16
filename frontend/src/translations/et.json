@@ -71,5 +71,8 @@
   "custom": "Kohandatud vahemik",
   "previousMonth": "Eelmine kuu",
   "nextMonth": "Järgmine kuu",
-  "riders": "Koos: {names}"
+  "riders": "Koos: {names}",
+  "exportTrip": "Ekspordi sõit",
+  "exportDay": "Ekspordi päev",
+  "exportDays": "Ekspordi {count} päeva"
 }

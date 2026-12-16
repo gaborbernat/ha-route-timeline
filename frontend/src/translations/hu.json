@@ -71,5 +71,8 @@
   "custom": "Egyéni időszak",
   "previousMonth": "Előző hónap",
   "nextMonth": "Következő hónap",
-  "riders": "Velük: {names}"
+  "riders": "Velük: {names}",
+  "exportTrip": "Út exportálása",
+  "exportDay": "Nap exportálása",
+  "exportDays": "{count} nap exportálása"
 }

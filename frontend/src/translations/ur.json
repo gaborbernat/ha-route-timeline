@@ -71,5 +71,8 @@
   "custom": "حسب ضرورت مدت",
   "previousMonth": "پچھلا مہینہ",
   "nextMonth": "اگلا مہینہ",
-  "riders": "ہمراہ: {names}"
+  "riders": "ہمراہ: {names}",
+  "exportTrip": "سفر برآمد کریں",
+  "exportDay": "دن برآمد کریں",
+  "exportDays": "{count} دن برآمد کریں"
 }

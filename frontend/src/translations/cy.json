@@ -71,5 +71,8 @@
   "custom": "Ystod bersonol",
   "previousMonth": "Mis blaenorol",
   "nextMonth": "Mis nesaf",
-  "riders": "Gyda {names}"
+  "riders": "Gyda {names}",
+  "exportTrip": "Allforio'r daith",
+  "exportDay": "Allforio'r diwrnod",
+  "exportDays": "Allforio {count} diwrnod"
 }

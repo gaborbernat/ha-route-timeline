@@ -71,5 +71,8 @@
   "custom": "Հատուկ միջակայք",
   "previousMonth": "Նախորդ ամիս",
   "nextMonth": "Հաջորդ ամիս",
-  "riders": "{names}-ի հետ"
+  "riders": "{names}-ի հետ",
+  "exportTrip": "Արտահանել ուղևորությունը",
+  "exportDay": "Արտահանել օրը",
+  "exportDays": "Արտահանել {count} օր"
 }

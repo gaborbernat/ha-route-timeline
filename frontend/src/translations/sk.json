@@ -71,5 +71,8 @@
   "custom": "Vlastný rozsah",
   "previousMonth": "Predchádzajúci mesiac",
   "nextMonth": "Nasledujúci mesiac",
-  "riders": "S: {names}"
+  "riders": "S: {names}",
+  "exportTrip": "Exportovať cestu",
+  "exportDay": "Exportovať deň",
+  "exportDays": "Exportovať dni: {count}"
 }

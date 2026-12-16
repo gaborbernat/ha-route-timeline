@@ -71,5 +71,8 @@
   "custom": "ഇഷ്ടാനുസൃത കാലയളവ്",
   "previousMonth": "മുൻ മാസം",
   "nextMonth": "അടുത്ത മാസം",
-  "riders": "ഒപ്പം: {names}"
+  "riders": "ഒപ്പം: {names}",
+  "exportTrip": "യാത്ര എക്സ്പോർട്ട് ചെയ്യുക",
+  "exportDay": "ദിവസം എക്സ്പോർട്ട് ചെയ്യുക",
+  "exportDays": "{count} ദിവസം എക്സ്പോർട്ട് ചെയ്യുക"
 }
