@@ -77,4 +77,32 @@ def test_sparse_trip_between_stays(settings: Settings) -> None:
 def test_offline_activity_keeps_the_last_one(settings: Settings) -> None:
     fixes = [Fix(time=t, position=(5, t / 1000), accuracy=1) for t in (0, 10, 20, 30, 40)]
     samples = Samples(fixes=fixes, activities=[(0, "Automotive"), (15, "unavailable"), (25, "Automotive")], places=[])
-    assert [row.get("activity") for row in day(samples, settings, [], 0, 40)] == ["Automotive"]
+    assert [row.get("activity") for row in day(samples, settings, [], 0, 40)] == ["Driving"]
+
+
+@pytest.mark.parametrize(
+    ("state", "name"),
+    [
+        pytest.param("not_home, Ralphs, supermarket, 20060, Ventura Boulevard", "Ralphs", id="named"),
+        pytest.param("house, 6564 Platt Avenue", "6564 Platt Avenue", id="address"),
+        pytest.param("path, Pressman Trail", "Pressman Trail", id="category-first"),
+        pytest.param("not_home, 20060, Ventura Boulevard", "20060 Ventura Boulevard", id="house-number"),
+        pytest.param(
+            "not_home, house, 21943-21947, Ventura Boulevard", "21943-21947 Ventura Boulevard", id="number-range"
+        ),
+        pytest.param("Museum", "Museum", id="plain"),
+        pytest.param("not_home", None, id="tracker-only"),
+    ],
+)
+def test_readable_place_name(settings: Settings, state: str, name: str | None) -> None:
+    samples = Samples(
+        fixes=[Fix(time=t, position=(1, 2), accuracy=1) for t in (0, 500)], activities=[], places=[(0, state)]
+    )
+    (stop,) = day(samples, settings, [], 0, 500)
+    assert stop.get("place") == name
+
+
+def test_flag_sparse_route(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(5, t / 100000), accuracy=1) for t in (0, 1000, 1010)]
+    (route,) = day(Samples(fixes=fixes, activities=[], places=[]), settings, [], 0, 2000)
+    assert route.get("sparse") is True

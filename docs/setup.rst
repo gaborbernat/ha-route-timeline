@@ -16,13 +16,24 @@ Use Home Assistant 2026.10.4 or later. You need an administrator account to view
 #. Refresh the browser. Edit a dashboard, choose **Add card → Route Timeline** and save. The integration registers
    the card automatically.
 
-The setup form and card use your Home Assistant profile language. Tracker names, places and activity values keep the
+The setup form and card use your Home Assistant profile language. Tracker names and other activity values keep the
 text reported by their source.
 
-The activity sensor can report the companion app states directly. Route Timeline estimates travel at driving speed for
-``Driving``, ``Automotive`` (iOS) and ``in_vehicle`` (Android). A trip that moves faster than 15 km/h while the sensor
-reports ``Walking``, ``on_foot``, ``Still``, ``Stationary``, ``tilting`` or ``Unknown`` shows as ``Driving``. Matching
-ignores case. Other states, such as ``Cycling`` or ``Bike``, keep their name.
+The activity sensor can report the companion app states directly, in any case. Each trip shows one activity: the one the
+sensor reported for longest while moving, so a walk to the car stays part of the drive.
+
+- ``Driving``, ``Automotive`` (iOS) and ``in_vehicle`` (Android) show as **Driving**.
+- ``Walking`` and ``on_foot`` show as **Walking**; ``Cycling``, ``on_bicycle`` and ``Bike`` as **Bike**.
+- ``Still``, ``Stationary``, ``tilting`` and ``Unknown`` name no activity, so Route Timeline names the trip from its
+  speed: **Walking** up to 7 km/h, **Driving** when any minute of it passes 25 km/h.
+- A **Walking** trip faster than 15 km/h on average shows as **Driving**, and a **Driving** trip slower than 6 km/h
+  falls back to its speed.
+- Other states, such as ``Train`` or ``Sailing``, keep their name.
+
+A place sensor from the `Places <https://github.com/custom-components/places>`_ integration joins several fields into
+one state, such as ``not_home, Ralphs, supermarket, 20060, Ventura Boulevard``. The card shows the first name in it,
+``Ralphs``, skipping the tracker state and lowercase map categories. An address without a name shows as house number and
+street, such as ``20060 Ventura Boulevard``.
 
 .. tab:: Choose tracks
 
@@ -191,7 +202,15 @@ Gaps in the route
 ~~~~~~~~~~~~~~~~~
 
 Set either GPS filter to **0** to disable it. Sparse updates can shift arrival and departure times.
-A gap of 12 hours or more starts a new track. The map leaves that interval blank.
+A gap of 12 hours or more between two positions more than the stop radius apart starts a new track, and the map leaves
+that interval blank. A tracker that goes quiet for longer, such as a parked car or a phone left at home, and reports
+again from the same spot keeps one stop for the whole time.
+
+GPS noise can split one stop into two with a short hop between them. Route Timeline joins them when the hop is shorter
+than the minimum stop time or the stop radius and the two stops are close, or when the hop lasts under a minute.
+
+A trip with 15 minutes or more between two positions, while the phone saved power, is marked as sparse: stops during
+that time may be missing.
 
 After a manual recorder purge, the integration reads the affected period from the recorder on every request until
 you reload the integration. This prevents it from caching partial results while the recorder deletes batches.

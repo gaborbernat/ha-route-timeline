@@ -1,0 +1,3 @@
+Show the name from a Places sensor instead of its full state, keep a trip in one piece when the activity changes mid-way,
+name trips that report ``Still`` from their speed, join stops split by GPS noise, keep a stop across a tracker silence of
+12 hours or more when it reappears at the same spot, and flag trips with long gaps between positions.

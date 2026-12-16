@@ -13,7 +13,7 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from itertools import pairwise
 from operator import itemgetter
-from typing import TYPE_CHECKING, Final, TypedDict
+from typing import TYPE_CHECKING, Final, NotRequired, TypedDict
 
 from .timeline import Changes, Fix, Position, Settings, Stay, Trip, distance, interpolate, timeline
 
@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 # tell the activity, but it names no place.
 _OFFLINE: Final[frozenset[str]] = frozenset({"", "unavailable"})
 _UNKNOWN: Final[frozenset[str]] = _OFFLINE | {"unknown"}
+_TRACKER: Final[frozenset[str]] = frozenset({"not_home", "away"})
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -84,23 +85,44 @@ def _place(places: Changes, stay: Stay) -> str | None:
     index = bisect_right(places, stay.start, key=itemgetter(0))
     duration: dict[str, float] = {}
     for offset in range(max(0, index - 1), len(places)):
-        time, name = places[offset]
+        time, state = places[offset]
         if time >= stay.end:
             break
         until = places[offset + 1][0] if offset + 1 < len(places) else stay.end
-        if name.casefold() not in _UNKNOWN:
+        if name := _name(state):
             duration[name] = duration.get(name, 0) + min(until, stay.end) - max(time, stay.start)
     return max(duration, key=duration.__getitem__, default=None)
 
 
+def _name(state: str) -> str | None:
+    # The places integration joins its display options into one state, such as "not_home, Ralphs, supermarket, 20060,
+    # Ventura Boulevard". Keep the name a person would use: drop tracker states and lowercase OpenStreetMap categories,
+    # and join a house number to its street.
+    parts = [
+        part
+        for part in (piece.strip() for piece in state.split(","))
+        if part
+        and part.casefold() not in _UNKNOWN | _TRACKER
+        and not (part.islower() and not any(map(str.isdigit, part)))
+    ]
+    if not parts:
+        return None
+    if parts[0][0].isdigit() and len(parts) > 1:
+        return f"{parts[0]} {parts[1]}"
+    return parts[0]
+
+
 def _route(trip: Trip, start: float, end: float) -> Route:
     if start == trip.start and end == trip.end:
-        return Route(
-            start=start,
-            end=end,
-            path=[p.position for p in trip.path],
-            distance_m=trip.distance_m,
-            activity=trip.activity,
+        return _flagged(
+            Route(
+                start=start,
+                end=end,
+                path=[p.position for p in trip.path],
+                distance_m=trip.distance_m,
+                activity=trip.activity,
+            ),
+            trip,
         )
     path: list[Position] = []
     length = 0.0
@@ -115,7 +137,13 @@ def _route(trip: Trip, start: float, end: float) -> Route:
             path.append(interpolate(before.position, after.position, low))
         path.append(interpolate(before.position, after.position, high))
         length += distance(before.position, after.position) * (high - low)
-    return Route(start=start, end=end, path=path, distance_m=length, activity=trip.activity)
+    return _flagged(Route(start=start, end=end, path=path, distance_m=length, activity=trip.activity), trip)
+
+
+def _flagged(route: Route, trip: Trip) -> Route:
+    if trip.sparse:
+        route["sparse"] = True
+    return route
 
 
 class Route(TypedDict):
@@ -124,6 +152,7 @@ class Route(TypedDict):
     path: list[Position]
     distance_m: float
     activity: str | None
+    sparse: NotRequired[bool]
 
 
 __all__ = [
