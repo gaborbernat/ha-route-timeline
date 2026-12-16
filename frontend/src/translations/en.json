@@ -55,6 +55,5 @@
   "options": "More options",
   "layers": "Map layers",
   "heatmap": "Heatmap",
-  "points": "GPS points",
-  "import": "Import history…"
+  "points": "GPS points"
 }

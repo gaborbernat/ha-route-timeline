@@ -106,10 +106,10 @@ visited that place in the range, its average stay and the previous visit. Select
 the full route. Use the map button to read the timeline on its own. The chevron beside it folds the timeline to give
 the map more room.
 
-The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent the range, weighing long stays more
-than single positions. **GPS points** marks every recorded position of a trip with a circle as wide as its reported
+The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent their time in the range: each position
+weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks every recorded position of a trip with a circle as wide as its reported
 accuracy; select a trip to show its points alone. **Satellite** appears once the card has a satellite tile URL. The
-browser remembers these choices for every card. **Import history…** opens the integration page.
+browser remembers these choices for each card.
 
 A dashed route has too few recorded positions to follow the roads. When a person rides in a car that has its own
 tracker, the trip names the car, and selecting it also highlights the car's route.

@@ -218,8 +218,9 @@ export class RouteMap extends LitElement {
         this.pick(map);
         this.ready = true;
         this.toggleAttribute("ready", true);
-        this.toggle(this.layers);
+        // The routes come first, so a failing optional layer cannot leave the map blank.
         this.draw(this.selection, true);
+        this.toggle(this.layers);
       });
     } catch {
       this.status(current, true);
@@ -428,15 +429,15 @@ export class RouteMap extends LitElement {
       const shown = !highlight || row.segment === highlight.segment;
       const { segment } = row;
       if ("center" in segment) {
-        // A long stay outweighs the few positions it records, without letting home drown out everything else.
-        const weight = 1 + Math.log2(1 + (segment.end - segment.start) / 600);
         features.push({
           type: "Feature",
-          properties: { weight },
+          properties: { weight: dwell(segment.end - segment.start) },
           geometry: { type: "Point", coordinates: segment.center },
         });
         continue;
       }
+      // A backend older than the card sends no times, so its positions share the trip's duration evenly.
+      const even = (segment.end - segment.start) / segment.path.length;
       segment.path.forEach((position, index) => {
         // Pixels per meter of accuracy at zoom 0; MapLibre scales it by 2 for each zoom level.
         // A backend older than the card sends no accuracy, which reads as unknown.
@@ -444,7 +445,7 @@ export class RouteMap extends LitElement {
         const scale = (accuracy * 512) / (40075016.686 * Math.cos((position[1] * Math.PI) / 180));
         features.push({
           type: "Feature",
-          properties: { weight: 1, scale, color: row.color, shown },
+          properties: { weight: dwell(segment.times?.[index] ?? even), scale, color: row.color, shown },
           geometry: { type: "Point", coordinates: position },
         });
       });
@@ -560,6 +561,11 @@ export class RouteMap extends LitElement {
 customElements.define("route-timeline-map", RouteMap);
 
 // A person's trip in a car is drawn with the car's denser track of the same drive.
+// Weigh a position by the time it stands for, on a log scale so a night at home does not drown out everything else.
+function dwell(seconds: number) {
+  return Math.log2(1 + seconds / 600);
+}
+
 function linked(selected: Row, row: Row) {
   const { segment } = selected;
   if (!("path" in segment) || !("path" in row.segment) || row.entity !== segment.vehicle) return false;

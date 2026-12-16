@@ -55,6 +55,5 @@
   "options": "その他のオプション",
   "layers": "地図レイヤー",
   "heatmap": "ヒートマップ",
-  "points": "GPS ポイント",
-  "import": "履歴をインポート…"
+  "points": "GPS ポイント"
 }

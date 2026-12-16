@@ -55,6 +55,5 @@
   "options": "Weitere Optionen",
   "layers": "Kartenebenen",
   "heatmap": "Heatmap",
-  "points": "GPS-Punkte",
-  "import": "Verlauf importieren…"
+  "points": "GPS-Punkte"
 }

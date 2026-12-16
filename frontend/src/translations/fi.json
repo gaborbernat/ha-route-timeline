@@ -55,6 +55,5 @@
   "options": "Lisää vaihtoehtoja",
   "layers": "Karttatasot",
   "heatmap": "Lämpökartta",
-  "points": "GPS-pisteet",
-  "import": "Tuo historia…"
+  "points": "GPS-pisteet"
 }

@@ -55,6 +55,5 @@
   "options": "추가 옵션",
   "layers": "지도 레이어",
   "heatmap": "히트맵",
-  "points": "GPS 지점",
-  "import": "기록 가져오기…"
+  "points": "GPS 지점"
 }

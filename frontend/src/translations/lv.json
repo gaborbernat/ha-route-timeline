@@ -55,6 +55,5 @@
   "options": "Citas iespējas",
   "layers": "Kartes slāņi",
   "heatmap": "Siltuma karte",
-  "points": "GPS punkti",
-  "import": "Importēt vēsturi…"
+  "points": "GPS punkti"
 }

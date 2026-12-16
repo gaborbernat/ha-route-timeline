@@ -37,11 +37,19 @@ import { modeIcon, modeName } from "./modes";
 import { Places } from "./places";
 import { styles } from "./styles";
 
-const storageKey = "route-timeline-layers";
+// Each card remembers its own layers, told apart by what it shows.
+function storageKey(config: Config) {
+  return "route-timeline-layers:" + JSON.stringify([config.title ?? "", config.entities?.map(({ entity }) => entity)]);
+}
 
-function remembered(): Layers {
-  const stored = JSON.parse(localStorage.getItem(storageKey) ?? "{}") as Partial<Layers>;
-  return { satellite: false, heatmap: false, points: false, ...stored };
+function remembered(config: Config): Layers {
+  const layers = { satellite: false, heatmap: false, points: false };
+  try {
+    return { ...layers, ...(JSON.parse(localStorage.getItem(storageKey(config)) ?? "{}") as Partial<Layers>) };
+  } catch (error) {
+    if (error instanceof SyntaxError) return layers;
+    throw error;
+  }
 }
 
 class RouteTimeline extends LitElement {
@@ -55,7 +63,7 @@ class RouteTimeline extends LitElement {
   private config?: Config;
   private instance?: Hass;
   private filter = "";
-  private layers = remembered();
+  private layers: Layers = { satellite: false, heatmap: false, points: false };
   private menu = false;
   private highlight?: Row;
   private folded = false;
@@ -81,6 +89,7 @@ class RouteTimeline extends LitElement {
     const count = config.days ?? 1;
     if (!Number.isInteger(count) || count < 1 || count > 30) throw Error(this.text.invalidDays);
     this.config = config;
+    this.layers = remembered(config);
     this.filter = "";
     this.folded = config.collapsed === "timeline";
     this.mapHidden = config.collapsed === "map";
@@ -120,7 +129,7 @@ class RouteTimeline extends LitElement {
     const map = this.renderRoot.querySelector("route-timeline-map");
     if (!this.history || !this.config || !map) return;
     void map.start(hass, this.config, this.text);
-    map.toggle(this.shownLayers);
+    map.toggle(this.layers);
     this.draw();
   }
 
@@ -189,27 +198,34 @@ class RouteTimeline extends LitElement {
       if (this.history !== history || !this.instance) return;
       // A theme or unit change before the first render has no map to restart yet.
       void this.routeMap.start(this.instance, config, this.text);
-      this.routeMap.toggle(this.shownLayers);
+      this.routeMap.toggle(this.layers);
       void history.start();
     });
   }
 
-  // Satellite imagery needs a tile URL in this card, while the remembered choice is shared by every card.
-  private get shownLayers(): Layers {
-    return { ...this.layers, satellite: this.layers.satellite && Boolean(this.config?.satellite_tile_url) };
-  }
-
-  private layer(name: keyof Layers) {
-    this.layers = { ...this.layers, [name]: !this.layers[name] };
-    localStorage.setItem(storageKey, JSON.stringify(this.layers));
-    this.routeMap.toggle(this.shownLayers);
+  private layer(config: Config, name: keyof Layers) {
+    // Another view may show the same card, so start from what it saved last.
+    this.layers = { ...remembered(config), [name]: !this.layers[name] };
+    localStorage.setItem(storageKey(config), JSON.stringify(this.layers));
+    this.routeMap.toggle(this.layers);
     this.requestUpdate();
   }
 
+  // Each card listens on the window, so it reacts only to presses outside its own menu and to Escape from within itself.
   private readonly dismiss = (event: Event) => {
-    const inside = event.composedPath().some((target) => target instanceof Element && target.matches(".options"));
-    if (event instanceof KeyboardEvent ? event.key !== "Escape" : inside) return;
+    const path = event.composedPath();
+    const ignored =
+      event instanceof KeyboardEvent
+        ? event.key !== "Escape" || !path.includes(this)
+        : path.includes(this.renderRoot.querySelectorAll(".options")[0]);
+    if (ignored) return;
     this.open(false);
+    if (event instanceof KeyboardEvent) this.renderRoot.querySelectorAll<HTMLElement>(".options > button")[0].focus();
+  };
+
+  private readonly leave = ({ relatedTarget }: FocusEvent) => {
+    if (!(relatedTarget instanceof Node && this.renderRoot.querySelectorAll(".options")[0].contains(relatedTarget)))
+      this.open(false);
   };
 
   private open(open: boolean) {
@@ -221,24 +237,22 @@ class RouteTimeline extends LitElement {
     this.requestUpdate();
   }
 
-  private options(text: Messages) {
-    const check = (name: keyof Layers, label: string) =>
+  private options(config: Config, text: Messages) {
+    const toggle = (name: keyof Layers, label: string) =>
       html`<button
-        role="menuitemcheckbox"
-        aria-checked=${this.layers[name]}
+        aria-pressed=${this.layers[name]}
         @click=${() => {
-          this.layer(name);
+          this.layer(config, name);
         }}
       >
         ${icon(mdiCheck)}${label}
       </button>`;
-    const integration = "/config/integrations/integration/route_timeline";
-    return html`<div class="options">
+    return html`<div class="options" @focusout=${this.leave}>
       <button
         aria-label=${text.options}
         title=${text.options}
-        aria-haspopup="menu"
         aria-expanded=${this.menu}
+        aria-controls="options"
         @click=${() => {
           this.open(!this.menu);
         }}
@@ -247,24 +261,10 @@ class RouteTimeline extends LitElement {
       </button>
       ${
         this.menu
-          ? html`<div role="menu" aria-label=${text.options}>
-              <h4>${text.layers}</h4>
-              ${this.config?.satellite_tile_url ? check("satellite", text.satellite) : null}
-              ${check("heatmap", text.heatmap)} ${check("points", text.points)}
-              <hr />
-              <a
-                role="menuitem"
-                href=${integration}
-                @click=${(event: MouseEvent) => {
-                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
-                  event.preventDefault();
-                  this.open(false);
-                  // Home Assistant's router follows this event, so the dashboard switches pages without a reload.
-                  window.history.pushState(null, "", integration);
-                  window.dispatchEvent(new CustomEvent("location-changed"));
-                }}
-                >${text.import}</a
-              >
+          ? html`<div id="options" role="group" aria-labelledby="layers" tabindex="-1">
+              <h4 id="layers">${text.layers}</h4>
+              ${config.satellite_tile_url ? toggle("satellite", text.satellite) : null}
+              ${toggle("heatmap", text.heatmap)} ${toggle("points", text.points)}
             </div>`
           : null
       }
@@ -358,7 +358,7 @@ class RouteTimeline extends LitElement {
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
           ${dateControls(this.history.range, this.today, this.format, text, this.navigate)}
           <div class="tools">
-            ${this.options(text)}
+            ${this.options(config, text)}
             <button
               aria-label=${text.map}
               title=${text.map}

@@ -150,7 +150,7 @@ export const styles = css`
   .options {
     position: relative;
   }
-  [role="menu"] {
+  #options {
     position: absolute;
     z-index: 3;
     top: calc(100% + 4px);
@@ -164,19 +164,13 @@ export const styles = css`
     border-radius: 12px;
     box-shadow: 0 6px 24px #0003;
   }
-  [role="menu"] h4 {
+  #options h4 {
     margin: 6px 10px 4px;
     color: var(--subtle);
     font-size: 12px;
     font-weight: 600;
   }
-  [role="menu"] hr {
-    width: 100%;
-    margin: 6px 0;
-    border: none;
-    border-top: 1px solid var(--border);
-  }
-  [role^="menuitem"] {
+  #options button {
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -188,22 +182,14 @@ export const styles = css`
     text-decoration: none;
     white-space: nowrap;
   }
-  [role="menuitemcheckbox"] svg {
+  #options svg {
     color: var(--accent);
   }
-  [role="menuitemcheckbox"][aria-checked="false"] svg {
+  #options [aria-pressed="false"] svg {
     visibility: hidden;
   }
-  a[role="menuitem"] {
-    padding-inline-start: 40px;
-  }
-  @media (hover: hover) {
-    a[role="menuitem"]:hover {
-      background: color-mix(in srgb, currentColor 6%, transparent);
-    }
-  }
   @media (pointer: coarse) {
-    [role^="menuitem"] {
+    #options button {
       min-height: 44px;
     }
   }
