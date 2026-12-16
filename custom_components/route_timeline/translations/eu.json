@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Fitxategia ez da Google Timeline-ren esportazio bat, ezta orduak dituen GPX ibilbide bat ere."
+      "invalid_file": "Fitxategia ez da Google Timeline-ren esportazio bat, ezta orduak dituen GPX ibilbide bat ere.",
+      "too_large": "Fitxategiak {limit} MB baino gehiago ditu."
     },
     "abort": {
       "imported": "{days} egun inportatu dira. Saltatutako sarrerak: {skipped}. Beste gailu batzuetako kanpoan utzitako kokapenak: {others}.",

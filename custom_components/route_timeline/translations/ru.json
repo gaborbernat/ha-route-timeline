@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Файл не является экспортом Google Timeline или треком GPX со временем."
+      "invalid_file": "Файл не является экспортом Google Timeline или треком GPX со временем.",
+      "too_large": "Файл больше {limit} МБ."
     },
     "abort": {
       "imported": "Импортировано дней: {days}. Пропущено записей: {skipped}. Исключено позиций с других устройств: {others}.",

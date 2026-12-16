@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Ce fichier n'est ni un export Google Timeline ni une trace GPX horodatée."
+      "invalid_file": "Ce fichier n'est ni un export Google Timeline ni une trace GPX horodatée.",
+      "too_large": "Le fichier dépasse {limit} Mo."
     },
     "abort": {
       "imported": "{days} jours importés. Entrées ignorées: {skipped}. Positions d'autres appareils écartées: {others}.",

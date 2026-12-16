@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "このファイルは Google タイムラインのエクスポートでも、時刻付きの GPX トラックでもありません。"
+      "invalid_file": "このファイルは Google タイムラインのエクスポートでも、時刻付きの GPX トラックでもありません。",
+      "too_large": "ファイルが {limit} MB を超えています。"
     },
     "abort": {
       "imported": "{days} 日分をインポートしました。スキップした項目：{skipped}。除外した他のデバイスの位置：{others}。",

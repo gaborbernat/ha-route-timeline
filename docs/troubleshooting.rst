@@ -111,7 +111,8 @@ Report a problem
 
 Open an `issue <https://github.com/gaborbernat/ha-route-timeline/issues>`_ with the Home Assistant version, the
 Route Timeline version and a description of the day that looks wrong. Attach the diagnostics from the integration's
-**⋮ → Download diagnostics**: they hold the settings, the tracks, the recorder retention, today's totals, and for each
+**⋮ → Download diagnostics**: they hold the settings, the tracks, the recorder retention, today's totals, the vehicle
+sensors each tracker uses, the archive's last nightly run, purge cutoffs, month count and file sizes, and for each
 tracker and sensor its attribute names, GPS accuracy, source and update times. They leave out coordinates, zone names,
 addresses and today's places, and show a tracker's state only as ``home``, ``not_home`` or ``zone``, so you can attach
 them to a public issue.

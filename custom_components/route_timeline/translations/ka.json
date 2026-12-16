@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "ფაილი არც Google Timeline-ის ექსპორტია და არც დროებიანი GPX ტრეკი."
+      "invalid_file": "ფაილი არც Google Timeline-ის ექსპორტია და არც დროებიანი GPX ტრეკი.",
+      "too_large": "ფაილი {limit} MB-ზე დიდია."
     },
     "abort": {
       "imported": "იმპორტირდა {days} დღე. გამოტოვებული ჩანაწერები: {skipped}. სხვა მოწყობილობების გამორიცხული პოზიციები: {others}.",

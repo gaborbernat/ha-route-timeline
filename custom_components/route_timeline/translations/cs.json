@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Soubor není export z Google Timeline ani trasa GPX s časy."
+      "invalid_file": "Soubor není export z Google Timeline ani trasa GPX s časy.",
+      "too_large": "Soubor je větší než {limit} MB."
     },
     "abort": {
       "imported": "Importováno dnů: {days}. Přeskočené záznamy: {skipped}. Vynechané polohy z jiných zařízení: {others}.",

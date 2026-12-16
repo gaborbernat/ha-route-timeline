@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "এই ফাইলটি Google Timeline এক্সপোর্ট বা সময়সহ GPX ট্র্যাক নয়।"
+      "invalid_file": "এই ফাইলটি Google Timeline এক্সপোর্ট বা সময়সহ GPX ট্র্যাক নয়।",
+      "too_large": "ফাইলটি {limit} MB-এর চেয়ে বড়।"
     },
     "abort": {
       "imported": "{days} দিন আমদানি করা হয়েছে। বাদ দেওয়া এন্ট্রি: {skipped}. অন্য ডিভাইসের বাদ দেওয়া অবস্থান: {others}.",

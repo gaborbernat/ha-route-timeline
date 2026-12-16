@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Skedari nuk është as eksport i Google Timeline, as gjurmë GPX me orare."
+      "invalid_file": "Skedari nuk është as eksport i Google Timeline, as gjurmë GPX me orare.",
+      "too_large": "Skedari është më i madh se {limit} MB."
     },
     "abort": {
       "imported": "U importuan {days} ditë. Hyrje të anashkaluara: {skipped}. Pozicione nga pajisje të tjera të lëna jashtë: {others}.",

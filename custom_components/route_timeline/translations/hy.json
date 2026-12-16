@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Ֆայլը ոչ Google Timeline-ի արտահանում է, ոչ էլ ժամերով GPX հետագիծ։"
+      "invalid_file": "Ֆայլը ոչ Google Timeline-ի արտահանում է, ոչ էլ ժամերով GPX հետագիծ։",
+      "too_large": "Ֆայլը {limit} ՄԲ-ից մեծ է։"
     },
     "abort": {
       "imported": "Ներմուծվեց {days} օր։ Բաց թողնված գրառումներ: {skipped}. Այլ սարքերից դուրս թողնված դիրքեր: {others}.",

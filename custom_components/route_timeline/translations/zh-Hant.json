@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "此檔案既不是 Google 時間軸匯出檔，也不是含時間的 GPX 軌跡。"
+      "invalid_file": "此檔案既不是 Google 時間軸匯出檔，也不是含時間的 GPX 軌跡。",
+      "too_large": "檔案大於 {limit} MB。"
     },
     "abort": {
       "imported": "已匯入 {days} 天。略過的項目：{skipped}。排除的其他裝置位置：{others}。",

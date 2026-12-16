@@ -38,7 +38,7 @@ from homeassistant.util import dt as dt_util
 
 from .archive import BUDGET_MB, YEARS
 from .history import CHANGED, Days
-from .importer import Imported, read
+from .importer import GPX_LIMIT_MB, Imported, TooLargeError, read
 from .vehicle import SENSORS
 
 if TYPE_CHECKING:
@@ -197,6 +197,9 @@ class _Options(OptionsFlow):
             try:
                 oldest = dt_util.start_of_local_day(days.archive.oldest(dt_util.now().date())).timestamp()
                 found = await self.hass.async_add_executor_job(_upload, self.hass, user_input["file"], oldest)
+            except TooLargeError:
+                errors["file"] = "too_large"
+                user_input = {"entity": user_input["entity"]}
             except ValueError:
                 errors["file"] = "invalid_file"
                 # The upload is gone once read, so the form must not offer it again.
@@ -221,7 +224,10 @@ class _Options(OptionsFlow):
             vol.Required("file"): FileSelector({"accept": ".json,.gpx"}),
         })
         return self.async_show_form(
-            step_id="import_history", data_schema=self.add_suggested_values_to_schema(schema, user_input), errors=errors
+            step_id="import_history",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input),
+            errors=errors,
+            description_placeholders={"limit": str(GPX_LIMIT_MB)},
         )
 
     async def async_step_archive(self, user_input: dict[str, float] | None = None) -> ConfigFlowResult:

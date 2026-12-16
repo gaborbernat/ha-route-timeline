@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 import threading
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import date, datetime, timedelta
 from functools import partial, wraps
 from io import BytesIO
@@ -25,9 +25,11 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_purge_done
 
 from custom_components.route_timeline import history as days_module
+from custom_components.route_timeline.importer import GPX_LIMIT_MB
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
@@ -141,6 +143,13 @@ async def day(client: MockHAClientWebSocket, selected: date) -> dict[str, list[t
         entity: [(row["start"], row["end"], row.get("activity", "stay")) for row in rows]
         for entity, rows in snapshot.items()
     }
+
+
+async def test_import_rejects_large_gpx(
+    hass: HomeAssistant, hass_client: ClientSessionGenerator, integration: ConfigEntry
+) -> None:
+    result = await import_file(hass, hass_client, integration, "person.demo", " " * (GPX_LIMIT_MB * 1_000_000 + 1))
+    assert (result["errors"], result["description_placeholders"]) == ({"file": "too_large"}, {"limit": "10"})
 
 
 async def test_import_rejects_unreadable_file(
@@ -286,18 +295,45 @@ async def test_translated_options(hass: HomeAssistant) -> None:
     assert strings["component.route_timeline.options.step.init.menu_options.import_history"] == "Előzmények importálása"
 
 
+async def change_settings(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    flow = await hass.config_entries.flow.async_init(
+        "route_timeline", context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
+    settings = {"radius_m": 120, "minimum_minutes": 10, "accuracy_m": 100, "speed_kmh": 300}
+    await hass.config_entries.flow.async_configure(flow["flow_id"], settings)
+
+
+async def change_track(hass: HomeAssistant, entry: ConfigEntry, changed: Mapping[str, str | Mapping[str, str]]) -> None:
+    track = next(track for track in entry.subentries.values() if track.unique_id == "person.demo")
+    flow = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "track"), context={"source": "reconfigure", "subentry_id": track.subentry_id}
+    )
+    data = {key: value for key, value in track.data.items() if key != "entity"}
+    await hass.config_entries.subentries.async_configure(flow["flow_id"], {**data, **changed})
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param(change_settings, id="stop-settings"),
+        # The activity sensor names trips, and the place and vehicle sensors fill what the day stores.
+        pytest.param(partial(change_track, changed={"activity": "sensor.other_mode"}), id="activity-sensor"),
+        pytest.param(partial(change_track, changed={"places": "sensor.other_label"}), id="place-sensor"),
+        pytest.param(partial(change_track, changed={"vehicle": {"odometer": "sensor.odometer"}}), id="vehicle-sensor"),
+    ],
+)
 async def test_changed_settings_mark_archived_days(
-    hass: HomeAssistant, hass_client: ClientSessionGenerator, client: MockHAClientWebSocket, integration: ConfigEntry
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    client: MockHAClientWebSocket,
+    integration: ConfigEntry,
+    change: Callable[[HomeAssistant, ConfigEntry], Awaitable[None]],
 ) -> None:
     await import_file(hass, hass_client, integration, "person.demo", gpx(commute(_DAY)))
     query = {"type": "route_timeline/day", "date": _DAY.isoformat()}
     await client.send_json_auto_id(dict(query))
     before = [row.get("archived") for row in (await client.receive_json())["result"]["person.demo"]]
-    flow = await hass.config_entries.flow.async_init(
-        "route_timeline", context={"source": "reconfigure", "entry_id": integration.entry_id}
-    )
-    settings = {"radius_m": 120, "minimum_minutes": 10, "accuracy_m": 100, "speed_kmh": 300}
-    await hass.config_entries.flow.async_configure(flow["flow_id"], settings)
+    await change(hass, integration)
     await hass.async_block_till_done()
     await client.send_json_auto_id(dict(query))
     after = [row.get("archived") for row in (await client.receive_json())["result"]["person.demo"]]
@@ -736,3 +772,28 @@ def slowed(query: Callable[_P, _T], reading: threading.Event, finished: list[boo
 
 _P = ParamSpec("_P")
 _T = TypeVar("_T")
+
+
+async def test_diagnostics_show_the_archive(
+    hass: HomeAssistant, hass_client: ClientSessionGenerator, integration: ConfigEntry
+) -> None:
+    await import_file(hass, hass_client, integration, "person.demo", gpx(commute(_DAY)))
+    await change_track(hass, integration, {"vehicle": {"odometer": "sensor.odometer"}})
+    await hass.async_block_till_done()
+    admin = Context(user_id=(await hass.auth.async_create_user("Admin", group_ids=[GROUP_ID_ADMIN])).id)
+    await hass.services.async_call("recorder", "purge", {"keep_days": 3}, blocking=True, context=admin)
+    await hass.async_block_till_done()
+    diagnostics = await get_diagnostics_for_config_entry(hass, hass_client, integration)
+    # A read once the purge is done no longer waits for it, while the archive keeps its cutoff.
+    await async_wait_purge_done(hass)
+    await integration.runtime_data.days.read([_DAY])
+    after = (await get_diagnostics_for_config_entry(hass, hass_client, integration))["archive"]
+    sizes = integration.runtime_data.days.archive.sizes
+    # The purge cut three days back from 18:00 on 10 June in Los Angeles, which is 01:00 UTC on the 11th.
+    cutoff = "2026-06-08T01:00:00+00:00"
+    assert (diagnostics["archive"], after, list(sizes), diagnostics["vehicle_sensors"]) == (
+        {"last_run": _TODAY.isoformat(), "purged": cutoff, "pending_purge": cutoff, "months": 1, "bytes": sizes},
+        {"last_run": _TODAY.isoformat(), "purged": cutoff, "pending_purge": None, "months": 1, "bytes": sizes},
+        [f"{_DAY:%Y-%m}"],
+        {"person.demo": {"odometer": "sensor.odometer"}, "device_tracker.demo_van": {}},
+    )

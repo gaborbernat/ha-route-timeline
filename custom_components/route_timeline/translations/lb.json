@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "De Fichier ass weder e Google-Timeline-Export nach e GPX-Track mat Zäiten."
+      "invalid_file": "De Fichier ass weder e Google-Timeline-Export nach e GPX-Track mat Zäiten.",
+      "too_large": "De Fichier ass méi grouss wéi {limit} MB."
     },
     "abort": {
       "imported": "{days} Deeg importéiert. Iwwersprongen Entréeën: {skipped}. Ausgelooss Positioune vun aneren Apparater: {others}.",

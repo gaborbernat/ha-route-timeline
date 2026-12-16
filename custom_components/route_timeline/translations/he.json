@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "הקובץ אינו ייצוא של Google Timeline ואינו מסלול GPX עם זמנים."
+      "invalid_file": "הקובץ אינו ייצוא של Google Timeline ואינו מסלול GPX עם זמנים.",
+      "too_large": "הקובץ גדול מ-{limit} MB."
     },
     "abort": {
       "imported": "יובאו {days} ימים. רשומות שדולגו: {skipped}. מיקומים ממכשירים אחרים שהושמטו: {others}.",

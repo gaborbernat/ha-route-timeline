@@ -13,6 +13,8 @@ from homeassistant.const import STATE_HOME, STATE_NOT_HOME, STATE_UNAVAILABLE, S
 from .repairs import watched
 
 if TYPE_CHECKING:
+    from datetime import date
+
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant, State
 
@@ -37,7 +39,17 @@ async def async_get_config_entry_diagnostics(  # ruff: ignore[unused-async]  # s
     # A failed or disabled entry has no runtime data, and its diagnostics help most then.
     if entry.state is ConfigEntryState.LOADED:
         runtime = entry.runtime_data
-        result["cached_days"] = len(runtime.days.cache)
+        days = runtime.days
+        result["cached_days"] = len(days.cache)
+        # Sensor entity ids show what a Tesla tracker's detection found; months and sizes show how full the archive is.
+        result["vehicle_sensors"] = days.vehicles
+        result["archive"] = {
+            "last_run": _iso(days.archive.runs.last),
+            "purged": _iso(days.archive.runs.purged),
+            "pending_purge": _iso(days.purges.pending),
+            "months": len(days.archive.sizes),
+            "bytes": dict(sorted(days.archive.sizes.items())),
+        }
         result["today"] = {
             # The diagnostics encoder writes a date as an object, so the day goes in as text.
             entity: async_redact_data({**asdict(summary), "day": summary.day.isoformat()}, {"zone", "place"})
@@ -73,6 +85,10 @@ class _StateInfo(TypedDict):
     source_type: Any  # simplint: ignore[imprecise-annotation]  # Copied from an integration's attribute as is.
     last_changed: str
     last_updated: str
+
+
+def _iso(value: date | None) -> str | None:
+    return None if value is None else value.isoformat()
 
 
 __all__ = []

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "The file is not a Google Timeline export or a GPX track with times."
+      "invalid_file": "The file is not a Google Timeline export or a GPX track with times.",
+      "too_large": "File is larger than {limit} MB."
     },
     "abort": {
       "imported": "Imported {days} days. Skipped entries: {skipped}. Positions left out from other devices: {others}.",

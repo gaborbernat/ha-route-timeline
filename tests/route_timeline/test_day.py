@@ -423,6 +423,17 @@ def test_split_ride_of_a_sparse_walk() -> None:
     )
 
 
+def test_split_parts_stay_stale() -> None:
+    # A stale archived walk split at a ride keeps the mark on both parts, so the card still says how they were computed.
+    walk = [(time, 0, time) for time in range(-2400, 0, 240)]
+    trip = Route(**{
+        **route([*walk, *((time, 0, time * 10) for time in range(0, 1201, 60))], "Walking"),
+        "archived": "stale",
+    })
+    parts = link({"person.a": [trip], "car.a": [_CAR]}, ["car.a"])["person.a"]
+    assert [(row.get("vehicle"), row.get("archived")) for row in parts] == [(None, "stale"), ("car.a", "stale")]
+
+
 def test_flag_a_part_that_keeps_a_sliver_of_a_gap() -> None:
     # The phone fell silent for 1000 s until the car set off, so the ride keeps only the gap's last minute.
     walk = [(time, 0, time + 1000) for time in range(-2000, -999, 100)]

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Ní easpórtáil Google Timeline ná rian GPX le hamanna é an comhad seo."
+      "invalid_file": "Ní easpórtáil Google Timeline ná rian GPX le hamanna é an comhad seo.",
+      "too_large": "Tá an comhad níos mó ná {limit} MB."
     },
     "abort": {
       "imported": "Iompórtáladh {days} lá. Iontrálacha a scipeáladh: {skipped}. Suíomhanna ó ghléasanna eile a fágadh amach: {others}.",

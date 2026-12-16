@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Plik nie jest eksportem z Google Timeline ani śladem GPX z czasami."
+      "invalid_file": "Plik nie jest eksportem z Google Timeline ani śladem GPX z czasami.",
+      "too_large": "Plik jest większy niż {limit} MB."
     },
     "abort": {
       "imported": "Zaimportowano dni: {days}. Pominięte wpisy: {skipped}. Pominięte pozycje z innych urządzeń: {others}.",

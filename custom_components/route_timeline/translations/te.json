@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "ఈ ఫైల్ Google Timeline ఎగుమతి కాదు, సమయాలతో ఉన్న GPX ట్రాక్ కూడా కాదు."
+      "invalid_file": "ఈ ఫైల్ Google Timeline ఎగుమతి కాదు, సమయాలతో ఉన్న GPX ట్రాక్ కూడా కాదు.",
+      "too_large": "ఫైల్ {limit} MB కంటే పెద్దది."
     },
     "abort": {
       "imported": "{days} రోజులు దిగుమతి చేయబడ్డాయి. దాటవేసిన ఎంట్రీలు: {skipped}. ఇతర పరికరాల నుండి వదిలివేసిన స్థానాలు: {others}.",

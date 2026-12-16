@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Файлът не е експорт от Google Timeline или GPX следа с часове."
+      "invalid_file": "Файлът не е експорт от Google Timeline или GPX следа с часове.",
+      "too_large": "Файлът е по-голям от {limit} MB."
     },
     "abort": {
       "imported": "Импортирани дни: {days}. Пропуснати записи: {skipped}. Изпуснати позиции от други устройства: {others}.",

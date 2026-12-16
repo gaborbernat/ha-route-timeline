@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from bisect import bisect_right
 from operator import itemgetter
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, TypeIs
 
 from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfLength
@@ -31,24 +32,16 @@ def detect(hass: HomeAssistant, tracker: str) -> dict[str, str]:
         return {}
     if entry.platform not in {"teslemetry", "tesla_fleet", "tessie"}:
         return {}
-    # Translation keys of the vehicle sensors the Tesla integrations create, by the reading they provide.
-    keys = {
-        "energy_remaining": "energy",
-        "charge_state_energy_remaining": "energy",
-        "charge_state_battery_level": "battery",
-        "charge_state_usable_battery_level": "battery",
-        "vehicle_state_odometer": "odometer",
-        "charge_state_charging_state": "charging",
-        "charge_state_charge_energy_added": "charge_added",
-    }
     # Teslemetry ships energy and odometer disabled; once enabled they record under the same entity id, so keep them.
     siblings = er.async_entries_for_device(registry, entry.device_id, include_disabled_entities=True)
-    found = {
-        keys[sibling.translation_key]: sibling.entity_id
-        for sibling in siblings
-        if sibling.domain == "sensor" and sibling.translation_key in keys
+    present = {sibling.translation_key: sibling.entity_id for sibling in siblings if sibling.domain == "sensor"}
+    # A reading two sensors provide takes the first in a fixed order, not the registry's, since the archive fingerprint
+    # covers the chosen sensors and re-adding the integration must not mark every archived day stale.
+    return {
+        reading: present[key]
+        for reading, keys in _READINGS.items()
+        if (key := next((key for key in keys if key in present), None)) is not None
     }
-    return dict(sorted(found.items()))
 
 
 def annotate(segments: Sequence[Visit | Route], rows: dict[str, _Rows], sensors: dict[str, str]) -> list[Visit | Route]:
@@ -177,6 +170,16 @@ class _Drive(Route, total=False):
 def _metres(state: State) -> float | None:
     return _converted(state, DistanceConverter, UnitOfLength.METERS)
 
+
+# Translation keys of the vehicle sensors the Tesla integrations create, by the reading they provide, preferred first:
+# Teslemetry and Tesla Fleet create both battery levels, and the usable one is what the car can drive on.
+_READINGS: Final[MappingProxyType[str, tuple[str, ...]]] = MappingProxyType({
+    "battery": ("charge_state_usable_battery_level", "charge_state_battery_level"),
+    "charge_added": ("charge_state_charge_energy_added",),
+    "charging": ("charge_state_charging_state",),
+    "energy": ("energy_remaining", "charge_state_energy_remaining"),
+    "odometer": ("vehicle_state_odometer",),
+})
 
 __all__ = [
     "SENSORS",

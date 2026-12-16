@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Final, NamedTuple
 
 import pytest
 
-from custom_components.route_timeline.importer import read
+from custom_components.route_timeline.importer import GPX_LIMIT_MB, TooLargeError, read
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -280,6 +280,22 @@ def test_gpx(tmp_path: Path) -> None:
     assert imported(path, at("00:00:00")) == Result(
         Samples(fixes=[fix("08:00:00", 1), fix("08:10:00", 1.01)], activities=[], places=[]), 1, 0
     )
+
+
+@pytest.mark.parametrize(
+    ("size", "error"),
+    [
+        # A file at the limit is read, and these zero bytes are no GPX.
+        pytest.param(GPX_LIMIT_MB * 1_000_000, ValueError, id="at-limit"),
+        pytest.param(GPX_LIMIT_MB * 1_000_000 + 1, TooLargeError, id="over-limit"),
+    ],
+)
+def test_gpx_size_limit(tmp_path: Path, size: int, error: type[Exception]) -> None:
+    path = tmp_path / "ride.gpx"
+    with path.open("wb") as file:
+        file.truncate(size)
+    with pytest.raises(error):
+        read(path, float("-inf"))
 
 
 def test_json_with_byte_order_mark(tmp_path: Path) -> None:

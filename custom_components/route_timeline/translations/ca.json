@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "El fitxer no és una exportació de Google Timeline ni un traç GPX amb hores."
+      "invalid_file": "El fitxer no és una exportació de Google Timeline ni un traç GPX amb hores.",
+      "too_large": "El fitxer ocupa més de {limit} MB."
     },
     "abort": {
       "imported": "S'han importat {days} dies. Entrades omeses: {skipped}. Posicions d'altres dispositius descartades: {others}.",

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Fail ini bukan eksport Google Timeline atau trek GPX bermasa."
+      "invalid_file": "Fail ini bukan eksport Google Timeline atau trek GPX bermasa.",
+      "too_large": "Fail lebih besar daripada {limit} MB."
     },
     "abort": {
       "imported": "{days} hari diimport. Entri yang dilangkau: {skipped}. Kedudukan daripada peranti lain yang ditinggalkan: {others}.",

@@ -29,15 +29,27 @@ Source = Literal["recorder", "import"]
 
 
 class Archive:
-    def __init__(self, hass: HomeAssistant, years: int, budget_mb: int, settings: Mapping[str, Settings]) -> None:
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        years: int,
+        budget_mb: int,
+        settings: Mapping[str, Settings],
+        sensors: Mapping[str, Mapping[str, str]],
+    ) -> None:
         self.hass = hass
-        # Identifies what computed a tracker's day, so a copy from another engine or other settings can be told apart.
+        # Identifies what computed a tracker's day, so a copy from another engine, other settings or other sensors can
+        # be told apart: the activity sensor names trips, and the place and vehicle sensors fill what a day stores.
         # Zones stay out: the reader matches archived stops against the current zones. Unset fields stay out too, so a
         # new optional setting does not mark every archived day stale.
         self.fingerprints = {
             entity: sha256(
                 json.dumps(
-                    [ENGINE_VERSION, {key: value for key, value in asdict(rules).items() if value is not None}],
+                    [
+                        ENGINE_VERSION,
+                        {key: value for key, value in asdict(rules).items() if value is not None},
+                        sensors.get(entity, {}),
+                    ],
                     sort_keys=True,
                 ).encode()
             ).hexdigest()[:16]

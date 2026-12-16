@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Датотеката не е извоз од Google Timeline ниту GPX патека со времиња."
+      "invalid_file": "Датотеката не е извоз од Google Timeline ниту GPX патека со времиња.",
+      "too_large": "Датотеката е поголема од {limit} MB."
     },
     "abort": {
       "imported": "Увезени денови: {days}. Прескокнати записи: {skipped}. Изоставени позиции од други уреди: {others}.",

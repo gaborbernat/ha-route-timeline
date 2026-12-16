@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "It bestân is gjin eksport fan Google Timeline en ek gjin GPX-spoar mei tiden."
+      "invalid_file": "It bestân is gjin eksport fan Google Timeline en ek gjin GPX-spoar mei tiden.",
+      "too_large": "It bestân is grutter as {limit} MB."
     },
     "abort": {
       "imported": "{days} dagen ymportearre. Oerslein yngongen: {skipped}. Weilitten posysjes fan oare apparaten: {others}.",

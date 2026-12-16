@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "See fail ei ole Google Timeline'i eksport ega aegadega GPX-rada."
+      "invalid_file": "See fail ei ole Google Timeline'i eksport ega aegadega GPX-rada.",
+      "too_large": "Fail on suurem kui {limit} MB."
     },
     "abort": {
       "imported": "Imporditud päevi: {days}. Vahele jäetud kirjed: {skipped}. Välja jäetud asukohad teistest seadmetest: {others}.",

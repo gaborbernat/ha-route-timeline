@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "ไฟล์นี้ไม่ใช่ไฟล์ส่งออกจาก Google Timeline หรือเส้นทาง GPX ที่มีเวลา"
+      "invalid_file": "ไฟล์นี้ไม่ใช่ไฟล์ส่งออกจาก Google Timeline หรือเส้นทาง GPX ที่มีเวลา",
+      "too_large": "ไฟล์มีขนาดใหญ่กว่า {limit} MB"
     },
     "abort": {
       "imported": "นำเข้าแล้ว {days} วัน รายการที่ข้าม: {skipped}. ตำแหน่งจากอุปกรณ์อื่นที่ไม่ได้นำเข้า: {others}.",

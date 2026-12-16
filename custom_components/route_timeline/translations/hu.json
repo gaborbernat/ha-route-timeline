@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "A fájl nem Google Timeline-export, és nem is időpontokat tartalmazó GPX-nyomvonal."
+      "invalid_file": "A fájl nem Google Timeline-export, és nem is időpontokat tartalmazó GPX-nyomvonal.",
+      "too_large": "A fájl nagyobb, mint {limit} MB."
     },
     "abort": {
       "imported": "{days} nap importálva. Kihagyott bejegyzések: {skipped}. Más eszközök kihagyott pozíciói: {others}.",

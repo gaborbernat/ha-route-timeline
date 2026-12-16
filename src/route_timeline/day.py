@@ -403,6 +403,8 @@ def _cut(route: Route, start: float, end: float) -> Route:
         for (before, _), (after, _) in pairwise(points)
     ):
         part["sparse"] = True
+    if "archived" in route:
+        part["archived"] = route["archived"]
     return part
 
 

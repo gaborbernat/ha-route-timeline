@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "هذا الملف ليس تصديرًا من Google Timeline ولا مسار GPX يحتوي على أوقات."
+      "invalid_file": "هذا الملف ليس تصديرًا من Google Timeline ولا مسار GPX يحتوي على أوقات.",
+      "too_large": "حجم الملف أكبر من {limit} ميغابايت."
     },
     "abort": {
       "imported": "تم استيراد {days} يوم. الإدخالات المتخطاة: {skipped}. المواقع المستبعدة من أجهزة أخرى: {others}.",

@@ -223,10 +223,10 @@ it starts again. While the recorder holds a whole day, the card computes it from
 Once the recorder starts deleting a day, the card shows the saved copy, so you can still pick last year's dates in the
 calendar.
 
-Each day is saved with the stop detection settings in effect at the time. Changing them later recalculates days the
-recorder still holds; a saved copy from older settings shows only where the recorder has nothing left, and selecting one
-of its stops or trips notes that it was computed with older settings. Saved stops match the zones you have now, so a
-renamed, moved or new zone shows up in old days too.
+Each day is saved with the stop detection settings and the track's activity, place and vehicle sensors in effect at the
+time. Changing any of them later recalculates days the recorder still holds; a saved copy from older settings shows only
+where the recorder has nothing left, and selecting one of its stops or trips notes that it was computed with older
+settings. Saved stops match the zones you have now, so a renamed, moved or new zone shows up in old days too.
 
 Open **Settings → Devices & services → Route Timeline → Configure → Archive limits** to change how much is kept. The
 defaults keep five years and at most 200 MB of files. When the archive passes either limit, the oldest months go first.
@@ -254,19 +254,21 @@ Timeline → Configure → Import history**, pick the person or tracker the hist
 - A ``.gpx`` track with timestamps, from a GPS logger, a bike computer or a fitness app.
 
 The import runs the same stop detection as recorded history and saves the result into the archive. A selected stop or
-trip from an archived day saved under other stop settings or an older version notes that it was computed with older
-settings. Imported days only
-show where the recorder has nothing for that tracker. An import never replaces a day the archive saved while the
-recorder held that whole day, so it cannot hide recorded positions; it does replace a day the recorder held only in
-part, such as the day you installed Home Assistant or a day it was down for the morning. For the same reason, the
-nightly save replaces an imported day only when the recorder held the whole day. Importing the same dates again replaces
-the earlier import for that tracker. Positions older than **Archive limits** keeps are left out.
+trip from an archived day saved under other stop settings, other sensors or an older version notes that it was computed
+with older settings. Imported days only show where the recorder has nothing for that tracker. An import never replaces a
+day the archive saved while the recorder held that whole day, so it cannot hide recorded positions; it does replace a
+day the recorder held only in part, such as the day you installed Home Assistant or a day it was down for the morning.
+For the same reason, the nightly save replaces an imported day only when the recorder held the whole day. Importing the
+same dates again replaces the earlier import for that tracker. Positions older than **Archive limits** keeps are left
+out.
 
-The result counts the days imported and the entries skipped. An entry is skipped when it cannot be read, or when the
-import already holds a million positions, about 270 MB of memory. Records.json mixes the positions of every device
-signed in to the account; the import keeps the device with the most positions and counts the others it left out. A
-visit longer than 31 days is cut at 31 days. Home Assistant accepts uploads of up to 100 MB; split a larger history by
-year, or use the monthly Semantic Location History files instead.
+The result counts the days imported and the entries skipped. An entry is skipped when it cannot be read, or, in a Google
+Timeline export, when the import already holds a million positions, about 270 MB of memory. Records.json mixes the
+positions of every device signed in to the account; the import keeps the device with the most positions and counts the
+others it left out. A visit longer than 31 days is cut at 31 days. Home Assistant accepts uploads of up to 100 MB; split
+a larger history by year, or use the monthly Semantic Location History files instead. A GPX file is read whole, which
+takes about twenty times its size in memory, so it is bounded by its size rather than by positions: a GPX file larger
+than 10 MB is refused with **File is larger than 10 MB**; split a longer track.
 
 Google's visits carry no positions of their own, so the import places them at the visit's center, and Home and Work
 labels become the stop's place name.

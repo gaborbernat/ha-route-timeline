@@ -237,6 +237,48 @@ async def test_disabled_and_tessie_sensors(
     assert (trip["energy_kwh"], trip["odometer_m"]) == (1.5, pytest.approx(2414.016))
 
 
+@pytest.mark.parametrize(
+    ("keys", "expected"),
+    [
+        # The usable level is what the car can drive on.
+        pytest.param(
+            ("charge_state_usable_battery_level", "charge_state_battery_level"),
+            {"battery": "sensor.charge_state_usable_battery_level"},
+            id="usable-first",
+        ),
+        pytest.param(
+            ("charge_state_battery_level", "charge_state_usable_battery_level"),
+            {"battery": "sensor.charge_state_usable_battery_level"},
+            id="usable-last",
+        ),
+        pytest.param(
+            ("energy_remaining", "charge_state_energy_remaining"),
+            {"energy": "sensor.energy_remaining"},
+            id="remaining-first",
+        ),
+        pytest.param(
+            ("charge_state_energy_remaining", "energy_remaining"),
+            {"energy": "sensor.energy_remaining"},
+            id="remaining-last",
+        ),
+    ],
+)
+def test_detect_prefers_one_sensor_per_reading(
+    hass: HomeAssistant, keys: tuple[str, str], expected: dict[str, str]
+) -> None:
+    # The registry's order changes when the integration is added again, and the archive keys its days on the choice.
+    entry = MockConfigEntry(domain="teslemetry")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("teslemetry", "vin")})
+    registry = er.async_get(hass)
+    tracker = registry.async_get_or_create("device_tracker", "teslemetry", "location", device_id=device.id).entity_id
+    for key in keys:
+        registry.async_get_or_create(
+            "sensor", "teslemetry", key, device_id=device.id, translation_key=key, suggested_object_id=key
+        )
+    assert detect(hass, tracker) == expected
+
+
 def test_tessie_names(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(domain="tessie")
     entry.add_to_hass(hass)

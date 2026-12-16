@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Failas nėra nei Google Timeline eksportas, nei GPX maršrutas su laikais."
+      "invalid_file": "Failas nėra nei Google Timeline eksportas, nei GPX maršrutas su laikais.",
+      "too_large": "Failas didesnis nei {limit} MB."
     },
     "abort": {
       "imported": "Importuota dienų: {days}. Praleisti įrašai: {skipped}. Neįtrauktos kitų įrenginių vietos: {others}.",
