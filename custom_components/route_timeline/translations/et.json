@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Too ajajoon",
+      "description": "Tagastab seadistatud marsruutide peatused ja sõidud ühe või mitme päeva kohta. Ainult halduritele.",
+      "fields": {
+        "start": {
+          "name": "Alguskuupäev",
+          "description": "Esimene tagastatav päev."
+        },
+        "end": {
+          "name": "Lõppkuupäev",
+          "description": "Viimane tagastatav päev, kuni 30 päeva pärast algust. Vaikimisi alguskuupäev."
+        },
+        "entity_id": {
+          "name": "Marsruudid",
+          "description": "Tagastatavad inimesed või jälgijad. Vaikimisi kõik seadistatud marsruudid."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline ei ole seadistatud."
+    },
+    "invalid_range": {
+      "message": "Vali lõppkuupäev alguskuupäeval või hiljem, kuni {days} päeva."
+    },
+    "unknown_track": {
+      "message": "Pole Route Timeline'i marsruut: {entities}."
+    }
   }
 }

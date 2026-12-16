@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Iegūt laika joslu",
+      "description": "Atgriež konfigurēto maršrutu pieturas un braucienus par vienu vai vairākām dienām. Tikai administratoriem.",
+      "fields": {
+        "start": {
+          "name": "Sākuma datums",
+          "description": "Pirmā atgrieztā diena."
+        },
+        "end": {
+          "name": "Beigu datums",
+          "description": "Pēdējā atgrieztā diena, ne vairāk kā 30 dienas pēc sākuma. Noklusējums ir sākuma datums."
+        },
+        "entity_id": {
+          "name": "Maršruti",
+          "description": "Atgriežamās personas vai izsekotāji. Noklusējums ir visi konfigurētie maršruti."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline nav iestatīts."
+    },
+    "invalid_range": {
+      "message": "Izvēlieties beigu datumu sākuma dienā vai vēlāk, kas aptver ne vairāk kā {days} dienas."
+    },
+    "unknown_track": {
+      "message": "Nav Route Timeline maršruts: {entities}."
+    }
   }
 }

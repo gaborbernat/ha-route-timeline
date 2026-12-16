@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Získať časovú os",
+      "description": "Vráti zastávky a jazdy nastavených trás za jeden alebo viac dní. Len pre správcov.",
+      "fields": {
+        "start": {
+          "name": "Dátum začiatku",
+          "description": "Prvý vrátený deň."
+        },
+        "end": {
+          "name": "Dátum konca",
+          "description": "Posledný vrátený deň, najviac 30 dní po začiatku. Predvolený je dátum začiatku."
+        },
+        "entity_id": {
+          "name": "Trasy",
+          "description": "Osoby alebo lokátory na vrátenie. Predvolené sú všetky nastavené trasy."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline nie je nastavený."
+    },
+    "invalid_range": {
+      "message": "Vyberte dátum konca v deň začiatku alebo neskôr, najviac na {days} dní."
+    },
+    "unknown_track": {
+      "message": "Nie je trasa Route Timeline: {entities}."
+    }
   }
 }

@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Idővonal lekérése",
+      "description": "Visszaadja a beállított útvonalak megállásait és útjait egy vagy több napra. Csak rendszergazdáknak.",
+      "fields": {
+        "start": {
+          "name": "Kezdő dátum",
+          "description": "Az első visszaadott nap."
+        },
+        "end": {
+          "name": "Záró dátum",
+          "description": "Az utolsó visszaadott nap, legfeljebb 30 nappal a kezdés után. Alapértelmezés a kezdő dátum."
+        },
+        "entity_id": {
+          "name": "Útvonalak",
+          "description": "A visszaadandó személyek vagy nyomkövetők. Alapértelmezés minden beállított útvonal."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "A Route Timeline nincs beállítva."
+    },
+    "invalid_range": {
+      "message": "Válassz a kezdő dátummal egyező vagy későbbi záró dátumot, legfeljebb {days} napra."
+    },
+    "unknown_track": {
+      "message": "Nem Route Timeline útvonal: {entities}."
+    }
   }
 }

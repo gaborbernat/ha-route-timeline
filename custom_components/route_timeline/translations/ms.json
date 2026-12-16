@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Dapatkan garis masa",
+      "description": "Mengembalikan persinggahan dan perjalanan laluan yang dikonfigurasi untuk satu hari atau lebih. Pentadbir sahaja.",
+      "fields": {
+        "start": {
+          "name": "Tarikh mula",
+          "description": "Hari pertama yang dikembalikan."
+        },
+        "end": {
+          "name": "Tarikh tamat",
+          "description": "Hari terakhir yang dikembalikan, paling lewat 30 hari selepas mula. Lalai ialah tarikh mula."
+        },
+        "entity_id": {
+          "name": "Laluan",
+          "description": "Orang atau penjejak yang dikembalikan. Lalai ialah semua laluan yang dikonfigurasi."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline belum disediakan."
+    },
+    "invalid_range": {
+      "message": "Pilih tarikh tamat pada atau selepas tarikh mula, meliputi paling banyak {days} hari."
+    },
+    "unknown_track": {
+      "message": "Bukan laluan Route Timeline: {entities}."
+    }
   }
 }

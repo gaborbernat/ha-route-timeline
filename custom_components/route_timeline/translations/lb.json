@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Zäitlinn ofruffen",
+      "description": "Gëtt d’Arrêten an d’Fahrte vun den agestallte Strecke fir een oder méi Deeg zréck. Nëmme fir Administrateuren.",
+      "fields": {
+        "start": {
+          "name": "Ufanksdatum",
+          "description": "Éischten zréckgeschéckten Dag."
+        },
+        "end": {
+          "name": "Schlussdatum",
+          "description": "Leschten zréckgeschéckten Dag, héchstens 30 Deeg nom Ufank. Standard ass den Ufanksdatum."
+        },
+        "entity_id": {
+          "name": "Strecken",
+          "description": "Persounen oder Tracker, déi zréckgeschéckt ginn. Standard sinn all agestallt Strecken."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline ass net agestallt."
+    },
+    "invalid_range": {
+      "message": "Wielt e Schlussdatum um oder nom Ufanksdatum, deen héchstens {days} Deeg ëmfaasst."
+    },
+    "unknown_track": {
+      "message": "Keng Strecke vu Route Timeline: {entities}."
+    }
   }
 }

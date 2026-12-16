@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "取得時間軸",
+      "description": "傳回已設定軌跡在一天或多天內的停留與行程。僅限管理員。",
+      "fields": {
+        "start": {
+          "name": "開始日期",
+          "description": "傳回的第一天。"
+        },
+        "end": {
+          "name": "結束日期",
+          "description": "傳回的最後一天，最多在開始後 30 天。預設為開始日期。"
+        },
+        "entity_id": {
+          "name": "軌跡",
+          "description": "要傳回的人員或追蹤器。預設為所有已設定的軌跡。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "尚未設定 Route Timeline。"
+    },
+    "invalid_range": {
+      "message": "請選擇不早於開始日期、最多涵蓋 {days} 天的結束日期。"
+    },
+    "unknown_track": {
+      "message": "不是 Route Timeline 軌跡：{entities}。"
+    }
   }
 }

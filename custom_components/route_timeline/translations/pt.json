@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Obter cronologia",
+      "description": "Devolve as paragens e viagens dos percursos configurados para um ou mais dias. Apenas administradores.",
+      "fields": {
+        "start": {
+          "name": "Data de início",
+          "description": "Primeiro dia devolvido."
+        },
+        "end": {
+          "name": "Data de fim",
+          "description": "Último dia devolvido, no máximo 30 dias após o início. Por predefinição, a data de início."
+        },
+        "entity_id": {
+          "name": "Percursos",
+          "description": "Pessoas ou localizadores a devolver. Por predefinição, todos os percursos configurados."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "O Route Timeline não está configurado."
+    },
+    "invalid_range": {
+      "message": "Escolha uma data de fim igual ou posterior à de início, que abranja no máximo {days} dias."
+    },
+    "unknown_track": {
+      "message": "Não é um percurso do Route Timeline: {entities}."
+    }
   }
 }

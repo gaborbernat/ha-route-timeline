@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Kry tydlyn",
+      "description": "Gee die stilstande en ritte van die opgestelde roetes vir een of meer dae. Slegs administrateurs.",
+      "fields": {
+        "start": {
+          "name": "Begindatum",
+          "description": "Eerste dag om terug te gee."
+        },
+        "end": {
+          "name": "Einddatum",
+          "description": "Laaste dag om terug te gee, hoogstens 30 dae na die begin. Verstek is die begindatum."
+        },
+        "entity_id": {
+          "name": "Roetes",
+          "description": "Persone of spoorders om terug te gee. Verstek is elke opgestelde roete."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline is nie opgestel nie."
+    },
+    "invalid_range": {
+      "message": "Kies 'n einddatum op of na die begindatum, wat hoogstens {days} dae dek."
+    },
+    "unknown_track": {
+      "message": "Nie 'n Route Timeline-roete nie: {entities}."
+    }
   }
 }

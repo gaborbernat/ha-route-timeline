@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Hent tidslinje",
+      "description": "Returnerer ophold og ture for de konfigurerede ruter for en eller flere dage. Kun for administratorer.",
+      "fields": {
+        "start": {
+          "name": "Startdato",
+          "description": "Første dag, der returneres."
+        },
+        "end": {
+          "name": "Slutdato",
+          "description": "Sidste dag, der returneres, højst 30 dage efter start. Standard er startdatoen."
+        },
+        "entity_id": {
+          "name": "Ruter",
+          "description": "Personer eller trackere, der returneres. Standard er alle konfigurerede ruter."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline er ikke sat op."
+    },
+    "invalid_range": {
+      "message": "Vælg en slutdato på eller efter startdatoen, der dækker højst {days} dage."
+    },
+    "unknown_track": {
+      "message": "Ikke en Route Timeline-rute: {entities}."
+    }
   }
 }

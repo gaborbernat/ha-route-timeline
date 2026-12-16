@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Hämta tidslinje",
+      "description": "Returnerar vistelser och resor för de konfigurerade rutterna för en eller flera dagar. Endast för administratörer.",
+      "fields": {
+        "start": {
+          "name": "Startdatum",
+          "description": "Första dagen som returneras."
+        },
+        "end": {
+          "name": "Slutdatum",
+          "description": "Sista dagen som returneras, högst 30 dagar efter start. Standard är startdatumet."
+        },
+        "entity_id": {
+          "name": "Rutter",
+          "description": "Personer eller spårare som returneras. Standard är alla konfigurerade rutter."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline är inte konfigurerat."
+    },
+    "invalid_range": {
+      "message": "Välj ett slutdatum på eller efter startdatumet som omfattar högst {days} dagar."
+    },
+    "unknown_track": {
+      "message": "Inte en rutt i Route Timeline: {entities}."
+    }
   }
 }

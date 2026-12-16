@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Get timeline",
+      "description": "Returns the stays and trips of the configured tracks for one or more days. Administrators only.",
+      "fields": {
+        "start": {
+          "name": "Start date",
+          "description": "First day to return."
+        },
+        "end": {
+          "name": "End date",
+          "description": "Last day to return, at most 30 days after the start. Defaults to the start date."
+        },
+        "entity_id": {
+          "name": "Tracks",
+          "description": "Persons or trackers to return. Defaults to every configured track."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline is not set up."
+    },
+    "invalid_range": {
+      "message": "Choose an end date on or after the start date, covering at most {days} days."
+    },
+    "unknown_track": {
+      "message": "Not a Route Timeline track: {entities}."
+    }
   }
 }

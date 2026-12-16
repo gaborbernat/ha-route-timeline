@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Faigh amlíne",
+      "description": "Tugann sé stadanna agus turais na mbealaí socraithe ar ais do lá amháin nó níos mó. Riarthóirí amháin.",
+      "fields": {
+        "start": {
+          "name": "Dáta tosaigh",
+          "description": "An chéad lá le tabhairt ar ais."
+        },
+        "end": {
+          "name": "Dáta deiridh",
+          "description": "An lá deireanach le tabhairt ar ais, 30 lá ar a mhéad tar éis an tosaigh. An dáta tosaigh de réir réamhshocraithe."
+        },
+        "entity_id": {
+          "name": "Bealaí",
+          "description": "Daoine nó lorgairí le tabhairt ar ais. Gach bealach socraithe de réir réamhshocraithe."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Níl Route Timeline socraithe."
+    },
+    "invalid_range": {
+      "message": "Roghnaigh dáta deiridh ar an dáta tosaigh nó ina dhiaidh, {days} lá ar a mhéad."
+    },
+    "unknown_track": {
+      "message": "Ní bealach Route Timeline é: {entities}."
+    }
   }
 }

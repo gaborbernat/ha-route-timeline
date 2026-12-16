@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "타임라인 가져오기",
+      "description": "설정된 경로의 머문 곳과 이동을 하루 이상에 대해 반환합니다. 관리자 전용입니다.",
+      "fields": {
+        "start": {
+          "name": "시작 날짜",
+          "description": "반환할 첫날입니다."
+        },
+        "end": {
+          "name": "종료 날짜",
+          "description": "반환할 마지막 날로, 시작 후 최대 30일입니다. 기본값은 시작 날짜입니다."
+        },
+        "entity_id": {
+          "name": "경로",
+          "description": "반환할 사람 또는 추적기입니다. 기본값은 설정된 모든 경로입니다."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline이 설정되지 않았습니다."
+    },
+    "invalid_range": {
+      "message": "시작 날짜와 같거나 이후이며 최대 {days}일 범위의 종료 날짜를 선택하세요."
+    },
+    "unknown_track": {
+      "message": "Route Timeline 경로가 아닙니다: {entities}."
+    }
   }
 }

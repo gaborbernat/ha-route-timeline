@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Preuzmi vremensku liniju",
+      "description": "Vraća zaustavljanja i vožnje podešenih ruta za jedan ili više dana. Samo za administratore.",
+      "fields": {
+        "start": {
+          "name": "Datum početka",
+          "description": "Prvi dan koji se vraća."
+        },
+        "end": {
+          "name": "Datum završetka",
+          "description": "Poslednji dan koji se vraća, najviše 30 dana posle početka. Podrazumevano je datum početka."
+        },
+        "entity_id": {
+          "name": "Rute",
+          "description": "Osobe ili uređaji koji se vraćaju. Podrazumevano sve podešene rute."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline nije podešen."
+    },
+    "invalid_range": {
+      "message": "Izaberite datum završetka na dan početka ili kasnije, najviše {days} dana."
+    },
+    "unknown_track": {
+      "message": "Nije ruta u Route Timeline: {entities}."
+    }
   }
 }

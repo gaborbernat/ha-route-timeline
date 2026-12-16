@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Lortu denbora-lerroa",
+      "description": "Konfiguratutako ibilbideen geldialdiak eta bidaiak itzultzen ditu egun baterako edo gehiagotarako. Administratzaileentzat soilik.",
+      "fields": {
+        "start": {
+          "name": "Hasiera-data",
+          "description": "Itzuliko den lehen eguna."
+        },
+        "end": {
+          "name": "Amaiera-data",
+          "description": "Itzuliko den azken eguna, gehienez hasieratik 30 egunera. Lehenetsia hasiera-data da."
+        },
+        "entity_id": {
+          "name": "Ibilbideak",
+          "description": "Itzuliko diren pertsonak edo lokalizagailuak. Lehenetsia konfiguratutako ibilbide guztiak."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline ez dago konfiguratuta."
+    },
+    "invalid_range": {
+      "message": "Aukeratu hasiera-data bera edo ondorengoa den amaiera-data, gehienez {days} egun hartzen dituena."
+    },
+    "unknown_track": {
+      "message": "Ez da Route Timeline ibilbide bat: {entities}."
+    }
   }
 }

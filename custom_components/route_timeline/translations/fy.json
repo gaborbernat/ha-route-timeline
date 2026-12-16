@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Tiidline ophelje",
+      "description": "Jout de ferbliuwen en ritten fan de ynstelde rûtes foar ien of mear dagen werom. Allinnich foar behearders.",
+      "fields": {
+        "start": {
+          "name": "Begjindatum",
+          "description": "Earste dei dy't weromjûn wurdt."
+        },
+        "end": {
+          "name": "Eindatum",
+          "description": "Lêste dei dy't weromjûn wurdt, op syn meast 30 dagen nei it begjin. Standert is de begjindatum."
+        },
+        "entity_id": {
+          "name": "Rûtes",
+          "description": "Minsken of trackers dy't weromjûn wurde. Standert alle ynstelde rûtes."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline is net ynsteld."
+    },
+    "invalid_range": {
+      "message": "Kies in eindatum op of nei de begjindatum, op syn meast {days} dagen."
+    },
+    "unknown_track": {
+      "message": "Gjin rûte fan Route Timeline: {entities}."
+    }
   }
 }
