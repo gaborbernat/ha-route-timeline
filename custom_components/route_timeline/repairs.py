@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import date, timedelta
 from functools import partial
 from typing import TYPE_CHECKING, Final
 
@@ -19,12 +20,11 @@ from .vehicle import SENSORS, detect
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Container, Iterable
-    from datetime import date
 
     from homeassistant.config_entries import ConfigSubentry
     from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant
 
-    from .archive import Archive
+    from .history import Days
 
 
 @callback
@@ -118,18 +118,26 @@ def watched(hass: HomeAssistant, tracks: Iterable[ConfigSubentry]) -> list[str]:
     return sorted({entity for track in tracks for entity in _entities(hass, track).values()})
 
 
-async def check_retention(hass: HomeAssistant, archive: Archive, selected: list[date]) -> None:
+async def check_retention(hass: HomeAssistant, days: Days, selected: list[date]) -> None:
     recorder = get_instance(hass)
     today = dt_util.now().date()
-    # A day the archive kept shows in full whatever the recorder keeps, so only the other days ask for longer retention.
-    older = [when for when in selected if (today - when).days >= recorder.keep_days]
-    archived = (await archive.get(older)).keys()
-    requested = max(((today - when).days for when in older if when not in archived), default=0)
+    older = {when for when in selected if (today - when).days >= recorder.keep_days}
     # The card refetches today all day, so the issue keeps the oldest day it was raised for and clears only once the
     # recorder keeps that long; otherwise it would come and go with every refetch.
-    registry = ir.async_get(hass)
-    if (issue := registry.async_get_issue("route_timeline", "short_retention")) and issue.translation_placeholders:
-        requested = max(requested, int(issue.translation_placeholders["requested"]))
+    issue = ir.async_get(hass).async_get_issue("route_timeline", "short_retention")
+    if issue is not None and issue.translation_placeholders:
+        older.add(today - timedelta(days=int(issue.translation_placeholders["requested"])))
+    # Only a request past the retention, or a raised issue, needs the database read.
+    if not older:
+        return
+    # A day before any history has nothing a longer retention would keep, such as the start of a month grid, and a day
+    # the archive kept shows in full whatever the recorder keeps.
+    earliest = await days.earliest()
+    archived = (await days.archive.get(sorted(older))).keys()
+    requested = max(
+        ((today - when).days for when in older if earliest is not None and when >= earliest and when not in archived),
+        default=0,
+    )
     # The recorder keeps keep_days times 24 hours, so the day that many days back has already lost its morning.
     if not recorder.auto_purge or requested < recorder.keep_days:
         ir.async_delete_issue(hass, "route_timeline", "short_retention")

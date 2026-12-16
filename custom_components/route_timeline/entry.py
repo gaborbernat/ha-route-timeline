@@ -112,7 +112,7 @@ async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     if (days := loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return
-    await check_retention(hass, days.archive, [msg["date"]])
+    await check_retention(hass, days, [msg["date"]])
     connection.send_result(msg["id"], (await days.read([msg["date"]]))[msg["date"]])
 
 
@@ -140,7 +140,7 @@ async def _read_range(
         connection.send_error(msg["id"], "invalid_format", f"A range spans 1 to {longest} days")
         return None
     selected = [msg["start"] + timedelta(days=offset) for offset in range(count)]
-    await check_retention(hass, days.archive, selected)
+    await check_retention(hass, days, selected)
     return await days.read(selected)
 
 

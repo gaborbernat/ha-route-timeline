@@ -11,11 +11,13 @@ Route Timeline raises an issue under **Settings → System → Repairs** when a 
 
 - the tracker of a track, or a sensor it reads (activity, place, or a car's energy, battery, odometer, charging or
   charge added), no longer exists, is disabled, or the recorder excludes it;
-- the card asked for a day older than the recorder keeps and the archive does not hold.
+- the card asked for a day older than the recorder keeps, which the archive does not hold and which is not before the
+  oldest recorded history, such as the first days of a month grid.
 
 Track issues follow the entities while Home Assistant runs: an issue appears a few seconds after an entity goes away or
 gets disabled, and clears once you restore, enable or replace it. The retention issue names the oldest day the card
-asked for and stays until the recorder keeps that many days. An issue you ignore stays ignored when the integration
+asked for and stays until the recorder keeps that many days, the archive holds that day, or the history no longer
+reaches it. An issue you ignore stays ignored when the integration
 reloads; disabling or deleting the integration clears every issue. A Tesla tracker's car sensors are checked too,
 including the ones its integration ships disabled.
 

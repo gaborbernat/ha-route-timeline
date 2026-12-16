@@ -21,12 +21,15 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
 
 from custom_components.route_timeline import sensor
 from custom_components.route_timeline.history import CHANGED, Days
+from custom_components.route_timeline.live import parts
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import Event, HomeAssistant
     from pytest_mock import MockerFixture
+
+    from route_timeline.day import Route, Visit
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [
     pytest.mark.usefixtures("fixed_day", "recorder_mock", "enable_custom_integrations", "integration"),
@@ -121,6 +124,42 @@ def _stay(hass: HomeAssistant, freezer: FrozenDateTimeFactory, latitude: float) 
     for index in range(10):
         hass.states.async_set("person.demo", "home", {"latitude": latitude + index % 2 / 100000, "longitude": 2})
         freezer.tick(180)
+
+
+@pytest.mark.parametrize(
+    ("hours", "expected"),
+    [
+        pytest.param(0, [(-600, 600)], id="midnight"),
+        # A ride split from a walk in the same trip shares its boundary but is a trip of its own.
+        pytest.param(10, [(-600, 0), (0, 600)], id="ride-split"),
+    ],
+)
+def test_parts_join_only_at_midnight(hours: int, expected: list[tuple[int, int]]) -> None:
+    boundary = dt_util.start_of_local_day() + timedelta(hours=hours)
+    moment = boundary.timestamp()
+    items: list[Visit | Route] = [
+        {
+            "start": moment - 600,
+            "end": moment,
+            "distance_m": 500,
+            "activity": "Walking",
+            "path": [],
+            "times": [],
+            "accuracy": [],
+        },
+        {
+            "start": moment,
+            "end": moment + 600,
+            "distance_m": 5000,
+            "activity": "Driving",
+            "path": [],
+            "times": [],
+            "accuracy": [],
+        },
+    ]
+    assert [
+        ((part.start - boundary).total_seconds(), (part.end - boundary).total_seconds()) for part in parts(items)
+    ] == expected
 
 
 @pytest.mark.parametrize(

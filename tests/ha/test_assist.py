@@ -13,6 +13,7 @@ from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import llm
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
+from test_entry import edit_track
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
@@ -75,6 +76,33 @@ async def test_get_timeline(hass: HomeAssistant, day: str, hass_admin_user: User
 
 def _context(user: User) -> Context:
     return Context(user_id=user.id)
+
+
+async def test_get_timeline_links_a_ride_on_a_cold_cache(
+    hass: HomeAssistant, integration: ConfigEntry, freezer: FrozenDateTimeFactory, hass_admin_user: User
+) -> None:
+    await edit_track(hass, integration, "device_tracker.demo_van", {"default_activity": "driving"})
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=8))
+    # A stay, ten minutes together at 10 km/h, and a stay: only the van's drive names the person's trip.
+    stay = [1.0 + index % 2 / 100000 for index in range(15)]
+    for latitude in (*stay, *[1 + step * 0.0015 for step in range(1, 11)], *[value + 0.015 for value in stay]):
+        for entity in ("person.demo", "device_tracker.demo_van"):
+            hass.states.async_set(entity, "away", {"latitude": latitude, "longitude": 2})
+        freezer.tick(60)
+    # Asking for the person alone, before anything read the van's day, must still link the ride.
+    response = cast(
+        "dict[str, list[dict[str, dict[str, list[dict[str, str]]]]]]",
+        await hass.services.async_call(
+            "route_timeline",
+            "get_timeline",
+            {"start": dt_util.now().date().isoformat(), "entity_id": ["person.demo"]},
+            blocking=True,
+            return_response=True,
+            context=_context(hass_admin_user),
+        ),
+    )
+    (result,) = response["days"]
+    assert [item["activity"] for item in result["tracks"]["person.demo"] if item["type"] == "trip"] == ["Driving"]
 
 
 async def test_get_timeline_needs_admin(hass: HomeAssistant, day: str, hass_read_only_user: User) -> None:

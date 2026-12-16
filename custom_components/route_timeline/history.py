@@ -344,7 +344,11 @@ class Days:
     async def read(
         self, selected: list[date], entities: Collection[str] | None = None, *, keep: bool = True
     ) -> dict[date, Snapshot]:
-        result = await self._recorded(selected, entities, keep=keep)
+        cars = {entity for entity in self.tracks if self.vehicles.get(entity) or self.settings[entity].driving}
+        # A ride links a person's trip to a car's drive, so a person is computed with every car and a car with every
+        # track, whatever the cache holds; otherwise a single tracker's answer would depend on what the card read.
+        needed = None if entities is None or cars & set(entities) else {*entities, *cars}
+        result = await self._recorded(selected, needed, keep=keep)
         # The recorder purges from its oldest day on, so a current archived copy wins from the purge cutoff back. A copy
         # from other settings only fills a tracker the recorder has nothing for, as does an imported day.
         cutoff = dt_util.now() - timedelta(days=get_instance(self.hass).keep_days)
@@ -365,10 +369,12 @@ class Days:
         # sensors or trips that default to driving.
         # Reports drop entities from the cached days on the event loop while the executor matches, so it gets copies.
         recorded = {when: dict(snapshot) for when, snapshot in result.items()}
-        cars = {entity for entity in self.tracks if self.vehicles.get(entity) or self.settings[entity].driving}
         # Matching dense tracks over a month takes too long for the event loop.
         defaulted = {entity for entity in self.tracks if self.settings[entity].default_activity}
-        return await self.hass.async_add_executor_job(_linked, recorded, cars, defaulted)
+        linked = await self.hass.async_add_executor_job(_linked, recorded, cars, defaulted)
+        if entities is None:
+            return linked
+        return {when: {entity: snapshot[entity] for entity in entities} for when, snapshot in linked.items()}
 
 
 @dataclass(slots=True, kw_only=True)
