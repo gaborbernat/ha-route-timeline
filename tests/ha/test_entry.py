@@ -74,7 +74,8 @@ async def test_history(hass: HomeAssistant, client: MockHAClientWebSocket, freez
     }
 
 
-# Moving past 03:17 runs the nightly archive, which stores its months on disk.
+# Moving past 03:17 runs the nightly archive, which stores its months on disk. The test waits for it, so the archive
+# does not outlive the recorder it reads.
 @pytest.mark.usefixtures("disk")
 async def test_overnight_stay_from_repeated_reports(
     hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
@@ -90,7 +91,8 @@ async def test_overnight_stay_from_repeated_reports(
     departure = dt_util.now().timestamp()
     freezer.tick(600)
     hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
-    await hass.async_block_till_done()
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
     midnight = dt_util.start_of_local_day(evening.date() + timedelta(days=1)).timestamp()
     assert [*await stops(client, evening.date()), *await stops(client, evening.date() + timedelta(days=1))] == [
         (pytest.approx(evening.timestamp() + 600, abs=600), midnight, [2, 1]),
@@ -104,7 +106,8 @@ async def stops(client: MockHAClientWebSocket, selected: date) -> list[tuple[flo
     return [(row["start"], row["end"], row["center"]) for row in rows if "center" in row]
 
 
-# Moving past 03:17 runs the nightly archive, which stores its months on disk.
+# Moving past 03:17 runs the nightly archive, which stores its months on disk. The test waits for it, so the archive
+# does not outlive the recorder it reads.
 @pytest.mark.usefixtures("disk")
 @pytest.mark.parametrize(("reports", "expected"), [pytest.param(60, 1, id="reported"), pytest.param(0, 0, id="silent")])
 async def test_stay_from_before_the_window(
@@ -117,7 +120,8 @@ async def test_stay_from_before_the_window(
         freezer.tick(3600)
         hass.states.async_set("person.demo", "home", {"longitude": 2, "latitude": 1})
     freezer.move_to(morning + timedelta(hours=60))
-    await hass.async_block_till_done()
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
     selected = morning.date() + timedelta(days=2)
     start = dt_util.start_of_local_day(selected).timestamp()
     assert await stops(client, selected) == [(start, dt_util.now().timestamp(), [2, 1])][:expected]
@@ -939,7 +943,7 @@ async def test_repeated_reports_extend_stop(
     for latitude in departures:
         freezer.tick(300)
         hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": latitude})
-    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
     await client.send_json_auto_id(dict(query))
     stays = [row for row in (await client.receive_json())["result"]["person.demo"] if "center" in row]
     assert [(stay["start"], stay["end"], stay["center"]) for stay in stays] == [
