@@ -32,8 +32,9 @@ from custom_components.route_timeline.history import CHANGED
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
+    from homeassistant.components.recorder.tasks import RecorderTask
     from homeassistant.config_entries import ConfigEntry
-    from homeassistant.core import HomeAssistant
+    from homeassistant.core import Event, EventStateChangedData, HomeAssistant
     from pytest_homeassistant_custom_component.typing import MockHAClientWebSocket, WebSocketGenerator
     from pytest_mock import MockerFixture
 
@@ -925,6 +926,46 @@ async def test_zone_refresh_ignores_occupancy(hass: HomeAssistant, client: MockH
     assert (await client.receive_json())["event"] == "*"
     await client.send_json_auto_id({"type": "unsubscribe_events", "subscription": response["id"]})
     assert (await client.receive_json())["success"]
+
+
+# The card reads a day as soon as a change fires, which can be while the recorder's thread holds that change: taken
+# off its queue but not yet in its session. The recorder lets the change go once the read queues its barrier, so a read
+# that does not wait for the held change misses it.
+async def test_read_while_the_recorder_holds_a_change(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, mocker: MockerFixture
+) -> None:
+    noon = dt_util.start_of_local_day() + timedelta(hours=12)
+    freezer.move_to(noon)
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(1800)
+    await async_wait_recording_done(hass)
+    convert = States.from_event
+    holding, release = threading.Event(), threading.Event()
+
+    def held(event: Event[EventStateChangedData]) -> States:
+        holding.set()
+        release.wait()
+        return convert(event)
+
+    recorder = get_instance(hass)
+    queue = recorder.queue_task
+
+    def queued(task: RecorderTask) -> None:
+        queue(task)
+        release.set()
+
+    mocker.patch.object(States, "from_event", autospec=True, side_effect=held)
+    mocker.patch.object(recorder, "queue_task", autospec=True, side_effect=queued)
+    departure = dt_util.now().timestamp()
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_add_executor_job(holding.wait)
+    freezer.tick(600)
+    try:
+        await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+        rows = (await client.receive_json())["result"]["person.demo"]
+    finally:
+        release.set()
+    assert [(row["start"], row["end"], row["path"][-1]) for row in rows] == [(noon.timestamp(), departure, [2, 1.01])]
 
 
 @pytest.mark.parametrize("departures", [pytest.param([], id="ongoing"), pytest.param([1.02], id="left")])
