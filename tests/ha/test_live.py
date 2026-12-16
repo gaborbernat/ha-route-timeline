@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Final
 
 import pytest
@@ -24,6 +24,8 @@ from custom_components.route_timeline.history import CHANGED, Days
 from custom_components.route_timeline.live import parts
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import Event, HomeAssistant
@@ -126,39 +128,66 @@ def _stay(hass: HomeAssistant, freezer: FrozenDateTimeFactory, latitude: float) 
         freezer.tick(180)
 
 
+def _trips(first: str, second: str, gap: int = 0) -> Callable[[float], list[Visit | Route]]:
+    def rows(moment: float) -> list[Visit | Route]:
+        return [
+            {
+                "start": start,
+                "end": start + 600 - gap,
+                "distance_m": 500,
+                "activity": activity,
+                "path": [],
+                "times": [],
+                "accuracy": [],
+            }
+            for start, activity in ((moment - 600, first), (moment, second))
+        ]
+
+    return rows
+
+
+def _stays(moment: float) -> list[Visit | Route]:
+    return [
+        {"start": start, "end": start + 600, "center": (2, 1), "zone": None, "place": None}
+        for start in (moment - 600, moment)
+    ]
+
+
 @pytest.mark.parametrize(
-    ("hours", "expected"),
+    ("day", "hours", "rows", "expected"),
     [
-        pytest.param(0, [(-600, 600)], id="midnight"),
-        # A ride split from a walk in the same trip shares its boundary but is a trip of its own.
-        pytest.param(10, [(-600, 0), (0, 600)], id="ride-split"),
+        pytest.param(date(2026, 6, 10), 0, _trips("Driving", "Driving"), [(-600, 600)], id="trip-midnight"),
+        # The ride split from a walk in the same trip shares its boundary but is a trip of its own, even at midnight.
+        pytest.param(
+            date(2026, 6, 10), 0, _trips("Walking", "Driving"), [(-600, 0), (0, 600)], id="ride-split-midnight"
+        ),
+        pytest.param(date(2026, 6, 10), 10, _trips("Driving", "Driving"), [(-600, 0), (0, 600)], id="trip-daytime"),
+        # Trips on either side of midnight that do not meet stay apart.
+        pytest.param(
+            date(2026, 6, 10), 0, _trips("Driving", "Driving", 60), [(-600, -60), (0, 540)], id="trips-apart-midnight"
+        ),
+        pytest.param(date(2026, 6, 10), 0, _stays, [(-600, 600)], id="stay-midnight"),
+        pytest.param(date(2026, 6, 10), 10, _stays, [(-600, 0), (0, 600)], id="stay-daytime"),
+        # Both DST changes happen at 02:00, so midnight still starts the local day.
+        pytest.param(date(2026, 3, 8), 0, _trips("Driving", "Driving"), [(-600, 600)], id="dst-spring"),
+        pytest.param(date(2026, 11, 1), 0, _trips("Driving", "Driving"), [(-600, 600)], id="dst-fall"),
+        pytest.param(
+            date(2026, 11, 1), 3, _trips("Driving", "Driving"), [(-600, 0), (0, 600)], id="dst-fall-after-change"
+        ),
     ],
 )
-def test_parts_join_only_at_midnight(hours: int, expected: list[tuple[int, int]]) -> None:
-    boundary = dt_util.start_of_local_day() + timedelta(hours=hours)
-    moment = boundary.timestamp()
-    items: list[Visit | Route] = [
-        {
-            "start": moment - 600,
-            "end": moment,
-            "distance_m": 500,
-            "activity": "Walking",
-            "path": [],
-            "times": [],
-            "accuracy": [],
-        },
-        {
-            "start": moment,
-            "end": moment + 600,
-            "distance_m": 5000,
-            "activity": "Driving",
-            "path": [],
-            "times": [],
-            "accuracy": [],
-        },
-    ]
+async def test_parts_join_only_at_midnight(
+    hass: HomeAssistant,
+    day: date,
+    hours: int,
+    rows: Callable[[float], list[Visit | Route]],
+    expected: list[tuple[int, int]],
+) -> None:
+    await hass.config.async_set_time_zone("America/Los_Angeles")
+    boundary = dt_util.start_of_local_day(day) + timedelta(hours=hours)
     assert [
-        ((part.start - boundary).total_seconds(), (part.end - boundary).total_seconds()) for part in parts(items)
+        ((part.start - boundary).total_seconds(), (part.end - boundary).total_seconds())
+        for part in parts(rows(boundary.timestamp()))
     ] == expected
 
 
