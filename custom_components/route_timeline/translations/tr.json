@@ -274,5 +274,39 @@
       "title": "{track} rotası kaydedilmeyen bir sensör kullanıyor",
       "description": "Kaydedici, {track} rotasının okuduğu {entity} sensörünü hariç tutuyor, bu yüzden yolculuklarında ve duraklarında bu veriler yok. Kaydedicinin hariç tutulanlarından çıkarın veya başka bir sensör seçmek için rotayı düzenleyin."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Geçmişi içe aktar",
+          "archive": "Arşiv sınırları"
+        }
+      },
+      "import_history": {
+        "title": "Geçmişi içe aktar",
+        "description": "Bir Google Timeline dışa aktarımı (Timeline.json, Records.json veya bir Semantic Location History dosyası) ya da bir GPX izi yükleyin. İçe aktarılan günler, Home Assistant'ın geçmişi olmayan tarihleri ve izleyicileri doldurur.",
+        "data": {
+          "entity": "Kişi veya takip cihazı",
+          "file": "Dosya"
+        }
+      },
+      "archive": {
+        "title": "Arşiv sınırları",
+        "description": "Biten günler, kaydedici onları sildikten sonra da saklanır. Arşiv sınırlardan birini aştığında önce en eski aylar kaldırılır.",
+        "data": {
+          "archive_years": "Saklama süresi",
+          "archive_mb": "En büyük boyut"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Bu dosya bir Google Timeline dışa aktarımı veya zaman bilgisi olan bir GPX izi değil."
+    },
+    "abort": {
+      "imported": "{days} gün içe aktarıldı. Atlanan kayıtlar: {skipped}. Diğer cihazlardan dışarıda bırakılan konumlar: {others}.",
+      "not_loaded": "Route Timeline yüklenmedi. Önce entegrasyonu etkinleştirin."
+    }
   }
 }

@@ -274,5 +274,39 @@
       "title": "Rruga {track} përdor një sensor të paregjistruar",
       "description": "Regjistruesi përjashton {entity}, që lexon rruga {track}, ndaj udhëtimet dhe ndalesat e saj nuk i kanë ato të dhëna. Hiqeni nga përjashtimet e regjistruesit ose redaktoni rrugën për të zgjedhur një sensor tjetër."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importo historikun",
+          "archive": "Kufijtë e arkivit"
+        }
+      },
+      "import_history": {
+        "title": "Importo historikun",
+        "description": "Ngarko një eksport të Google Timeline (Timeline.json, Records.json ose një skedar Semantic Location History) ose një gjurmë GPX. Ditët e importuara plotësojnë datat dhe gjurmuesit për të cilët Home Assistant nuk ka historik.",
+        "data": {
+          "entity": "Person ose gjurmues",
+          "file": "Skedari"
+        }
+      },
+      "archive": {
+        "title": "Kufijtë e arkivit",
+        "description": "Ditët e përfunduara ruhen pasi regjistruesi i fshin. Kur arkivi kalon ndonjërin nga kufijtë, hiqen së pari muajt më të vjetër.",
+        "data": {
+          "archive_years": "Ruaj për",
+          "archive_mb": "Madhësia maksimale"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Skedari nuk është as eksport i Google Timeline, as gjurmë GPX me orare."
+    },
+    "abort": {
+      "imported": "U importuan {days} ditë. Hyrje të anashkaluara: {skipped}. Pozicione nga pajisje të tjera të lëna jashtë: {others}.",
+      "not_loaded": "Route Timeline nuk është ngarkuar. Aktivizo së pari integrimin."
+    }
   }
 }

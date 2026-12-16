@@ -274,5 +274,39 @@
       "title": "Mae'r llwybr {track} yn defnyddio synhwyrydd heb ei gofnodi",
       "description": "Mae'r cofnodwr yn eithrio {entity}, y mae'r llwybr {track} yn ei ddarllen, felly nid yw'r data hwnnw yn ei deithiau a'i arosfannau. Tynnwch ef o eithriadau'r cofnodwr, neu golygwch y llwybr i ddewis synhwyrydd arall."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Mewnforio hanes",
+          "archive": "Terfynau'r archif"
+        }
+      },
+      "import_history": {
+        "title": "Mewnforio hanes",
+        "description": "Uwchlwythwch allforiad Google Timeline (Timeline.json, Records.json neu ffeil Semantic Location History) neu drac GPX. Mae diwrnodau a fewnforiwyd yn llenwi dyddiadau a thracwyr nad oes gan Home Assistant hanes ar eu cyfer.",
+        "data": {
+          "entity": "Person neu draciwr",
+          "file": "Ffeil"
+        }
+      },
+      "archive": {
+        "title": "Terfynau'r archif",
+        "description": "Cedwir diwrnodau gorffenedig ar ôl i'r cofnodydd eu dileu. Pan fydd yr archif yn mynd dros unrhyw derfyn, caiff y misoedd hynaf eu tynnu gyntaf.",
+        "data": {
+          "archive_years": "Cadw am",
+          "archive_mb": "Maint mwyaf"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Nid yw'r ffeil yn allforiad Google Timeline nac yn drac GPX gydag amseroedd."
+    },
+    "abort": {
+      "imported": "Mewnforiwyd {days} diwrnod. Cofnodion a hepgorwyd: {skipped}. Safleoedd o ddyfeisiau eraill a adawyd allan: {others}.",
+      "not_loaded": "Nid yw Route Timeline wedi'i lwytho. Galluogwch yr integreiddiad yn gyntaf."
+    }
   }
 }

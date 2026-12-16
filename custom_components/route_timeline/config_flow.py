@@ -6,18 +6,24 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Final
 
 import probatio as vol
+from homeassistant.components.file_upload import process_uploaded_file
 from homeassistant.config_entries import (
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
     ConfigSubentryData,
     ConfigSubentryFlow,
+    OptionsFlow,
     SubentryFlowResult,
 )
+from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.selector import (
     BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
+    FileSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -28,11 +34,16 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
+from homeassistant.util import dt as dt_util
 
+from .archive import BUDGET_MB, YEARS
+from .history import CHANGED, Days
+from .importer import Imported, read
 from .vehicle import SENSORS
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
+    from homeassistant.core import HomeAssistant
 
 Input = Mapping[str, float | list[dict[str, str | float]]]
 Track = Mapping[str, str]
@@ -47,6 +58,11 @@ class _RouteTimelineFlow(ConfigFlow, domain="route_timeline"):  # simplint: igno
     @classmethod
     def async_get_supported_subentry_types(cls, config_entry: ConfigEntry) -> dict[str, type[ConfigSubentryFlow]]:  # ruff: ignore[unused-class-method-parameter]  # Overrides keep the base parameter name.
         return {TRACK: _TrackFlow}
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:  # ruff: ignore[unused-static-method-parameter]  # HA passes the entry by name.
+        return _Options()
 
     async def async_step_user(self, user_input: Input | None = None) -> ConfigFlowResult:
         self._async_abort_entries_match()
@@ -166,6 +182,69 @@ def _flat(user_input: _Form) -> dict[str, str | float | bool]:
 
 def _number(minimum: int, unit: str) -> Selector[NumberSelectorConfig]:
     return NumberSelector({"min": minimum, "mode": NumberSelectorMode.BOX, "unit_of_measurement": unit})
+
+
+class _Options(OptionsFlow):
+    async def async_step_init(self, _user_input: None = None) -> ConfigFlowResult:
+        if self.config_entry.state is not ConfigEntryState.LOADED:
+            return self.async_abort(reason="not_loaded")
+        return self.async_show_menu(step_id="init", menu_options=["import_history", "archive"])
+
+    async def async_step_import_history(self, user_input: dict[str, str] | None = None) -> ConfigFlowResult:
+        days: Days = self.config_entry.runtime_data.days
+        errors = {}
+        if user_input is not None:
+            try:
+                oldest = dt_util.start_of_local_day(days.archive.oldest(dt_util.now().date())).timestamp()
+                found = await self.hass.async_add_executor_job(_upload, self.hass, user_input["file"], oldest)
+            except ValueError:
+                errors["file"] = "invalid_file"
+                # The upload is gone once read, so the form must not offer it again.
+                user_input = {"entity": user_input["entity"]}
+            else:
+                entity = user_input["entity"]
+                rows = await self.hass.async_add_executor_job(days.imported, entity, found.samples, days.zones())
+                accepted = await days.archive.put({when: {entity: kept} for when, kept in rows.items()}, "import", {})
+                # An import can pass the size limit, which drops the oldest months right away rather than counting them.
+                await days.archive.prune(dt_util.now().date())
+                async_dispatcher_send(self.hass, CHANGED, "*")
+                return self.async_abort(
+                    reason="imported",
+                    description_placeholders={
+                        "days": str(sum(map(days.archive.covers, accepted))),
+                        "skipped": str(found.skipped),
+                        "others": str(found.others),
+                    },
+                )
+        schema = vol.Schema({
+            vol.Required("entity"): SelectSelector({"options": list(days.tracks)}),
+            vol.Required("file"): FileSelector({"accept": ".json,.gpx"}),
+        })
+        return self.async_show_form(
+            step_id="import_history", data_schema=self.add_suggested_values_to_schema(schema, user_input), errors=errors
+        )
+
+    async def async_step_archive(self, user_input: dict[str, float] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            # Number selectors return floats, and the archive counts whole years and megabytes. Saving reloads the
+            # entry with the new limits, so pruning here only makes the change take effect before the reply.
+            limits = {key: int(value) for key, value in user_input.items()}
+            archive = self.config_entry.runtime_data.days.archive
+            archive.limit(limits["archive_years"], limits["archive_mb"])
+            await archive.prune(dt_util.now().date())
+            return self.async_create_entry(data={**self.config_entry.options, **limits})
+        schema = vol.Schema({
+            vol.Required("archive_years", default=YEARS): _number(1, "years"),
+            vol.Required("archive_mb", default=BUDGET_MB): _number(1, "MB"),
+        })
+        return self.async_show_form(
+            step_id="archive", data_schema=self.add_suggested_values_to_schema(schema, self.config_entry.options)
+        )
+
+
+def _upload(hass: HomeAssistant, file_id: str, oldest: float) -> Imported:
+    with process_uploaded_file(hass, file_id) as path:
+        return read(path, oldest)
 
 
 def _invalid(settings: Input) -> str | None:

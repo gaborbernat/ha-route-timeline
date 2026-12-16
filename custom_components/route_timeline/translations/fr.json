@@ -274,5 +274,39 @@
       "title": "Le parcours {track} utilise un capteur non enregistré",
       "description": "L’enregistreur exclut {entity}, que lit le parcours {track}, donc ses trajets et arrêts n’ont pas ces données. Retirez-le des exclusions de l’enregistreur ou modifiez le parcours pour choisir un autre capteur."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importer l'historique",
+          "archive": "Limites de l'archive"
+        }
+      },
+      "import_history": {
+        "title": "Importer l'historique",
+        "description": "Téléversez un export Google Timeline (Timeline.json, Records.json ou un fichier Semantic Location History) ou une trace GPX. Les jours importés complètent les dates et les traceurs pour lesquels Home Assistant n'a pas d'historique.",
+        "data": {
+          "entity": "Personne ou traceur",
+          "file": "Fichier"
+        }
+      },
+      "archive": {
+        "title": "Limites de l'archive",
+        "description": "Les jours terminés sont conservés après leur suppression par l'enregistreur. Quand l'archive dépasse l'une des limites, les mois les plus anciens sont supprimés en premier.",
+        "data": {
+          "archive_years": "Conserver pendant",
+          "archive_mb": "Taille maximale"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Ce fichier n'est ni un export Google Timeline ni une trace GPX horodatée."
+    },
+    "abort": {
+      "imported": "{days} jours importés. Entrées ignorées: {skipped}. Positions d'autres appareils écartées: {others}.",
+      "not_loaded": "Route Timeline n'est pas chargé. Activez d'abord l'intégration."
+    }
   }
 }

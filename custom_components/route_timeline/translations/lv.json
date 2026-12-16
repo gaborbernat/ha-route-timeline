@@ -274,5 +274,39 @@
       "title": "Maršruts {track} izmanto neierakstītu sensoru",
       "description": "Ierakstītājs izslēdz {entity}, ko nolasa maršruts {track}, tāpēc tā braucieniem un pieturām šo datu trūkst. Noņemiet to no ierakstītāja izslēgumiem vai rediģējiet maršrutu, lai izvēlētos citu sensoru."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importēt vēsturi",
+          "archive": "Arhīva ierobežojumi"
+        }
+      },
+      "import_history": {
+        "title": "Importēt vēsturi",
+        "description": "Augšupielādējiet Google Timeline eksportu (Timeline.json, Records.json vai Semantic Location History failu) vai GPX maršrutu. Importētās dienas aizpilda datumus un izsekotājus, kuriem Home Assistant nav vēstures.",
+        "data": {
+          "entity": "Persona vai izsekotājs",
+          "file": "Fails"
+        }
+      },
+      "archive": {
+        "title": "Arhīva ierobežojumi",
+        "description": "Pabeigtās dienas tiek saglabātas arī pēc tam, kad ierakstītājs tās izdzēš. Kad arhīvs pārsniedz kādu no ierobežojumiem, vispirms tiek noņemti vecākie mēneši.",
+        "data": {
+          "archive_years": "Glabāt",
+          "archive_mb": "Maksimālais izmērs"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Fails nav ne Google Timeline eksports, ne GPX maršruts ar laikiem."
+    },
+    "abort": {
+      "imported": "Importētas dienas: {days}. Izlaistie ieraksti: {skipped}. Neiekļautās citu ierīču atrašanās vietas: {others}.",
+      "not_loaded": "Route Timeline nav ielādēts. Vispirms iespējojiet integrāciju."
+    }
   }
 }

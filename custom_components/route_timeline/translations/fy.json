@@ -274,5 +274,39 @@
       "title": "Rûte {track} brûkt in sensor dy't net opnommen wurdt",
       "description": "De recorder slút {entity} út, dy't de rûte {track} lêst, dus syn ritten en stops misse dy gegevens. Helje it út de útsluttingen fan de recorder, of bewurkje de rûte om in oare sensor te kiezen."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Skiednis ymportearje",
+          "archive": "Argyfgrinzen"
+        }
+      },
+      "import_history": {
+        "title": "Skiednis ymportearje",
+        "description": "Laad in eksport fan Google Timeline (Timeline.json, Records.json of in Semantic Location History-bestân) of in GPX-spoar op. Ymportearre dagen folje datums en trackers oan dêr't Home Assistant gjin skiednis fan hat.",
+        "data": {
+          "entity": "Persoan of tracker",
+          "file": "Bestân"
+        }
+      },
+      "archive": {
+        "title": "Argyfgrinzen",
+        "description": "Ofsletten dagen wurde bewarre neidat de recorder se wisket. As it argyf in grins oerskriuwt, wurde de âldste moannen earst fuorthelle.",
+        "data": {
+          "archive_years": "Bewarje foar",
+          "archive_mb": "Maksimale grutte"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "It bestân is gjin eksport fan Google Timeline en ek gjin GPX-spoar mei tiden."
+    },
+    "abort": {
+      "imported": "{days} dagen ymportearre. Oerslein yngongen: {skipped}. Weilitten posysjes fan oare apparaten: {others}.",
+      "not_loaded": "Route Timeline is net laden. Skeakelje earst de yntegraasje yn."
+    }
   }
 }

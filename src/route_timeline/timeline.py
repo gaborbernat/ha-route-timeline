@@ -34,6 +34,10 @@ _MODES: Final[Mapping[str, str | None]] = MappingProxyType({
 Position = tuple[float, float]
 Changes = Sequence[tuple[float, str]]
 
+# Bump whenever a change alters the stops or trips computed from the same positions, so archived days computed by the
+# previous engine are marked as such.
+ENGINE_VERSION: Final[int] = 4
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Settings:

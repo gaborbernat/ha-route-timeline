@@ -274,5 +274,39 @@
       "title": "경로 {track}이(가) 기록되지 않는 센서를 사용합니다",
       "description": "레코더가 경로 {track}이(가) 읽는 {entity}을(를) 제외하므로 이동과 머문 곳에 해당 데이터가 없습니다. 레코더 제외 설정에서 빼거나 경로를 편집해 다른 센서를 선택하세요."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "기록 가져오기",
+          "archive": "보관 한도"
+        }
+      },
+      "import_history": {
+        "title": "기록 가져오기",
+        "description": "Google 타임라인 내보내기 파일(Timeline.json, Records.json 또는 Semantic Location History 파일)이나 GPX 트랙을 업로드하세요. 가져온 날짜는 Home Assistant에 기록이 없는 날짜와 추적기를 채웁니다.",
+        "data": {
+          "entity": "사람 또는 추적기",
+          "file": "파일"
+        }
+      },
+      "archive": {
+        "title": "보관 한도",
+        "description": "끝난 날짜는 레코더가 삭제한 뒤에도 보관됩니다. 보관함이 한도 중 하나를 넘으면 가장 오래된 달부터 삭제됩니다.",
+        "data": {
+          "archive_years": "보관 기간",
+          "archive_mb": "최대 크기"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "이 파일은 Google 타임라인 내보내기 파일도, 시간이 포함된 GPX 트랙도 아닙니다."
+    },
+    "abort": {
+      "imported": "{days}일을 가져왔습니다. 건너뛴 항목: {skipped}. 제외한 다른 기기의 위치: {others}.",
+      "not_loaded": "Route Timeline이 로드되지 않았습니다. 먼저 통합을 활성화하세요."
+    }
   }
 }

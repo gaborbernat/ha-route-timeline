@@ -274,5 +274,39 @@
       "title": "Rute {track} memakai sensor yang tidak direkam",
       "description": "Perekam mengecualikan {entity}, yang dibaca rute {track}, sehingga perjalanan dan persinggahannya tidak memiliki data itu. Hapus dari pengecualian perekam, atau edit rute untuk memilih sensor lain."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Impor riwayat",
+          "archive": "Batas arsip"
+        }
+      },
+      "import_history": {
+        "title": "Impor riwayat",
+        "description": "Unggah ekspor Google Timeline (Timeline.json, Records.json, atau file Semantic Location History) atau trek GPX. Hari yang diimpor mengisi tanggal dan pelacak yang tidak memiliki riwayat di Home Assistant.",
+        "data": {
+          "entity": "Orang atau pelacak",
+          "file": "File"
+        }
+      },
+      "archive": {
+        "title": "Batas arsip",
+        "description": "Hari yang sudah selesai tetap disimpan setelah perekam menghapusnya. Saat arsip melewati salah satu batas, bulan tertua dihapus lebih dulu.",
+        "data": {
+          "archive_years": "Simpan selama",
+          "archive_mb": "Ukuran maksimum"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "File ini bukan ekspor Google Timeline atau trek GPX dengan waktu."
+    },
+    "abort": {
+      "imported": "{days} hari diimpor. Entri yang dilewati: {skipped}. Posisi dari perangkat lain yang tidak disertakan: {others}.",
+      "not_loaded": "Route Timeline belum dimuat. Aktifkan integrasi terlebih dahulu."
+    }
   }
 }

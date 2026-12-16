@@ -274,5 +274,39 @@
       "title": "Úsáideann an bealach {track} braiteoir nach dtaifeadtar",
       "description": "Fágann an taifeadán {entity} as, a léann an bealach {track}, mar sin níl na sonraí sin ar a thurais ná ar a stadanna. Bain é as eisiaimh an taifeadáin, nó cuir an bealach in eagar chun braiteoir eile a roghnú."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Iompórtáil stair",
+          "archive": "Teorainneacha na cartlainne"
+        }
+      },
+      "import_history": {
+        "title": "Iompórtáil stair",
+        "description": "Uaslódáil easpórtáil Google Timeline (Timeline.json, Records.json nó comhad Semantic Location History) nó rian GPX. Líonann laethanta iompórtáilte dátaí agus rianairí nach bhfuil stair ag Home Assistant dóibh.",
+        "data": {
+          "entity": "Duine nó lorgaire",
+          "file": "Comhad"
+        }
+      },
+      "archive": {
+        "title": "Teorainneacha na cartlainne",
+        "description": "Coinnítear laethanta críochnaithe tar éis don taifeadán iad a scriosadh. Nuair a théann an chartlann thar theorainn ar bith, baintear na míonna is sine ar dtús.",
+        "data": {
+          "archive_years": "Coinnigh ar feadh",
+          "archive_mb": "Uasmhéid"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Ní easpórtáil Google Timeline ná rian GPX le hamanna é an comhad seo."
+    },
+    "abort": {
+      "imported": "Iompórtáladh {days} lá. Iontrálacha a scipeáladh: {skipped}. Suíomhanna ó ghléasanna eile a fágadh amach: {others}.",
+      "not_loaded": "Níl Route Timeline luchtaithe. Cumasaigh an comhtháthú ar dtús."
+    }
   }
 }

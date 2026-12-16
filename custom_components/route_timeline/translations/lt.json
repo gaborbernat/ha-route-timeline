@@ -274,5 +274,39 @@
       "title": "Maršrutas {track} naudoja neįrašomą jutiklį",
       "description": "Įrašytuvas neįtraukia {entity}, kurį skaito maršrutas {track}, todėl jo kelionėse ir sustojimuose šių duomenų nėra. Pašalinkite jį iš įrašytuvo išimčių arba redaguokite maršrutą ir pasirinkite kitą jutiklį."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importuoti istoriją",
+          "archive": "Archyvo ribos"
+        }
+      },
+      "import_history": {
+        "title": "Importuoti istoriją",
+        "description": "Įkelkite Google Timeline eksportą (Timeline.json, Records.json arba Semantic Location History failą) arba GPX maršrutą. Importuotos dienos užpildo datas ir sekiklius, kurių istorijos Home Assistant neturi.",
+        "data": {
+          "entity": "Asmuo arba sekiklis",
+          "file": "Failas"
+        }
+      },
+      "archive": {
+        "title": "Archyvo ribos",
+        "description": "Pasibaigusios dienos saugomos ir po to, kai įrašymo priemonė jas ištrina. Kai archyvas viršija bet kurią ribą, pirmiausia šalinami seniausi mėnesiai.",
+        "data": {
+          "archive_years": "Saugoti",
+          "archive_mb": "Didžiausias dydis"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Failas nėra nei Google Timeline eksportas, nei GPX maršrutas su laikais."
+    },
+    "abort": {
+      "imported": "Importuota dienų: {days}. Praleisti įrašai: {skipped}. Neįtrauktos kitų įrenginių vietos: {others}.",
+      "not_loaded": "Route Timeline neįkeltas. Pirmiausia įjunkite integraciją."
+    }
   }
 }

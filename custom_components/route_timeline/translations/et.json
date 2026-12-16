@@ -274,5 +274,39 @@
       "title": "Marsruut {track} kasutab salvestamata andurit",
       "description": "Salvesti jätab välja anduri {entity}, mida marsruut {track} loeb, seega puuduvad need andmed selle sõitudel ja peatustel. Eemalda see salvesti välistustest või muuda marsruuti, et valida teine andur."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Impordi ajalugu",
+          "archive": "Arhiivi piirangud"
+        }
+      },
+      "import_history": {
+        "title": "Impordi ajalugu",
+        "description": "Laadi üles Google Timeline'i eksport (Timeline.json, Records.json või Semantic Location History fail) või GPX-rada. Imporditud päevad täidavad kuupäevad ja jälgijad, mille kohta Home Assistantil ajalugu pole.",
+        "data": {
+          "entity": "Inimene või jälgija",
+          "file": "Fail"
+        }
+      },
+      "archive": {
+        "title": "Arhiivi piirangud",
+        "description": "Lõppenud päevad säilitatakse ka pärast seda, kui salvesti need kustutab. Kui arhiiv ületab mõne piirangu, eemaldatakse kõigepealt vanimad kuud.",
+        "data": {
+          "archive_years": "Säilita",
+          "archive_mb": "Suurim maht"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "See fail ei ole Google Timeline'i eksport ega aegadega GPX-rada."
+    },
+    "abort": {
+      "imported": "Imporditud päevi: {days}. Vahele jäetud kirjed: {skipped}. Välja jäetud asukohad teistest seadmetest: {others}.",
+      "not_loaded": "Route Timeline pole laaditud. Luba esmalt sidumine."
+    }
   }
 }

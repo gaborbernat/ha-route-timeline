@@ -274,5 +274,39 @@
       "title": "A(z) {track} útvonal nem rögzített érzékelőt használ",
       "description": "A rögzítő kizárja a(z) {entity} érzékelőt, amelyet a(z) {track} útvonal olvas, így az útjaiból és megállóiból ezek az adatok hiányoznak. Vedd ki a rögzítő kizárásai közül, vagy szerkeszd az útvonalat, és válassz másik érzékelőt."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Előzmények importálása",
+          "archive": "Archívum korlátai"
+        }
+      },
+      "import_history": {
+        "title": "Előzmények importálása",
+        "description": "Tölts fel egy Google Timeline-exportot (Timeline.json, Records.json vagy Semantic Location History fájl) vagy egy GPX-nyomvonalat. Az importált napok kitöltik azokat a dátumokat és nyomkövetőket, amelyekről a Home Assistantnek nincs előzménye.",
+        "data": {
+          "entity": "Személy vagy nyomkövető",
+          "file": "Fájl"
+        }
+      },
+      "archive": {
+        "title": "Archívum korlátai",
+        "description": "A lezárult napok akkor is megmaradnak, ha a rögzítő már törölte őket. Ha az archívum bármelyik korlátot túllépi, először a legrégebbi hónapok törlődnek.",
+        "data": {
+          "archive_years": "Megőrzés ideje",
+          "archive_mb": "Legnagyobb méret"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "A fájl nem Google Timeline-export, és nem is időpontokat tartalmazó GPX-nyomvonal."
+    },
+    "abort": {
+      "imported": "{days} nap importálva. Kihagyott bejegyzések: {skipped}. Más eszközök kihagyott pozíciói: {others}.",
+      "not_loaded": "A Route Timeline nincs betöltve. Először engedélyezd az integrációt."
+    }
   }
 }

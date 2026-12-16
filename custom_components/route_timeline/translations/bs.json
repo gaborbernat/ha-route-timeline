@@ -274,5 +274,39 @@
       "title": "Ruta {track} koristi senzor koji se ne bilježi",
       "description": "Snimač isključuje {entity}, koji ruta {track} čita, pa njena putovanja i zaustavljanja nemaju te podatke. Uklonite ga iz isključenja snimača ili uredite rutu i odaberite drugi senzor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Uvezi historiju",
+          "archive": "Ograničenja arhive"
+        }
+      },
+      "import_history": {
+        "title": "Uvezi historiju",
+        "description": "Otpremite izvoz iz Google Timelinea (Timeline.json, Records.json ili datoteku Semantic Location History) ili GPX trasu. Uvezeni dani popunjavaju datume i tragače za koje Home Assistant nema historiju.",
+        "data": {
+          "entity": "Osoba ili uređaj za praćenje",
+          "file": "Datoteka"
+        }
+      },
+      "archive": {
+        "title": "Ograničenja arhive",
+        "description": "Završeni dani se čuvaju nakon što ih snimač obriše. Kada arhiva pređe bilo koje ograničenje, prvo se uklanjaju najstariji mjeseci.",
+        "data": {
+          "archive_years": "Čuvaj",
+          "archive_mb": "Najveća veličina"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Datoteka nije izvoz iz Google Timelinea niti GPX trasa s vremenima."
+    },
+    "abort": {
+      "imported": "Uvezeno dana: {days}. Preskočeni unosi: {skipped}. Izostavljene pozicije s drugih uređaja: {others}.",
+      "not_loaded": "Route Timeline nije učitan. Prvo omogućite integraciju."
+    }
   }
 }

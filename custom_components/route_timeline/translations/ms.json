@@ -274,5 +274,39 @@
       "title": "Laluan {track} menggunakan penderia yang tidak dirakam",
       "description": "Perakam mengecualikan {entity}, yang dibaca oleh laluan {track}, jadi perjalanan dan hentiannya tiada data itu. Buang daripada pengecualian perakam, atau sunting laluan untuk memilih penderia lain."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Import sejarah",
+          "archive": "Had arkib"
+        }
+      },
+      "import_history": {
+        "title": "Import sejarah",
+        "description": "Muat naik eksport Google Timeline (Timeline.json, Records.json atau fail Semantic Location History) atau trek GPX. Hari yang diimport mengisi tarikh dan penjejak yang tiada sejarah dalam Home Assistant.",
+        "data": {
+          "entity": "Orang atau penjejak",
+          "file": "Fail"
+        }
+      },
+      "archive": {
+        "title": "Had arkib",
+        "description": "Hari yang telah tamat disimpan selepas perakam memadamkannya. Apabila arkib melepasi mana-mana had, bulan tertua dibuang dahulu.",
+        "data": {
+          "archive_years": "Simpan selama",
+          "archive_mb": "Saiz maksimum"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Fail ini bukan eksport Google Timeline atau trek GPX bermasa."
+    },
+    "abort": {
+      "imported": "{days} hari diimport. Entri yang dilangkau: {skipped}. Kedudukan daripada peranti lain yang ditinggalkan: {others}.",
+      "not_loaded": "Route Timeline tidak dimuatkan. Dayakan integrasi dahulu."
+    }
   }
 }

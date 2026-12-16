@@ -274,5 +274,39 @@
       "title": "Pot {track} uporablja senzor, ki se ne snema",
       "description": "Snemalnik izključuje {entity}, ki ga bere pot {track}, zato njene vožnje in postanki nimajo teh podatkov. Odstranite ga iz izključitev snemalnika ali uredite pot in izberite drug senzor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Uvozi zgodovino",
+          "archive": "Omejitve arhiva"
+        }
+      },
+      "import_history": {
+        "title": "Uvozi zgodovino",
+        "description": "Naložite izvoz iz Google Timeline (Timeline.json, Records.json ali datoteko Semantic Location History) ali sled GPX. Uvoženi dnevi zapolnijo datume in sledilnike, za katere Home Assistant nima zgodovine.",
+        "data": {
+          "entity": "Oseba ali sledilnik",
+          "file": "Datoteka"
+        }
+      },
+      "archive": {
+        "title": "Omejitve arhiva",
+        "description": "Končani dnevi se ohranijo tudi potem, ko jih snemalnik izbriše. Ko arhiv preseže katero koli omejitev, se najprej odstranijo najstarejši meseci.",
+        "data": {
+          "archive_years": "Hrani",
+          "archive_mb": "Največja velikost"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Datoteka ni izvoz iz Google Timeline niti sled GPX s časi."
+    },
+    "abort": {
+      "imported": "Uvoženih dni: {days}. Preskočeni vnosi: {skipped}. Izpuščeni položaji iz drugih naprav: {others}.",
+      "not_loaded": "Route Timeline ni naložen. Najprej omogočite integracijo."
+    }
   }
 }

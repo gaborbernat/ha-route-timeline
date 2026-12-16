@@ -274,5 +274,39 @@
       "title": "路线 {track} 使用了未记录的传感器",
       "description": "记录器排除了路线 {track} 读取的 {entity}，因此其行程和停留缺少这些数据。请将其从记录器的排除设置中移除，或编辑路线以选择其他传感器。"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "导入历史",
+          "archive": "归档限制"
+        }
+      },
+      "import_history": {
+        "title": "导入历史",
+        "description": "上传 Google 时间线导出文件（Timeline.json、Records.json 或 Semantic Location History 文件）或 GPX 轨迹。导入的日期会补充 Home Assistant 没有历史记录的日期和跟踪器。",
+        "data": {
+          "entity": "人员或追踪器",
+          "file": "文件"
+        }
+      },
+      "archive": {
+        "title": "归档限制",
+        "description": "已结束的日期在记录器删除后仍会保留。归档超出任一限制时，会先删除最早的月份。",
+        "data": {
+          "archive_years": "保留时长",
+          "archive_mb": "最大大小"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "此文件既不是 Google 时间线导出文件，也不是带时间的 GPX 轨迹。"
+    },
+    "abort": {
+      "imported": "已导入 {days} 天。跳过的条目：{skipped}。排除的其他设备位置：{others}。",
+      "not_loaded": "Route Timeline 未加载。请先启用该集成。"
+    }
   }
 }

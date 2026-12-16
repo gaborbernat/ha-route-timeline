@@ -11,7 +11,7 @@ Route Timeline raises an issue under **Settings → System → Repairs** when a 
 
 - the tracker of a track, or a sensor it reads (activity, place, or a car's energy, battery, odometer, charging or
   charge added), no longer exists, is disabled, or the recorder excludes it;
-- the card asked for a day older than the recorder keeps.
+- the card asked for a day older than the recorder keeps and the archive does not hold.
 
 Track issues follow the entities while Home Assistant runs: an issue appears a few seconds after an entity goes away or
 gets disabled, and clears once you restore, enable or replace it. The retention issue names the oldest day the card
@@ -38,9 +38,11 @@ loaded. Then refresh the browser so it loads the card from the installed version
 Older days are empty
 --------------------
 
-The recorder deletes history after **Days to keep**, 10 days by default. Days older than that show nothing. Raise
-``purge_keep_days`` in the `recorder settings <https://www.home-assistant.io/integrations/recorder/>`_ to keep more,
-and make sure the tracker and its sensors are not excluded from the recorder.
+The recorder deletes history after **Days to keep**, 10 days by default. Route Timeline archives each finished day at
+03:17, before the recorder deletes it, and catches up on nights Home Assistant was off when it starts again. Days the
+recorder deleted before you installed this version or added the tracker stay empty.
+:ref:`Import <import-history>` a Google Timeline export or a GPX file to fill them. Also make sure the tracker and its
+sensors are not excluded from the `recorder <https://www.home-assistant.io/integrations/recorder/>`_.
 
 A stop is missing or a walk shows no stops
 ------------------------------------------
@@ -51,8 +53,9 @@ straight line between them.
 
 - On an iPhone, set the companion app's location permission to **Always** with **Precise Location** on, and keep
   **Background App Refresh** on. iOS still decides when to send updates, so expect fewer positions than on Android.
-- On Android, turn on **High accuracy mode** in the companion app's location sensors, optionally only near home or
-  on a chosen Wi-Fi network to save battery.
+- On Android, turn on **High accuracy mode** in the companion app's background location sensor. To save battery, limit
+  it with **High accuracy mode only when connected to BT devices**, such as your car, or **High accuracy mode only when
+  entering zone**; see the companion app's `location docs <https://companion.home-assistant.io/docs/core/location>`_.
 - Lower the **Minimum stay** when short stops matter more than an occasional false stop. See
   :ref:`Tune stop detection <tune-stop-detection>`.
 
@@ -96,9 +99,8 @@ Known limitations
 
 - Each card shows up to 30 days at a time.
 - Stops and trips are recalculated from recorded positions. Changing a setting changes every day the recorder still
-  holds.
-- Home Assistant must have recorded the positions. Days before the tracker existed, or before the recorder kept it, stay
-  empty.
+  holds; archived and imported days keep the settings they were saved with.
+- Days before the tracker existed, or before the recorder kept it, stay empty unless you import them.
 - The card is meant for administrators, because it shows where people have been.
 
 Report a problem

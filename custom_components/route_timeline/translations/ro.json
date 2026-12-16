@@ -274,5 +274,39 @@
       "title": "Traseul {track} folosește un senzor neînregistrat",
       "description": "Înregistratorul exclude {entity}, pe care îl citește traseul {track}, deci călătoriile și opririle lui nu au aceste date. Scoateți-l din excluderile înregistratorului sau editați traseul pentru a alege alt senzor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importă istoricul",
+          "archive": "Limitele arhivei"
+        }
+      },
+      "import_history": {
+        "title": "Importă istoricul",
+        "description": "Încarcă un export Google Timeline (Timeline.json, Records.json sau un fișier Semantic Location History) ori un traseu GPX. Zilele importate completează datele și dispozitivele de urmărire pentru care Home Assistant nu are istoric.",
+        "data": {
+          "entity": "Persoană sau dispozitiv de urmărire",
+          "file": "Fișier"
+        }
+      },
+      "archive": {
+        "title": "Limitele arhivei",
+        "description": "Zilele încheiate sunt păstrate după ce înregistratorul le șterge. Când arhiva depășește oricare dintre limite, cele mai vechi luni sunt eliminate primele.",
+        "data": {
+          "archive_years": "Păstrează timp de",
+          "archive_mb": "Dimensiune maximă"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Fișierul nu este un export Google Timeline și nici un traseu GPX cu ore."
+    },
+    "abort": {
+      "imported": "Au fost importate {days} zile. Intrări omise: {skipped}. Poziții de la alte dispozitive lăsate deoparte: {others}.",
+      "not_loaded": "Route Timeline nu este încărcat. Activează mai întâi integrarea."
+    }
   }
 }

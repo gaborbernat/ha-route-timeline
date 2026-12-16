@@ -9,6 +9,10 @@ exports outside the checkout.
     The Python package lives under ``src/route_timeline``. Tests import the installed wheel so a missing module fails
     before release.
 
+    Raise ``ENGINE_VERSION`` in ``timeline.py`` in any change that computes different stops or trips from the same
+    positions. Archived days carry the version and settings that computed them, and the card notes a day whose copy came
+    from an older engine, so a forgotten bump leaves outdated days unmarked.
+
     .. code-block:: console
 
        $ tox run -e dev

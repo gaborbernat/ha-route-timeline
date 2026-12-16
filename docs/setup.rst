@@ -101,8 +101,9 @@ The card can show up to 30 days. To open in range mode every time, set **Calenda
 For example, set it to **7** to open on the past week, including today. Changing dates on the card leaves that
 setting intact.
 
-`Recorder <https://www.home-assistant.io/integrations/recorder/>`_ must retain the data you want to see.
-Check its retention and exclusion settings if older days are empty.
+Days older than the `recorder <https://www.home-assistant.io/integrations/recorder/>`_ keeps come from the
+:ref:`archive <keep-history>`. A day the recorder still holds but never recorded a tracker for stays empty, so check the
+recorder's exclusion settings if a tracker is missing.
 
 Leave the card's track list empty to show every configured track. Pick a subset to give each dashboard its own view.
 Filtering a card does not change who can access the configured history. Enable **Group by Person or tracker**
@@ -186,6 +187,64 @@ A drive shows its energy only when the energy sensor reports during the drive or
 that only updates every half hour leaves short drives without a figure instead of showing zero. The efficiency uses
 the odometer on drives of 16 km (10 mi) or more, and the tracked distance on shorter ones, because a Tesla reports its
 odometer only about once a mile.
+
+.. _keep-history:
+
+Keep history longer
+-------------------
+
+The recorder deletes positions after **Days to keep**, 10 days unless you changed it. Every night at 03:17, before the
+recorder's purge, Route Timeline saves the stops and trips of yesterday, of the day the recorder deletes next, and of any
+older day whose positions changed since. After nights Home Assistant was off, it saves the days those nights missed once
+it starts again. While the recorder holds a whole day, the card computes it from the recorder.
+Once the recorder starts deleting a day, the card shows the saved copy, so you can still pick last year's dates in the
+calendar.
+
+Each day is saved with the stop detection settings in effect at the time. Changing them later recalculates days the
+recorder still holds; a saved copy from older settings shows only where the recorder has nothing left, and selecting one
+of its stops or trips notes that it was computed with older settings. Saved stops match the zones you have now, so a
+renamed, moved or new zone shows up in old days too.
+
+Open **Settings → Devices & services → Route Timeline → Configure → Archive limits** to change how much is kept. The
+defaults keep five years and at most 200 MB of files. When the archive passes either limit, the oldest months go first.
+
+The archive lives in Home Assistant's ``.storage`` folder, one file per month named ``route_timeline.archive.YYYY-MM``,
+so Home Assistant backups include it. Purging a tracker with ``recorder.purge_entities`` deletes its saved days up to
+the same date, removing a track deletes all of its saved days, even while the integration is disabled, and deleting the
+integration deletes the archive. None of these reach backups made before; turn on backup encryption in Home Assistant to
+protect the history they carry.
+
+.. _import-history:
+
+Import Google Timeline history
+------------------------------
+
+Bring older history over from Google Maps or from a GPS logger. Open **Settings → Devices & services → Route
+Timeline → Configure → Import history**, pick the person or tracker the history belongs to, and upload one file:
+
+- **Timeline.json** exported on the phone. On Android, open the phone's **Settings → Location → Location services →
+  Timeline → Export Timeline data**. On an iPhone, open Google Maps, tap your profile picture, then **Settings →
+  Personal content → Export Timeline data**. `Google's Timeline help <https://support.google.com/maps/answer/14169818>`_
+  has the current steps if the menus differ.
+- **Records.json** or a monthly file from **Semantic Location History**, from an older
+  `Google Takeout <https://takeout.google.com/>`_ export of Location History.
+- A ``.gpx`` track with timestamps, from a GPS logger, a bike computer or a fitness app.
+
+The import runs the same stop detection as recorded history and saves the result into the archive. Imported days only
+show where the recorder has nothing for that tracker. An import never replaces a day the archive saved while the
+recorder held that whole day, so it cannot hide recorded positions; it does replace a day the recorder held only in
+part, such as the day you installed Home Assistant or a day it was down for the morning. For the same reason, the
+nightly save replaces an imported day only when the recorder held the whole day. Importing the same dates again replaces
+the earlier import for that tracker. Positions older than **Archive limits** keeps are left out.
+
+The result counts the days imported and the entries skipped. An entry is skipped when it cannot be read, or when the
+import already holds a million positions, about 270 MB of memory. Records.json mixes the positions of every device
+signed in to the account; the import keeps the device with the most positions and counts the others it left out. A
+visit longer than 31 days is cut at 31 days. Home Assistant accepts uploads of up to 100 MB; split a larger history by
+year, or use the monthly Semantic Location History files instead.
+
+Google's visits carry no positions of their own, so the import places them at the visit's center, and Home and Work
+labels become the stop's place name.
 
 .. _tune-stop-detection:
 

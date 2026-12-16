@@ -274,5 +274,39 @@
       "title": "Ruta {track} brukar ein sensor som ikkje vert registrert",
       "description": "Opptakaren utelèt {entity}, som ruta {track} les, så turane og opphalda manglar dei dataa. Fjern han frå unntaka til opptakaren, eller rediger ruta for å velje ein annan sensor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importer historikk",
+          "archive": "Arkivgrenser"
+        }
+      },
+      "import_history": {
+        "title": "Importer historikk",
+        "description": "Last opp ein eksport frå Google Timeline (Timeline.json, Records.json eller ei Semantic Location History-fil) eller eit GPX-spor. Importerte dagar fyller ut datoar og sporarar som Home Assistant ikkje har historikk for.",
+        "data": {
+          "entity": "Person eller sporar",
+          "file": "Fil"
+        }
+      },
+      "archive": {
+        "title": "Arkivgrenser",
+        "description": "Avslutta dagar blir tekne vare på etter at opptakaren har sletta dei. Når arkivet går over ei av grensene, blir dei eldste månadene fjerna først.",
+        "data": {
+          "archive_years": "Behald i",
+          "archive_mb": "Maksimal storleik"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Fila er verken ein eksport frå Google Timeline eller eit GPX-spor med tidspunkt."
+    },
+    "abort": {
+      "imported": "Importerte {days} dagar. Hoppa over oppføringar: {skipped}. Utelatne posisjonar frå andre einingar: {others}.",
+      "not_loaded": "Route Timeline er ikkje lasta. Slå på integrasjonen først."
+    }
   }
 }

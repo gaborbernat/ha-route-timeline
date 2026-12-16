@@ -274,5 +274,39 @@
       "title": "Leiðin {track} notar skynjara sem er ekki skráður",
       "description": "Skráningin útilokar {entity}, sem leiðin {track} les, svo ferðir hennar og viðdvalir vantar þau gögn. Fjarlægðu hann úr útilokunum skráningarinnar eða breyttu leiðinni til að velja annan skynjara."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Flytja inn sögu",
+          "archive": "Takmörk safns"
+        }
+      },
+      "import_history": {
+        "title": "Flytja inn sögu",
+        "description": "Hladdu upp útflutningi úr Google Timeline (Timeline.json, Records.json eða Semantic Location History-skrá) eða GPX-ferli. Innfluttir dagar fylla í dagsetningar og rekjara sem Home Assistant hefur enga sögu um.",
+        "data": {
+          "entity": "Einstaklingur eða feriltæki",
+          "file": "Skrá"
+        }
+      },
+      "archive": {
+        "title": "Takmörk safns",
+        "description": "Liðnir dagar eru geymdir eftir að upptökutækið eyðir þeim. Þegar safnið fer yfir annað hvort takmarkið eru elstu mánuðirnir fjarlægðir fyrst.",
+        "data": {
+          "archive_years": "Geyma í",
+          "archive_mb": "Hámarksstærð"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Skráin er hvorki útflutningur úr Google Timeline né GPX-ferill með tímum."
+    },
+    "abort": {
+      "imported": "{days} dagar fluttir inn. Færslum sleppt: {skipped}. Staðsetningum frá öðrum tækjum sleppt: {others}.",
+      "not_loaded": "Route Timeline er ekki hlaðið. Virkjaðu samþættinguna fyrst."
+    }
   }
 }

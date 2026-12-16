@@ -274,5 +274,39 @@
       "title": "Rutten {track} använder en sensor som inte spelas in",
       "description": "Inspelaren utesluter {entity}, som rutten {track} läser, så dess resor och uppehåll saknar de uppgifterna. Ta bort den från inspelarens undantag eller redigera rutten för att välja en annan sensor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importera historik",
+          "archive": "Arkivgränser"
+        }
+      },
+      "import_history": {
+        "title": "Importera historik",
+        "description": "Ladda upp en export från Google Timeline (Timeline.json, Records.json eller en Semantic Location History-fil) eller ett GPX-spår. Importerade dagar fyller i datum och spårare som Home Assistant saknar historik för.",
+        "data": {
+          "entity": "Person eller spårare",
+          "file": "Fil"
+        }
+      },
+      "archive": {
+        "title": "Arkivgränser",
+        "description": "Avslutade dagar sparas efter att inspelaren har raderat dem. När arkivet passerar någon av gränserna tas de äldsta månaderna bort först.",
+        "data": {
+          "archive_years": "Spara i",
+          "archive_mb": "Maximal storlek"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Filen är varken en export från Google Timeline eller ett GPX-spår med tider."
+    },
+    "abort": {
+      "imported": "Importerade {days} dagar. Överhoppade poster: {skipped}. Utelämnade positioner från andra enheter: {others}.",
+      "not_loaded": "Route Timeline är inte inläst. Aktivera integrationen först."
+    }
   }
 }

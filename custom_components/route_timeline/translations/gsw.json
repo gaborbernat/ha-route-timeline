@@ -274,5 +274,39 @@
       "title": "D Route {track} bruucht en Sensor, wo nöd ufzeichnet wird",
       "description": "De Recorder schlüüsst {entity} us, wo d Route {track} liist, drum fähled dä Date bi ihrne Fahrte und Ufenthalt. Nimm en us de Usschlüss vom Recorder oder bearbeit d Route und wähl en andere Sensor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Verlauf importiere",
+          "archive": "Archivgränze"
+        }
+      },
+      "import_history": {
+        "title": "Verlauf importiere",
+        "description": "Lad en Google-Timeline-Export (Timeline.json, Records.json oder e Semantic-Location-History-Datei) oder en GPX-Track ufe. Importierti Täg fülled Date und Tracker, für die Home Assistant kei Verlauf het.",
+        "data": {
+          "entity": "Person oder Tracker",
+          "file": "Datei"
+        }
+      },
+      "archive": {
+        "title": "Archivgränze",
+        "description": "Abgschlosseni Täg blibed bhalte, nachdem de Recorder si glöscht het. Wenn s Archiv e Gränze überschritet, wärded zersch di eltischte Mönet entfernt.",
+        "data": {
+          "archive_years": "Bhalte für",
+          "archive_mb": "Maximali Grössi"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "D Datei isch weder en Google-Timeline-Export no en GPX-Track mit Ziite."
+    },
+    "abort": {
+      "imported": "{days} Täg importiert. Übersprungeni Iiträg: {skipped}. Usglaani Positione vo andere Grät: {others}.",
+      "not_loaded": "Route Timeline isch nöd glade. Aktivier zersch d Integration."
+    }
   }
 }

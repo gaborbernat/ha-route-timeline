@@ -274,5 +274,39 @@
       "title": "Track {track} uses an unrecorded sensor",
       "description": "The recorder excludes {entity}, which the {track} track reads, so its trips and stops lack that data. Remove it from the recorder's exclude settings, or edit the track to choose another sensor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Import history",
+          "archive": "Archive limits"
+        }
+      },
+      "import_history": {
+        "title": "Import history",
+        "description": "Upload a Google Timeline export (Timeline.json, Records.json or a Semantic Location History file) or a GPX track. Imported days fill dates and trackers that Home Assistant has no history for.",
+        "data": {
+          "entity": "Person or tracker",
+          "file": "File"
+        }
+      },
+      "archive": {
+        "title": "Archive limits",
+        "description": "Finished days are kept after the recorder deletes them. When the archive passes either limit, the oldest months are removed first.",
+        "data": {
+          "archive_years": "Keep for",
+          "archive_mb": "Maximum size"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "The file is not a Google Timeline export or a GPX track with times."
+    },
+    "abort": {
+      "imported": "Imported {days} days. Skipped entries: {skipped}. Positions left out from other devices: {others}.",
+      "not_loaded": "Route Timeline is not loaded. Enable the integration first."
+    }
   }
 }

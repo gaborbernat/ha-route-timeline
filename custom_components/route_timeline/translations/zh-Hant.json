@@ -274,5 +274,39 @@
       "title": "路線 {track} 使用了未記錄的感測器",
       "description": "記錄器排除了路線 {track} 讀取的 {entity}，因此其行程與停留缺少這些資料。請將其從記錄器的排除設定中移除，或編輯路線以選擇其他感測器。"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "匯入歷史",
+          "archive": "封存限制"
+        }
+      },
+      "import_history": {
+        "title": "匯入歷史",
+        "description": "上傳 Google 時間軸匯出檔（Timeline.json、Records.json 或 Semantic Location History 檔案）或 GPX 軌跡。匯入的日期會補上 Home Assistant 沒有歷史記錄的日期與追蹤器。",
+        "data": {
+          "entity": "人員或追蹤器",
+          "file": "檔案"
+        }
+      },
+      "archive": {
+        "title": "封存限制",
+        "description": "已結束的日期在記錄器刪除後仍會保留。封存超過任一限制時，會先刪除最舊的月份。",
+        "data": {
+          "archive_years": "保留時間",
+          "archive_mb": "大小上限"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "此檔案既不是 Google 時間軸匯出檔，也不是含時間的 GPX 軌跡。"
+    },
+    "abort": {
+      "imported": "已匯入 {days} 天。略過的項目：{skipped}。排除的其他裝置位置：{others}。",
+      "not_loaded": "Route Timeline 尚未載入。請先啟用此整合。"
+    }
   }
 }

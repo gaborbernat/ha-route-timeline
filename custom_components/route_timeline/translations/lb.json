@@ -274,5 +274,39 @@
       "title": "D'Route {track} benotzt e Sensor, deen net opgeholl gëtt",
       "description": "De Recorder schléisst {entity} aus, deen d'Route {track} liest, dofir feelen dës Donnéeën hire Fahrten an Openthalter. Huel en aus den Ausschlëss vum Recorder eraus oder beaarbecht d'Route fir en anere Sensor ze wielen."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Verlaf importéieren",
+          "archive": "Archivlimitten"
+        }
+      },
+      "import_history": {
+        "title": "Verlaf importéieren",
+        "description": "Lued en Export vu Google Timeline (Timeline.json, Records.json oder e Semantic-Location-History-Fichier) oder e GPX-Track erop. Importéiert Deeg fëllen Datumer an Tracker aus, fir déi Home Assistant kee Verlaf huet.",
+        "data": {
+          "entity": "Persoun oder Tracker",
+          "file": "Fichier"
+        }
+      },
+      "archive": {
+        "title": "Archivlimitten",
+        "description": "Ofgeschloss Deeg bleiwen erhalen, nodeems de Recorder se geläscht huet. Wann d'Archiv eng Limitt iwwerschreit, ginn als éischt déi eelst Méint geläscht.",
+        "data": {
+          "archive_years": "Halen fir",
+          "archive_mb": "Maximal Gréisst"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "De Fichier ass weder e Google-Timeline-Export nach e GPX-Track mat Zäiten."
+    },
+    "abort": {
+      "imported": "{days} Deeg importéiert. Iwwersprongen Entréeën: {skipped}. Ausgelooss Positioune vun aneren Apparater: {others}.",
+      "not_loaded": "Route Timeline ass net gelueden. Aktivéiert d'Integratioun als éischt."
+    }
   }
 }

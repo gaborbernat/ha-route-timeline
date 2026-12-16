@@ -274,5 +274,39 @@
       "title": "Roete {track} gebruik 'n sensor wat nie aangeteken word nie",
       "description": "Die opnemer sluit {entity} uit, wat die roete {track} lees, dus ontbreek daardie data by sy ritte en stilstande. Verwyder dit uit die opnemer se uitsluitings, of wysig die roete om 'n ander sensor te kies."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Voer geskiedenis in",
+          "archive": "Argiefgrense"
+        }
+      },
+      "import_history": {
+        "title": "Voer geskiedenis in",
+        "description": "Laai 'n Google Timeline-uitvoer (Timeline.json, Records.json of 'n Semantic Location History-lêer) of 'n GPX-spoor op. Ingevoerde dae vul datums en spoorders aan waarvoor Home Assistant geen geskiedenis het nie.",
+        "data": {
+          "entity": "Persoon of spoorder",
+          "file": "Lêer"
+        }
+      },
+      "archive": {
+        "title": "Argiefgrense",
+        "description": "Voltooide dae word bewaar nadat die opnemer hulle uitvee. Wanneer die argief enige grens oorskry, word die oudste maande eerste verwyder.",
+        "data": {
+          "archive_years": "Bewaar vir",
+          "archive_mb": "Maksimum grootte"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Die lêer is nie 'n Google Timeline-uitvoer of 'n GPX-spoor met tye nie."
+    },
+    "abort": {
+      "imported": "{days} dae ingevoer. Oorgeslane inskrywings: {skipped}. Posisies van ander toestelle weggelaat: {others}.",
+      "not_loaded": "Route Timeline is nie gelaai nie. Aktiveer eers die integrasie."
+    }
   }
 }

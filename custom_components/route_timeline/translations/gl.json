@@ -274,5 +274,39 @@
       "title": "O percorrido {track} usa un sensor non rexistrado",
       "description": "O rexistrador exclúe {entity}, que le o percorrido {track}, así que as súas viaxes e paradas non teñen eses datos. Quítao das exclusións do rexistrador ou edita o percorrido para escoller outro sensor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importar historial",
+          "archive": "Límites do arquivo"
+        }
+      },
+      "import_history": {
+        "title": "Importar historial",
+        "description": "Sube unha exportación de Google Timeline (Timeline.json, Records.json ou un ficheiro de Semantic Location History) ou unha ruta GPX. Os días importados completan as datas e os rastrexadores dos que Home Assistant non ten historial.",
+        "data": {
+          "entity": "Persoa ou localizador",
+          "file": "Ficheiro"
+        }
+      },
+      "archive": {
+        "title": "Límites do arquivo",
+        "description": "Os días rematados consérvanse despois de que o rexistrador os borre. Cando o arquivo supera calquera dos límites, elimínanse primeiro os meses máis antigos.",
+        "data": {
+          "archive_years": "Conservar durante",
+          "archive_mb": "Tamaño máximo"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "O ficheiro non é unha exportación de Google Timeline nin unha ruta GPX con horas."
+    },
+    "abort": {
+      "imported": "Importáronse {days} días. Entradas omitidas: {skipped}. Posicións doutros dispositivos descartadas: {others}.",
+      "not_loaded": "Route Timeline non está cargado. Activa primeiro a integración."
+    }
   }
 }

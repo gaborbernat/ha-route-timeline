@@ -79,14 +79,12 @@ def _clip(
         if left >= right:
             continue
         if isinstance(segment, Stay):
-            matches = [(distance(segment.center, zone.center), zone) for zone in zones]
-            nearest = min((pair for pair in matches if pair[0] <= pair[1].radius), key=itemgetter(0), default=None)
             result.append(
                 Visit(
                     start=left,
                     end=right,
                     center=(round(segment.center[0], 5), round(segment.center[1], 5)),
-                    zone=nearest[1].name if nearest else None,
+                    zone=zone_name(segment.center, zones),
                     place=_place(samples.places, segment),
                 )
             )
@@ -101,6 +99,14 @@ class Visit(TypedDict):
     center: Position
     zone: str | None
     place: str | None
+    # Set on an archived day computed by another engine version or with other settings.
+    archived: NotRequired[str]
+
+
+def zone_name(center: Position, zones: Sequence[Zone]) -> str | None:
+    matches = [(distance(center, zone.center), zone) for zone in zones]
+    nearest = min((pair for pair in matches if pair[0] <= pair[1].radius), key=itemgetter(0), default=None)
+    return nearest[1].name if nearest else None
 
 
 def _place(places: Changes, stay: Stay) -> str | None:
@@ -202,6 +208,7 @@ class Route(TypedDict):
     vehicle: NotRequired[str]
     riders: NotRequired[list[str]]
     reported: NotRequired[list[tuple[int, str]]]
+    archived: NotRequired[str]
 
 
 def link(
@@ -432,4 +439,5 @@ __all__ = [
     "Zone",
     "day",
     "link",
+    "zone_name",
 ]

@@ -274,5 +274,39 @@
       "title": "Reitti {track} käyttää tallentamatonta anturia",
       "description": "Tallennin jättää pois anturin {entity}, jota reitti {track} lukee, joten sen matkoilta ja pysähdyksiltä puuttuvat nämä tiedot. Poista se tallentimen poissulkemisista tai muokkaa reittiä valitaksesi toisen anturin."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Tuo historia",
+          "archive": "Arkiston rajat"
+        }
+      },
+      "import_history": {
+        "title": "Tuo historia",
+        "description": "Lataa Google Timelinen vienti (Timeline.json, Records.json tai Semantic Location History -tiedosto) tai GPX-reitti. Tuodut päivät täydentävät päivät ja seurantalaitteet, joista Home Assistantilla ei ole historiaa.",
+        "data": {
+          "entity": "Henkilö tai paikannin",
+          "file": "Tiedosto"
+        }
+      },
+      "archive": {
+        "title": "Arkiston rajat",
+        "description": "Päättyneet päivät säilytetään senkin jälkeen, kun tallennin poistaa ne. Kun arkisto ylittää jommankumman rajan, vanhimmat kuukaudet poistetaan ensin.",
+        "data": {
+          "archive_years": "Säilytysaika",
+          "archive_mb": "Enimmäiskoko"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Tiedosto ei ole Google Timelinen vienti eikä aikaleimoja sisältävä GPX-reitti."
+    },
+    "abort": {
+      "imported": "Tuotiin {days} päivää. Ohitetut merkinnät: {skipped}. Pois jätetyt sijainnit muilta laitteilta: {others}.",
+      "not_loaded": "Route Timeline ei ole ladattu. Ota integraatio ensin käyttöön."
+    }
   }
 }

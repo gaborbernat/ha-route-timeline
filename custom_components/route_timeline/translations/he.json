@@ -274,5 +274,39 @@
       "title": "המסלול {track} משתמש בחיישן שאינו מוקלט",
       "description": "המקליט מחריג את {entity}, שהמסלול {track} קורא, ולכן הנסיעות והעצירות שלו חסרות את הנתונים האלה. הסירו אותו מההחרגות של המקליט, או ערכו את המסלול כדי לבחור חיישן אחר."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "ייבוא היסטוריה",
+          "archive": "מגבלות הארכיון"
+        }
+      },
+      "import_history": {
+        "title": "ייבוא היסטוריה",
+        "description": "העלו ייצוא של Google Timeline ‏(Timeline.json,‏ Records.json או קובץ Semantic Location History) או מסלול GPX. ימים מיובאים משלימים תאריכים ומכשירי מעקב שאין להם היסטוריה ב-Home Assistant.",
+        "data": {
+          "entity": "אדם או התקן מעקב",
+          "file": "קובץ"
+        }
+      },
+      "archive": {
+        "title": "מגבלות הארכיון",
+        "description": "ימים שהסתיימו נשמרים גם אחרי שהמקליט מוחק אותם. כשהארכיון עובר אחת המגבלות, החודשים הישנים ביותר נמחקים ראשונים.",
+        "data": {
+          "archive_years": "שמירה למשך",
+          "archive_mb": "גודל מרבי"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "הקובץ אינו ייצוא של Google Timeline ואינו מסלול GPX עם זמנים."
+    },
+    "abort": {
+      "imported": "יובאו {days} ימים. רשומות שדולגו: {skipped}. מיקומים ממכשירים אחרים שהושמטו: {others}.",
+      "not_loaded": "Route Timeline לא נטען. הפעילו קודם את השילוב."
+    }
   }
 }

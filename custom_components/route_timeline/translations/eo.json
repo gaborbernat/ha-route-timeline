@@ -274,5 +274,39 @@
       "title": "Itinero {track} uzas nereĝistratan sensilon",
       "description": "La registrilo ekskludas {entity}, kiun la itinero {track} legas, do ĝiaj vojaĝoj kaj haltoj mankas tiujn datumojn. Forigu ĝin el la ekskludoj de la registrilo, aŭ redaktu la itineron por elekti alian sensilon."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importi historion",
+          "archive": "Limoj de la arkivo"
+        }
+      },
+      "import_history": {
+        "title": "Importi historion",
+        "description": "Alŝutu eksporton de Google Timeline (Timeline.json, Records.json aŭ dosieron de Semantic Location History) aŭ GPX-spuron. Importitaj tagoj plenigas datojn kaj spurilojn, por kiuj Home Assistant ne havas historion.",
+        "data": {
+          "entity": "Persono aŭ spurilo",
+          "file": "Dosiero"
+        }
+      },
+      "archive": {
+        "title": "Limoj de la arkivo",
+        "description": "Finitaj tagoj restas konservitaj post kiam la registrilo forigas ilin. Kiam la arkivo superas iun ajn limon, la plej malnovaj monatoj foriĝas unue.",
+        "data": {
+          "archive_years": "Konservi dum",
+          "archive_mb": "Maksimuma grandeco"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "La dosiero estas nek eksporto de Google Timeline nek GPX-spuro kun horoj."
+    },
+    "abort": {
+      "imported": "Importis {days} tagojn. Preterlasitaj eroj: {skipped}. Ellasitaj pozicioj de aliaj aparatoj: {others}.",
+      "not_loaded": "Route Timeline ne estas ŝargita. Unue ŝaltu la integron."
+    }
   }
 }
