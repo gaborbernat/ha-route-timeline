@@ -74,6 +74,19 @@
             "entity": "人またはトラッカー",
             "activity": "アクティビティ",
             "places": "場所"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "車両（任意）",
+              "description": "Tesla のトラッカーはこれらのセンサーを自動で見つけます。ほかの車では、それぞれを報告するセンサーを選んでください。",
+              "data": {
+                "energy": "残りエネルギー",
+                "battery": "バッテリー残量",
+                "odometer": "走行距離計",
+                "charging": "充電状態",
+                "charge_added": "充電で追加されたエネルギー"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "アクティビティ",
             "places": "場所"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "車両（任意）",
+              "description": "Tesla のトラッカーはこれらのセンサーを自動で見つけます。ほかの車では、それぞれを報告するセンサーを選んでください。",
+              "data": {
+                "energy": "残りエネルギー",
+                "battery": "バッテリー残量",
+                "odometer": "走行距離計",
+                "charging": "充電状態",
+                "charge_added": "充電で追加されたエネルギー"
+              }
+            }
           }
         }
       },

@@ -74,6 +74,19 @@
             "entity": "Person neu draciwr",
             "activity": "Gweithgaredd",
             "places": "Lle"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Cerbyd (dewisol)",
+              "description": "Mae tracwyr Tesla yn dod o hyd i'r synwyryddion hyn eu hunain. Ar gyfer car arall, dewiswch y synwyryddion sy'n eu hadrodd.",
+              "data": {
+                "energy": "Ynni sy'n weddill",
+                "battery": "Lefel batri",
+                "odometer": "Odomedr",
+                "charging": "Cyflwr gwefru",
+                "charge_added": "Ynni a ychwanegwyd wrth wefru"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Gweithgaredd",
             "places": "Lle"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Cerbyd (dewisol)",
+              "description": "Mae tracwyr Tesla yn dod o hyd i'r synwyryddion hyn eu hunain. Ar gyfer car arall, dewiswch y synwyryddion sy'n eu hadrodd.",
+              "data": {
+                "energy": "Ynni sy'n weddill",
+                "battery": "Lefel batri",
+                "odometer": "Odomedr",
+                "charging": "Cyflwr gwefru",
+                "charge_added": "Ynni a ychwanegwyd wrth wefru"
+              }
+            }
           }
         }
       },

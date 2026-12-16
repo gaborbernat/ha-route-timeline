@@ -74,6 +74,19 @@
             "entity": "Person eller sporar",
             "activity": "Aktivitet",
             "places": "Stad"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Køyretøy (valfritt)",
+              "description": "Tesla-sporarar finn desse sensorane sjølve. For ein annan bil vel du sensorane som rapporterer dei.",
+              "data": {
+                "energy": "Attverande energi",
+                "battery": "Batterinivå",
+                "odometer": "Kilometerteljar",
+                "charging": "Ladestatus",
+                "charge_added": "Energi tilført under lading"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivitet",
             "places": "Stad"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Køyretøy (valfritt)",
+              "description": "Tesla-sporarar finn desse sensorane sjølve. For ein annan bil vel du sensorane som rapporterer dei.",
+              "data": {
+                "energy": "Attverande energi",
+                "battery": "Batterinivå",
+                "odometer": "Kilometerteljar",
+                "charging": "Ladestatus",
+                "charge_added": "Energi tilført under lading"
+              }
+            }
           }
         }
       },

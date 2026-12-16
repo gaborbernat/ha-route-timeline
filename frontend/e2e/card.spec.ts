@@ -183,12 +183,24 @@ test("browse synthetic history", async ({ page }) => {
           { start: start + 3840, end: start + 8100, center: position(garden), zone: "Botanic Gardens", place: null },
         ],
         "device_tracker.demo_van": [
-          { start: start - 3600, end: start - 2700, center: position([55, 374]), place: "Station Café", zone: null },
+          {
+            start: start - 3600,
+            end: start - 2700,
+            center: position([55, 374]),
+            place: "Station Café",
+            zone: null,
+            charging_s: 840,
+            charged_kwh: 7.4,
+            battery: [52, 63],
+          },
           {
             start: start - 2700,
             end: start - 2100,
             activity: "Driving",
             distance_m: 2810,
+            energy_kwh: 0.5,
+            battery: [63, 62],
+            odometer_m: 2896,
             path: [
               [55, 374],
               [132, 342],
@@ -225,6 +237,16 @@ test("browse synthetic history", async ({ page }) => {
   const phone = test.info().project.name.startsWith("phone-");
   const card = page.locator("route-timeline-card");
   if (phone) await expect(card).toHaveScreenshot("timeline.png");
+  for (const [name, row] of [
+    ["charge", page.getByRole("button", { name: /Station Café/ })],
+    ["drive", page.getByRole("button", { name: /Driving/ })],
+  ] as const) {
+    await row.click();
+    await expect(page.locator(".details")).toBeVisible();
+    await expect(page.locator(".details")).toHaveScreenshot(name + ".png");
+    await row.click();
+  }
+  await expect(page.locator(".details")).toHaveCount(0);
   const range = page.getByRole("button", { name: "Range" });
   await range.click();
   await expect(page.getByLabel("Start date")).toHaveValue("2025-02-28");

@@ -7,11 +7,12 @@ disagree, SECURITY.md wins and we fix this file.
 ## How Route Timeline works
 
 The integration runs inside Home Assistant. It reads the recorder's position history for the trackers an administrator
-configured, groups it into trips and stops, keeps the results of the last 62 days in memory, and answers two websocket
-commands, `route_timeline/subscribe` and `route_timeline/day`. The dashboard card runs in the browser of a signed-in
-user, calls those commands, and draws the result on a map. Base map tiles come through Home Assistant's tile proxy. Two
-options, both off by default, reach further: **Google Places** names stops outside zones through an existing
-`google_places/nearby` service, and **Satellite tile URL** makes the browser fetch imagery straight from a provider.
+configured, groups it into trips and stops, adds a car's battery and charging readings to its trips and stops, keeps the
+results of the last 62 days in memory, and answers two websocket commands, `route_timeline/subscribe` and
+`route_timeline/day`. The dashboard card runs in the browser of a signed-in user, calls those commands, and draws the
+result on a map. Base map tiles come through Home Assistant's tile proxy. Two options, both off by default, reach
+further: **Google Places** names stops outside zones through an existing `google_places/nearby` service, and **Satellite
+tile URL** makes the browser fetch imagery straight from a provider.
 
 ```mermaid
 flowchart LR
@@ -55,6 +56,7 @@ An attacker who controls any of these already has what Route Timeline could give
 | ------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
 | Websocket requests                          | Any client that reaches Home Assistant           | Home Assistant authenticates the connection; dates are validated before any history is read. |
 | Tracker attributes, zone names, place names | Devices, integrations and users that name things | The card renders them as text through Lit templates; no HTML is built from them.             |
+| Vehicle sensor states                       | The car's integration, such as Teslemetry        | Read only as numbers in known units; anything else is dropped, never shown as text.          |
 | Google Places results                       | Google, through the `google_places` integration  | Rendered as text; requested only while the option is on, and only for stops outside zones.   |
 | Satellite tiles                             | The provider in the configured URL               | Loaded as images only; requested only while a URL is configured.                             |
 

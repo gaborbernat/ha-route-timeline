@@ -44,5 +44,8 @@
   "driving": "رانندگی",
   "walking": "پیاده‌روی",
   "running": "دویدن",
-  "bike": "دوچرخه"
+  "bike": "دوچرخه",
+  "charging": "اینجا شارژ شد",
+  "charged": "{energy} در {duration} افزوده شد",
+  "used": "{energy} مصرف شد"
 }

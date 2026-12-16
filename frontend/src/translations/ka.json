@@ -44,5 +44,8 @@
   "driving": "მართვა",
   "walking": "სიარული",
   "running": "სირბილი",
-  "bike": "ველოსიპედი"
+  "bike": "ველოსიპედი",
+  "charging": "აქ დაიტენა",
+  "charged": "{duration}-ში დაემატა {energy}",
+  "used": "დაიხარჯა {energy}"
 }

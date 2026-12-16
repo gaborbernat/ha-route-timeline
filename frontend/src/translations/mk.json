@@ -44,5 +44,8 @@
   "driving": "Возење",
   "walking": "Пешачење",
   "running": "Трчање",
-  "bike": "Велосипед"
+  "bike": "Велосипед",
+  "charging": "Полнето тука",
+  "charged": "Додадени {energy} за {duration}",
+  "used": "Потрошени {energy}"
 }

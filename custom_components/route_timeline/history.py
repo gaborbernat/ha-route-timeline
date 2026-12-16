@@ -18,6 +18,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entityfilter import generate_filter
 from homeassistant.helpers.event import (
     TrackStates,
+    async_track_state_change_event,
     async_track_state_change_filtered,
     async_track_state_report_event,
 )
@@ -28,6 +29,7 @@ from sqlalchemy import select
 
 from .engine.day import Route, Samples, Visit, Zone, day
 from .engine.timeline import MAX_GAP_S, Fix, Settings
+from .vehicle import annotate
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -45,9 +47,11 @@ class ServiceCalled(TypedDict):
 
 
 class Days:
-    def __init__(self, hass: HomeAssistant, tracks: Tracks, settings: Settings) -> None:
+    def __init__(self, hass: HomeAssistant, tracks: Tracks, settings: Settings, vehicles: Tracks) -> None:
         self.hass = hass
         self.tracks = tracks
+        # Read with the history but not watched: a battery ticks often, and the tracker reports when the car moves.
+        self.vehicles = vehicles
         self.settings = settings
         self.cache: LRU[date, Snapshot] = LRU(62)
         self.context: tuple[date, str, tuple[Zone, ...]] | None = None
@@ -62,10 +66,12 @@ class Days:
         ).async_remove
         # A stationary tracker repeats its position without a state change, which only moves last_reported.
         reports = async_track_state_report_event(hass, list(tracks), self.reported)
+        readings = async_track_state_change_event(hass, list(_sources(vehicles) - set(vehicles)), self.reading)
 
         def unsubscribe() -> None:
             changes()
             reports()
+            readings()
 
         self.unsubscribe = unsubscribe
 
@@ -90,15 +96,30 @@ class Days:
         timestamp = event.time_fired
         if source in self.tracks and (state := self.hass.states.get(source)):
             self.spans.record(source, state)
-        first = dt_util.as_local(timestamp - _PADDING).date()
-        for offset in range((dt_util.as_local(timestamp + _PADDING).date() - first).days + 1):
-            selected = first + timedelta(days=offset)
+        for selected in _nearby(timestamp):
             self.day_revisions[selected] = self.day_revisions.get(selected, 0) + 1
             cached = self.cache.get(selected, {})
             for entity, sensors in self.tracks.items():
                 if source == entity or source in sensors.values():
                     cached.pop(entity, None)
             async_dispatcher_send(self.hass, CHANGED, selected.isoformat())
+
+    @callback
+    def reading(self, event: Event[EventStateChangedData]) -> None:
+        source = event.data["entity_id"]
+        owners = [entity for entity, sensors in self.vehicles.items() if source in sensors.values()]
+        # A parked car's battery ticks all day; only a reading right after it moved changes a drive the card shows.
+        moved = any(
+            (state := self.hass.states.get(owner)) and event.time_fired - state.last_updated <= timedelta(minutes=2)
+            for owner in owners
+        )
+        for selected in _nearby(event.time_fired):
+            self.day_revisions[selected] = self.day_revisions.get(selected, 0) + 1
+            cached = self.cache.get(selected, {})
+            for owner in owners:
+                cached.pop(owner, None)
+            if moved:
+                async_dispatcher_send(self.hass, CHANGED, selected.isoformat())
 
     @callback
     def purge(self, event: Event[ServiceCalled]) -> None:
@@ -112,7 +133,7 @@ class Days:
             data = SERVICE_PURGE_ENTITIES_SCHEMA(event.data["service_data"])
             keep_days = data["keep_days"]
             purged = generate_filter(data["domains"], data["entity_id"], [], [], data["entity_globs"])
-            if not any(map(purged, _sources(self.tracks))):
+            if not any(map(purged, _sources(self.tracks) | _sources(self.vehicles))):
                 return
         self.revision += 1
         self.cache.clear()
@@ -168,7 +189,7 @@ class Days:
             recorded = await recorder.async_add_executor_job(
                 _history,
                 self.hass,
-                wanted,
+                {entity: sensors | self.vehicles.get(entity, {}) for entity, sensors in wanted.items()},
                 live,
                 reports,
                 (min(start for start, _ in windows.values()), max(end for _, end in windows.values())),
@@ -194,7 +215,11 @@ class Days:
             tracks = {entity: self.tracks[entity] for entity in missing[selected]}
             samples = _samples(recorded, tracks, (start.timestamp(), end.timestamp()))
             result[selected] = {
-                entity: day(track, self.settings, zones, start.timestamp(), end.timestamp())
+                entity: annotate(
+                    day(track, self.settings, zones, start.timestamp(), end.timestamp()),
+                    recorded.rows,
+                    self.vehicles.get(entity, {}),
+                )
                 for entity, track in samples.items()
             }
         return result
@@ -252,6 +277,14 @@ def _sources(tracks: Tracks) -> set[str]:
     for sensors in tracks.values():
         entities.update(sensors.values())
     return entities
+
+
+def _nearby(timestamp: datetime) -> list[date]:
+    first = dt_util.as_local(timestamp - _PADDING).date()
+    return [
+        first + timedelta(days=offset)
+        for offset in range((dt_util.as_local(timestamp + _PADDING).date() - first).days + 1)
+    ]
 
 
 def _history(

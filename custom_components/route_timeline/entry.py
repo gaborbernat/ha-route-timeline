@@ -21,6 +21,7 @@ from homeassistant.loader import async_get_integration
 from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
 from .history import CHANGED, Days, remove_reports
+from .vehicle import SENSORS, detect
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -141,6 +142,13 @@ async def async_setup_entry(
         for track in entry.subentries.values()
         if track.subentry_type == TRACK
     }
+    # Sensors a track sets explicitly win over the ones found on a Tesla tracker's device.
+    vehicles = {
+        track.data["entity"]: detect(hass, track.data["entity"])
+        | {key: track.data[key] for key in SENSORS if track.data.get(key)}
+        for track in entry.subentries.values()
+        if track.subentry_type == TRACK
+    }
     settings = Settings(
         radius_m=data["radius_m"],
         minimum_s=data["minimum_minutes"] * 60,
@@ -148,7 +156,7 @@ async def async_setup_entry(
         accuracy_m=data["accuracy_m"],
         speed_kmh=data["speed_kmh"],
     )
-    days = entry.runtime_data = Days(hass, tracks, settings)
+    days = entry.runtime_data = Days(hass, tracks, settings, vehicles)
     await days.spans.load()
     # Adding, editing or removing a track changes the entry, and a reload applies it.
     entry.async_on_unload(entry.add_update_listener(_reload))

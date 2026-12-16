@@ -44,5 +44,8 @@
   "driving": "Riden",
   "walking": "Rinnen",
   "running": "Hurdrinnen",
-  "bike": "Fyts"
+  "bike": "Fyts",
+  "charging": "Hjir opladen",
+  "charged": "{energy} tafoege yn {duration}",
+  "used": "{energy} brûkt"
 }

@@ -44,5 +44,8 @@
   "driving": "Bestuur",
   "walking": "Stap",
   "running": "Hardloop",
-  "bike": "Fiets"
+  "bike": "Fiets",
+  "charging": "Hier gelaai",
+  "charged": "{energy} bygevoeg in {duration}",
+  "used": "{energy} gebruik"
 }

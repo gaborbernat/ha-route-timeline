@@ -44,5 +44,8 @@
   "driving": "За кермом",
   "walking": "Пішки",
   "running": "Біг",
-  "bike": "Велосипед"
+  "bike": "Велосипед",
+  "charging": "Заряджено тут",
+  "charged": "Додано {energy} за {duration}",
+  "used": "Витрачено {energy}"
 }

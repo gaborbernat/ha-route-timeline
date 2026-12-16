@@ -44,5 +44,8 @@
   "driving": "Conduint",
   "walking": "Caminant",
   "running": "Corrent",
-  "bike": "Bicicleta"
+  "bike": "Bicicleta",
+  "charging": "Carregat aquí",
+  "charged": "{energy} afegits en {duration}",
+  "used": "{energy} consumits"
 }

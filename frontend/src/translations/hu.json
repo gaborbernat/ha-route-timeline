@@ -44,5 +44,8 @@
   "driving": "Autózás",
   "walking": "Gyaloglás",
   "running": "Futás",
-  "bike": "Kerékpár"
+  "bike": "Kerékpár",
+  "charging": "Itt töltve",
+  "charged": "{energy} töltve {duration} alatt",
+  "used": "{energy} felhasználva"
 }

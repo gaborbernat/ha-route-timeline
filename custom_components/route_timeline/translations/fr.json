@@ -74,6 +74,19 @@
             "entity": "Personne ou traceur",
             "activity": "Activité",
             "places": "Lieu"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Véhicule (facultatif)",
+              "description": "Les traceurs Tesla trouvent ces capteurs eux-mêmes. Pour une autre voiture, choisissez les capteurs qui les remontent.",
+              "data": {
+                "energy": "Énergie restante",
+                "battery": "Niveau de batterie",
+                "odometer": "Compteur kilométrique",
+                "charging": "État de charge",
+                "charge_added": "Énergie ajoutée pendant la charge"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Activité",
             "places": "Lieu"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Véhicule (facultatif)",
+              "description": "Les traceurs Tesla trouvent ces capteurs eux-mêmes. Pour une autre voiture, choisissez les capteurs qui les remontent.",
+              "data": {
+                "energy": "Énergie restante",
+                "battery": "Niveau de batterie",
+                "odometer": "Compteur kilométrique",
+                "charging": "État de charge",
+                "charge_added": "Énergie ajoutée pendant la charge"
+              }
+            }
           }
         }
       },

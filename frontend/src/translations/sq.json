@@ -44,5 +44,8 @@
   "driving": "Duke vozitur",
   "walking": "Duke ecur",
   "running": "Vrapim",
-  "bike": "Biçikletë"
+  "bike": "Biçikletë",
+  "charging": "U karikua këtu",
+  "charged": "U shtuan {energy} për {duration}",
+  "used": "U përdorën {energy}"
 }

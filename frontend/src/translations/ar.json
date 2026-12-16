@@ -44,5 +44,8 @@
   "driving": "قيادة",
   "walking": "مشي",
   "running": "جري",
-  "bike": "دراجة"
+  "bike": "دراجة",
+  "charging": "تم الشحن هنا",
+  "charged": "أُضيفت {energy} خلال {duration}",
+  "used": "استُهلكت {energy}"
 }

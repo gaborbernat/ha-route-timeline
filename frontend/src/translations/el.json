@@ -44,5 +44,8 @@
   "driving": "Οδήγηση",
   "walking": "Περπάτημα",
   "running": "Τρέξιμο",
-  "bike": "Ποδήλατο"
+  "bike": "Ποδήλατο",
+  "charging": "Φόρτιση εδώ",
+  "charged": "Προστέθηκαν {energy} σε {duration}",
+  "used": "Καταναλώθηκαν {energy}"
 }

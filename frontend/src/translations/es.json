@@ -44,5 +44,8 @@
   "driving": "Conduciendo",
   "walking": "Caminando",
   "running": "Corriendo",
-  "bike": "Bicicleta"
+  "bike": "Bicicleta",
+  "charging": "Cargado aquí",
+  "charged": "{energy} añadidos en {duration}",
+  "used": "{energy} consumidos"
 }

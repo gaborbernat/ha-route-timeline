@@ -74,6 +74,19 @@
             "entity": "Persoană sau dispozitiv de urmărire",
             "activity": "Activitate",
             "places": "Loc"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vehicul (opțional)",
+              "description": "Trackerele Tesla găsesc singure acești senzori. Pentru altă mașină, alege senzorii care îi raportează.",
+              "data": {
+                "energy": "Energie rămasă",
+                "battery": "Nivelul bateriei",
+                "odometer": "Odometru",
+                "charging": "Starea încărcării",
+                "charge_added": "Energie adăugată la încărcare"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Activitate",
             "places": "Loc"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vehicul (opțional)",
+              "description": "Trackerele Tesla găsesc singure acești senzori. Pentru altă mașină, alege senzorii care îi raportează.",
+              "data": {
+                "energy": "Energie rămasă",
+                "battery": "Nivelul bateriei",
+                "odometer": "Odometru",
+                "charging": "Starea încărcării",
+                "charge_added": "Energie adăugată la încărcare"
+              }
+            }
           }
         }
       },

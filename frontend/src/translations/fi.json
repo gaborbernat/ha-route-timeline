@@ -44,5 +44,8 @@
   "driving": "Ajo",
   "walking": "Kävely",
   "running": "Juoksu",
-  "bike": "Pyörä"
+  "bike": "Pyörä",
+  "charging": "Ladattu tässä",
+  "charged": "{energy} lisätty ajassa {duration}",
+  "used": "{energy} kulutettu"
 }

@@ -74,6 +74,19 @@
             "entity": "Oseba ali sledilnik",
             "activity": "Dejavnost",
             "places": "Kraj"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vozilo (neobvezno)",
+              "description": "Sledilniki Tesla te senzorje najdejo sami. Za drug avto izberite senzorje, ki jih sporočajo.",
+              "data": {
+                "energy": "Preostala energija",
+                "battery": "Raven baterije",
+                "odometer": "Števec kilometrov",
+                "charging": "Stanje polnjenja",
+                "charge_added": "Energija, dodana med polnjenjem"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Dejavnost",
             "places": "Kraj"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vozilo (neobvezno)",
+              "description": "Sledilniki Tesla te senzorje najdejo sami. Za drug avto izberite senzorje, ki jih sporočajo.",
+              "data": {
+                "energy": "Preostala energija",
+                "battery": "Raven baterije",
+                "odometer": "Števec kilometrov",
+                "charging": "Stanje polnjenja",
+                "charge_added": "Energija, dodana med polnjenjem"
+              }
+            }
           }
         }
       },

@@ -44,5 +44,8 @@
   "driving": "驾车",
   "walking": "步行",
   "running": "跑步",
-  "bike": "骑行"
+  "bike": "骑行",
+  "charging": "在此充电",
+  "charged": "{duration}内充入 {energy}",
+  "used": "消耗 {energy}"
 }

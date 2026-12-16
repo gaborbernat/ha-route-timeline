@@ -74,6 +74,19 @@
             "entity": "Einstaklingur eða feriltæki",
             "activity": "Virkni",
             "places": "Staður"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Ökutæki (valfrjálst)",
+              "description": "Tesla-ferlar finna þessa skynjara sjálfir. Fyrir annan bíl skaltu velja skynjarana sem tilkynna þá.",
+              "data": {
+                "energy": "Orka eftir",
+                "battery": "Hleðslustaða rafhlöðu",
+                "odometer": "Kílómetramælir",
+                "charging": "Hleðsluástand",
+                "charge_added": "Orka bætt við í hleðslu"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Virkni",
             "places": "Staður"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Ökutæki (valfrjálst)",
+              "description": "Tesla-ferlar finna þessa skynjara sjálfir. Fyrir annan bíl skaltu velja skynjarana sem tilkynna þá.",
+              "data": {
+                "energy": "Orka eftir",
+                "battery": "Hleðslustaða rafhlöðu",
+                "odometer": "Kílómetramælir",
+                "charging": "Hleðsluástand",
+                "charge_added": "Orka bætt við í hleðslu"
+              }
+            }
           }
         }
       },

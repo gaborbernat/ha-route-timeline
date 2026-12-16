@@ -44,5 +44,8 @@
   "driving": "Lái xe",
   "walking": "Đi bộ",
   "running": "Chạy bộ",
-  "bike": "Xe đạp"
+  "bike": "Xe đạp",
+  "charging": "Đã sạc tại đây",
+  "charged": "Đã thêm {energy} trong {duration}",
+  "used": "Đã dùng {energy}"
 }

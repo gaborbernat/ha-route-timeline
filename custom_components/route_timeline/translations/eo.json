@@ -74,6 +74,19 @@
             "entity": "Persono aŭ spurilo",
             "activity": "Agado",
             "places": "Loko"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Veturilo (nedeviga)",
+              "description": "Tesla-spuriloj mem trovas ĉi tiujn sensilojn. Por alia aŭto, elektu la sensilojn, kiuj raportas ilin.",
+              "data": {
+                "energy": "Restanta energio",
+                "battery": "Bateria nivelo",
+                "odometer": "Odometro",
+                "charging": "Ŝarga stato",
+                "charge_added": "Energio aldonita dum ŝargado"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Agado",
             "places": "Loko"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Veturilo (nedeviga)",
+              "description": "Tesla-spuriloj mem trovas ĉi tiujn sensilojn. Por alia aŭto, elektu la sensilojn, kiuj raportas ilin.",
+              "data": {
+                "energy": "Restanta energio",
+                "battery": "Bateria nivelo",
+                "odometer": "Odometro",
+                "charging": "Ŝarga stato",
+                "charge_added": "Energio aldonita dum ŝargado"
+              }
+            }
           }
         }
       },

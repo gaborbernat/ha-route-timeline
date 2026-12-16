@@ -74,6 +74,19 @@
             "entity": "사람 또는 추적기",
             "activity": "활동",
             "places": "장소"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "차량(선택 사항)",
+              "description": "Tesla 추적기는 이 센서들을 자동으로 찾습니다. 다른 차량은 이를 보고하는 센서를 선택하세요.",
+              "data": {
+                "energy": "남은 에너지",
+                "battery": "배터리 잔량",
+                "odometer": "주행 거리계",
+                "charging": "충전 상태",
+                "charge_added": "충전 중 추가된 에너지"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "활동",
             "places": "장소"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "차량(선택 사항)",
+              "description": "Tesla 추적기는 이 센서들을 자동으로 찾습니다. 다른 차량은 이를 보고하는 센서를 선택하세요.",
+              "data": {
+                "energy": "남은 에너지",
+                "battery": "배터리 잔량",
+                "odometer": "주행 거리계",
+                "charging": "충전 상태",
+                "charge_added": "충전 중 추가된 에너지"
+              }
+            }
           }
         }
       },

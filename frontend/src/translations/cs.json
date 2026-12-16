@@ -44,5 +44,8 @@
   "driving": "Jízda autem",
   "walking": "Chůze",
   "running": "Běh",
-  "bike": "Kolo"
+  "bike": "Kolo",
+  "charging": "Nabíjeno zde",
+  "charged": "Přidáno {energy} za {duration}",
+  "used": "Spotřebováno {energy}"
 }

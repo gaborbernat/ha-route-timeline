@@ -74,6 +74,19 @@
             "entity": "Pertsona edo lokalizagailua",
             "activity": "Jarduera",
             "places": "Lekua"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Ibilgailua (aukerakoa)",
+              "description": "Tesla jarraitzaileek sentsore hauek beraiek aurkitzen dituzte. Beste auto baterako, aukeratu horiek jakinarazten dituzten sentsoreak.",
+              "data": {
+                "energy": "Geratzen den energia",
+                "battery": "Bateria-maila",
+                "odometer": "Kilometro-kontagailua",
+                "charging": "Kargaren egoera",
+                "charge_added": "Kargatzean gehitutako energia"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Jarduera",
             "places": "Lekua"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Ibilgailua (aukerakoa)",
+              "description": "Tesla jarraitzaileek sentsore hauek beraiek aurkitzen dituzte. Beste auto baterako, aukeratu horiek jakinarazten dituzten sentsoreak.",
+              "data": {
+                "energy": "Geratzen den energia",
+                "battery": "Bateria-maila",
+                "odometer": "Kilometro-kontagailua",
+                "charging": "Kargaren egoera",
+                "charge_added": "Kargatzean gehitutako energia"
+              }
+            }
           }
         }
       },

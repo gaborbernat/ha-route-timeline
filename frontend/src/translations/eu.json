@@ -44,5 +44,8 @@
   "driving": "Gidatzen",
   "walking": "Oinez",
   "running": "Korrika",
-  "bike": "Bizikleta"
+  "bike": "Bizikleta",
+  "charging": "Hemen kargatua",
+  "charged": "{energy} gehitu dira {duration}(e)an",
+  "used": "{energy} kontsumitu dira"
 }

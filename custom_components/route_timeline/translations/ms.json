@@ -74,6 +74,19 @@
             "entity": "Orang atau penjejak",
             "activity": "Aktiviti",
             "places": "Tempat"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Kenderaan (pilihan)",
+              "description": "Penjejak Tesla menemui penderia ini sendiri. Untuk kereta lain, pilih penderia yang melaporkannya.",
+              "data": {
+                "energy": "Tenaga berbaki",
+                "battery": "Paras bateri",
+                "odometer": "Odometer",
+                "charging": "Keadaan pengecasan",
+                "charge_added": "Tenaga ditambah semasa mengecas"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktiviti",
             "places": "Tempat"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Kenderaan (pilihan)",
+              "description": "Penjejak Tesla menemui penderia ini sendiri. Untuk kereta lain, pilih penderia yang melaporkannya.",
+              "data": {
+                "energy": "Tenaga berbaki",
+                "battery": "Paras bateri",
+                "odometer": "Odometer",
+                "charging": "Keadaan pengecasan",
+                "charge_added": "Tenaga ditambah semasa mengecas"
+              }
+            }
           }
         }
       },

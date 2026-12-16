@@ -13,6 +13,7 @@ from homeassistant.config_entries import (
     ConfigSubentryFlow,
     SubentryFlowResult,
 )
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
     EntitySelector,
     EntitySelectorConfig,
@@ -24,11 +25,14 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
+from .vehicle import SENSORS
+
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
 
 Input = Mapping[str, float | list[dict[str, str | float]]]
 Track = Mapping[str, str]
+_Form = Mapping[str, str | Mapping[str, str]]
 TRACK: Final[str] = "track"
 
 
@@ -90,17 +94,16 @@ class _RouteTimelineFlow(ConfigFlow, domain="route_timeline"):  # simplint: igno
 
 
 class _TrackFlow(ConfigSubentryFlow):
-    async def async_step_user(self, user_input: Track | None = None) -> SubentryFlowResult:
+    async def async_step_user(self, user_input: _Form | None = None) -> SubentryFlowResult:
         entry = self._get_entry()
         errors = {}
         if user_input is not None:
-            if any(track.unique_id == user_input["entity"] for track in entry.subentries.values()):
+            track = _flat(user_input)
+            if any(existing.unique_id == track["entity"] for existing in entry.subentries.values()):
                 errors["base"] = "duplicate_track"
             else:
-                return self.async_create_entry(
-                    title=user_input["entity"], data=dict(user_input), unique_id=user_input["entity"]
-                )
-        return self._form("user", vol.Required("entity"), user_input or {}, errors)
+                return self.async_create_entry(title=track["entity"], data=track, unique_id=track["entity"])
+        return self._form("user", vol.Required("entity"), _flat(user_input or {}), errors)
 
     def _form(
         self, step: str, entity: vol.Marker | None, values: Mapping[str, str], errors: dict[str, str]
@@ -109,17 +112,35 @@ class _TrackFlow(ConfigSubentryFlow):
             **({entity: _TRACKERS} if entity else {}),
             vol.Optional("activity"): _SENSOR,
             vol.Optional("places"): _SENSOR,
+            # Tesla trackers find these on their own device, so the section stays folded for everyone else.
+            vol.Optional("vehicle"): section(
+                vol.Schema({vol.Optional(key): _CHARGING if key == "charging" else _SENSOR for key in SENSORS}),
+                {"collapsed": True},
+            ),
         })
+        suggested = {
+            **{key: value for key, value in values.items() if key not in SENSORS},
+            "vehicle": {key: values[key] for key in SENSORS if key in values},
+        }
         return self.async_show_form(
-            step_id=step, data_schema=self.add_suggested_values_to_schema(schema, values), errors=errors
+            step_id=step, data_schema=self.add_suggested_values_to_schema(schema, suggested), errors=errors
         )
 
-    async def async_step_reconfigure(self, user_input: Track | None = None) -> SubentryFlowResult:
+    async def async_step_reconfigure(self, user_input: _Form | None = None) -> SubentryFlowResult:
         track = self._get_reconfigure_subentry()
         if user_input is not None:
-            return self.async_update_and_abort(self._get_entry(), track, data={**user_input, "entity": track.unique_id})
+            data = {**_flat(user_input), "entity": track.unique_id}
+            return self.async_update_and_abort(self._get_entry(), track, data=data)
         # The entity names the track and its entities, so changing it means adding a new track.
         return self._form("reconfigure", None, track.data, {})
+
+
+def _flat(user_input: _Form) -> dict[str, str]:
+    # The form nests the vehicle sensors in their section; a track stores them next to the others.
+    return {
+        **{key: value for key, value in user_input.items() if isinstance(value, str)},
+        **(vehicle if isinstance(vehicle := user_input.get("vehicle"), Mapping) else {}),
+    }
 
 
 def _invalid(settings: Input) -> str | None:
@@ -154,6 +175,7 @@ def _number(minimum: int, unit: str) -> Selector[NumberSelectorConfig]:
 
 _TRACKERS: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": ["person", "device_tracker"]})
 _SENSOR: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": "sensor"})
+_CHARGING: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": ["sensor", "binary_sensor"]})
 
 __all__ = [
     "TRACK",

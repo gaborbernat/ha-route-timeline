@@ -2,6 +2,7 @@ import "./map";
 import "./editor";
 import "./visits";
 import "./sparse";
+import "./energy";
 
 import {
   mdiAccountMultiple,

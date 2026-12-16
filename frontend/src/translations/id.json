@@ -44,5 +44,8 @@
   "driving": "Mengemudi",
   "walking": "Berjalan",
   "running": "Berlari",
-  "bike": "Sepeda"
+  "bike": "Sepeda",
+  "charging": "Diisi daya di sini",
+  "charged": "{energy} ditambahkan dalam {duration}",
+  "used": "{energy} terpakai"
 }

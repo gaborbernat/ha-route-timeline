@@ -74,6 +74,19 @@
             "entity": "人员或追踪器",
             "activity": "活动",
             "places": "地点"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "车辆（可选）",
+              "description": "Tesla 跟踪器会自行找到这些传感器。其他车辆请选择报告这些数据的传感器。",
+              "data": {
+                "energy": "剩余能量",
+                "battery": "电池电量",
+                "odometer": "里程表",
+                "charging": "充电状态",
+                "charge_added": "充电时增加的能量"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "活动",
             "places": "地点"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "车辆（可选）",
+              "description": "Tesla 跟踪器会自行找到这些传感器。其他车辆请选择报告这些数据的传感器。",
+              "data": {
+                "energy": "剩余能量",
+                "battery": "电池电量",
+                "odometer": "里程表",
+                "charging": "充电状态",
+                "charge_added": "充电时增加的能量"
+              }
+            }
           }
         }
       },

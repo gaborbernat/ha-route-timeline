@@ -44,5 +44,8 @@
   "driving": "Condus",
   "walking": "Mers pe jos",
   "running": "Alergare",
-  "bike": "Bicicletă"
+  "bike": "Bicicletă",
+  "charging": "Încărcat aici",
+  "charged": "{energy} adăugați în {duration}",
+  "used": "{energy} consumați"
 }

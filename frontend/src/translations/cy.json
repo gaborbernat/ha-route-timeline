@@ -44,5 +44,8 @@
   "driving": "Gyrru",
   "walking": "Cerdded",
   "running": "Rhedeg",
-  "bike": "Beic"
+  "bike": "Beic",
+  "charging": "Wedi gwefru yma",
+  "charged": "{energy} wedi'i ychwanegu mewn {duration}",
+  "used": "{energy} wedi'i ddefnyddio"
 }
