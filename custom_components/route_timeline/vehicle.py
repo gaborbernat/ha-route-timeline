@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import math
 from bisect import bisect_right
 from operator import itemgetter
 from typing import TYPE_CHECKING, Final, TypeIs
 
-from homeassistant.const import UnitOfEnergy, UnitOfLength
+from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfLength
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util.unit_conversion import DistanceConverter, EnergyConverter
@@ -33,14 +34,18 @@ def detect(hass: HomeAssistant, tracker: str) -> dict[str, str]:
     # Translation keys of the vehicle sensors the Tesla integrations create, by the reading they provide.
     keys = {
         "energy_remaining": "energy",
+        "charge_state_energy_remaining": "energy",
         "charge_state_battery_level": "battery",
+        "charge_state_usable_battery_level": "battery",
         "vehicle_state_odometer": "odometer",
         "charge_state_charging_state": "charging",
         "charge_state_charge_energy_added": "charge_added",
     }
+    # Teslemetry ships energy and odometer disabled; once enabled they record under the same entity id, so keep them.
+    siblings = er.async_entries_for_device(registry, entry.device_id, include_disabled_entities=True)
     found = {
         keys[sibling.translation_key]: sibling.entity_id
-        for sibling in er.async_entries_for_device(registry, entry.device_id)
+        for sibling in siblings
         if sibling.domain == "sensor" and sibling.translation_key in keys
     }
     return dict(sorted(found.items()))
@@ -58,11 +63,11 @@ def _charge(visit: Visit, readings: dict[str, _Rows]) -> Visit:
     if not charging:
         return visit
     charge = _Charge(**visit, charging_s=charging)
-    if (added := _value(readings.get("charge_added", []), visit["end"], _kwh)) is not None:
+    if (added := _added(readings.get("charge_added", []), visit["start"], visit["end"])) is not None:
         charge["charged_kwh"] = added
     elif (energy := _change(readings.get("energy", []), visit["start"], visit["end"], _kwh)) is not None:
         charge["charged_kwh"] = max(0.0, energy[1] - energy[0])
-    if (battery := _change(readings.get("battery", []), visit["start"], visit["end"], _number)) is not None:
+    if (battery := _change(readings.get("battery", []), visit["start"], visit["end"], _percent)) is not None:
         charge["battery"] = battery
     return charge
 
@@ -74,7 +79,8 @@ def _charging_s(rows: _Rows, start: float, end: float) -> float:
         if since >= end:
             break
         until = rows[index + 1][0] if index + 1 < len(rows) else end
-        if state.state in {"charging", "starting"}:
+        # Tesla, Renault and a charging binary sensor name the state differently.
+        if state.state in {"charging", "starting", "charge_in_progress", "on"}:
             total += max(0.0, min(until, end) - max(since, start))
     return total
 
@@ -85,11 +91,37 @@ class _Charge(Visit, total=False):
     charging_s: float
 
 
+def _added(rows: _Rows, start: float, end: float) -> float | None:
+    # Tesla counts energy per charging session and restarts at zero, so add up the rises reported during the stay.
+    inside = [
+        value
+        for _, state in rows[bisect_right(rows, start, key=itemgetter(0)) : bisect_right(rows, end, key=itemgetter(0))]
+        if (value := _kwh(state)) is not None
+    ]
+    if not inside:
+        return None
+    total, previous = 0.0, _value(rows, start, _kwh) or 0.0
+    for value in inside:
+        total += value - previous if value >= previous else value
+        previous = value
+    return total
+
+
 def _value(rows: _Rows, when: float, read: _Reader) -> float | None:
     for _, state in reversed(rows[: bisect_right(rows, when, key=itemgetter(0))]):
         if (value := read(state)) is not None:
             return value
     return None
+
+
+def _change(rows: _Rows, start: float, end: float, read: _Reader) -> tuple[float, float] | None:
+    # A sensor that did not change during the segment holds a stale reading, which would show as no change; an
+    # attribute update or an unreadable state does not count as a change either.
+    inside = rows[bisect_right(rows, start, key=itemgetter(0)) : bisect_right(rows, end, key=itemgetter(0))]
+    if not any(state.last_changed_timestamp > start and read(state) is not None for _, state in inside):
+        return None
+    before, after = _value(rows, start, read), _value(rows, end, read)
+    return None if before is None or after is None else (before, after)
 
 
 def _kwh(state: State) -> float | None:
@@ -105,19 +137,16 @@ def _converted(state: State, converter: type[EnergyConverter | DistanceConverter
         return None
 
 
-def _change(rows: _Rows, start: float, end: float, read: _Reader) -> tuple[float, float] | None:
-    # A sensor that did not report during the segment holds a stale reading, which would show as no change.
-    if (first := bisect_right(rows, start, key=itemgetter(0))) == len(rows) or rows[first][0] > end:
-        return None
-    before, after = _value(rows, start, read), _value(rows, end, read)
-    return None if before is None or after is None else (before, after)
-
-
 def _number(state: State) -> float | None:
     try:
-        return float(state.state)
+        value = float(state.state)
     except ValueError:
         return None
+    return value if math.isfinite(value) else None
+
+
+def _percent(state: State) -> float | None:
+    return _number(state) if state.attributes.get("unit_of_measurement", PERCENTAGE) == PERCENTAGE else None
 
 
 def _stop(segment: Visit | Route) -> TypeIs[Visit]:
@@ -132,7 +161,7 @@ def _drive(route: Route, readings: dict[str, _Rows]) -> Route:
         1
     ]:
         drive["energy_kwh"] = energy[0] - energy[1]
-    if (battery := _change(readings.get("battery", []), route["start"], end, _number)) is not None:
+    if (battery := _change(readings.get("battery", []), route["start"], end, _percent)) is not None:
         drive["battery"] = battery
     if (odometer := _change(readings.get("odometer", []), route["start"], end, _metres)) is not None:
         drive["odometer_m"] = odometer[1] - odometer[0]

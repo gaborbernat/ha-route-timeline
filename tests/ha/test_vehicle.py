@@ -1,15 +1,18 @@
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
 import pytest
+from homeassistant.core import State
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.route_timeline.vehicle import annotate, detect
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
@@ -17,6 +20,7 @@ if TYPE_CHECKING:
     from pytest_homeassistant_custom_component.typing import MockHAClientWebSocket, WebSocketGenerator
 
     _Row = dict[str, float | str | list[float] | list[list[float]] | None]
+    _Field = float | str | list[float] | list[list[float]] | None
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [
     pytest.mark.usefixtures("recorder_mock", "enable_custom_integrations"),
@@ -49,7 +53,9 @@ async def test_detected_tesla_sensors(
     assert not {"energy_kwh", "battery", "odometer_m"} & last.keys()
 
 
-def register_tesla(hass: HomeAssistant, keys: frozenset[str], platform: str = "teslemetry") -> None:
+def register_tesla(
+    hass: HomeAssistant, keys: frozenset[str], platform: str = "teslemetry", disabled: frozenset[str] = frozenset()
+) -> None:
     entry = MockConfigEntry(domain=platform)
     entry.add_to_hass(hass)
     device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={(platform, "vin")})
@@ -60,7 +66,13 @@ def register_tesla(hass: HomeAssistant, keys: frozenset[str], platform: str = "t
     for key, entity in siblings.items():
         domain, name = entity.split(".")
         registry.async_get_or_create(
-            domain, platform, key, device_id=device.id, translation_key=key, suggested_object_id=name
+            domain,
+            platform,
+            key,
+            device_id=device.id,
+            translation_key=key,
+            suggested_object_id=name,
+            disabled_by=er.RegistryEntryDisabler.INTEGRATION if key in disabled else None,
         )
 
 
@@ -214,3 +226,194 @@ async def test_sensors_set_on_the_track(
         14,
         1.5,
     )
+
+
+async def test_disabled_and_tessie_sensors(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, freezer: FrozenDateTimeFactory
+) -> None:
+    # Teslemetry ships energy remaining and the odometer disabled; enabling one keeps its entity id.
+    register_tesla(hass, frozenset(_SENSORS), disabled=frozenset({"energy_remaining", "vehicle_state_odometer"}))
+    client = await configure(hass, hass_ws_client)
+    await drive(hass, freezer)
+    trip = (await timeline(client))[1]
+    assert (trip["energy_kwh"], trip["odometer_m"]) == (1.5, pytest.approx(2414.016))
+
+
+def test_tessie_names(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(domain="tessie")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("tessie", "vin")})
+    registry = er.async_get(hass)
+    for domain, key in (
+        ("device_tracker", "location"),
+        ("sensor", "charge_state_usable_battery_level"),
+        ("sensor", "charge_state_energy_remaining"),
+    ):
+        registry.async_get_or_create(
+            domain, "tessie", key, device_id=device.id, translation_key=key, suggested_object_id=key
+        )
+    tracker = registry.async_get_entity_id("device_tracker", "tessie", "location")
+    assert tracker is not None
+    assert detect(hass, tracker) == {
+        "battery": "sensor.charge_state_usable_battery_level",
+        "energy": "sensor.charge_state_energy_remaining",
+    }
+
+
+async def test_sensor_set_on_a_tesla_track_wins(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, freezer: FrozenDateTimeFactory
+) -> None:
+    register_tesla(hass, frozenset(_SENSORS))
+    client = await configure(hass, hass_ws_client)
+    entry = hass.config_entries.async_entries("route_timeline")[0]
+    track = next(iter(entry.subentries.values()))
+    flow = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "track"), context={"source": "reconfigure", "subentry_id": track.subentry_id}
+    )
+    # Energy remaining read as a battery level cannot convert to kWh, so the trip loses its energy figure.
+    result = await hass.config_entries.subentries.async_configure(
+        flow["flow_id"], {"vehicle": {"energy": "sensor.car_battery"}}
+    )
+    await hass.async_block_till_done()
+    await drive(hass, freezer)
+    trip = (await timeline(client))[1]
+    assert (result["reason"], dict(track.data), "energy_kwh" in trip, trip["battery"]) == (
+        "reconfigure_successful",
+        {"entity": _CAR, "energy": "sensor.car_battery"},
+        False,
+        [70, 68],
+    )
+
+
+async def test_reading_after_parking_reaches_the_card(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, freezer: FrozenDateTimeFactory
+) -> None:
+    register_tesla(hass, frozenset(_SENSORS))
+    client = await configure(hass, hass_ws_client)
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    await client.send_json_auto_id({"type": "route_timeline/subscribe"})
+    await client.receive_json()
+    hass.states.async_set(_CAR, "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_block_till_done()
+    await pushed(client)
+    freezer.tick(30)
+    report(hass, energy=39)
+    await hass.async_block_till_done()
+    soon = await pushed(client)
+    freezer.tick(600)
+    report(hass, energy=38)
+    await hass.async_block_till_done()
+    assert (dt_util.now().date().isoformat() in soon, await pushed(client)) == (True, set())
+
+
+async def pushed(client: MockHAClientWebSocket) -> set[str]:
+    await client.send_json_auto_id({"type": "ping"})
+    days = set()
+    while (message := await client.receive_json())["type"] == "event":
+        days.add(message["event"])
+    return days
+
+
+async def test_purging_a_vehicle_sensor(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
+    register_tesla(hass, frozenset(_SENSORS))
+    client = await configure(hass, hass_ws_client)
+    await client.send_json_auto_id({"type": "route_timeline/subscribe"})
+    subscription = (await client.receive_json())["id"]
+    await hass.services.async_call("recorder", "purge_entities", {"entity_id": "sensor.car_energy"}, blocking=True)
+    assert await client.receive_json() == {"id": subscription, "type": "event", "event": "*"}
+
+
+_ORIGIN: Final[datetime] = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    ("states", "expected"),
+    [
+        pytest.param([("50", 0, "kWh", None), ("unavailable", 15, "kWh", None)], {}, id="unreadable-during"),
+        pytest.param([("50", 0, "kWh", None), ("50", 15, "kWh", 0)], {}, id="attributes-only"),
+        pytest.param([("50", 0, "kWh", None), ("49", 15, "kWh", None)], {"energy_kwh": 1}, id="used"),
+        pytest.param([("50", 15, "kWh", None)], {}, id="nothing-before"),
+    ],
+)
+def test_energy_during_a_drive(
+    states: list[tuple[str, int, str | None, int | None]], expected: dict[str, float]
+) -> None:
+    rows = _rows("sensor.energy", states)
+    (trip,) = annotate(
+        [_segment(10, 20, path=[[0, 0]], distance_m=1, activity=None)],
+        {"sensor.energy": rows},
+        {"energy": "sensor.energy"},
+    )
+    assert {key: value for key, value in trip.items() if key == "energy_kwh"} == expected
+
+
+def _rows(entity: str, states: list[tuple[str, int, str | None, int | None]]) -> list[tuple[float, State]]:
+    rows = []
+    for value, minute, unit, changed in states:
+        updated = _ORIGIN + timedelta(minutes=minute)
+        since = updated if changed is None else _ORIGIN + timedelta(minutes=changed)
+        attributes = {"unit_of_measurement": unit} if unit else {}
+        rows.append((updated.timestamp(), State(entity, value, attributes, last_changed=since, last_updated=updated)))
+    return rows
+
+
+def _segment(start: int, end: int, **fields: _Field) -> dict[str, _Field]:
+    return {
+        "start": (_ORIGIN + timedelta(minutes=start)).timestamp(),
+        "end": (_ORIGIN + timedelta(minutes=end)).timestamp(),
+    } | fields
+
+
+@pytest.mark.parametrize(
+    ("states", "expected"),
+    [
+        pytest.param([("nan", 0, "%", None), ("60", 15, "%", None)], None, id="nan"),
+        pytest.param([("70", 0, None, None), ("60", 15, None, None)], (70, 60), id="no-unit"),
+        pytest.param([("70", 0, "V", None), ("60", 15, "V", None)], None, id="volts"),
+    ],
+)
+def test_battery_during_a_drive(
+    states: list[tuple[str, int, str | None, int | None]], expected: tuple[float, float] | None
+) -> None:
+    rows = _rows("sensor.battery", states)
+    (trip,) = annotate(
+        [_segment(10, 20, path=[[0, 0]], distance_m=1, activity=None)],
+        {"sensor.battery": rows},
+        {"battery": "sensor.battery"},
+    )
+    assert trip.get("battery") == expected
+
+
+@pytest.mark.parametrize(
+    ("charging", "added", "stay", "expected"),
+    [
+        pytest.param([("charging", 0), ("complete", 100)], [("40", 0)], (60, 70), None, id="earlier-session"),
+        pytest.param(
+            [("charging", 100), ("complete", 400)], [("40", 0), ("0", 101), ("9", 200)], (90, 400), 9, id="new-session"
+        ),
+        pytest.param([("on", 0), ("off", 400)], [("0", 0), ("13", 120), ("40", 360)], (120, 400), 27, id="next-day"),
+        pytest.param(
+            [("charge_in_progress", 0), ("charge_ended", 400)],
+            [("0", 0), ("13", 120), ("40", 360)],
+            (0, 120),
+            13,
+            id="first-day",
+        ),
+    ],
+)
+def test_charge_sessions(
+    charging: list[tuple[str, int]], added: list[tuple[str, int]], stay: tuple[int, int], expected: float | None
+) -> None:
+    rows = {
+        "sensor.charging": _rows("sensor.charging", [(value, minute, None, None) for value, minute in charging]),
+        "sensor.added": _rows("sensor.added", [(value, minute, "kWh", None) for value, minute in added]),
+    }
+    (visit,) = annotate(
+        [_segment(*stay, center=[0, 0], zone=None, place=None)],
+        rows,
+        {
+            "charging": "sensor.charging",
+            "charge_added": "sensor.added",
+        },
+    )
+    assert visit.get("charged_kwh") == expected

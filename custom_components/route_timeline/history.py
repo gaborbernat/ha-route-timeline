@@ -96,9 +96,7 @@ class Days:
         timestamp = event.time_fired
         if source in self.tracks and (state := self.hass.states.get(source)):
             self.spans.record(source, state)
-        first = dt_util.as_local(timestamp - _PADDING).date()
-        for offset in range((dt_util.as_local(timestamp + _PADDING).date() - first).days + 1):
-            selected = first + timedelta(days=offset)
+        for selected in _nearby(timestamp):
             self.day_revisions[selected] = self.day_revisions.get(selected, 0) + 1
             cached = self.cache.get(selected, {})
             for entity, sensors in self.tracks.items():
@@ -108,13 +106,20 @@ class Days:
 
     @callback
     def reading(self, event: Event[EventStateChangedData]) -> None:
-        # The car reports its battery after it parks, so refresh its day on the next read without redrawing the card.
-        selected = dt_util.as_local(event.time_fired).date()
-        self.day_revisions[selected] = self.day_revisions.get(selected, 0) + 1
-        cached = self.cache.get(selected, {})
-        for entity, sensors in self.vehicles.items():
-            if event.data["entity_id"] in sensors.values():
-                cached.pop(entity, None)
+        source = event.data["entity_id"]
+        owners = [entity for entity, sensors in self.vehicles.items() if source in sensors.values()]
+        # A parked car's battery ticks all day; only a reading right after it moved changes a drive the card shows.
+        moved = any(
+            (state := self.hass.states.get(owner)) and event.time_fired - state.last_updated <= timedelta(minutes=2)
+            for owner in owners
+        )
+        for selected in _nearby(event.time_fired):
+            self.day_revisions[selected] = self.day_revisions.get(selected, 0) + 1
+            cached = self.cache.get(selected, {})
+            for owner in owners:
+                cached.pop(owner, None)
+            if moved:
+                async_dispatcher_send(self.hass, CHANGED, selected.isoformat())
 
     @callback
     def purge(self, event: Event[ServiceCalled]) -> None:
@@ -128,7 +133,7 @@ class Days:
             data = SERVICE_PURGE_ENTITIES_SCHEMA(event.data["service_data"])
             keep_days = data["keep_days"]
             purged = generate_filter(data["domains"], data["entity_id"], [], [], data["entity_globs"])
-            if not any(map(purged, _sources(self.tracks))):
+            if not any(map(purged, _sources(self.tracks) | _sources(self.vehicles))):
                 return
         self.revision += 1
         self.cache.clear()
@@ -272,6 +277,14 @@ def _sources(tracks: Tracks) -> set[str]:
     for sensors in tracks.values():
         entities.update(sensors.values())
     return entities
+
+
+def _nearby(timestamp: datetime) -> list[date]:
+    first = dt_util.as_local(timestamp - _PADDING).date()
+    return [
+        first + timedelta(days=offset)
+        for offset in range((dt_util.as_local(timestamp + _PADDING).date() - first).days + 1)
+    ]
 
 
 def _history(

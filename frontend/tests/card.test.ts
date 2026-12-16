@@ -1669,7 +1669,11 @@ it("marks only the stops where the car charged", async () => {
   const rows = card.renderRoot.querySelectorAll(".row");
   expect(rows[0].querySelector(".badge")?.getAttribute("aria-label")).toBe("Charged here");
   expect(rows[1].querySelector(".badges")).toBeNull();
-  rows[1].dispatchEvent(new MouseEvent("click"));
-  await card.updateComplete;
-  expect(card.renderRoot.querySelector(".details")?.textContent).not.toContain("min ·");
+  const details = async (row: Element) => {
+    row.dispatchEvent(new MouseEvent("click"));
+    await card.updateComplete;
+    return card.renderRoot.querySelector(".details")?.textContent ?? "";
+  };
+  const [charged, plain] = [await details(rows[0]), await details(rows[1])];
+  expect([charged.includes("10 min"), plain.includes("10 min"), plain.length > 0]).toEqual([true, false, true]);
 });

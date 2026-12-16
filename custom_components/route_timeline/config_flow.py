@@ -114,7 +114,8 @@ class _TrackFlow(ConfigSubentryFlow):
             vol.Optional("places"): _SENSOR,
             # Tesla trackers find these on their own device, so the section stays folded for everyone else.
             vol.Optional("vehicle"): section(
-                vol.Schema({vol.Optional(key): _SENSOR for key in SENSORS}), {"collapsed": True}
+                vol.Schema({vol.Optional(key): _CHARGING if key == "charging" else _SENSOR for key in SENSORS}),
+                {"collapsed": True},
             ),
         })
         suggested = {
@@ -174,6 +175,7 @@ def _number(minimum: int, unit: str) -> Selector[NumberSelectorConfig]:
 
 _TRACKERS: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": ["person", "device_tracker"]})
 _SENSOR: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": "sensor"})
+_CHARGING: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": ["sensor", "binary_sensor"]})
 
 __all__ = [
     "TRACK",

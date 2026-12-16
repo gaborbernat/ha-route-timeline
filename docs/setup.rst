@@ -116,10 +116,13 @@ Track an electric car to see what each drive cost. A lightning badge marks the s
 drive to see the energy it used, its efficiency in Wh/km or Wh/mi, and the battery level before and after. Select a
 charging stop to see the energy added, the charging time and the battery levels.
 
-Tesla trackers from Teslemetry, Tesla Fleet and Tessie need no setup: Route Timeline finds the battery, odometer and
-charging sensors on the tracker's own device. For another car, open the track in **Settings → Devices & services →
-Route Timeline**, expand **Vehicle (optional)** and pick the sensors for energy remaining, battery level, odometer,
-charging state and energy added while charging. A sensor you pick there replaces the one found on a Tesla.
+Tesla trackers from Teslemetry, Tesla Fleet and Tessie find their battery, odometer and charging sensors on the
+tracker's own device. Teslemetry creates its **Energy remaining** and **Odometer** sensors disabled, and Tesla Fleet
+has no energy sensor and a disabled odometer: enable them on the car's device page to get a drive's energy and
+efficiency. For another car, open the track in **Settings → Devices & services → Route Timeline**, expand **Vehicle
+(optional)** and pick the sensors for energy remaining, battery level, odometer, charging state and energy added while
+charging. The charging state can be a binary sensor that turns on while charging, or a sensor reporting ``charging``,
+``starting`` or ``charge_in_progress``. A sensor you pick there replaces the one found on a Tesla.
 
 A drive shows its energy only when the energy sensor reports during the drive or within a minute of parking. A sensor
 that only updates every half hour leaves short drives without a figure instead of showing zero. The efficiency uses
