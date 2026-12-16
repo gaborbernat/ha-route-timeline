@@ -5,6 +5,7 @@ import json
 import threading
 from datetime import date, timedelta
 from pathlib import Path
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
 import pytest
@@ -12,7 +13,7 @@ from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.components.recorder import get_instance, history, purge
 from homeassistant.components.recorder.db_schema import States
 from homeassistant.components.recorder.util import session_scope
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
@@ -455,7 +456,7 @@ async def test_match_rides_on_a_copy_of_the_cached_day(
 
     def reported_while_matching(snapshot: Snapshot, vehicles: set[str], *, defaulted: set[str]) -> Snapshot:
         # A tracker's report drops it from the day just cached on the event loop while the executor walks the day.
-        cached = integration.runtime_data.days.cache[today]
+        cached = integration.runtime_data.days.cache.recorded[today]
         for entity in snapshot:
             cached.pop(entity, None)
         return matched(snapshot, vehicles, defaulted=defaulted)
@@ -464,7 +465,54 @@ async def test_match_rides_on_a_copy_of_the_cached_day(
     await client.send_json_auto_id({"type": "route_timeline/day", "date": today.isoformat()})
     result = await client.receive_json()
     assert sorted(result["result"]) == ["device_tracker.demo_van", "person.demo"]
-    assert integration.runtime_data.days.cache[today] == {}
+    assert integration.runtime_data.days.cache.recorded[today] == {}
+
+
+async def test_car_names_every_rider_after_a_single_person_read(
+    hass: HomeAssistant, integration: ConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    await edit_track(hass, integration, "device_tracker.demo_van", {"default_activity": "driving"})
+    hass.config_entries.async_add_subentry(
+        integration,
+        ConfigSubentry(
+            data=MappingProxyType({"entity": "person.guest"}),
+            subentry_type="track",
+            title="person.guest",
+            unique_id="person.guest",
+        ),
+    )
+    await hass.async_block_till_done()
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=8))
+    stay = [1.0 + index % 2 / 100000 for index in range(15)]
+    for latitude in (*stay, *[1 + step * 0.0015 for step in range(1, 11)], *[value + 0.015 for value in stay]):
+        for entity in ("person.demo", "person.guest", "device_tracker.demo_van"):
+            hass.states.async_set(entity, "away", {"latitude": latitude, "longitude": 2})
+        freezer.tick(60)
+    await hass.async_block_till_done()
+    days = integration.runtime_data.days
+    today = dt_util.now().date()
+    # The person's read links the van with that person alone; the van's own read must not reuse it.
+    await days.read([today], ["person.demo"])
+    van = (await days.read([today], ["device_tracker.demo_van"]))[today]["device_tracker.demo_van"]
+    assert [row.get("riders") for row in van if "activity" in row] == [["person.demo", "person.guest"]]
+
+
+async def test_linked_day_is_reused(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, mocker: MockerFixture
+) -> None:
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    await hass.async_block_till_done()
+    today = dt_util.now().date()
+    linked = mocker.spy(route_history, "link")
+    for _ in range(2):
+        await client.send_json_auto_id({"type": "route_timeline/day", "date": today.isoformat()})
+        await client.receive_json()
+    # Reads that do not keep their days, such as the places list, must not push the card's days out.
+    older = [today - timedelta(days=offset) for offset in range(1, 63)]
+    await integration.runtime_data.days.read(older, keep=False)
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": today.isoformat()})
+    await client.receive_json()
+    assert linked.call_count == 1 + len(older)
 
 
 async def test_ride_to_the_car_keeps_the_tracker_default(

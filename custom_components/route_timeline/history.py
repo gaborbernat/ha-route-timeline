@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import asyncio
 from bisect import bisect_left, bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, timedelta
+from functools import partial
 from itertools import batched, groupby
 from math import ceil
 from operator import itemgetter
@@ -63,7 +64,7 @@ class Days:
         # Read with the history but not watched: a battery ticks often, and the tracker reports when the car moves.
         self.vehicles = vehicles
         self.settings = settings
-        self.cache: LRU[date, Snapshot] = LRU(62)
+        self.cache = _Cache()
         self.context: tuple[date, str, tuple[Zone, ...]] | None = None
         self.lock = asyncio.Lock()
         self.purges = _Purges()
@@ -113,7 +114,7 @@ class Days:
             self.spans.record(source, state)
         for selected in _nearby(timestamp):
             self.day_revisions[selected] = self.day_revisions.get(selected, 0) + 1
-            cached = self.cache.get(selected, {})
+            cached = self.cache.recorded.get(selected, {})
             for entity, sensors in self.tracks.items():
                 if source == entity or source in sensors.values():
                     cached.pop(entity, None)
@@ -130,7 +131,7 @@ class Days:
         )
         for selected in _nearby(event.time_fired):
             self.day_revisions[selected] = self.day_revisions.get(selected, 0) + 1
-            cached = self.cache.get(selected, {})
+            cached = self.cache.recorded.get(selected, {})
             for owner in owners:
                 cached.pop(owner, None)
             if moved:
@@ -153,7 +154,7 @@ class Days:
                 return
             forgotten = [entity for entity in self.tracks if purged(entity)]
         self.purges.count += 1
-        self.cache.clear()
+        self.cache.recorded.clear()
         # Recorder can requeue batches after a synchronization barrier and has no purge-complete event.
         cutoff = event.time_fired - timedelta(days=keep_days)
         self.purges.pending = cutoff if self.purges.pending is None else max(self.purges.pending, cutoff)
@@ -235,9 +236,9 @@ class Days:
             zones = self.zones()
             context = (dt_util.now().date(), self.hass.config.time_zone, zones)
             if self.context != context:
-                self.cache.clear()
+                self.cache.recorded.clear()
                 self.context = context
-            cached = {when: self.cache.get(when, {}).copy() for when in selected}
+            cached = {when: self.cache.recorded.get(when, {}).copy() for when in selected}
             # Entities only show their own track, so they skip computing every other tracker.
             asked = self.tracks.keys() if entities is None else entities
             missing = {when: [entity for entity in asked if entity not in cached[when]] for when in selected}
@@ -282,7 +283,7 @@ class Days:
                 cached[when].update(result)
                 cached[when] = {entity: cached[when][entity] for entity in self.tracks if entity in cached[when]}
                 if keep and self._cacheable(when, context[0], versions[when]):
-                    self.cache[when] = cached[when]
+                    self.cache.recorded[when] = cached[when]
             return cached
 
     def zones(self) -> tuple[Zone, ...]:
@@ -348,16 +349,49 @@ class Days:
         # A ride links a person's trip to a car's drive, so a person is computed with every car and a car with every
         # track, whatever the cache holds; otherwise a single tracker's answer would depend on what the card read.
         needed = None if entities is None or cars & set(entities) else {*entities, *cars}
-        result = await self._recorded(selected, needed, keep=keep)
-        # The recorder purges from its oldest day on, so a current archived copy wins from the purge cutoff back. A copy
-        # from other settings only fills a tracker the recorder has nothing for, as does an imported day.
+        recorded = await self._recorded(selected, needed, keep=keep)
+        # The recorder purges from its oldest day on, so a current archived copy wins from the purge cutoff back.
         cutoff = dt_util.now() - timedelta(days=get_instance(self.hass).keep_days)
         if self.archive.runs.purged is not None:
             cutoff = max(cutoff, self.archive.runs.purged)
+        sources = {
+            when: (self.archive.revision, dt_util.start_of_local_day(when) <= cutoff, recorded[when])
+            for when in selected
+        }
+        wanted = {when: set(recorded[when]) if entities is None else set(entities) for when in selected}
+        linked = {
+            when: found.snapshot
+            for when in selected
+            if (found := self.cache.linked.get(when)) and found.fits(sources[when], wanted[when])
+        }
+        stale = {when: sources[when] for when in selected if when not in linked}
+        result = await self._archived(stale)
+        # Rides are matched on every read, so a cached day picks up a car's day computed later. A car has vehicle
+        # sensors or trips that default to driving.
+        # Reports drop entities from the cached days on the event loop while the executor matches, so it gets copies.
+        copies = {when: dict(snapshot) for when, snapshot in result.items()}
+        # Matching dense tracks over a month takes too long for the event loop.
+        defaulted = {entity for entity in self.tracks if self.settings[entity].default_activity}
+        for when, snapshot in (await self.hass.async_add_executor_job(_linked, copies, cars, defaulted)).items():
+            linked[when] = snapshot
+            revision, purged, kept = stale[when]
+            # A person's rides come from every car, which every read links, but a car's riders come from every person.
+            answers = frozenset(kept if kept.keys() == self.tracks.keys() else kept.keys() - cars)
+            if keep:
+                self.cache.linked[when] = _LinkedDay(
+                    sources=(revision, purged, dict(kept)), answers=answers, snapshot=snapshot
+                )
+        if entities is None:
+            return {when: linked[when] for when in selected}
+        return {when: {entity: linked[when][entity] for entity in entities} for when in selected}
+
+    async def _archived(self, sources: dict[date, tuple[int, bool, Snapshot]]) -> dict[date, Snapshot]:
+        # A copy from other settings only fills a tracker the recorder has nothing for, as does an imported day.
+        result = {when: recorded for when, (_, _, recorded) in sources.items()}
         zones = self.zones()
         fingerprints = self.archive.fingerprints
-        for when, archived in (await self.archive.get(selected)).items():
-            purged = dt_util.start_of_local_day(when) <= cutoff
+        for when, archived in (await self.archive.get(list(sources))).items():
+            purged = sources[when][1]
             if kept := {
                 entity: _restored(entry, zones, current=entry["fingerprint"] == fingerprints[entity])
                 for entity, entry in archived.items()
@@ -365,16 +399,15 @@ class Days:
                 and (not result[when][entity] or (purged and entry["fingerprint"] == fingerprints[entity]))
             }:
                 result[when] = {**result[when], **kept}
-        # Rides are matched on every read, so a cached day picks up a car's day computed later. A car has vehicle
-        # sensors or trips that default to driving.
-        # Reports drop entities from the cached days on the event loop while the executor matches, so it gets copies.
-        recorded = {when: dict(snapshot) for when, snapshot in result.items()}
-        # Matching dense tracks over a month takes too long for the event loop.
-        defaulted = {entity for entity in self.tracks if self.settings[entity].default_activity}
-        linked = await self.hass.async_add_executor_job(_linked, recorded, cars, defaulted)
-        if entities is None:
-            return linked
-        return {when: {entity: snapshot[entity] for entity in entities} for when, snapshot in linked.items()}
+        return result
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _Cache:
+    recorded: LRU[date, Snapshot] = field(default_factory=partial(LRU, 62))
+    # Linking a day costs far more than reading it from the cache, so a day keeps its linked snapshot along with what
+    # it was linked from.
+    linked: LRU[date, _LinkedDay] = field(default_factory=partial(LRU, 62))
 
 
 @dataclass(slots=True, kw_only=True)
@@ -635,6 +668,26 @@ def _days(first: date, end: date) -> set[date]:
     return {first + timedelta(days=offset) for offset in range((end - first).days)}
 
 
+def _linked(recorded: dict[date, Snapshot], cars: set[str], defaulted: set[str]) -> dict[date, Snapshot]:
+    return {when: link(snapshot, cars, defaulted=defaulted) for when, snapshot in recorded.items()}
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _LinkedDay:
+    sources: tuple[int, bool, Snapshot]
+    answers: frozenset[str]
+    snapshot: Snapshot
+
+    def fits(self, sources: tuple[int, bool, Snapshot], wanted: set[str]) -> bool:
+        # The cache drops an entity the moment its history changes, so unchanged inputs are the same objects.
+        revision, purged, recorded = sources
+        return (
+            (revision, purged) == self.sources[:2]
+            and wanted <= self.answers
+            and all(recorded.get(entity) is rows for entity, rows in self.sources[2].items())
+        )
+
+
 def _restored(entry: Archived, zones: tuple[Zone, ...], *, current: bool) -> list[Visit | Route]:
     # Zones can move, change name or appear after a day was archived, so stops match the current ones.
     rows: list[Visit | Route] = []
@@ -646,10 +699,6 @@ def _restored(entry: Archived, zones: tuple[Zone, ...], *, current: bool) -> lis
             shown["archived"] = "stale"
         rows.append(shown)
     return rows
-
-
-def _linked(recorded: dict[date, Snapshot], cars: set[str], defaulted: set[str]) -> dict[date, Snapshot]:
-    return {when: link(snapshot, cars, defaulted=defaulted) for when, snapshot in recorded.items()}
 
 
 _T = TypeVar("_T")

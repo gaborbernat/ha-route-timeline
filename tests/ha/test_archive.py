@@ -521,6 +521,20 @@ async def test_nightly_prune(
     assert (before, await earliest(client)) == (_DAY.isoformat(), None)
 
 
+async def test_prune_drops_a_read_day(
+    hass: HomeAssistant, hass_client: ClientSessionGenerator, client: MockHAClientWebSocket, integration: ConfigEntry
+) -> None:
+    # A day the recorder still covers but holds nothing for shows the imported copy, and the card keeps it.
+    selected = _TODAY - timedelta(days=3)
+    await import_file(hass, hass_client, integration, "person.demo", gpx(commute(selected)))
+    shown = len((await day(client, selected))["person.demo"])
+    # Saving the archive options prunes before the entry reloads, as the form does; no budget drops every month.
+    archive = integration.runtime_data.days.archive
+    archive.limit(5, 0)
+    await archive.prune(_TODAY)
+    assert (shown, await day(client, selected)) == (3, {"person.demo": [], "device_tracker.demo_van": []})
+
+
 async def test_purge_entities_forgets_tracker(
     hass: HomeAssistant, hass_client: ClientSessionGenerator, client: MockHAClientWebSocket, integration: ConfigEntry
 ) -> None:

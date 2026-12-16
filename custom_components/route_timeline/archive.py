@@ -65,6 +65,8 @@ class Archive:
         self.lock = asyncio.Lock()
         # The report revision of each day when the nightly run last saved it.
         self.saved: LRU[date, int] = LRU(62)
+        # Counts the changes to what the archive returns, so a reader can tell whether a day it combined is current.
+        self.revision = 0
         self.runs = Runs()
         self.runs_store: Store[_Run] = Store(hass, 1, _RUNS)
 
@@ -151,10 +153,12 @@ class Archive:
             return
         store = self._store(key)
         await store.async_save(stored)
+        self.revision += 1
         self.sizes[key] = await self.hass.async_add_executor_job(os.path.getsize, store.path)
 
     async def _remove(self, key: str) -> None:
         await self._store(key).async_remove()
+        self.revision += 1
         self.sizes.pop(key, None)
         self.loaded.pop(key, None)
 
