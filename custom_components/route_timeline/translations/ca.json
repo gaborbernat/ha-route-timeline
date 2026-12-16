@@ -274,5 +274,39 @@
       "title": "El recorregut {track} fa servir un sensor no registrat",
       "description": "El registrador exclou {entity}, que llegeix el recorregut {track}, així que els seus trajectes i parades no tenen aquestes dades. Treu-lo de les exclusions del registrador o edita el recorregut per triar un altre sensor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importa l'historial",
+          "archive": "Límits de l'arxiu"
+        }
+      },
+      "import_history": {
+        "title": "Importa l'historial",
+        "description": "Puja una exportació de Google Timeline (Timeline.json, Records.json o un fitxer de Semantic Location History) o un traç GPX. Els dies importats omplen les dates i els rastrejadors dels quals Home Assistant no té historial.",
+        "data": {
+          "entity": "Persona o localitzador",
+          "file": "Fitxer"
+        }
+      },
+      "archive": {
+        "title": "Límits de l'arxiu",
+        "description": "Els dies acabats es conserven després que l'enregistrador els esborri. Quan l'arxiu supera qualsevol dels límits, s'eliminen primer els mesos més antics.",
+        "data": {
+          "archive_years": "Conserva durant",
+          "archive_mb": "Mida màxima"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "El fitxer no és una exportació de Google Timeline ni un traç GPX amb hores."
+    },
+    "abort": {
+      "imported": "S'han importat {days} dies. Entrades omeses: {skipped}. Posicions d'altres dispositius descartades: {others}.",
+      "not_loaded": "Route Timeline no està carregat. Activa primer la integració."
+    }
   }
 }

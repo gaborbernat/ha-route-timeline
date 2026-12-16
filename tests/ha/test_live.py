@@ -290,6 +290,8 @@ async def _hourly(
     return [(round(row["state"] or 0, 1), round(row["change"] or 0, 1)) for row in rows["sensor.demo_distance_today"]]
 
 
+# Moving days ahead runs the archive catch-up, which stores its months on disk.
+@pytest.mark.usefixtures("disk")
 async def test_opt_out_leaves_a_gap(
     hass: HomeAssistant, integration: ConfigEntry, freezer: FrozenDateTimeFactory, mocker: MockerFixture
 ) -> None:
@@ -348,6 +350,8 @@ async def test_backfill_keeps_its_own_unit(
     ) == ("mi", [(0, 0)] * 8 + [(11.1, 0)] * 4, {})
 
 
+# Moving days ahead runs the archive catch-up, which stores its months on disk.
+@pytest.mark.usefixtures("disk")
 async def test_backfill_splits_half_hour_days(
     hass: HomeAssistant, integration: ConfigEntry, freezer: FrozenDateTimeFactory
 ) -> None:
@@ -466,6 +470,8 @@ async def test_other_trackers_do_not_refresh(
     assert (ignored, {tuple(call.args[2]) for call in read.call_args_list}) == (0, {("person.demo",)})
 
 
+# The entry stays loaded, so its nightly archive timer outlives the test.
+@pytest.mark.parametrize("expected_lingering_timers", [True])
 async def test_failed_unload_keeps_listening(
     hass: HomeAssistant, integration: ConfigEntry, mocker: MockerFixture
 ) -> None:

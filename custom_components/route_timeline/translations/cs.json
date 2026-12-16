@@ -274,5 +274,39 @@
       "title": "Trasa {track} používá nezaznamenávaný senzor",
       "description": "Rekordér vylučuje {entity}, který trasa {track} čte, takže její jízdy a zastávky tato data nemají. Odeberte jej z vyloučení rekordéru, nebo upravte trasu a zvolte jiný senzor."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Importovat historii",
+          "archive": "Limity archivu"
+        }
+      },
+      "import_history": {
+        "title": "Importovat historii",
+        "description": "Nahrajte export z Google Timeline (Timeline.json, Records.json nebo soubor Semantic Location History) nebo trasu GPX. Importované dny doplní data a sledovače, pro které Home Assistant nemá historii.",
+        "data": {
+          "entity": "Osoba nebo lokátor",
+          "file": "Soubor"
+        }
+      },
+      "archive": {
+        "title": "Limity archivu",
+        "description": "Dokončené dny se uchovávají i poté, co je záznamník smaže. Když archiv překročí některý z limitů, jako první se odstraní nejstarší měsíce.",
+        "data": {
+          "archive_years": "Uchovávat",
+          "archive_mb": "Maximální velikost"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Soubor není export z Google Timeline ani trasa GPX s časy."
+    },
+    "abort": {
+      "imported": "Importováno dnů: {days}. Přeskočené záznamy: {skipped}. Vynechané polohy z jiných zařízení: {others}.",
+      "not_loaded": "Route Timeline není načten. Nejprve integraci povolte."
+    }
   }
 }

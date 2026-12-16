@@ -274,5 +274,39 @@
       "title": "Route {track} gebruikt een sensor die niet wordt opgenomen",
       "description": "De recorder sluit {entity} uit, die de route {track} leest, dus de ritten en stops missen die gegevens. Haal hem uit de uitsluitingen van de recorder, of bewerk de route om een andere sensor te kiezen."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Geschiedenis importeren",
+          "archive": "Archieflimieten"
+        }
+      },
+      "import_history": {
+        "title": "Geschiedenis importeren",
+        "description": "Upload een export van Google Timeline (Timeline.json, Records.json of een Semantic Location History-bestand) of een GPX-track. Geïmporteerde dagen vullen datums en trackers aan waarvan Home Assistant geen geschiedenis heeft.",
+        "data": {
+          "entity": "Persoon of tracker",
+          "file": "Bestand"
+        }
+      },
+      "archive": {
+        "title": "Archieflimieten",
+        "description": "Afgeronde dagen blijven bewaard nadat de recorder ze heeft verwijderd. Als het archief een van de limieten overschrijdt, worden de oudste maanden eerst verwijderd.",
+        "data": {
+          "archive_years": "Bewaren voor",
+          "archive_mb": "Maximale grootte"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Het bestand is geen export van Google Timeline en geen GPX-track met tijden."
+    },
+    "abort": {
+      "imported": "{days} dagen geïmporteerd. Overgeslagen items: {skipped}. Weggelaten posities van andere apparaten: {others}.",
+      "not_loaded": "Route Timeline is niet geladen. Schakel eerst de integratie in."
+    }
   }
 }

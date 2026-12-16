@@ -7,8 +7,8 @@ from typing import Final, cast
 
 import pytest
 
-from route_timeline.day import Route, Samples, Visit, Zone, day, link
-from route_timeline.timeline import Fix, Settings, distance
+from route_timeline.day import Route, Samples, Visit, Zone, day, link, zone_name
+from route_timeline.timeline import ENGINE_VERSION, Fix, Settings, distance
 
 
 def test_clip_trip_at_calendar_boundaries(settings: Settings) -> None:
@@ -75,6 +75,19 @@ def test_overlap(settings: Settings) -> None:
     assert day(samples, settings, zones, 60, 570) == [
         {"start": 60, "end": 570, "zone": "Gallery", "place": "Museum", "center": (2, 1)}
     ]
+
+
+@pytest.mark.parametrize(
+    ("center", "expected"),
+    [
+        pytest.param((2, 1), "Gallery", id="nearest"),
+        pytest.param((2, 1.002), "District", id="larger"),
+        pytest.param((2, 1.01), None, id="outside"),
+    ],
+)
+def test_zone_name(center: tuple[float, float], expected: str | None) -> None:
+    zones = [Zone(name="District", center=(2, 1.001), radius=300), Zone(name="Gallery", center=(2, 1), radius=50)]
+    assert zone_name(center, zones) == expected
 
 
 def test_exclude_next_day(settings: Settings) -> None:
@@ -489,3 +502,35 @@ def test_split_a_walk_longer_than_the_lag(
     # Over five minutes from the car's own departure or arrival, the walk is a trip of its own.
     parts = cast("list[Route]", link({"person.a": [route(points, "Walking")], "car.a": [_CAR]}, ["car.a"])["person.a"])
     assert [(row["start"], row["end"], row.get("vehicle")) for row in parts] == spans
+
+
+def test_engine_version_tracks_output(settings: Settings) -> None:
+    # Archived days record ENGINE_VERSION. A change that alters this day must raise it in the same commit.
+    fixes = [
+        *(Fix(time=t, position=(2, 1), accuracy=5) for t in range(0, 1201, 120)),
+        *(Fix(time=1200 + t, position=(2, 1 + t / 100_000), accuracy=5) for t in range(60, 601, 60)),
+        *(Fix(time=1800 + t, position=(2, 1.006), accuracy=5) for t in range(0, 1201, 120)),
+    ]
+    samples = Samples(fixes=fixes, activities=[], places=[(0, "not_home, Ralphs, supermarket")])
+    assert (ENGINE_VERSION, day(samples, settings, [], 0, 3000)) == (
+        4,
+        [
+            {"start": 0, "end": 1260, "center": (2, pytest.approx(1.00005)), "zone": None, "place": "Ralphs"},
+            {
+                "start": 1260,
+                "end": 1680,
+                "path": [(2, pytest.approx(1 + step * 0.0006)) for step in range(1, 9)],
+                "times": [0, 60, 60, 60, 60, 60, 60, 60],
+                "accuracy": [5] * 8,
+                "distance_m": pytest.approx(467.02, abs=0.01),
+                "activity": "Walking",
+            },
+            {
+                "start": 1680,
+                "end": 3000,
+                "center": (2, pytest.approx(1.005871, abs=1e-6)),
+                "zone": None,
+                "place": "Ralphs",
+            },
+        ],
+    )

@@ -274,5 +274,39 @@
       "title": "経路 {track} が記録されないセンサーを使っています",
       "description": "レコーダーが、経路 {track} が読み取る {entity} を除外しているため、移動と滞在にそのデータが含まれません。レコーダーの除外設定から外すか、経路を編集して別のセンサーを選んでください。"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "履歴をインポート",
+          "archive": "アーカイブの上限"
+        }
+      },
+      "import_history": {
+        "title": "履歴をインポート",
+        "description": "Google タイムラインのエクスポート (Timeline.json、Records.json、Semantic Location History のファイル) または GPX トラックをアップロードします。インポートした日は、Home Assistant に履歴がない日付とトラッカーを補います。",
+        "data": {
+          "entity": "人またはトラッカー",
+          "file": "ファイル"
+        }
+      },
+      "archive": {
+        "title": "アーカイブの上限",
+        "description": "終了した日は、レコーダーが削除した後も保持されます。アーカイブがいずれかの上限を超えると、最も古い月から削除されます。",
+        "data": {
+          "archive_years": "保持期間",
+          "archive_mb": "最大サイズ"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "このファイルは Google タイムラインのエクスポートでも、時刻付きの GPX トラックでもありません。"
+    },
+    "abort": {
+      "imported": "{days} 日分をインポートしました。スキップした項目：{skipped}。除外した他のデバイスの位置：{others}。",
+      "not_loaded": "Route Timeline が読み込まれていません。先に統合を有効にしてください。"
+    }
   }
 }

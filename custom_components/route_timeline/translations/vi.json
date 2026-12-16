@@ -274,5 +274,39 @@
       "title": "Lộ trình {track} dùng một cảm biến không được ghi",
       "description": "Bộ ghi loại trừ {entity}, mà lộ trình {track} đọc, nên các chuyến đi và điểm dừng của nó thiếu dữ liệu này. Gỡ nó khỏi danh sách loại trừ của bộ ghi, hoặc chỉnh sửa lộ trình để chọn cảm biến khác."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Nhập lịch sử",
+          "archive": "Giới hạn lưu trữ"
+        }
+      },
+      "import_history": {
+        "title": "Nhập lịch sử",
+        "description": "Tải lên bản xuất Google Timeline (Timeline.json, Records.json hoặc tệp Semantic Location History) hoặc một tuyến GPX. Các ngày được nhập sẽ bổ sung những ngày và thiết bị theo dõi mà Home Assistant không có lịch sử.",
+        "data": {
+          "entity": "Người hoặc thiết bị định vị",
+          "file": "Tệp"
+        }
+      },
+      "archive": {
+        "title": "Giới hạn lưu trữ",
+        "description": "Các ngày đã kết thúc vẫn được giữ sau khi trình ghi xóa chúng. Khi kho lưu trữ vượt quá một trong hai giới hạn, các tháng cũ nhất sẽ bị xóa trước.",
+        "data": {
+          "archive_years": "Giữ trong",
+          "archive_mb": "Kích thước tối đa"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Tệp này không phải bản xuất Google Timeline cũng không phải tuyến GPX có thời gian."
+    },
+    "abort": {
+      "imported": "Đã nhập {days} ngày. Mục đã bỏ qua: {skipped}. Vị trí từ thiết bị khác đã bị loại: {others}.",
+      "not_loaded": "Route Timeline chưa được tải. Hãy bật tích hợp trước."
+    }
   }
 }

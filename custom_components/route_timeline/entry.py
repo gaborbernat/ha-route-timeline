@@ -16,11 +16,14 @@ from homeassistant.const import EVENT_CALL_SERVICE, Platform
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
+from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .action import register_actions
+from .archive import BUDGET_MB, YEARS, Archive, remove_archive
 from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
 from .history import CHANGED, Days, remove_reports
@@ -30,6 +33,8 @@ from .repairs import check_retention, clear_issues, watch_tracks
 from .vehicle import SENSORS, detect
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.typing import ConfigType
 
@@ -52,6 +57,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, photos)
     websocket_api.async_register_command(hass, _summarize)
     register_actions(hass)
+    websocket_api.async_register_command(hass, _bounds)
     return True
 
 
@@ -73,6 +79,17 @@ def _subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "route_timeline/bounds"})
+@websocket_api.async_response
+async def _bounds(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, int]) -> None:
+    if (days := loaded(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
+        return
+    earliest = await days.earliest()
+    connection.send_result(msg["id"], {"earliest": earliest.isoformat() if earliest else None})
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "route_timeline/day",
     vol.Required("date"): DAY,
@@ -82,7 +99,7 @@ async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     if (days := loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return
-    check_retention(hass, msg["date"])
+    await check_retention(hass, days.archive, [msg["date"]])
     connection.send_result(msg["id"], (await days.read([msg["date"]]))[msg["date"]])
 
 
@@ -109,8 +126,9 @@ async def _read_range(
     if not 1 <= count <= longest:
         connection.send_error(msg["id"], "invalid_format", f"A range spans 1 to {longest} days")
         return None
-    check_retention(hass, msg["start"])
-    return await days.read([msg["start"] + timedelta(days=offset) for offset in range(count)])
+    selected = [msg["start"] + timedelta(days=offset) for offset in range(count)]
+    await check_retention(hass, days.archive, selected)
+    return await days.read(selected)
 
 
 @websocket_api.require_admin
@@ -217,7 +235,12 @@ async def async_setup_entry(
         )
         for track in subentries
     }
-    days = Days(hass, tracks, settings, vehicles)
+    archive = Archive(
+        hass, entry.options.get("archive_years", YEARS), entry.options.get("archive_mb", BUDGET_MB), settings
+    )
+    await archive.load()
+    await archive.track(tracks)
+    days = Days(hass, tracks, settings, vehicles, archive)
     try:
         await _start(hass, entry, days, tracked)
     except BaseException:
@@ -242,6 +265,20 @@ async def _start(hass: HomeAssistant, entry: RouteTimelineEntry, days: Days, sub
                 device.id, remove_config_entry_id=entry.entry_id, remove_config_subentry_id=subentry_id
             )
     entry.runtime_data = Runtime(days=days, today=today, exposed=exposed)
+
+    @callback
+    def nightly(_now: datetime) -> None:
+        # Unloading the entry cancels a run still in progress.
+        entry.async_create_background_task(hass, days.archive_finished(), "route_timeline nightly archive")
+
+    @callback
+    def started(_hass: HomeAssistant) -> None:
+        entry.async_create_background_task(hass, days.catch_up(), "route_timeline archive catch-up")
+
+    # Catch up on nights Home Assistant was off once it runs, so the catch-up does not slow the start.
+    entry.async_on_unload(async_at_started(hass, started))
+    # Every night before the recorder purge, so each day is archived before the purge reaches it.
+    entry.async_on_unload(async_track_time_change(hass, nightly, hour=3, minute=17, second=0))
     # Adding, editing or removing a track changes the entry, and a reload applies it.
     entry.async_on_unload(entry.add_update_listener(_reload))
     entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
@@ -278,6 +315,7 @@ async def async_remove_entry(hass: HomeAssistant, _entry: ConfigEntry) -> None:
     await remove_reports(hass)
     await Store[dict[str, object]](hass, 1, _V1_BACKUP).async_remove()
     clear_issues(hass)
+    await remove_archive(hass)
 
 
 _V1_BACKUP: Final[str] = "route_timeline.v1_entry"

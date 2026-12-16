@@ -67,6 +67,8 @@ async def test_history(hass: HomeAssistant, client: MockHAClientWebSocket, freez
     }
 
 
+# Moving past 03:17 runs the nightly archive, which stores its months on disk.
+@pytest.mark.usefixtures("disk")
 async def test_overnight_stay_from_repeated_reports(
     hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
 ) -> None:
@@ -95,6 +97,8 @@ async def stops(client: MockHAClientWebSocket, selected: date) -> list[tuple[flo
     return [(row["start"], row["end"], row["center"]) for row in rows if "center" in row]
 
 
+# Moving past 03:17 runs the nightly archive, which stores its months on disk.
+@pytest.mark.usefixtures("disk")
 @pytest.mark.parametrize(("reports", "expected"), [pytest.param(60, 1, id="reported"), pytest.param(0, 0, id="silent")])
 async def test_stay_from_before_the_window(
     hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, reports: int, expected: int
@@ -598,6 +602,7 @@ async def test_newer_entry_is_not_migrated(hass: HomeAssistant, integration: Con
         pytest.param({"type": "route_timeline/days", "start": "2025-01-01", "end": "2025-01-02"}, id="days"),
         pytest.param({"type": "route_timeline/summary", "start": "2025-01-01", "end": "2025-01-02"}, id="summary"),
         pytest.param({"type": "route_timeline/subscribe"}, id="subscribe"),
+        pytest.param({"type": "route_timeline/bounds"}, id="bounds"),
     ],
 )
 async def test_unloaded(

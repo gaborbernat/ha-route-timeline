@@ -274,5 +274,39 @@
       "title": "المسار {track} يستخدم مستشعرًا غير مسجَّل",
       "description": "يستثني المسجّل {entity} الذي يقرؤه المسار {track}، لذا تخلو رحلاته وتوقفاته من هذه البيانات. أزله من استثناءات المسجّل، أو عدّل المسار لاختيار مستشعر آخر."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "استيراد السجل",
+          "archive": "حدود الأرشيف"
+        }
+      },
+      "import_history": {
+        "title": "استيراد السجل",
+        "description": "ارفع ملف تصدير من Google Timeline (Timeline.json أو Records.json أو ملف Semantic Location History) أو مسار GPX. تملأ الأيام المستوردة التواريخ والمتتبعات التي لا يملك Home Assistant سجلًا لها.",
+        "data": {
+          "entity": "شخص أو جهاز تتبع",
+          "file": "الملف"
+        }
+      },
+      "archive": {
+        "title": "حدود الأرشيف",
+        "description": "تُحفظ الأيام المكتملة بعد أن يحذفها المسجّل. عندما يتجاوز الأرشيف أيًّا من الحدين، تُحذف أقدم الأشهر أولًا.",
+        "data": {
+          "archive_years": "الاحتفاظ لمدة",
+          "archive_mb": "الحجم الأقصى"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "هذا الملف ليس تصديرًا من Google Timeline ولا مسار GPX يحتوي على أوقات."
+    },
+    "abort": {
+      "imported": "تم استيراد {days} يوم. الإدخالات المتخطاة: {skipped}. المواقع المستبعدة من أجهزة أخرى: {others}.",
+      "not_loaded": "Route Timeline غير محمّل. فعّل التكامل أولًا."
+    }
   }
 }

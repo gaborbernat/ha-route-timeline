@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import asyncio
 from bisect import bisect_left, bisect_right
+from dataclasses import dataclass
 from datetime import UTC, date, timedelta
+from itertools import batched, groupby
 from math import ceil
 from operator import itemgetter
 from typing import TYPE_CHECKING, Final, NamedTuple, TypedDict
 
 from homeassistant.components.recorder import get_instance, history
-from homeassistant.components.recorder.db_schema import States, StatesMeta
+from homeassistant.components.recorder.db_schema import RecorderRuns, States, StatesMeta
+from homeassistant.components.recorder.models import process_timestamp
 from homeassistant.components.recorder.services import SERVICE_PURGE_ENTITIES_SCHEMA, SERVICE_PURGE_SCHEMA
 from homeassistant.components.recorder.util import session_scope
 from homeassistant.const import EVENT_STATE_CHANGED
@@ -24,15 +27,18 @@ from homeassistant.helpers.event import (
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from lru import LRU
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 
-from .engine.day import Route, Samples, Visit, Zone, day, link
+from .engine.day import Route, Samples, Visit, Zone, day, link, zone_name
 from .engine.timeline import MAX_GAP_S, Fix, Settings
 from .vehicle import annotate
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Mapping
+    from collections.abc import Collection, Iterator, Mapping
     from datetime import datetime
+
+    from .archive import Archive, Archived
+    from .engine.timeline import Changes
 
 
 CHANGED: Final[str] = "route_timeline_changed"
@@ -47,8 +53,11 @@ class ServiceCalled(TypedDict):
 
 
 class Days:
-    def __init__(self, hass: HomeAssistant, tracks: Tracks, settings: Mapping[str, Settings], vehicles: Tracks) -> None:
+    def __init__(
+        self, hass: HomeAssistant, tracks: Tracks, settings: Mapping[str, Settings], vehicles: Tracks, archive: Archive
+    ) -> None:
         self.hass = hass
+        self.archive = archive
         self.tracks = tracks
         # Read with the history but not watched: a battery ticks often, and the tracker reports when the car moves.
         self.vehicles = vehicles
@@ -56,10 +65,9 @@ class Days:
         self.cache: LRU[date, Snapshot] = LRU(62)
         self.context: tuple[date, str, tuple[Zone, ...]] | None = None
         self.lock = asyncio.Lock()
-        self.revision = 0
+        self.purges = _Purges()
         # Reports only touch nearby days, so a busy tracker must not keep older days from caching.
         self.day_revisions: LRU[date, int] = LRU(62)
-        self.purged_before: datetime | None = None
         self.spans = _Spans(hass)
         sources = _sources(tracks)
 
@@ -135,41 +143,95 @@ class Days:
         if event.data["service"] == "purge":
             data = SERVICE_PURGE_SCHEMA(event.data["service_data"])
             keep_days = data.get("keep_days", get_instance(self.hass).keep_days)
+            forgotten = None
         else:
             data = SERVICE_PURGE_ENTITIES_SCHEMA(event.data["service_data"])
             keep_days = data["keep_days"]
             purged = generate_filter(data["domains"], data["entity_id"], [], [], data["entity_globs"])
             if not any(map(purged, _sources(self.tracks) | _sources(self.vehicles))):
                 return
-        self.revision += 1
+            forgotten = [entity for entity in self.tracks if purged(entity)]
+        self.purges.count += 1
         self.cache.clear()
         # Recorder can requeue batches after a synchronization barrier and has no purge-complete event.
         cutoff = event.time_fired - timedelta(days=keep_days)
-        self.purged_before = cutoff if self.purged_before is None else max(self.purged_before, cutoff)
+        self.purges.pending = cutoff if self.purges.pending is None else max(self.purges.pending, cutoff)
+        self.hass.async_create_task(self._purged(event.context.user_id, cutoff, forgotten))
         async_dispatcher_send(self.hass, CHANGED, "*")
 
-    async def read(self, selected: list[date], entities: Collection[str] | None = None) -> dict[date, Snapshot]:
-        # Rides are matched on every read, so a cached day picks up a car's day computed later. A car has vehicle
-        # sensors or trips that default to driving.
-        # Reports drop entities from the cached days on the event loop while the executor matches, so it gets copies.
-        recorded = {when: dict(snapshot) for when, snapshot in (await self._recorded(selected, entities)).items()}
-        cars = {entity for entity in self.tracks if self.vehicles.get(entity) or self.settings[entity].driving}
-        # Matching dense tracks over a month takes too long for the event loop.
-        defaulted = {entity for entity in self.tracks if self.settings[entity].default_activity}
-        return await self.hass.async_add_executor_job(_linked, recorded, cars, defaulted)
+    async def _purged(self, user_id: str | None, cutoff: datetime, forgotten: list[str] | None) -> None:
+        # The event fires before the recorder checks the caller, and only an admin may purge, so a refused call must
+        # not touch the archive. A call without a user comes from an automation or a script. Home Assistant has no
+        # event for a finished service call, so a call that fails later still counts.
+        if user_id is not None and not ((user := await self.hass.auth.async_get_user(user_id)) and user.is_admin):
+            return
+        # Purging all history moves the cutoff from which archived days win. Purging a tracker's history removes its
+        # archived days too, or the archive would show them again.
+        if forgotten is None:
+            await self.archive.purged(cutoff)
+        elif forgotten:
+            await self.archive.forget(forgotten, dt_util.as_local(cutoff).date())
 
-    async def _recorded(self, selected: list[date], entities: Collection[str] | None) -> dict[date, Snapshot]:
-        async with self.lock:
-            zones = tuple(
-                Zone(
-                    name=state.name,
-                    center=(state.attributes["longitude"], state.attributes["latitude"]),
-                    radius=state.attributes["radius"],
-                )
-                for state in self.hass.states.async_all("zone")
-                if not state.attributes.get("passive")
-                and {"longitude", "latitude", "radius"} <= state.attributes.keys()
+    async def earliest(self) -> date | None:
+        oldest = await get_instance(self.hass).async_add_executor_job(_oldest, self.hass, list(self.tracks))
+        recorded = dt_util.as_local(dt_util.utc_from_timestamp(oldest)).date() if oldest is not None else None
+        return min(filter(None, (recorded, await self.archive.earliest())), default=None)
+
+    def imported(self, entity: str, samples: Samples, zones: tuple[Zone, ...]) -> dict[date, list[Visit | Route]]:
+        # Runs in an executor: each local day sees only its padded window, as a recorded day does. Only days with fixes
+        # are visited, so a stray timestamp decades away costs nothing, and nothing lands after today.
+        times = [fix.time for fix in samples.fixes]
+        padding = _PADDING.total_seconds()
+        today = dt_util.now().date()
+        result = {}
+        index = 0
+        while (
+            index < len(times)
+            and (selected := dt_util.as_local(dt_util.utc_from_timestamp(times[index])).date()) <= today
+        ):
+            start = dt_util.start_of_local_day(selected).timestamp()
+            end = dt_util.start_of_local_day(selected + timedelta(days=1)).timestamp()
+            window = Samples(
+                fixes=samples.fixes[bisect_left(times, start - padding) : bisect_right(times, end + padding)],
+                activities=_window(samples.activities, start - padding, end + padding),
+                places=_window(samples.places, start - padding, end + padding),
             )
+            if rows := day(window, self.settings[entity], zones, start, end):
+                result[selected] = rows
+            index = bisect_left(times, end)
+        return result
+
+    async def archive_finished(self) -> None:
+        # Archive yesterday, the day the next purge starts on, and any older day whose history changed since its last
+        # save. Each is read before the purge reaches it.
+        today = dt_util.now().date()
+        edge = today - timedelta(days=get_instance(self.hass).keep_days)
+        revisions = dict(self.day_revisions)
+        changed = {
+            when
+            for when, revision in revisions.items()
+            if edge <= when < today and self.archive.saved.get(when) != revision
+        }
+        await self._archive(sorted({today - timedelta(days=1), edge} | changed), revisions, today)
+
+    async def _archive(self, finished: list[date], revisions: dict[date, int], today: date) -> None:
+        recorder = get_instance(self.hass)
+        for batch in _batches(finished):
+            version = self.purges.count
+            recorded = await self._recorded(batch, None, keep=False)
+            whole = await recorder.async_add_executor_job(_whole, self.hass, list(self.tracks), batch)
+            # A purge since the read removed what it returned, and the archive must not bring it back.
+            if self.purges.count == version:
+                await self.archive.put(recorded, "recorder", whole)
+                self.archive.saved.update({when: revisions[when] for when in batch if when in revisions})
+        await self.archive.prune(today)
+        await self.archive.ran(today)
+
+    async def _recorded(
+        self, selected: list[date], entities: Collection[str] | None, *, keep: bool
+    ) -> dict[date, Snapshot]:
+        async with self.lock:
+            zones = self.zones()
             context = (dt_util.now().date(), self.hass.config.time_zone, zones)
             if self.context != context:
                 self.cache.clear()
@@ -181,12 +243,12 @@ class Days:
             wanted = {entity: self.tracks[entity] for entities in missing.values() for entity in entities}
             if not wanted:
                 return cached
-            versions = {when: (self.revision, self.day_revisions.get(when, 0)) for when in selected}
+            versions = {when: (self.purges.count, self.day_revisions.get(when, 0)) for when in selected}
             recorder = get_instance(self.hass)
             await recorder.async_block_till_done()
             # A purge batch that does not finish requeues itself behind the barrier, so an empty queue means it is done.
-            if self.purged_before is not None and not recorder.backlog:
-                self.purged_before = None
+            if self.purges.pending is not None and not recorder.backlog:
+                self.purges.pending = None
             windows = {
                 when: (
                     dt_util.start_of_local_day(when).astimezone(UTC),
@@ -216,9 +278,20 @@ class Days:
             for when, result in calculated.items():
                 cached[when].update(result)
                 cached[when] = {entity: cached[when][entity] for entity in self.tracks if entity in cached[when]}
-                if self._cacheable(when, context[0], versions[when]):
+                if keep and self._cacheable(when, context[0], versions[when]):
                     self.cache[when] = cached[when]
             return cached
+
+    def zones(self) -> tuple[Zone, ...]:
+        return tuple(
+            Zone(
+                name=state.name,
+                center=(state.attributes["longitude"], state.attributes["latitude"]),
+                radius=state.attributes["radius"],
+            )
+            for state in self.hass.states.async_all("zone")
+            if not state.attributes.get("passive") and {"longitude", "latitude", "radius"} <= state.attributes.keys()
+        )
 
     def _calculate(
         self,
@@ -243,14 +316,64 @@ class Days:
         return result
 
     def _cacheable(self, selected: date, today: date, version: tuple[int, int]) -> bool:
-        if version != (self.revision, self.day_revisions.get(selected, 0)):
+        if version != (self.purges.count, self.day_revisions.get(selected, 0)):
             return False
         recorder = get_instance(self.hass)
         oldest = dt_util.start_of_local_day(selected).astimezone(UTC) - _PADDING
         # Nightly purges bypass service calls. Do not cache data that can expire before the next local midnight.
         tomorrow = dt_util.start_of_local_day(today + timedelta(days=1)).astimezone(UTC)
         retained = not recorder.auto_purge or oldest >= tomorrow - timedelta(days=recorder.keep_days)
-        return retained and (self.purged_before is None or oldest > self.purged_before)
+        return retained and (self.purges.pending is None or oldest > self.purges.pending)
+
+    async def catch_up(self) -> None:
+        # A night Home Assistant was off saved neither its yesterday nor the day its purge started on, and the recorder
+        # purges only while running, so those days are still there to save, oldest first.
+        today = dt_util.now().date()
+        if (last := self.archive.runs.last) == today:
+            return
+        keep = timedelta(days=get_instance(self.hass).keep_days)
+        if last is None:
+            missed = _days(today - keep, today)
+        else:
+            missed = _days(last + timedelta(days=1) - keep, today - keep + timedelta(days=1)) | _days(last, today)
+        await self._archive(sorted(missed), dict(self.day_revisions), today)
+
+    async def read(
+        self, selected: list[date], entities: Collection[str] | None = None, *, keep: bool = True
+    ) -> dict[date, Snapshot]:
+        result = await self._recorded(selected, entities, keep=keep)
+        # The recorder purges from its oldest day on, so a current archived copy wins from the purge cutoff back. A copy
+        # from other settings only fills a tracker the recorder has nothing for, as does an imported day.
+        cutoff = dt_util.now() - timedelta(days=get_instance(self.hass).keep_days)
+        if self.archive.runs.purged is not None:
+            cutoff = max(cutoff, self.archive.runs.purged)
+        zones = self.zones()
+        fingerprints = self.archive.fingerprints
+        for when, archived in (await self.archive.get(selected)).items():
+            purged = dt_util.start_of_local_day(when) <= cutoff
+            if kept := {
+                entity: _restored(entry, zones, current=entry["fingerprint"] == fingerprints[entity])
+                for entity, entry in archived.items()
+                if entity in result[when]
+                and (not result[when][entity] or (purged and entry["fingerprint"] == fingerprints[entity]))
+            }:
+                result[when] = {**result[when], **kept}
+        # Rides are matched on every read, so a cached day picks up a car's day computed later. A car has vehicle
+        # sensors or trips that default to driving.
+        # Reports drop entities from the cached days on the event loop while the executor matches, so it gets copies.
+        recorded = {when: dict(snapshot) for when, snapshot in result.items()}
+        cars = {entity for entity in self.tracks if self.vehicles.get(entity) or self.settings[entity].driving}
+        # Matching dense tracks over a month takes too long for the event loop.
+        defaulted = {entity for entity in self.tracks if self.settings[entity].default_activity}
+        return await self.hass.async_add_executor_job(_linked, recorded, cars, defaulted)
+
+
+@dataclass(slots=True, kw_only=True)
+class _Purges:
+    # Counts purges that touch a track, so a read overlapping one is neither cached nor archived.
+    count: int = 0
+    # The cutoff of purges the recorder may still be running.
+    pending: datetime | None = None
 
 
 # Report spans of the rows current at a restart, whose last_reported the recorder never writes.
@@ -305,8 +428,73 @@ def _nearby(timestamp: datetime) -> list[date]:
     ]
 
 
-def _linked(recorded: dict[date, Snapshot], cars: set[str], defaulted: set[str]) -> dict[date, Snapshot]:
-    return {when: link(snapshot, cars, defaulted=defaulted) for when, snapshot in recorded.items()}
+def _oldest(hass: HomeAssistant, entities: list[str]) -> float | None:
+    query = (
+        select(func.min(States.last_updated_ts))
+        .join(StatesMeta, States.metadata_id == StatesMeta.metadata_id)
+        .where(StatesMeta.entity_id.in_(entities))
+    )
+    with session_scope(hass=hass, read_only=True) as session:
+        return session.execute(query).scalar()
+
+
+def _window(changes: Changes, start: float, end: float) -> Changes:
+    # Keep the change in effect at the window start, as the recorder history does.
+    first = max(bisect_right(changes, start, key=itemgetter(0)) - 1, 0)
+    return changes[first : bisect_left(changes, end, key=itemgetter(0))]
+
+
+def _batches(days: list[date]) -> Iterator[list[date]]:
+    # A read covers the recorder from its first day to its last, so a gap between days starts a new read.
+    for _, run in groupby(enumerate(days), lambda item: item[1].toordinal() - item[0]):
+        yield from map(list, batched((when for _, when in run), 31))
+
+
+def _whole(hass: HomeAssistant, entities: list[str], selected: list[date]) -> dict[date, set[str]]:
+    # The recorder held a tracker all day when it kept a state from before the day and recorded the whole day. A
+    # restart leaves a short gap between runs. A crash does not show as one: the next start closes the crashed run.
+    start = dt_util.start_of_local_day(selected[0])
+    end = dt_util.start_of_local_day(selected[-1] + timedelta(days=1))
+    firsts = (
+        select(StatesMeta.entity_id, func.min(States.last_updated_ts))
+        .join(StatesMeta, States.metadata_id == StatesMeta.metadata_id)
+        .where(StatesMeta.entity_id.in_(entities))
+        .group_by(StatesMeta.entity_id)
+    )
+    overlapping = (
+        select(RecorderRuns.start, RecorderRuns.end, RecorderRuns.closed_incorrect)
+        .where(RecorderRuns.start < end, or_(RecorderRuns.end.is_(None), RecorderRuns.end > start))
+        .order_by(RecorderRuns.start)
+    )
+    with session_scope(hass=hass, read_only=True) as session:
+        first = session.execute(firsts).tuples().all()
+        runs = session.execute(overlapping).all()
+    now = dt_util.utcnow()
+    spans = [
+        (process_timestamp(run.start), process_timestamp(run.start if run.closed_incorrect else run.end) or now)
+        for run in runs
+    ]
+    result = {}
+    for when in selected:
+        day_start = dt_util.start_of_local_day(when)
+        if _recorded_through(spans, day_start, dt_util.start_of_local_day(when + timedelta(days=1))):
+            result[when] = {
+                entity
+                for entity, oldest in first
+                if entity is not None and oldest is not None and oldest <= day_start.timestamp()
+            }
+    return result
+
+
+def _recorded_through(spans: list[tuple[datetime, datetime]], start: datetime, end: datetime) -> bool:
+    reached = start
+    for begin, finish in spans:
+        if begin - reached > _RESTART:
+            return False
+        reached = max(reached, finish)
+        if reached >= end:
+            return True
+    return False
 
 
 def _history(
@@ -416,6 +604,27 @@ def _span(start: float, end: float) -> list[float]:
     return [start + (end - start) * step / steps for step in range(steps + 1)] if steps else [start]
 
 
+def _days(first: date, end: date) -> set[date]:
+    return {first + timedelta(days=offset) for offset in range((end - first).days)}
+
+
+def _restored(entry: Archived, zones: tuple[Zone, ...], *, current: bool) -> list[Visit | Route]:
+    # Zones can move, change name or appear after a day was archived, so stops match the current ones.
+    rows: list[Visit | Route] = []
+    for row in entry["rows"]:
+        shown = row.copy()
+        if "path" not in shown:
+            shown["zone"] = zone_name(shown["center"], zones)
+        if not current:
+            shown["archived"] = "stale"
+        rows.append(shown)
+    return rows
+
+
+def _linked(recorded: dict[date, Snapshot], cars: set[str], defaulted: set[str]) -> dict[date, Snapshot]:
+    return {when: link(snapshot, cars, defaulted=defaulted) for when, snapshot in recorded.items()}
+
+
 async def remove_reports(hass: HomeAssistant) -> None:
     await Store[_Stored](hass, 1, _STORE).async_remove()
 
@@ -423,6 +632,8 @@ async def remove_reports(hass: HomeAssistant) -> None:
 _STORE: Final[str] = "route_timeline.reports"
 # Include a second fix on either side of a trip that straddles midnight to establish adjacent stops.
 _PADDING: Final[timedelta] = timedelta(seconds=2 * MAX_GAP_S)
+# Longer than a restart or an update takes, shorter than a morning Home Assistant was down.
+_RESTART: Final[timedelta] = timedelta(minutes=15)
 _REPORTED_STEP_S: Final[float] = MAX_GAP_S / 2
 
 __all__ = [

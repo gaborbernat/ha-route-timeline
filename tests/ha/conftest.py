@@ -1,15 +1,21 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import tempfile
+from pathlib import Path
+from types import FunctionType, MappingProxyType
+from typing import TYPE_CHECKING, Final
 
 import pytest
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.storage import STORAGE_DIR, Store
+from homeassistant.util import dt as dt_util
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant_custom_component.typing import MockHAClientWebSocket, WebSocketGenerator
+    from pytest_mock import MockerFixture
 
 
 @pytest.fixture
@@ -21,7 +27,32 @@ def fixed_day(freezer: FrozenDateTimeFactory) -> None:
 
 
 @pytest.fixture
+def hass_config_dir(tmp_path: Path) -> str:
+    # The archive finds its months by listing the storage folder, so each test gets a folder of its own.
+    (tmp_path / STORAGE_DIR).mkdir()
+    return str(tmp_path)
+
+
+@pytest.fixture
+def upload_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # File upload keeps one fixed folder in the system temp dir and empties it on start and stop, so test runs side by
+    # side deleted each other's uploads.
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+
+
+@pytest.fixture
+def disk(hass_config_dir: str, hass_storage: dict[str, dict[str, str | int]], mocker: MockerFixture) -> Path:  # ruff: ignore[unused-function-parameter]  # Requested so its patches come first.
+    # The archive sizes its months by their files, so these tests store on disk instead of in hass_storage.
+    for name, method in _STORE.items():
+        mocker.patch.object(Store, name, method)
+    return Path(hass_config_dir) / STORAGE_DIR
+
+
+@pytest.fixture
 async def integration(hass: HomeAssistant) -> ConfigEntry:
+    # As after the nightly run, so setting up does not start a catch-up over the recorder's days; the catch-up tests
+    # set their own last run.
+    await Store(hass, 1, "route_timeline.archive_runs").async_save({"last": dt_util.now().date().isoformat()})
     flow = await hass.config_entries.flow.async_init("route_timeline", context={"source": "user"})
     assert flow["type"] == FlowResultType.FORM
     result = await hass.config_entries.flow.async_configure(
@@ -42,3 +73,9 @@ async def integration(hass: HomeAssistant) -> ConfigEntry:
 @pytest.fixture
 async def client(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> MockHAClientWebSocket:
     return await hass_ws_client(hass)
+
+
+# Taken before any test replaces them with the in-memory storage mock.
+_STORE: Final[MappingProxyType[str, FunctionType]] = MappingProxyType({
+    name: getattr(Store, name) for name in ("_async_load", "_async_write_data", "async_remove")
+})

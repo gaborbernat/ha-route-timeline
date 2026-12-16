@@ -2993,6 +2993,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "8faf0050baacc46ffa4405a9482df658d5e59db8d0eb3807c42a023f522c60df"
-selection-inputs-sha256 = "b7907b3a5c89f8f002aa43b0e2f7336cbb5cbe2d766cebbf98fe85dfbed8a5c6"
+all-inputs-sha256 = "93c65c4a66f71581b784955c01eae44613ca09e241f007f5eed6c19517e3189a"
+selection-inputs-sha256 = "ec4a523afafbf8dc139f1c58cac61eddb153fd33a63865938d34ebad53d8cdeb"
 contents-sha256 = "c6dd5e317098e5426cc166c957d182637fad6e83e36aa5a901ff7e5d61d727bc"

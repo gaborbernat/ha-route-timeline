@@ -38,7 +38,9 @@ classifiers = [
 dynamic = [ "readme", "version" ]
 dependencies = []
 optional-dependencies.host = [
+  "gpxpy>=1.6.2; python_version=='3.14'",
   "homeassistant>=2026.10.4; python_version=='3.14'",
+  "ijson>=3.6; python_version=='3.14'",
   "lru-dict>=1.4.1; python_version=='3.14'",
   "probatio>=0.13; python_version=='3.14'",
 ]

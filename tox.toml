@@ -195,7 +195,9 @@ commands = [
 description = "check the integration against the assembled HACS archive"
 deps = [
   "covdefaults>=2.3",
+  "gpxpy==1.6.2",
   "home-assistant-frontend==20260930.5",
+  "ijson==3.6",
   "pytest-homeassistant-custom-component==0.13.375",
   "pytest-mock>=3.17",
   "ty>=1.4",
@@ -224,6 +226,8 @@ commands = [
     "--cov=custom_components.route_timeline.llm",
     "--cov=custom_components.route_timeline.repairs",
     "--cov=custom_components.route_timeline.diagnostics",
+    "--cov=custom_components.route_timeline.archive",
+    "--cov=custom_components.route_timeline.importer",
     "--cov={tox_root}/tests/ha",
     "--cov-config={tox_root}/pyproject.toml",
     "--cov-report=term-missing",

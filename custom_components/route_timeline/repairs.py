@@ -24,6 +24,8 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigSubentry
     from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant
 
+    from .archive import Archive
+
 
 @callback
 def watch_tracks(hass: HomeAssistant, tracks: list[ConfigSubentry]) -> CALLBACK_TYPE:
@@ -116,9 +118,13 @@ def watched(hass: HomeAssistant, tracks: Iterable[ConfigSubentry]) -> list[str]:
     return sorted({entity for track in tracks for entity in _entities(hass, track).values()})
 
 
-def check_retention(hass: HomeAssistant, oldest: date) -> None:
+async def check_retention(hass: HomeAssistant, archive: Archive, selected: list[date]) -> None:
     recorder = get_instance(hass)
-    requested = (dt_util.now().date() - oldest).days
+    today = dt_util.now().date()
+    # A day the archive kept shows in full whatever the recorder keeps, so only the other days ask for longer retention.
+    older = [when for when in selected if (today - when).days >= recorder.keep_days]
+    archived = (await archive.get(older)).keys()
+    requested = max(((today - when).days for when in older if when not in archived), default=0)
     # The card refetches today all day, so the issue keeps the oldest day it was raised for and clears only once the
     # recorder keeps that long; otherwise it would come and go with every refetch.
     registry = ir.async_get(hass)

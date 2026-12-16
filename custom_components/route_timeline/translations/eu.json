@@ -274,5 +274,39 @@
       "title": "{track} ibilbideak erregistratzen ez den sentsore bat erabiltzen du",
       "description": "Erregistratzaileak {entity} baztertzen du, {track} ibilbideak irakurtzen duena, beraz bere bidaiek eta geldialdiek ez dute datu hori. Kendu erregistratzailearen bazterketetatik, edo editatu ibilbidea beste sentsore bat aukeratzeko."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route Timeline",
+        "menu_options": {
+          "import_history": "Inportatu historia",
+          "archive": "Artxiboaren mugak"
+        }
+      },
+      "import_history": {
+        "title": "Inportatu historia",
+        "description": "Igo Google Timeline-ren esportazio bat (Timeline.json, Records.json edo Semantic Location History fitxategi bat) edo GPX ibilbide bat. Inportatutako egunek Home Assistant-ek historiarik ez duen datak eta jarraitzaileak betetzen dituzte.",
+        "data": {
+          "entity": "Pertsona edo lokalizagailua",
+          "file": "Fitxategia"
+        }
+      },
+      "archive": {
+        "title": "Artxiboaren mugak",
+        "description": "Amaitutako egunak gorde egiten dira grabagailuak ezabatu ondoren. Artxiboak mugaren bat gainditzen duenean, hilabete zaharrenak kentzen dira lehenik.",
+        "data": {
+          "archive_years": "Gorde denbora honetan",
+          "archive_mb": "Gehieneko tamaina"
+        }
+      }
+    },
+    "error": {
+      "invalid_file": "Fitxategia ez da Google Timeline-ren esportazio bat, ezta orduak dituen GPX ibilbide bat ere."
+    },
+    "abort": {
+      "imported": "{days} egun inportatu dira. Saltatutako sarrerak: {skipped}. Beste gailu batzuetako kanpoan utzitako kokapenak: {others}.",
+      "not_loaded": "Route Timeline ez dago kargatuta. Gaitu integrazioa lehenik."
+    }
   }
 }
