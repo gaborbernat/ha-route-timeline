@@ -154,11 +154,11 @@ test("browse synthetic history", async ({ page }) => {
         if (type === "route_timeline/photos") {
           const taken = Date.parse("2025-03-01T09:20Z") / 1000;
           return Promise.resolve({
-            link: "https://photos.example.test",
             photos: Array.from({ length: 5 }, (_, index) => ({
               id: "p" + String(index),
               taken: taken + index * 300,
-              video: false,
+              video: index === 2,
+              link: "https://photos.example.test/photos/p" + String(index),
               thumbnail: "/immich/owner/p" + String(index) + "/thumbnail/image/jpeg",
             })),
           });

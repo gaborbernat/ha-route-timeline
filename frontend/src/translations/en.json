@@ -48,7 +48,7 @@
   "charging": "Charged here",
   "charged": "{energy} added in {duration}",
   "used": "{energy} used",
-  "photos": "{count} photos",
+  "photos": "Photos: {count}",
   "openPhoto": "Open in Immich",
   "immich": "Immich photos",
   "immichUrl": "Immich address for links"

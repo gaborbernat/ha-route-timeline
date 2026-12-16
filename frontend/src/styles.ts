@@ -428,6 +428,9 @@ export const styles = css`
   .photos {
     display: flex;
     gap: 4px;
+    /* Room for the focus ring, which the scroll container would clip. */
+    padding: 3px;
+    margin: -3px;
     overflow-x: auto;
     scrollbar-width: thin;
   }
@@ -442,6 +445,16 @@ export const styles = css`
     background: var(--divider-color, #e0e0e0);
     color: var(--primary-text-color, #192f40);
     text-decoration: none;
+  }
+  .photos a {
+    position: relative;
+  }
+  .photos a svg {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    color: #fff;
+    filter: drop-shadow(0 0 2px #000);
   }
   .photos img {
     width: 100%;
