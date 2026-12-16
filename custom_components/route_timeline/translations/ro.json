@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Alege traseele",
-        "description": "Adaugă persoane sau dispozitive GPS. Administratorii le pot vedea istoricul. Setează precizia sau viteza la zero pentru a dezactiva filtrul respectiv.",
+        "title": "Detectarea opririlor",
+        "description": "Aceste setări se aplică tuturor traseelor. Adaugă, editează sau elimină trasee din pagina integrării Route Timeline. Setează precizia sau viteza la zero pentru a dezactiva filtrul respectiv.",
         "data": {
-          "tracks": "Trasee",
           "radius_m": "Raza opririi",
           "minimum_minutes": "Oprire minimă",
           "activity_minutes": "Oprire minimă după activitate",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline este deja configurat.",
-      "reconfigure_successful": "Trasee actualizate."
+      "reconfigure_successful": "Setările au fost actualizate."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Oprire minimă"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Traseu",
+      "initiate_flow": {
+        "user": "Adaugă traseu",
+        "reconfigure": "Editează traseul"
+      },
+      "step": {
+        "user": {
+          "title": "Adaugă traseu",
+          "data": {
+            "entity": "Persoană sau dispozitiv de urmărire",
+            "activity": "Activitate",
+            "places": "Loc"
+          }
+        },
+        "reconfigure": {
+          "title": "Editează traseul",
+          "data": {
+            "activity": "Activitate",
+            "places": "Loc"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Alege fiecare dispozitiv o singură dată."
+      },
+      "abort": {
+        "reconfigure_successful": "Traseul a fost actualizat."
       }
     }
   }

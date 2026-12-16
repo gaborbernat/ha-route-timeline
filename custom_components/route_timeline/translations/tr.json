@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Rotaları seçin",
-        "description": "Kişi veya GPS takip cihazı ekleyin. Yöneticiler geçmişlerini görebilir. İlgili filtreyi kapatmak için doğruluğu veya hızı sıfıra ayarlayın.",
+        "title": "Durak algılama",
+        "description": "Bu ayarlar her rota için geçerlidir. Rotaları Route Timeline entegrasyon sayfasından ekleyin, düzenleyin veya kaldırın. İlgili filtreyi kapatmak için doğruluğu veya hızı sıfıra ayarlayın.",
         "data": {
-          "tracks": "Rotalar",
           "radius_m": "Duraklama yarıçapı",
           "minimum_minutes": "En kısa duraklama",
           "activity_minutes": "Etkinliğe göre en kısa duraklama",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline zaten yapılandırılmış.",
-      "reconfigure_successful": "Rotalar güncellendi."
+      "reconfigure_successful": "Ayarlar güncellendi."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "En kısa duraklama"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Rota",
+      "initiate_flow": {
+        "user": "Rota ekle",
+        "reconfigure": "Rotayı düzenle"
+      },
+      "step": {
+        "user": {
+          "title": "Rota ekle",
+          "data": {
+            "entity": "Kişi veya takip cihazı",
+            "activity": "Etkinlik",
+            "places": "Yer"
+          }
+        },
+        "reconfigure": {
+          "title": "Rotayı düzenle",
+          "data": {
+            "activity": "Etkinlik",
+            "places": "Yer"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Her takip cihazını yalnızca bir kez seçin."
+      },
+      "abort": {
+        "reconfigure_successful": "Rota güncellendi."
       }
     }
   }

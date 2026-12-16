@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Wybierz trasy",
-        "description": "Dodaj osoby lub lokalizatory GPS. Administratorzy mają dostęp do ich historii. Ustaw dokładność lub prędkość na zero, aby wyłączyć dany filtr.",
+        "title": "Wykrywanie postojów",
+        "description": "Te ustawienia dotyczą wszystkich tras. Trasy dodasz, edytujesz lub usuniesz na stronie integracji Route Timeline. Ustaw dokładność lub prędkość na zero, aby wyłączyć dany filtr.",
         "data": {
-          "tracks": "Trasy",
           "radius_m": "Promień postoju",
           "minimum_minutes": "Minimalny czas postoju",
           "activity_minutes": "Minimalny postój według aktywności",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline jest już skonfigurowany.",
-      "reconfigure_successful": "Zaktualizowano trasy."
+      "reconfigure_successful": "Zaktualizowano ustawienia."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Minimalny czas postoju"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Trasa",
+      "initiate_flow": {
+        "user": "Dodaj trasę",
+        "reconfigure": "Edytuj trasę"
+      },
+      "step": {
+        "user": {
+          "title": "Dodaj trasę",
+          "data": {
+            "entity": "Osoba lub lokalizator",
+            "activity": "Aktywność",
+            "places": "Miejsce"
+          }
+        },
+        "reconfigure": {
+          "title": "Edytuj trasę",
+          "data": {
+            "activity": "Aktywność",
+            "places": "Miejsce"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Każdy lokalizator wybierz tylko raz."
+      },
+      "abort": {
+        "reconfigure_successful": "Zaktualizowano trasę."
       }
     }
   }

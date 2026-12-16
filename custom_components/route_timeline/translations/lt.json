@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Pasirinkite maršrutus",
-        "description": "Pridėkite žmonių arba GPS sekiklių. Administratoriai mato jų istoriją. Nustatykite tikslumą ar greitį į nulį, kad išjungtumėte atitinkamą filtrą.",
+        "title": "Sustojimų aptikimas",
+        "description": "Šie nustatymai taikomi visiems maršrutams. Maršrutus pridėkite, redaguokite arba pašalinkite Route Timeline integracijos puslapyje. Nustatykite tikslumą ar greitį į nulį, kad išjungtumėte atitinkamą filtrą.",
         "data": {
-          "tracks": "Maršrutai",
           "radius_m": "Sustojimo spindulys",
           "minimum_minutes": "Trumpiausias sustojimas",
           "activity_minutes": "Trumpiausias sustojimas pagal veiklą",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline jau sukonfigūruota.",
-      "reconfigure_successful": "Maršrutai atnaujinti."
+      "reconfigure_successful": "Nustatymai atnaujinti."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Trumpiausias sustojimas"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Maršrutas",
+      "initiate_flow": {
+        "user": "Pridėti maršrutą",
+        "reconfigure": "Redaguoti maršrutą"
+      },
+      "step": {
+        "user": {
+          "title": "Pridėti maršrutą",
+          "data": {
+            "entity": "Asmuo arba sekiklis",
+            "activity": "Veikla",
+            "places": "Vieta"
+          }
+        },
+        "reconfigure": {
+          "title": "Redaguoti maršrutą",
+          "data": {
+            "activity": "Veikla",
+            "places": "Vieta"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Kiekvieną sekiklį pasirinkite tik kartą."
+      },
+      "abort": {
+        "reconfigure_successful": "Maršrutas atnaujintas."
       }
     }
   }

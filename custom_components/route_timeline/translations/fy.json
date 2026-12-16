@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Kies rûtes",
-        "description": "Foegje minsken of GPS-trackers ta. Behearders kinne harren skiednis sjen. Set krektens of faasje op nul om dat filter út te skeakeljen.",
+        "title": "Ferbliuwdeteksje",
+        "description": "Dizze ynstellingen jilde foar alle rûtes. Foegje rûtes ta, bewurkje of fuortsmyt se op de yntegraasjeside fan Route Timeline. Set krektens of faasje op nul om dat filter út te skeakeljen.",
         "data": {
-          "tracks": "Rûtes",
           "radius_m": "Striel fan in stop",
           "minimum_minutes": "Koartste stop",
           "activity_minutes": "Koartste stop per aktiviteit",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline is al ynsteld.",
-      "reconfigure_successful": "Rûtes bywurke."
+      "reconfigure_successful": "Ynstellingen bywurke."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Koartste stop"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Rûte",
+      "initiate_flow": {
+        "user": "Rûte tafoegje",
+        "reconfigure": "Rûte bewurkje"
+      },
+      "step": {
+        "user": {
+          "title": "Rûte tafoegje",
+          "data": {
+            "entity": "Persoan of tracker",
+            "activity": "Aktiviteit",
+            "places": "Plak"
+          }
+        },
+        "reconfigure": {
+          "title": "Rûte bewurkje",
+          "data": {
+            "activity": "Aktiviteit",
+            "places": "Plak"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Kies elke tracker mar ien kear."
+      },
+      "abort": {
+        "reconfigure_successful": "Rûte bywurke."
       }
     }
   }

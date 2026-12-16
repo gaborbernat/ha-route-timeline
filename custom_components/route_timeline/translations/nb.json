@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Velg ruter",
-        "description": "Legg til personer eller GPS-sporere. Administratorer kan se historikken deres. Sett nøyaktighet eller hastighet til null for å slå av filteret.",
+        "title": "Registrering av opphold",
+        "description": "Disse innstillingene gjelder for alle ruter. Legg til, rediger eller fjern ruter på integrasjonssiden for Route Timeline. Sett nøyaktighet eller hastighet til null for å slå av filteret.",
         "data": {
-          "tracks": "Ruter",
           "radius_m": "Stoppradius",
           "minimum_minutes": "Korteste stopp",
           "activity_minutes": "Korteste stopp per aktivitet",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline er allerede konfigurert.",
-      "reconfigure_successful": "Ruter oppdatert."
+      "reconfigure_successful": "Innstillingene er oppdatert."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Korteste stopp"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Rute",
+      "initiate_flow": {
+        "user": "Legg til rute",
+        "reconfigure": "Rediger rute"
+      },
+      "step": {
+        "user": {
+          "title": "Legg til rute",
+          "data": {
+            "entity": "Person eller sporer",
+            "activity": "Aktivitet",
+            "places": "Sted"
+          }
+        },
+        "reconfigure": {
+          "title": "Rediger rute",
+          "data": {
+            "activity": "Aktivitet",
+            "places": "Sted"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Velg hver sporer bare én gang."
+      },
+      "abort": {
+        "reconfigure_successful": "Ruten er oppdatert."
       }
     }
   }

@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "راستے منتخب کریں",
-        "description": "افراد یا GPS ٹریکر شامل کریں۔ منتظمین ان کا ریکارڈ دیکھ سکتے ہیں۔ متعلقہ فلٹر بند کرنے کے لیے درستگی یا رفتار صفر رکھیں۔",
+        "title": "ٹھہراؤ کی شناخت",
+        "description": "یہ ترتیبات ہر راستے پر لاگو ہوتی ہیں۔ Route Timeline انضمام کے صفحے پر راستے شامل کریں، ان میں ترمیم کریں یا انہیں ہٹائیں۔ متعلقہ فلٹر بند کرنے کے لیے درستگی یا رفتار صفر رکھیں۔",
         "data": {
-          "tracks": "راستے",
           "radius_m": "قیام کا رداس",
           "minimum_minutes": "کم از کم قیام",
           "activity_minutes": "سرگرمی کے لحاظ سے کم از کم قیام",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline پہلے سے ترتیب یافتہ ہے۔",
-      "reconfigure_successful": "راستے تازہ کر دیے گئے۔"
+      "reconfigure_successful": "ترتیبات اپ ڈیٹ ہو گئیں۔"
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "کم از کم قیام"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "راستہ",
+      "initiate_flow": {
+        "user": "راستہ شامل کریں",
+        "reconfigure": "راستے میں ترمیم کریں"
+      },
+      "step": {
+        "user": {
+          "title": "راستہ شامل کریں",
+          "data": {
+            "entity": "فرد یا ٹریکر",
+            "activity": "سرگرمی",
+            "places": "جگہ"
+          }
+        },
+        "reconfigure": {
+          "title": "راستے میں ترمیم کریں",
+          "data": {
+            "activity": "سرگرمی",
+            "places": "جگہ"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "ہر ٹریکر صرف ایک بار منتخب کریں۔"
+      },
+      "abort": {
+        "reconfigure_successful": "راستہ اپ ڈیٹ ہو گیا۔"
       }
     }
   }

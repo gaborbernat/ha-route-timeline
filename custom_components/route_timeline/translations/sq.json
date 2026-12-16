@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Zgjidh itineraret",
-        "description": "Shto persona ose gjurmues GPS. Administratorët mund të shohin historikun e tyre. Vendos saktësinë ose shpejtësinë në zero për ta çaktivizuar atë filtër.",
+        "title": "Zbulimi i ndalesave",
+        "description": "Këto cilësime vlejnë për çdo itinerar. Shto, ndrysho ose hiq itinerare në faqen e integrimit Route Timeline. Vendos saktësinë ose shpejtësinë në zero për ta çaktivizuar atë filtër.",
         "data": {
-          "tracks": "Itineraret",
           "radius_m": "Rrezja e ndalesës",
           "minimum_minutes": "Ndalesa minimale",
           "activity_minutes": "Ndalesa minimale sipas aktivitetit",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline është konfiguruar tashmë.",
-      "reconfigure_successful": "Itineraret u përditësuan."
+      "reconfigure_successful": "Cilësimet u përditësuan."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Ndalesa minimale"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Itinerar",
+      "initiate_flow": {
+        "user": "Shto itinerar",
+        "reconfigure": "Ndrysho itinerarin"
+      },
+      "step": {
+        "user": {
+          "title": "Shto itinerar",
+          "data": {
+            "entity": "Person ose gjurmues",
+            "activity": "Aktiviteti",
+            "places": "Vendi"
+          }
+        },
+        "reconfigure": {
+          "title": "Ndrysho itinerarin",
+          "data": {
+            "activity": "Aktiviteti",
+            "places": "Vendi"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Zgjidh çdo gjurmues vetëm një herë."
+      },
+      "abort": {
+        "reconfigure_successful": "Itinerari u përditësua."
       }
     }
   }

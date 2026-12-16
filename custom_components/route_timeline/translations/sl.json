@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Izberite poti",
-        "description": "Dodajte osebe ali sledilnike GPS. Skrbniki vidijo njihovo zgodovino. Nastavite natančnost ali hitrost na nič, da izklopite ta filter.",
+        "title": "Zaznavanje postankov",
+        "description": "Te nastavitve veljajo za vse poti. Poti dodajte, uredite ali odstranite na strani integracije Route Timeline. Nastavite natančnost ali hitrost na nič, da izklopite ta filter.",
         "data": {
-          "tracks": "Poti",
           "radius_m": "Polmer postanka",
           "minimum_minutes": "Najkrajši postanek",
           "activity_minutes": "Najkrajši postanek po dejavnosti",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline je že nastavljen.",
-      "reconfigure_successful": "Poti posodobljene."
+      "reconfigure_successful": "Nastavitve so posodobljene."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Najkrajši postanek"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Pot",
+      "initiate_flow": {
+        "user": "Dodaj pot",
+        "reconfigure": "Uredi pot"
+      },
+      "step": {
+        "user": {
+          "title": "Dodaj pot",
+          "data": {
+            "entity": "Oseba ali sledilnik",
+            "activity": "Dejavnost",
+            "places": "Kraj"
+          }
+        },
+        "reconfigure": {
+          "title": "Uredi pot",
+          "data": {
+            "activity": "Dejavnost",
+            "places": "Kraj"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Vsak sledilnik izberite le enkrat."
+      },
+      "abort": {
+        "reconfigure_successful": "Pot je posodobljena."
       }
     }
   }

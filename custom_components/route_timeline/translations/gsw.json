@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Route uswähle",
-        "description": "Füeg Persone oder GPS-Tracker dezue. Admine chönd de Verlauf gseh. Setz d Gnauigkeit oder s Tempo uf null, zum de Filter uszschalte.",
+        "title": "Halt-Erkennig",
+        "description": "Die Iistellige gälted für alli Route. Route chasch uf de Integrationssite vo Route Timeline dezuefüege, bearbeite oder entferne. Setz d Gnauigkeit oder s Tempo uf null, zum de Filter uszschalte.",
         "data": {
-          "tracks": "Route",
           "radius_m": "Radius vom Halt",
           "minimum_minutes": "Chürzischte Halt",
           "activity_minutes": "Chürzischte Halt pro Aktivität",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline isch scho iigrichtet.",
-      "reconfigure_successful": "Route aktualisiert."
+      "reconfigure_successful": "Iistellige aktualisiert."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Chürzischte Halt"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Route",
+      "initiate_flow": {
+        "user": "Route dezuefüege",
+        "reconfigure": "Route bearbeite"
+      },
+      "step": {
+        "user": {
+          "title": "Route dezuefüege",
+          "data": {
+            "entity": "Person oder Tracker",
+            "activity": "Aktivität",
+            "places": "Ort"
+          }
+        },
+        "reconfigure": {
+          "title": "Route bearbeite",
+          "data": {
+            "activity": "Aktivität",
+            "places": "Ort"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Wähl jede Tracker nume einisch us."
+      },
+      "abort": {
+        "reconfigure_successful": "Route aktualisiert."
       }
     }
   }

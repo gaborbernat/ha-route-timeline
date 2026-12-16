@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Izvēlieties maršrutus",
-        "description": "Pievienojiet personas vai GPS izsekotājus. Administratori redz to vēsturi. Lai izslēgtu attiecīgo filtru, iestatiet precizitāti vai ātrumu uz nulli.",
+        "title": "Pieturu noteikšana",
+        "description": "Šie iestatījumi attiecas uz visiem maršrutiem. Maršrutus pievienojiet, rediģējiet vai noņemiet Route Timeline integrācijas lapā. Lai izslēgtu attiecīgo filtru, iestatiet precizitāti vai ātrumu uz nulli.",
         "data": {
-          "tracks": "Maršruti",
           "radius_m": "Pieturas rādiuss",
           "minimum_minutes": "Īsākā pietura",
           "activity_minutes": "Īsākā pietura pēc aktivitātes",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline jau ir konfigurēts.",
-      "reconfigure_successful": "Maršruti atjaunināti."
+      "reconfigure_successful": "Iestatījumi atjaunināti."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Īsākā pietura"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Maršruts",
+      "initiate_flow": {
+        "user": "Pievienot maršrutu",
+        "reconfigure": "Rediģēt maršrutu"
+      },
+      "step": {
+        "user": {
+          "title": "Pievienot maršrutu",
+          "data": {
+            "entity": "Persona vai izsekotājs",
+            "activity": "Aktivitāte",
+            "places": "Vieta"
+          }
+        },
+        "reconfigure": {
+          "title": "Rediģēt maršrutu",
+          "data": {
+            "activity": "Aktivitāte",
+            "places": "Vieta"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Katru izsekotāju izvēlieties tikai vienreiz."
+      },
+      "abort": {
+        "reconfigure_successful": "Maršruts atjaunināts."
       }
     }
   }

@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Escolher percursos",
-        "description": "Adicione pessoas ou localizadores GPS. Os administradores podem ver o histórico. Defina a precisão ou a velocidade como zero para desativar esse filtro.",
+        "title": "Deteção de paragens",
+        "description": "Estas definições aplicam-se a todos os percursos. Adicione, edite ou remova percursos na página da integração Route Timeline. Defina a precisão ou a velocidade como zero para desativar esse filtro.",
         "data": {
-          "tracks": "Percursos",
           "radius_m": "Raio da paragem",
           "minimum_minutes": "Paragem mínima",
           "activity_minutes": "Paragem mínima por atividade",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "O Route Timeline já está configurado.",
-      "reconfigure_successful": "Percursos atualizados."
+      "reconfigure_successful": "Definições atualizadas."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Paragem mínima"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Percurso",
+      "initiate_flow": {
+        "user": "Adicionar percurso",
+        "reconfigure": "Editar percurso"
+      },
+      "step": {
+        "user": {
+          "title": "Adicionar percurso",
+          "data": {
+            "entity": "Pessoa ou localizador",
+            "activity": "Atividade",
+            "places": "Local"
+          }
+        },
+        "reconfigure": {
+          "title": "Editar percurso",
+          "data": {
+            "activity": "Atividade",
+            "places": "Local"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Escolha cada localizador apenas uma vez."
+      },
+      "abort": {
+        "reconfigure_successful": "Percurso atualizado."
       }
     }
   }

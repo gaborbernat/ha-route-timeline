@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "اختر المسارات",
-        "description": "أضف أشخاصًا أو أجهزة تتبع GPS. يمكن للمشرفين عرض سجلهم. اضبط الدقة أو السرعة على صفر لتعطيل ذلك المرشح.",
+        "title": "اكتشاف التوقفات",
+        "description": "تنطبق هذه الإعدادات على كل مسار. أضف المسارات أو عدّلها أو أزلها من صفحة تكامل Route Timeline. اضبط الدقة أو السرعة على صفر لتعطيل ذلك المرشح.",
         "data": {
-          "tracks": "المسارات",
           "radius_m": "نصف قطر التوقف",
           "minimum_minutes": "أقصر مدة توقف",
           "activity_minutes": "أقصر مدة توقف حسب النشاط",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "تم إعداد Route Timeline مسبقًا.",
-      "reconfigure_successful": "تم تحديث المسارات."
+      "reconfigure_successful": "تم تحديث الإعدادات."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "أقصر مدة توقف"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "مسار",
+      "initiate_flow": {
+        "user": "إضافة مسار",
+        "reconfigure": "تعديل المسار"
+      },
+      "step": {
+        "user": {
+          "title": "إضافة مسار",
+          "data": {
+            "entity": "شخص أو جهاز تتبع",
+            "activity": "النشاط",
+            "places": "المكان"
+          }
+        },
+        "reconfigure": {
+          "title": "تعديل المسار",
+          "data": {
+            "activity": "النشاط",
+            "places": "المكان"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "اختر كل جهاز مرة واحدة فقط."
+      },
+      "abort": {
+        "reconfigure_successful": "تم تحديث المسار."
       }
     }
   }

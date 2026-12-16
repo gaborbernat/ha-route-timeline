@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "בחירת מסלולים",
-        "description": "הוסיפו אנשים או התקני מעקב GPS. מנהלים יכולים לצפות בהיסטוריה שלהם. כדי להשבית מסנן, הגדירו את הדיוק או המהירות לאפס.",
+        "title": "זיהוי עצירות",
+        "description": "ההגדרות האלה חלות על כל המסלולים. ניתן להוסיף, לערוך או להסיר מסלולים בדף השילוב של Route Timeline. כדי להשבית מסנן, הגדירו את הדיוק או המהירות לאפס.",
         "data": {
-          "tracks": "מסלולים",
           "radius_m": "רדיוס עצירה",
           "minimum_minutes": "משך עצירה מזערי",
           "activity_minutes": "משך עצירה מזערי לפי פעילות",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline כבר מוגדר.",
-      "reconfigure_successful": "המסלולים עודכנו."
+      "reconfigure_successful": "ההגדרות עודכנו."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "משך עצירה מזערי"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "מסלול",
+      "initiate_flow": {
+        "user": "הוספת מסלול",
+        "reconfigure": "עריכת מסלול"
+      },
+      "step": {
+        "user": {
+          "title": "הוספת מסלול",
+          "data": {
+            "entity": "אדם או התקן מעקב",
+            "activity": "פעילות",
+            "places": "מקום"
+          }
+        },
+        "reconfigure": {
+          "title": "עריכת מסלול",
+          "data": {
+            "activity": "פעילות",
+            "places": "מקום"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "יש לבחור כל התקן פעם אחת בלבד."
+      },
+      "abort": {
+        "reconfigure_successful": "המסלול עודכן."
       }
     }
   }

@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Routes kiezen",
-        "description": "Voeg personen of gps-trackers toe. Beheerders kunnen hun geschiedenis bekijken. Stel de nauwkeurigheid of snelheid in op nul om dat filter uit te schakelen.",
+        "title": "Verblijfsdetectie",
+        "description": "Deze instellingen gelden voor alle routes. Voeg routes toe, bewerk of verwijder ze op de integratiepagina van Route Timeline. Stel de nauwkeurigheid of snelheid in op nul om dat filter uit te schakelen.",
         "data": {
-          "tracks": "Routes",
           "radius_m": "Straal van een stop",
           "minimum_minutes": "Minimale stoptijd",
           "activity_minutes": "Minimale stoptijd per activiteit",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline is al ingesteld.",
-      "reconfigure_successful": "Routes bijgewerkt."
+      "reconfigure_successful": "Instellingen bijgewerkt."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Minimale stoptijd"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Route",
+      "initiate_flow": {
+        "user": "Route toevoegen",
+        "reconfigure": "Route bewerken"
+      },
+      "step": {
+        "user": {
+          "title": "Route toevoegen",
+          "data": {
+            "entity": "Persoon of tracker",
+            "activity": "Activiteit",
+            "places": "Plaats"
+          }
+        },
+        "reconfigure": {
+          "title": "Route bewerken",
+          "data": {
+            "activity": "Activiteit",
+            "places": "Plaats"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Kies elke tracker maar één keer."
+      },
+      "abort": {
+        "reconfigure_successful": "Route bijgewerkt."
       }
     }
   }

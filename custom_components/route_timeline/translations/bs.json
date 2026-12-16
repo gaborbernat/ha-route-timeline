@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Odaberite rute",
-        "description": "Dodajte osobe ili GPS uređaje. Administratori vide njihovu historiju. Postavite točnost ili brzinu na nulu za isključivanje tog filtra.",
+        "title": "Otkrivanje zaustavljanja",
+        "description": "Ove postavke vrijede za svaku rutu. Rute dodajte, uredite ili uklonite na stranici integracije Route Timeline. Postavite točnost ili brzinu na nulu za isključivanje tog filtra.",
         "data": {
-          "tracks": "Rute",
           "radius_m": "Poluprečnik zaustavljanja",
           "minimum_minutes": "Najkraće zadržavanje",
           "activity_minutes": "Najkraće zadržavanje po aktivnosti",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline je već podešen.",
-      "reconfigure_successful": "Rute su ažurirane."
+      "reconfigure_successful": "Postavke su ažurirane."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Najkraće zadržavanje"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Ruta",
+      "initiate_flow": {
+        "user": "Dodaj rutu",
+        "reconfigure": "Uredi rutu"
+      },
+      "step": {
+        "user": {
+          "title": "Dodaj rutu",
+          "data": {
+            "entity": "Osoba ili uređaj za praćenje",
+            "activity": "Aktivnost",
+            "places": "Mjesto"
+          }
+        },
+        "reconfigure": {
+          "title": "Uredi rutu",
+          "data": {
+            "activity": "Aktivnost",
+            "places": "Mjesto"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Svaki uređaj odaberite samo jednom."
+      },
+      "abort": {
+        "reconfigure_successful": "Ruta je ažurirana."
       }
     }
   }

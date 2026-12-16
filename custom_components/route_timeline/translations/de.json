@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Routen auswählen",
-        "description": "Füge Personen oder GPS-Tracker hinzu. Administratoren können den Verlauf sehen. Setze Genauigkeit oder Geschwindigkeit auf null, um den jeweiligen Filter auszuschalten.",
+        "title": "Aufenthaltserkennung",
+        "description": "Diese Einstellungen gelten für alle Routen. Routen fügst du auf der Integrationsseite von Route Timeline hinzu, bearbeitest oder entfernst sie dort. Setze Genauigkeit oder Geschwindigkeit auf null, um den jeweiligen Filter auszuschalten.",
         "data": {
-          "tracks": "Routen",
           "radius_m": "Aufenthaltsradius",
           "minimum_minutes": "Mindestaufenthalt",
           "activity_minutes": "Mindestaufenthalt je Aktivität",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline ist bereits eingerichtet.",
-      "reconfigure_successful": "Routen aktualisiert."
+      "reconfigure_successful": "Einstellungen aktualisiert."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Mindestaufenthalt"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Route",
+      "initiate_flow": {
+        "user": "Route hinzufügen",
+        "reconfigure": "Route bearbeiten"
+      },
+      "step": {
+        "user": {
+          "title": "Route hinzufügen",
+          "data": {
+            "entity": "Person oder Tracker",
+            "activity": "Aktivität",
+            "places": "Ort"
+          }
+        },
+        "reconfigure": {
+          "title": "Route bearbeiten",
+          "data": {
+            "activity": "Aktivität",
+            "places": "Ort"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Wähle jeden Tracker nur einmal aus."
+      },
+      "abort": {
+        "reconfigure_successful": "Route aktualisiert."
       }
     }
   }

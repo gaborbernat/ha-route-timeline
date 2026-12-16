@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Vyberte trasy",
-        "description": "Přidejte osoby nebo GPS lokátory. Správci vidí jejich historii. Nastavením přesnosti nebo rychlosti na nulu vypnete příslušný filtr.",
+        "title": "Rozpoznávání zastávek",
+        "description": "Tato nastavení platí pro všechny trasy. Trasy přidáte, upravíte nebo odeberete na stránce integrace Route Timeline. Nastavením přesnosti nebo rychlosti na nulu vypnete příslušný filtr.",
         "data": {
-          "tracks": "Trasy",
           "radius_m": "Poloměr zastávky",
           "minimum_minutes": "Nejkratší zastávka",
           "activity_minutes": "Nejkratší zastávka podle aktivity",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline je již nastaveno.",
-      "reconfigure_successful": "Trasy aktualizovány."
+      "reconfigure_successful": "Nastavení bylo aktualizováno."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Nejkratší zastávka"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Trasa",
+      "initiate_flow": {
+        "user": "Přidat trasu",
+        "reconfigure": "Upravit trasu"
+      },
+      "step": {
+        "user": {
+          "title": "Přidat trasu",
+          "data": {
+            "entity": "Osoba nebo lokátor",
+            "activity": "Aktivita",
+            "places": "Místo"
+          }
+        },
+        "reconfigure": {
+          "title": "Upravit trasu",
+          "data": {
+            "activity": "Aktivita",
+            "places": "Místo"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Každý lokátor vyberte jen jednou."
+      },
+      "abort": {
+        "reconfigure_successful": "Trasa byla aktualizována."
       }
     }
   }

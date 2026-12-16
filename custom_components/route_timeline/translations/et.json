@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Vali marsruudid",
-        "description": "Lisa inimesi või GPS-jälgijaid. Haldurid näevad nende ajalugu. Filtri väljalülitamiseks määra täpsuseks või kiiruseks null.",
+        "title": "Peatuste tuvastamine",
+        "description": "Need seaded kehtivad kõigile marsruutidele. Marsruute saad lisada, muuta või eemaldada Route Timeline'i sidumise lehel. Filtri väljalülitamiseks määra täpsuseks või kiiruseks null.",
         "data": {
-          "tracks": "Marsruudid",
           "radius_m": "Peatuse raadius",
           "minimum_minutes": "Lühim peatus",
           "activity_minutes": "Lühim peatus tegevuse järgi",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline on juba seadistatud.",
-      "reconfigure_successful": "Marsruudid uuendatud."
+      "reconfigure_successful": "Seaded on uuendatud."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Lühim peatus"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Marsruut",
+      "initiate_flow": {
+        "user": "Lisa marsruut",
+        "reconfigure": "Muuda marsruuti"
+      },
+      "step": {
+        "user": {
+          "title": "Lisa marsruut",
+          "data": {
+            "entity": "Inimene või jälgija",
+            "activity": "Tegevus",
+            "places": "Koht"
+          }
+        },
+        "reconfigure": {
+          "title": "Muuda marsruuti",
+          "data": {
+            "activity": "Tegevus",
+            "places": "Koht"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Vali iga jälgija ainult üks kord."
+      },
+      "abort": {
+        "reconfigure_successful": "Marsruut on uuendatud."
       }
     }
   }

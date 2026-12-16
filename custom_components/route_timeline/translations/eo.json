@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Elektu itinerojn",
-        "description": "Aldonu homojn aŭ GPS-spurilojn. Administrantoj povas vidi ilian historion. Agordu precizecon aŭ rapidon al nulo por malŝalti tiun filtrilon.",
+        "title": "Rekono de haltoj",
+        "description": "Ĉi tiuj agordoj validas por ĉiu itinero. Aldonu, redaktu aŭ forigu itinerojn ĉe la integriga paĝo de Route Timeline. Agordu precizecon aŭ rapidon al nulo por malŝalti tiun filtrilon.",
         "data": {
-          "tracks": "Itineroj",
           "radius_m": "Radiuso de halto",
           "minimum_minutes": "Minimuma halto",
           "activity_minutes": "Minimuma halto laŭ agado",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline jam estas agordita.",
-      "reconfigure_successful": "Itineroj ĝisdatigitaj."
+      "reconfigure_successful": "Agordoj ĝisdatigitaj."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Minimuma halto"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Itinero",
+      "initiate_flow": {
+        "user": "Aldoni itineron",
+        "reconfigure": "Redakti itineron"
+      },
+      "step": {
+        "user": {
+          "title": "Aldoni itineron",
+          "data": {
+            "entity": "Persono aŭ spurilo",
+            "activity": "Agado",
+            "places": "Loko"
+          }
+        },
+        "reconfigure": {
+          "title": "Redakti itineron",
+          "data": {
+            "activity": "Agado",
+            "places": "Loko"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Elektu ĉiun spurilon nur unufoje."
+      },
+      "abort": {
+        "reconfigure_successful": "Itinero ĝisdatigita."
       }
     }
   }

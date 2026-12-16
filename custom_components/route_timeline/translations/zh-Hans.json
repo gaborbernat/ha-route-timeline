@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "选择轨迹",
-        "description": "添加人员或 GPS 追踪器。管理员可以查看其历史记录。将精度或速度设为零可停用相应的筛选条件。",
+        "title": "停留检测",
+        "description": "这些设置适用于所有轨迹。请在 Route Timeline 集成页面添加、编辑或删除轨迹。将精度或速度设为零可停用相应的筛选条件。",
         "data": {
-          "tracks": "轨迹",
           "radius_m": "停留半径",
           "minimum_minutes": "最短停留时间",
           "activity_minutes": "各活动的最短停留时间",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "已配置 Route Timeline。",
-      "reconfigure_successful": "轨迹已更新。"
+      "reconfigure_successful": "设置已更新。"
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "最短停留时间"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "轨迹",
+      "initiate_flow": {
+        "user": "添加轨迹",
+        "reconfigure": "编辑轨迹"
+      },
+      "step": {
+        "user": {
+          "title": "添加轨迹",
+          "data": {
+            "entity": "人员或追踪器",
+            "activity": "活动",
+            "places": "地点"
+          }
+        },
+        "reconfigure": {
+          "title": "编辑轨迹",
+          "data": {
+            "activity": "活动",
+            "places": "地点"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "请勿重复选择同一追踪器。"
+      },
+      "abort": {
+        "reconfigure_successful": "轨迹已更新。"
       }
     }
   }

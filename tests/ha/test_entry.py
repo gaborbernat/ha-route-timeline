@@ -10,11 +10,12 @@ from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.components.recorder import get_instance, history
 from homeassistant.components.recorder.db_schema import States
 from homeassistant.components.recorder.util import session_scope
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_purge_done
 from sqlalchemy import update
 
@@ -340,19 +341,71 @@ async def test_card(hass: HomeAssistant, client: MockHAClientWebSocket, integrat
     assert module not in hass.data[DATA_EXTRA_MODULE_URL].urls
 
 
-async def test_reconfigure(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
-    await client.send_json_auto_id({"type": "route_timeline/subscribe"})
-    response = await client.receive_json()
+async def test_reconfigure(hass: HomeAssistant, integration: ConfigEntry) -> None:
     flow = await hass.config_entries.flow.async_init(
         "route_timeline", context={"source": "reconfigure", "entry_id": integration.entry_id}
     )
-    assert flow["type"] == FlowResultType.FORM
-    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"tracks": [{"entity": "person.second"}]})
-    assert result["reason"] == "reconfigure_successful"
+    assert (schema := flow["data_schema"]) is not None
+    assert "tracks" not in schema.schema
+    settings = {"radius_m": 40, "minimum_minutes": 3, "accuracy_m": 0, "speed_kmh": 0}
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], settings)
+    await hass.async_block_till_done()
+    assert (result["reason"], dict(integration.data), len(integration.subentries)) == (
+        "reconfigure_successful",
+        settings,
+        2,
+    )
+
+
+async def test_add_track(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
+    await client.send_json_auto_id({"type": "route_timeline/subscribe"})
+    response = await client.receive_json()
+    flow = await hass.config_entries.subentries.async_init((integration.entry_id, "track"), context={"source": "user"})
+    result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {"entity": "person.second"})
+    assert result["type"] == FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert await client.receive_json() == {"type": "event", "event": "*", "id": response["id"]}
     await client.send_json_auto_id({"type": "route_timeline/day", "date": "2025-10-26"})
-    assert (await client.receive_json())["result"] == {"person.second": []}
+    assert (await client.receive_json())["result"] == {
+        "person.demo": [],
+        "device_tracker.demo_van": [],
+        "person.second": [],
+    }
+
+
+async def test_duplicate_track(hass: HomeAssistant, integration: ConfigEntry) -> None:
+    flow = await hass.config_entries.subentries.async_init((integration.entry_id, "track"), context={"source": "user"})
+    result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {"entity": "person.demo"})
+    assert result["errors"] == {"base": "duplicate_track"}
+
+
+async def test_edit_track(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
+    track = next(entry for entry in integration.subentries.values() if entry.unique_id == "person.demo")
+    flow = await hass.config_entries.subentries.async_init(
+        (integration.entry_id, "track"), context={"source": "reconfigure", "subentry_id": track.subentry_id}
+    )
+    assert (schema := flow["data_schema"]) is not None
+    assert "entity" not in schema.schema
+    result = await hass.config_entries.subentries.async_configure(flow["flow_id"], {"activity": "sensor.other"})
+    await hass.async_block_till_done()
+    assert (result["reason"], dict(integration.subentries[track.subentry_id].data)) == (
+        "reconfigure_successful",
+        {"entity": "person.demo", "activity": "sensor.other"},
+    )
+    hass.states.async_set("sensor.other", "Bike")
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    assert [row["activity"] for row in (await client.receive_json())["result"]["person.demo"]] == ["Bike"]
+
+
+async def test_remove_track(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
+    track = next(entry for entry in integration.subentries.values() if entry.unique_id == "device_tracker.demo_van")
+    hass.config_entries.async_remove_subentry(integration, track.subentry_id)
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": "2025-10-26"})
+    assert (await client.receive_json())["result"] == {"person.demo": []}
 
 
 @pytest.mark.parametrize(
@@ -367,17 +420,74 @@ async def test_reconfigure(hass: HomeAssistant, client: MockHAClientWebSocket, i
         ),
     ],
 )
-async def test_invalid_config(
+async def test_invalid_setup(
     hass: HomeAssistant,
     integration: ConfigEntry,
     data: dict[str, list[dict[str, str]] | dict[str, str | int]],
     error: str,
 ) -> None:
+    await hass.config_entries.async_remove(integration.entry_id)
+    flow = await hass.config_entries.flow.async_init("route_timeline", context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], data)
+    assert result["errors"] == {"base": error}
+
+
+async def test_invalid_settings(hass: HomeAssistant, integration: ConfigEntry) -> None:
     flow = await hass.config_entries.flow.async_init(
         "route_timeline", context={"source": "reconfigure", "entry_id": integration.entry_id}
     )
-    result = await hass.config_entries.flow.async_configure(flow["flow_id"], data)
-    assert result["errors"] == {"base": error}
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"activity_minutes": {"name": "Walk", "minutes": 4}}
+    )
+    assert result["errors"] == {"base": "invalid_activity"}
+
+
+# The shape of an entry created by release 0.1.1.
+_V1_TRACKS: Final[list[dict[str, str]]] = [
+    {"activity": "sensor.a_activity", "entity": "person.a", "places": "sensor.places_a"},
+    {"entity": "device_tracker.car", "places": "sensor.places_car"},
+]
+_V1_SETTINGS: Final[dict[str, float | list[dict[str, str | int]]]] = {
+    "accuracy_m": 100.0,
+    "activity_minutes": [{"minutes": 10, "name": "Walking"}],
+    "minimum_minutes": 5.0,
+    "radius_m": 150.0,
+    "speed_kmh": 300.0,
+}
+
+
+async def test_migrate_tracks_to_subentries(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, hass_storage: dict[str, Stored]
+) -> None:
+    await hass.config_entries.async_remove(integration.entry_id)
+    entry = MockConfigEntry(domain="route_timeline", version=1, data={**_V1_SETTINGS, "tracks": _V1_TRACKS})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    tracks = sorted(
+        (track.subentry_type, track.unique_id, track.title, dict(track.data)) for track in entry.subentries.values()
+    )
+    assert (entry.version, dict(entry.data), tracks, hass_storage["route_timeline.v1_entry"]["data"]) == (
+        2,
+        _V1_SETTINGS,
+        [
+            ("track", "device_tracker.car", "device_tracker.car", _V1_TRACKS[1]),
+            ("track", "person.a", "person.a", _V1_TRACKS[0]),
+        ],
+        {**_V1_SETTINGS, "tracks": _V1_TRACKS},
+    )
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": "2025-10-26"})
+    assert (await client.receive_json())["result"] == {"person.a": [], "device_tracker.car": []}
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert "route_timeline.v1_entry" not in hass_storage
+
+
+async def test_newer_entry_is_not_migrated(hass: HomeAssistant, integration: ConfigEntry) -> None:
+    await hass.config_entries.async_remove(integration.entry_id)
+    entry = MockConfigEntry(domain="route_timeline", version=3, data={})
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.MIGRATION_ERROR
 
 
 @pytest.mark.parametrize(

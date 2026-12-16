@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Chọn lộ trình",
-        "description": "Thêm người hoặc thiết bị định vị GPS. Quản trị viên có thể xem lịch sử của họ. Đặt độ chính xác hoặc tốc độ về 0 để tắt bộ lọc tương ứng.",
+        "title": "Phát hiện điểm dừng",
+        "description": "Các thiết lập này áp dụng cho mọi lộ trình. Thêm, sửa hoặc xóa lộ trình trên trang tích hợp Route Timeline. Đặt độ chính xác hoặc tốc độ về 0 để tắt bộ lọc tương ứng.",
         "data": {
-          "tracks": "Lộ trình",
           "radius_m": "Bán kính điểm dừng",
           "minimum_minutes": "Thời gian dừng tối thiểu",
           "activity_minutes": "Thời gian dừng tối thiểu theo hoạt động",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline đã được cấu hình.",
-      "reconfigure_successful": "Đã cập nhật lộ trình."
+      "reconfigure_successful": "Đã cập nhật thiết lập."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Thời gian dừng tối thiểu"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Lộ trình",
+      "initiate_flow": {
+        "user": "Thêm lộ trình",
+        "reconfigure": "Sửa lộ trình"
+      },
+      "step": {
+        "user": {
+          "title": "Thêm lộ trình",
+          "data": {
+            "entity": "Người hoặc thiết bị định vị",
+            "activity": "Hoạt động",
+            "places": "Địa điểm"
+          }
+        },
+        "reconfigure": {
+          "title": "Sửa lộ trình",
+          "data": {
+            "activity": "Hoạt động",
+            "places": "Địa điểm"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Chỉ chọn mỗi thiết bị một lần."
+      },
+      "abort": {
+        "reconfigure_successful": "Đã cập nhật lộ trình."
       }
     }
   }

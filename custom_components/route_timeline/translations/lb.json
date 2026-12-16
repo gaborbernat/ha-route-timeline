@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Strecken auswielen",
-        "description": "Füügt Persounen oder GPS-Tracker bäi. Administrateure kënnen hire Verlaf gesinn. Setzt d’Genauegkeet oder d’Vitess op null fir dee Filter auszeschalten.",
+        "title": "Arrêt-Erkennung",
+        "description": "Dës Astellunge gëllen fir all Strecken. Strecken fügt Dir op der Integratiounssäit vu Route Timeline bäi, ännert oder läscht se do. Setzt d’Genauegkeet oder d’Vitess op null fir dee Filter auszeschalten.",
         "data": {
-          "tracks": "Strecken",
           "radius_m": "Radius vum Arrêt",
           "minimum_minutes": "Kierzten Arrêt",
           "activity_minutes": "Kierzten Arrêt pro Aktivitéit",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline ass scho konfiguréiert.",
-      "reconfigure_successful": "Strecken aktualiséiert."
+      "reconfigure_successful": "Astellungen aktualiséiert."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Kierzten Arrêt"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Strecke",
+      "initiate_flow": {
+        "user": "Strecke bäifügen",
+        "reconfigure": "Strecke änneren"
+      },
+      "step": {
+        "user": {
+          "title": "Strecke bäifügen",
+          "data": {
+            "entity": "Persoun oder Tracker",
+            "activity": "Aktivitéit",
+            "places": "Plaz"
+          }
+        },
+        "reconfigure": {
+          "title": "Strecke änneren",
+          "data": {
+            "activity": "Aktivitéit",
+            "places": "Plaz"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Wielt all Tracker nëmmen eemol."
+      },
+      "abort": {
+        "reconfigure_successful": "Strecke aktualiséiert."
       }
     }
   }

@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Aukeratu ibilbideak",
-        "description": "Gehitu pertsonak edo GPS lokalizagailuak. Administratzaileek haien historia ikus dezakete. Ezarri zehaztasuna edo abiadura zeroan iragazki hori desgaitzeko.",
+        "title": "Geldialdien detekzioa",
+        "description": "Ezarpen hauek ibilbide guztiei aplikatzen zaizkie. Gehitu, editatu edo kendu ibilbideak Route Timeline integrazioaren orrian. Ezarri zehaztasuna edo abiadura zeroan iragazki hori desgaitzeko.",
         "data": {
-          "tracks": "Ibilbideak",
           "radius_m": "Geldialdiaren erradioa",
           "minimum_minutes": "Gutxieneko geldialdia",
           "activity_minutes": "Gutxieneko geldialdia jardueraren arabera",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline konfiguratuta dago jada.",
-      "reconfigure_successful": "Ibilbideak eguneratu dira."
+      "reconfigure_successful": "Ezarpenak eguneratu dira."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Gutxieneko geldialdia"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Ibilbidea",
+      "initiate_flow": {
+        "user": "Gehitu ibilbidea",
+        "reconfigure": "Editatu ibilbidea"
+      },
+      "step": {
+        "user": {
+          "title": "Gehitu ibilbidea",
+          "data": {
+            "entity": "Pertsona edo lokalizagailua",
+            "activity": "Jarduera",
+            "places": "Lekua"
+          }
+        },
+        "reconfigure": {
+          "title": "Editatu ibilbidea",
+          "data": {
+            "activity": "Jarduera",
+            "places": "Lekua"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Aukeratu lokalizagailu bakoitza behin bakarrik."
+      },
+      "abort": {
+        "reconfigure_successful": "Ibilbidea eguneratu da."
       }
     }
   }

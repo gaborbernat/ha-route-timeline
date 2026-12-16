@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "मार्ग चुनें",
-        "description": "लोग या GPS ट्रैकर जोड़ें। व्यवस्थापक उनका इतिहास देख सकते हैं। सटीकता या गति शून्य करने से वह फ़िल्टर बंद हो जाता है।",
+        "title": "ठहराव पहचान",
+        "description": "ये सेटिंग हर मार्ग पर लागू होती हैं। Route Timeline एकीकरण पेज पर मार्ग जोड़ें, संपादित करें या हटाएँ। सटीकता या गति शून्य करने से वह फ़िल्टर बंद हो जाता है।",
         "data": {
-          "tracks": "मार्ग",
           "radius_m": "ठहराव की त्रिज्या",
           "minimum_minutes": "न्यूनतम ठहराव",
           "activity_minutes": "गतिविधि के अनुसार न्यूनतम ठहराव",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline पहले से कॉन्फ़िगर है।",
-      "reconfigure_successful": "मार्ग अपडेट किए गए।"
+      "reconfigure_successful": "सेटिंग अपडेट हो गईं।"
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "न्यूनतम ठहराव"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "मार्ग",
+      "initiate_flow": {
+        "user": "मार्ग जोड़ें",
+        "reconfigure": "मार्ग संपादित करें"
+      },
+      "step": {
+        "user": {
+          "title": "मार्ग जोड़ें",
+          "data": {
+            "entity": "व्यक्ति या ट्रैकर",
+            "activity": "गतिविधि",
+            "places": "स्थान"
+          }
+        },
+        "reconfigure": {
+          "title": "मार्ग संपादित करें",
+          "data": {
+            "activity": "गतिविधि",
+            "places": "स्थान"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "हर ट्रैकर केवल एक बार चुनें।"
+      },
+      "abort": {
+        "reconfigure_successful": "मार्ग अपडेट हो गया।"
       }
     }
   }

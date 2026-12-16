@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Dewis llwybrau",
-        "description": "Ychwanegwch bobl neu dracwyr GPS. Gall gweinyddwyr weld eu hanes. Gosodwch gywirdeb neu gyflymder i sero i ddiffodd yr hidlydd hwnnw.",
+        "title": "Canfod arosiadau",
+        "description": "Mae’r gosodiadau hyn yn berthnasol i bob llwybr. Ychwanegwch, golygwch neu dynnwch lwybrau ar dudalen integreiddio Route Timeline. Gosodwch gywirdeb neu gyflymder i sero i ddiffodd yr hidlydd hwnnw.",
         "data": {
-          "tracks": "Llwybrau",
           "radius_m": "Radiws aros",
           "minimum_minutes": "Isafswm amser aros",
           "activity_minutes": "Isafswm amser aros fesul gweithgaredd",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Mae Route Timeline wedi’i ffurfweddu eisoes.",
-      "reconfigure_successful": "Diweddarwyd y llwybrau."
+      "reconfigure_successful": "Diweddarwyd y gosodiadau."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Isafswm amser aros"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Llwybr",
+      "initiate_flow": {
+        "user": "Ychwanegu llwybr",
+        "reconfigure": "Golygu llwybr"
+      },
+      "step": {
+        "user": {
+          "title": "Ychwanegu llwybr",
+          "data": {
+            "entity": "Person neu draciwr",
+            "activity": "Gweithgaredd",
+            "places": "Lle"
+          }
+        },
+        "reconfigure": {
+          "title": "Golygu llwybr",
+          "data": {
+            "activity": "Gweithgaredd",
+            "places": "Lle"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Dewiswch bob traciwr unwaith yn unig."
+      },
+      "abort": {
+        "reconfigure_successful": "Diweddarwyd y llwybr."
       }
     }
   }

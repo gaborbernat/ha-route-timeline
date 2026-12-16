@@ -14,10 +14,9 @@
         }
       },
       "reconfigure": {
-        "title": "Välj rutter",
-        "description": "Lägg till personer eller GPS-spårare. Administratörer kan se deras historik. Sätt noggrannhet eller hastighet till noll för att stänga av filtret.",
+        "title": "Identifiering av vistelser",
+        "description": "Inställningarna gäller för alla rutter. Lägg till, redigera eller ta bort rutter på integrationssidan för Route Timeline. Sätt noggrannhet eller hastighet till noll för att stänga av filtret.",
         "data": {
-          "tracks": "Rutter",
           "radius_m": "Stoppradie",
           "minimum_minutes": "Kortaste stopp",
           "activity_minutes": "Kortaste stopp per aktivitet",
@@ -33,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline är redan konfigurerat.",
-      "reconfigure_successful": "Rutter uppdaterade."
+      "reconfigure_successful": "Inställningarna har uppdaterats."
     }
   },
   "selector": {
@@ -58,6 +57,38 @@
         "minutes": {
           "name": "Kortaste stopp"
         }
+      }
+    }
+  },
+  "config_subentries": {
+    "track": {
+      "entry_type": "Rutt",
+      "initiate_flow": {
+        "user": "Lägg till rutt",
+        "reconfigure": "Redigera rutt"
+      },
+      "step": {
+        "user": {
+          "title": "Lägg till rutt",
+          "data": {
+            "entity": "Person eller spårare",
+            "activity": "Aktivitet",
+            "places": "Plats"
+          }
+        },
+        "reconfigure": {
+          "title": "Redigera rutt",
+          "data": {
+            "activity": "Aktivitet",
+            "places": "Plats"
+          }
+        }
+      },
+      "error": {
+        "duplicate_track": "Välj varje spårare bara en gång."
+      },
+      "abort": {
+        "reconfigure_successful": "Rutten har uppdaterats."
       }
     }
   }
