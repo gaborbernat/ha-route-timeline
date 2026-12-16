@@ -17,6 +17,7 @@
   "waiting": "Home Assistant bekleniyor",
   "mapError": "Harita kullanılamıyor",
   "subscribeError": "Abonelik başarısız oldu. Entegrasyonu ve yönetici izinlerini kontrol edin.",
+  "placesNotice": "Google Places kurulu değil, bu yüzden bölgelerin dışındaki duraklar yer adı almaz.",
   "loadError": "Yüklenemedi",
   "invalidDays": "1 ile 30 gün arasında seçin",
   "entities": "Rotalar (boşsa tümü)",

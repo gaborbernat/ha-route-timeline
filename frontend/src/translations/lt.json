@@ -17,6 +17,7 @@
   "waiting": "Laukiama Home Assistant",
   "mapError": "Žemėlapis nepasiekiamas",
   "subscribeError": "Nepavyko prenumeruoti. Patikrinkite integraciją ir administratoriaus teises.",
+  "placesNotice": "Google Places nenustatyta, todėl sustojimai už zonų ribų negauna vietų pavadinimų.",
   "loadError": "Nepavyko įkelti",
   "invalidDays": "Pasirinkite nuo 1 iki 30 dienų",
   "entities": "Maršrutai (tuščia rodo visus)",

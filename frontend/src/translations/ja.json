@@ -17,6 +17,7 @@
   "waiting": "Home Assistant を待機中",
   "mapError": "地図を表示できません",
   "subscribeError": "購読できません。統合と管理者権限を確認してください。",
+  "placesNotice": "Google Places が設定されていないため、ゾーン外の滞在には地名が付きません。",
   "loadError": "読み込み失敗",
   "invalidDays": "1～30 日を選択してください",
   "entities": "経路（空欄ですべて表示）",

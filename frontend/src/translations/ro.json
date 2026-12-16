@@ -17,6 +17,7 @@
   "waiting": "Se așteaptă Home Assistant",
   "mapError": "Hartă indisponibilă",
   "subscribeError": "Abonare nereușită. Verifică integrarea și drepturile de administrator.",
+  "placesNotice": "Google Places nu este configurat, așa că opririle din afara zonelor nu primesc nume de locuri.",
   "loadError": "Nu s-a putut încărca",
   "invalidDays": "Alege între 1 și 30 de zile",
   "entities": "Trasee (gol pentru toate)",

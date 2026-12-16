@@ -17,6 +17,7 @@
   "waiting": "Várakozás a Home Assistantra",
   "mapError": "A térkép nem érhető el",
   "subscribeError": "Sikertelen feliratkozás. Ellenőrizd az integrációt és a rendszergazdai jogosultságokat.",
+  "placesNotice": "A Google Places nincs beállítva, ezért a zónákon kívüli megállók nem kapnak helynevet.",
   "loadError": "Sikertelen betöltés",
   "invalidDays": "Válassz 1 és 30 nap között",
   "entities": "Útvonalak (üresen az összes)",

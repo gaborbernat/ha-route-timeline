@@ -17,6 +17,7 @@
   "waiting": "Venter på Home Assistant",
   "mapError": "Kortet er ikke tilgængeligt",
   "subscribeError": "Kunne ikke abonnere. Kontrollér integrationen og administratorrettighederne.",
+  "placesNotice": "Google Places er ikke sat op, så stop uden for zoner får ingen stednavne.",
   "loadError": "Kunne ikke indlæse",
   "invalidDays": "Vælg 1 til 30 dage",
   "entities": "Ruter (tomt viser alle)",

@@ -17,6 +17,7 @@
   "waiting": "Oczekiwanie na Home Assistant",
   "mapError": "Mapa niedostępna",
   "subscribeError": "Nie udało się zasubskrybować. Sprawdź integrację i uprawnienia administratora.",
+  "placesNotice": "Google Places nie jest skonfigurowane, więc postoje poza strefami nie mają nazw miejsc.",
   "loadError": "Nie udało się wczytać",
   "invalidDays": "Wybierz od 1 do 30 dni",
   "entities": "Trasy (puste pole oznacza wszystkie)",

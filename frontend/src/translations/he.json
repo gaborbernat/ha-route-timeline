@@ -17,6 +17,7 @@
   "waiting": "בהמתנה ל־Home Assistant",
   "mapError": "המפה אינה זמינה",
   "subscribeError": "ההרשמה נכשלה. בדקו את השילוב ואת הרשאות הניהול.",
+  "placesNotice": "Google Places לא מוגדר, ולכן עצירות מחוץ לאזורים לא מקבלות שמות מקומות.",
   "loadError": "לא ניתן לטעון",
   "invalidDays": "יש לבחור בין 1 ל־30 ימים",
   "entities": "מסלולים (ריק להצגת הכול)",

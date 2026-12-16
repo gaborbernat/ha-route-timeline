@@ -17,6 +17,7 @@
   "waiting": "Wachten op Home Assistant",
   "mapError": "Kaart niet beschikbaar",
   "subscribeError": "Abonneren mislukt. Controleer de integratie en beheerdersrechten.",
+  "placesNotice": "Google Places is niet ingesteld, dus stops buiten zones krijgen geen plaatsnamen.",
   "loadError": "Laden mislukt voor",
   "invalidDays": "Kies 1 tot 30 dagen",
   "entities": "Routes (leeg voor alle)",

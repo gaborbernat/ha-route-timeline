@@ -17,6 +17,7 @@
   "waiting": "Gaida Home Assistant",
   "mapError": "Karte nav pieejama",
   "subscribeError": "Neizdevās abonēt. Pārbaudiet integrāciju un administratora tiesības.",
+  "placesNotice": "Google Places nav iestatīts, tāpēc pieturām ārpus zonām nav vietu nosaukumu.",
   "loadError": "Neizdevās ielādēt",
   "invalidDays": "Izvēlieties no 1 līdz 30 dienām",
   "entities": "Maršruti (tukšs rāda visus)",

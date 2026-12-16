@@ -148,7 +148,11 @@ class RouteTimeline extends LitElement {
 
   private loaded(components: string[]) {
     if (components.includes("route_timeline")) this.history?.loaded();
-    if (components.includes("google_places") && this.places?.loaded()) this.draw();
+    // Loading Google Places also retires the notice that it is missing.
+    if (components.includes("google_places")) {
+      if (this.places?.loaded()) this.draw();
+      else this.requestUpdate();
+    }
   }
 
   private restyle(hass: Hass) {
@@ -542,7 +546,13 @@ class RouteTimeline extends LitElement {
           ${[...this.trackers.values()].map((row) => this.chip(row.entity, this.trackerName(row), row.color))}
         </nav>
         <section @touchstart=${this.touch} @touchend=${this.swipe} @touchcancel=${this.swipe}>
-          ${error ? html`<p role="alert">${error}</p>` : null} ${this.summary(context)}
+          ${error ? html`<p role="alert">${error}</p>` : null}
+          ${
+            config.google_places && !this.instance.config.components.includes("google_places")
+              ? html`<p class="notice">${text.placesNotice}</p>`
+              : null
+          }
+          ${this.summary(context)}
           ${repeat(
             days,
             (day) => day,

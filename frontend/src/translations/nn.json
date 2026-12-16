@@ -17,6 +17,7 @@
   "waiting": "Ventar på Home Assistant",
   "mapError": "Kartet er utilgjengeleg",
   "subscribeError": "Klarte ikkje å abonnere. Sjekk integrasjonen og administratorrettane.",
+  "placesNotice": "Google Places er ikkje sett opp, så stopp utanfor soner får ingen stadnamn.",
   "loadError": "Klarte ikkje å laste",
   "invalidDays": "Vel 1 til 30 dagar",
   "entities": "Ruter (tomt viser alle)",

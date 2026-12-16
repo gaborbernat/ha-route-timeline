@@ -17,6 +17,7 @@
   "waiting": "Home Assistant 대기 중",
   "mapError": "지도를 사용할 수 없습니다",
   "subscribeError": "구독할 수 없습니다. 통합 구성요소와 관리자 권한을 확인하세요.",
+  "placesNotice": "Google Places가 설정되지 않아 구역 밖의 정차 지점에는 장소 이름이 붙지 않습니다.",
   "loadError": "불러오기 실패",
   "invalidDays": "1일에서 30일 사이로 선택하세요",
   "entities": "경로 (비워 두면 전체 표시)",

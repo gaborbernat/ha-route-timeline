@@ -17,6 +17,7 @@
   "waiting": "En attente de Home Assistant",
   "mapError": "Carte indisponible",
   "subscribeError": "Abonnement impossible. Vérifiez l’intégration et les droits d’administration.",
+  "placesNotice": "Google Places n'est pas configuré : les arrêts hors des zones n'ont pas de nom de lieu.",
   "loadError": "Échec du chargement pour",
   "invalidDays": "Choisissez entre 1 et 30 jours",
   "entities": "Parcours (vide pour tous)",

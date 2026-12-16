@@ -17,6 +17,7 @@
   "waiting": "Home Assistanti ootamine",
   "mapError": "Kaart pole saadaval",
   "subscribeError": "Tellimine nurjus. Kontrolli lõimingut ja halduri õigusi.",
+  "placesNotice": "Google Places pole seadistatud, seega tsoonidest väljaspool olevad peatused kohanimesid ei saa.",
   "loadError": "Ei saanud laadida",
   "invalidDays": "Vali 1 kuni 30 päeva",
   "entities": "Marsruudid (tühi näitab kõiki)",

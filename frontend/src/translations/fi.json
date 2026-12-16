@@ -17,6 +17,7 @@
   "waiting": "Odotetaan Home Assistantia",
   "mapError": "Kartta ei ole käytettävissä",
   "subscribeError": "Tilaus epäonnistui. Tarkista integraatio ja ylläpitäjän oikeudet.",
+  "placesNotice": "Google Placesia ei ole määritetty, joten vyöhykkeiden ulkopuolisille pysähdyksille ei tule paikannimiä.",
   "loadError": "Lataus epäonnistui",
   "invalidDays": "Valitse 1–30 päivää",
   "entities": "Reitit (tyhjä näyttää kaikki)",

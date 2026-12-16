@@ -17,6 +17,7 @@
   "waiting": "S’està esperant Home Assistant",
   "mapError": "Mapa no disponible",
   "subscribeError": "No s’ha pogut fer la subscripció. Comproveu la integració i els permisos d’administració.",
+  "placesNotice": "Google Places no està configurat, així que les parades fora de les zones no tenen nom de lloc.",
   "loadError": "No s’ha pogut carregar",
   "invalidDays": "Trieu entre 1 i 30 dies",
   "entities": "Recorreguts (buit per a tots)",

@@ -17,6 +17,7 @@
   "waiting": "Home Assistant-en zain",
   "mapError": "Mapa ez dago erabilgarri",
   "subscribeError": "Harpidetzak huts egin du. Egiaztatu integrazioa eta administratzaile-baimenak.",
+  "placesNotice": "Google Places ez dago konfiguratuta, beraz eremuetatik kanpoko geldialdiek ez dute leku-izenik.",
   "loadError": "Ezin izan da kargatu",
   "invalidDays": "Aukeratu 1 eta 30 egun artean",
   "entities": "Ibilbideak (hutsik denak ikusteko)",

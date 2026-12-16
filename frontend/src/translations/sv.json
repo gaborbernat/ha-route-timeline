@@ -17,6 +17,7 @@
   "waiting": "Väntar på Home Assistant",
   "mapError": "Kartan är inte tillgänglig",
   "subscribeError": "Kunde inte prenumerera. Kontrollera integrationen och administratörsbehörigheten.",
+  "placesNotice": "Google Places är inte konfigurerat, så stopp utanför zoner får inga platsnamn.",
   "loadError": "Kunde inte läsa in",
   "invalidDays": "Välj 1 till 30 dagar",
   "entities": "Rutter (tomt visar alla)",

@@ -17,6 +17,7 @@
   "waiting": "Në pritje të Home Assistant",
   "mapError": "Harta nuk është e disponueshme",
   "subscribeError": "Abonimi dështoi. Kontrollo integrimin dhe lejet e administratorit.",
+  "placesNotice": "Google Places nuk është konfiguruar, ndaj ndalesat jashtë zonave nuk marrin emra vendesh.",
   "loadError": "Nuk u ngarkua",
   "invalidDays": "Zgjidh 1 deri në 30 ditë",
   "entities": "Itineraret (bosh për të gjitha)",

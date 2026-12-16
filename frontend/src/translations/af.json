@@ -17,6 +17,7 @@
   "waiting": "Wag vir Home Assistant",
   "mapError": "Kaart nie beskikbaar nie",
   "subscribeError": "Intekening het misluk. Gaan die integrasie en administrateurregte na.",
+  "placesNotice": "Google Places is nie opgestel nie, dus kry stoppe buite sones geen plekname nie.",
   "loadError": "Kon nie laai nie",
   "invalidDays": "Kies 1 tot 30 dae",
   "entities": "Roetes (leeg vir almal)",
