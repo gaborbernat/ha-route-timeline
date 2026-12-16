@@ -134,6 +134,11 @@ function fields(text: Messages, hass?: Hass) {
           },
         },
       },
+      { name: "group_by_tracker", label: groupBy ?? "Group by tracker", selector: { boolean: {} } },
+      { name: "hide_moving", label: label("common.hide", "Hide") + " · " + text.trip, selector: { boolean: {} } },
+    ]),
+    // Each viewer can switch these parts again for themselves from the card's menu, in the same groups.
+    group(text.list, "format-list-bulleted", [
       {
         name: "summary",
         label: text.summary,
@@ -148,8 +153,15 @@ function fields(text: Messages, hass?: Hass) {
           },
         },
       },
-      { name: "group_by_tracker", label: groupBy ?? "Group by tracker", selector: { boolean: {} } },
-      { name: "hide_moving", label: label("common.hide", "Hide") + " · " + text.trip, selector: { boolean: {} } },
+      ...(
+        [
+          ["show_visits", text.visitInfo],
+          ["show_rides", text.rides],
+          ["show_energy", text.energy],
+          ...(hass?.config.components.includes("immich") ? [["immich", text.immich] as const] : []),
+          ["show_save_zone", text.saveZone],
+        ] as const
+      ).map(([name, label]) => ({ name, label, selector: { boolean: {} } })),
     ]),
     group(text.map, "map-outline", [
       {
@@ -184,21 +196,10 @@ function fields(text: Messages, hass?: Hass) {
       },
       { name: "fit_zones", label: map("fit_zones", "Fit zones"), selector: { boolean: {} } },
       { name: "show_zones", label: text.zones, selector: { boolean: {} } },
+      { name: "show_heatmap", label: text.heatmap, selector: { boolean: {} } },
+      { name: "show_points", label: text.points, selector: { boolean: {} } },
     ]),
-    // Each viewer can switch these again for themselves from the card's menu; here they set what everyone starts with.
-    group(text.features, "eye-outline", [
-      ...(
-        [
-          ["show_energy", text.energy],
-          ["show_visits", text.visitInfo],
-          ["show_rides", text.rides],
-          ["show_save_zone", text.saveZone],
-          ["show_heatmap", text.heatmap],
-          ["show_points", text.points],
-          ["show_export", text.export],
-        ] as const
-      ).map(([name, label]) => ({ name, label, selector: { boolean: {} } })),
-    ]),
+    { name: "show_export", label: text.export, selector: { boolean: {} } },
     group(text.satellite, "layers-outline", [
       { name: "satellite_tile_url", label: text.tiles, selector: { text: {} } },
       { name: "satellite_attribution", label: text.attribution, selector: { text: {} } },
@@ -207,7 +208,6 @@ function fields(text: Messages, hass?: Hass) {
     ...(hass?.config.components.includes("immich")
       ? [
           group(text.immich, "image-multiple-outline", [
-            { name: "immich", label: text.immich, selector: { boolean: {} } },
             { name: "immich_url", label: text.immichUrl, selector: { text: { type: "url" } } },
           ]),
         ]

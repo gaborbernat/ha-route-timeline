@@ -443,7 +443,13 @@ test("browse synthetic history", async ({ page }) => {
   await options.click();
   await page.getByRole("button", { name: "Settings…" }).click();
   const settings = page.getByRole("dialog", { name: "Card settings" });
-  await expect(settings.getByRole("checkbox", { name: "Immich photos" })).toBeFocused();
+  await expect(settings.getByRole("checkbox", { name: "Summary" })).toBeFocused();
+  // The buttons stay in reach below the boxes, however short the screen.
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 480 });
+  const close = await settings.getByRole("button", { name: "Close" }).boundingBox();
+  expect((close?.y ?? Infinity) + (close?.height ?? 0)).toBeLessThanOrEqual(480);
+  if (size) await page.setViewportSize(size);
   if (!grouped) await expect(page).toHaveScreenshot("settings.png");
   await settings.getByRole("checkbox", { name: "River" }).focus();
   await page.keyboard.press("Space");
@@ -541,10 +547,10 @@ test("sets what every viewer starts with in the card editor", async ({ page }) =
     return changes;
   });
   expect(changed).toEqual([]);
-  const show = page.getByRole("group", { name: "Show" });
-  await expect(show.getByRole("checkbox")).toHaveCount(7);
-  await expect(show.getByRole("checkbox", { name: "Heatmap" })).not.toBeChecked();
-  await show.getByRole("checkbox", { name: "Export" }).focus();
+  const list = page.getByRole("group", { name: "List" });
+  await expect(list.getByRole("checkbox")).toHaveCount(4);
+  await expect(page.getByRole("group", { name: "Map" }).getByRole("checkbox", { name: "Heatmap" })).not.toBeChecked();
+  await page.getByRole("checkbox", { name: "Export" }).focus();
   await page.keyboard.press("Space");
   await expect
     .poll(() => page.evaluate(() => (window as Window & typeof globalThis & { changes: unknown[] }).changes))

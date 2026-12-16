@@ -561,19 +561,29 @@ it("validates the range and forwards visual editor updates", async () => {
   await editor.updateComplete;
   expect(fields()).toEqual(expect.arrayContaining(["immich", "immich_url"]));
   expect(form.data.immich).toBe(true);
-  // The dashboard sets what every viewer starts with, and everything starts on, so existing cards look the same.
-  const shown = form.schema.find((item) => (item as { title?: string }).title === "Show") as {
-    schema: { name: string; label: string }[];
-  };
-  expect(shown.schema.map(({ name, label }) => [name, label, form.data[name as keyof Config]])).toEqual([
-    ["show_energy", "Energy and battery", true],
+  // The dashboard sets what every viewer starts with, in the groups the card's own settings use, and everything starts
+  // on, so existing cards look the same.
+  const group = (title: string) =>
+    (
+      form.schema.find((item) => (item as { title?: string }).title === title) as {
+        schema: { name: string; label: string }[];
+      }
+    ).schema.map(({ name, label }) => [name, label, form.data[name as keyof Config]]);
+  expect(group("List")).toEqual([
+    ["summary", "Summary", undefined],
     ["show_visits", "Visit info", true],
     ["show_rides", "Car and riders", true],
+    ["show_energy", "Energy and battery", true],
+    ["immich", "Immich photos", true],
     ["show_save_zone", "Save as zone", true],
+  ]);
+  expect(group("Map").slice(-3)).toEqual([
+    ["show_zones", "Zones", undefined],
     ["show_heatmap", "Heatmap", true],
     ["show_points", "GPS points", true],
-    ["show_export", "Export", true],
   ]);
+  expect(form.schema.find((item) => item.name === "show_export")).toMatchObject({ label: "Export" });
+  expect(form.data.show_export).toBe(true);
   editor.setConfig({ show_export: false });
   await editor.updateComplete;
   expect([form.data.show_export, form.data.show_points]).toEqual([false, true]);
@@ -4082,14 +4092,18 @@ async function settings(card: ReturnType<typeof setup>["card"]) {
   return find(card.renderRoot, "dialog") as HTMLDialogElement;
 }
 
-function boxes(dialog: HTMLDialogElement, index: number) {
-  return [...dialog.querySelectorAll("fieldset")[index].querySelectorAll("label")].map((label) => {
-    const input = find(label, "input") as HTMLInputElement;
-    return { label: label.textContent.trim(), input };
-  });
+// The parts of the card come first, in their groups, and the trackers last.
+function boxes(dialog: HTMLDialogElement, index: 0 | 1) {
+  const sets = [...dialog.querySelectorAll("fieldset")];
+  return (index ? sets.slice(-1) : sets.slice(0, -1))
+    .flatMap((set) => [...set.querySelectorAll("label")])
+    .map((label) => {
+      const input = find(label, "input") as HTMLInputElement;
+      return { label: label.textContent.trim(), input };
+    });
 }
 
-async function flip(card: ReturnType<typeof setup>["card"], dialog: HTMLDialogElement, set: number, label: string) {
+async function flip(card: ReturnType<typeof setup>["card"], dialog: HTMLDialogElement, set: 0 | 1, label: string) {
   const box = boxes(dialog, set).find((item) => item.label === label);
   if (!box) throw new Error("Missing " + label);
   box.input.click();
@@ -4108,19 +4122,30 @@ it("lets a viewer switch features off from the menu, over what the dashboard set
   expect(map.layout).toHaveBeenLastCalledWith("fixes", "visibility", "visible");
   const dialog = await settings(card);
   expect(dialog.getAttribute("aria-labelledby")).toBe(find(dialog, "h3").id);
-  expect([...dialog.querySelectorAll("legend")].map((legend) => legend.textContent)).toEqual(["Show", "Trackers"]);
+  // Grouped by where each part shows; Export stands alone, so it needs no heading of its own.
+  expect(
+    [...dialog.querySelectorAll("fieldset")].map((set) => [
+      set.querySelector("legend")?.textContent ?? null,
+      [...set.querySelectorAll("label")].map((label) => label.textContent.trim()),
+    ]),
+  ).toEqual([
+    ["List", ["Summary", "Visit info", "Car and riders", "Energy and battery", "Save as zone"]],
+    ["Map", ["Zones", "Current location", "Heatmap", "GPS points"]],
+    [null, ["Export"]],
+    ["Trackers", ["Sam"]],
+  ]);
   // Immich is not loaded, so its photos are not on offer; the dashboard turned export off and left zones opt-in.
-  expect(boxes(dialog, 0).map(({ label, input }) => [label, input.checked])).toEqual([
-    ["Energy and battery", true],
-    ["Visit info", true],
-    ["Car and riders", true],
-    ["Save as zone", true],
-    ["Summary", true],
-    ["Show zones on map", false],
-    ["Current location", true],
-    ["Heatmap", true],
-    ["GPS points", true],
-    ["Export", false],
+  expect(boxes(dialog, 0).map(({ input }) => input.checked)).toEqual([
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false,
   ]);
   await flip(card, dialog, 0, "Heatmap");
   await flip(card, dialog, 0, "Export");
@@ -4199,14 +4224,14 @@ it("switches the summary, current location, zones and photos for one viewer", as
   map.load();
   expect([card.renderRoot.querySelector(".summary > button"), map.marker.mock.calls.length]).toEqual([null, 0]);
   const dialog = await settings(card);
-  expect(boxes(dialog, 0)[0].label).toBe("Immich photos");
+  expect(boxes(dialog, 0)[4].label).toBe("Immich photos");
   await flip(card, dialog, 0, "Summary");
   await flip(card, dialog, 0, "Current location");
   expect(card.renderRoot.querySelector(".summary > button")?.getAttribute("aria-expanded")).toBe("false");
   expect(map.marker).toHaveBeenCalled();
   const sources = map.source.mock.calls.length;
   const started = map.options.mock.calls.length;
-  await flip(card, dialog, 0, "Show zones on map");
+  await flip(card, dialog, 0, "Zones");
   // Zones are drawn when the map starts, so switching them starts it again.
   await vi.waitFor(() => {
     expect(map.options.mock.calls.length).toBe(started + 1);

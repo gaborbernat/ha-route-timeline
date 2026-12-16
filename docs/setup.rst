@@ -145,9 +145,9 @@ selected trip alone. Each trip keeps the time of every recorded position, and ea
 name the timeline shows, its tracker as the description, and its arrival time; a stay across midnight stays one waypoint.
 The file is built in the browser; nothing leaves Home Assistant.
 
-**Settings…** at the bottom of the ⋮ menu opens the card's settings for you alone. Under **Show**, switch off the parts
-you don't use: Immich photos, energy and battery, visit info, car and riders, **Save as zone**, the **Summary**, zones,
-the current location, the heatmap, GPS points and **Export**. Under **Trackers**, hide one of the trackers the card
+**Settings…** at the bottom of the ⋮ menu opens the card's settings for you alone. Switch off the parts you don't use,
+grouped by where they show: under **List**, the **Summary**, visit info, car and riders, energy and battery, Immich
+photos and **Save as zone**; under **Map**, zones, the current location, the heatmap and GPS points; and **Export**. Under **Trackers**, hide one of the trackers the card
 shows: its chip, rows, routes and position leave the card, and the **Summary** and the calendar leave out its distances.
 A rider's trip still names the car it took, since the integration links them whatever the card shows. With every
 tracker hidden, the card says so and offers **Settings…** to bring one back. **Reset to dashboard defaults** drops your
@@ -155,9 +155,8 @@ choices, and a box set back to what the dashboard says follows the dashboard aga
 You can hide only what the dashboard shows, never add to it, and hiding changes nothing for administrators-only actions
 such as saving a zone.
 
-In the card editor, **Show** sets which of these parts every viewer starts with. Each starts on, so existing cards
-look the same. Photos, zones, the **Summary** and the current location keep their own settings in the editor, and the
-track list sets which trackers the card can show.
+In the card editor, the **List** and **Map** sections and **Export** set which of these parts every viewer starts with.
+Each starts as before, so existing cards look the same, and the track list sets which trackers the card can show.
 
 A selected stop outside every zone offers **Save as zone**. The **Zone name** field starts with the name the row shows, a
 note gives the zone's radius, and **Save** creates a Home Assistant zone there; another note warns when a zone already
@@ -445,7 +444,7 @@ on a phone and a month on a wall display.
 
    Try a **6 px** line with **Direction** enabled to follow a route across intersections. **Default zoom** limits
    how far the map zooms in when it fits a route. Turn off **Auto fit** to keep your view as new positions arrive.
-   Enable both **Show zones on map** and **Fit zones** to include distant zones in the overview.
+   Enable both **Zones** and **Fit zones** to include distant zones in the overview.
 
    **Theme mode** follows Home Assistant by default. Choose **Dark** for light street labels on a dark base map.
    This setting leaves route colors and satellite images unchanged.

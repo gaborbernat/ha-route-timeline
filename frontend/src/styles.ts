@@ -251,6 +251,12 @@ export const styles = css`
     accent-color: var(--accent);
   }
   dialog footer {
+    position: sticky;
+    bottom: -16px;
+    margin: 0 -16px -16px;
+    padding: 8px 16px 16px;
+    background: var(--paper);
+    border-top: 1px solid var(--border);
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;

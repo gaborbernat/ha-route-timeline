@@ -46,7 +46,7 @@ import {
   applied,
   dashboard as standard,
   type Feature,
-  features,
+  groups,
   remember,
   remembered as viewed,
   shown,
@@ -338,7 +338,6 @@ class RouteTimeline extends LitElement {
       show_points: text.points,
       show_export: text.export,
     };
-    const offered = features.filter((feature) => feature !== "immich" || instance.config.components.includes("immich"));
     const box = (label: string, checked: boolean, change: (on: boolean) => void) =>
       html`<label
         ><input
@@ -365,16 +364,26 @@ class RouteTimeline extends LitElement {
       }}
     >
       <h3 id="settings">${text.settingsTitle}</h3>
-      <fieldset>
-        <legend>${text.features}</legend>
-        ${offered.map((feature) =>
-          box(labels[feature], shown(dashboard, this.view, feature), (on) => {
-            // A choice that matches the dashboard is dropped, so the dashboard's later changes reach this viewer.
-            const rest = Object.fromEntries(Object.entries(this.view.features).filter(([name]) => name !== feature));
-            settle({ ...this.view, features: on === standard(dashboard, feature) ? rest : { ...rest, [feature]: on } });
-          }),
-        )}
-      </fieldset>
+      ${groups.map(
+        ([group, members]) =>
+          html`<fieldset>
+            ${group === "export" ? null : html`<legend>${text[group]}</legend>`}
+            ${members
+              .filter((feature) => feature !== "immich" || instance.config.components.includes("immich"))
+              .map((feature) =>
+                box(labels[feature], shown(dashboard, this.view, feature), (on) => {
+                  // A choice that matches the dashboard is dropped, so the dashboard's later changes reach this viewer.
+                  const rest = Object.fromEntries(
+                    Object.entries(this.view.features).filter(([name]) => name !== feature),
+                  );
+                  settle({
+                    ...this.view,
+                    features: on === standard(dashboard, feature) ? rest : { ...rest, [feature]: on },
+                  });
+                }),
+              )}
+          </fieldset>`,
+      )}
       <fieldset>
         <legend>${text.trackers}</legend>
         ${this.offered(dashboard, history).map((tracker) =>

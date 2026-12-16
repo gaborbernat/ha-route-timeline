@@ -1,20 +1,14 @@
 import type { Config } from "./editor";
 
-// Each optional part of the card, under the config key the dashboard already uses for it where there is one.
-export const features = [
-  "immich",
-  "show_energy",
-  "show_visits",
-  "show_rides",
-  "show_save_zone",
-  "summary",
-  "show_zones",
-  "location",
-  "show_heatmap",
-  "show_points",
-  "show_export",
+// Each optional part of the card, under the config key the dashboard already uses for it where there is one, grouped by
+// where it shows; the panel and the card editor list them the same way.
+export const groups = [
+  ["list", ["summary", "show_visits", "show_rides", "show_energy", "immich", "show_save_zone"]],
+  ["map", ["show_zones", "location", "show_heatmap", "show_points"]],
+  ["export", ["show_export"]],
 ] as const;
-export type Feature = (typeof features)[number];
+export const features = groups.flatMap(([, members]) => members);
+export type Feature = (typeof groups)[number][1][number];
 
 // What one viewer changed on one device: features switched on or off, and trackers they chose not to see.
 export interface View {
