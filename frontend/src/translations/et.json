@@ -84,5 +84,9 @@
   "cancel": "Tühista",
   "zoneSaved": "Salvestatud tsoonina",
   "zoneFailed": "Tsooni ei õnnestunud salvestada",
-  "zoneExists": "Selle nimega tsoon on juba olemas"
+  "zoneExists": "Selle nimega tsoon on juba olemas",
+  "levels": "{start} kuni {end}",
+  "zoneArea": "{radius} selle peatuse ümber",
+  "retry": "Proovi uuesti",
+  "mapAttribution": "Kaardi allikas"
 }

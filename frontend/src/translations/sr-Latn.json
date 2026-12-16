@@ -84,5 +84,9 @@
   "cancel": "Otkaži",
   "zoneSaved": "Sačuvano kao zona",
   "zoneFailed": "Zona nije sačuvana",
-  "zoneExists": "Zona sa ovim imenom već postoji"
+  "zoneExists": "Zona sa ovim imenom već postoji",
+  "levels": "sa {start} na {end}",
+  "zoneArea": "{radius} oko ovog zaustavljanja",
+  "retry": "Pokušaj ponovo",
+  "mapAttribution": "Izvor karte"
 }

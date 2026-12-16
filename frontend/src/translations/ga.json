@@ -84,5 +84,9 @@
   "cancel": "Cealaigh",
   "zoneSaved": "Sábháilte mar chrios",
   "zoneFailed": "Níorbh fhéidir an crios a shábháil",
-  "zoneExists": "Tá crios leis an ainm seo ann cheana"
+  "zoneExists": "Tá crios leis an ainm seo ann cheana",
+  "levels": "{start} go {end}",
+  "zoneArea": "{radius} timpeall an stad seo",
+  "retry": "Bain triail eile as",
+  "mapAttribution": "Foinse na léarscáile"
 }

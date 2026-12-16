@@ -84,5 +84,9 @@
   "cancel": "İptal",
   "zoneSaved": "Bölge olarak kaydedildi",
   "zoneFailed": "Bölge kaydedilemedi",
-  "zoneExists": "Bu adla bir bölge zaten var"
+  "zoneExists": "Bu adla bir bölge zaten var",
+  "levels": "{start} – {end}",
+  "zoneArea": "bu duraklamanın çevresinde {radius}",
+  "retry": "Yeniden dene",
+  "mapAttribution": "Harita kaynağı"
 }

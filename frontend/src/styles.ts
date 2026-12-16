@@ -14,7 +14,10 @@ export const styles = css`
   :host([panel]) {
     height: 100%;
   }
+  /* The map comes last in the document so keyboard focus reaches the timeline first, and order puts it back on top. */
   article {
+    display: flex;
+    flex-direction: column;
     position: relative;
     isolation: isolate;
     container-type: inline-size;
@@ -26,8 +29,6 @@ export const styles = css`
   :host([panel]) article {
     height: 100%;
     border-radius: 0;
-    display: flex;
-    flex-direction: column;
   }
   aside {
     display: flex;
@@ -36,6 +37,7 @@ export const styles = css`
     background: var(--paper);
   }
   route-timeline-map {
+    order: -1;
     height: var(--height, clamp(240px, 68cqi, 400px));
   }
   :host([panel]) route-timeline-map {
@@ -131,7 +133,7 @@ export const styles = css`
     }
   }
   button:focus-visible,
-  label:focus-within,
+  label:not(.name):focus-within,
   summary:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
@@ -336,6 +338,12 @@ export const styles = css`
     font-size: 13px;
     background: color-mix(in srgb, var(--subtle) 5%, var(--paper));
   }
+  /* Each day's header stays in view while its rows scroll by. */
+  summary {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
   summary::-webkit-details-marker {
     display: none;
   }
@@ -460,9 +468,16 @@ export const styles = css`
   .distances > span {
     white-space: nowrap;
   }
+  /* Narrow cards have room for one figure: the farthest any shown tracker went, as the calendar marks it. */
+  .distances .largest {
+    display: none;
+  }
   @container (max-width:480px) {
     .distances .tracker {
       display: none;
+    }
+    .distances .largest {
+      display: inline;
     }
   }
   .distances .tracker::before {
@@ -569,6 +584,17 @@ export const styles = css`
     margin: 16px;
     color: var(--subtle);
   }
+  .failed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+  .failed button {
+    padding-inline: 10px;
+    color: var(--accent);
+    font-weight: 600;
+  }
   .notice {
     margin: 0;
     padding: 6px 16px;
@@ -618,6 +644,9 @@ export const styles = css`
     height: 16px;
     margin-top: 2px;
     color: var(--subtle);
+  }
+  .pair {
+    white-space: nowrap;
   }
   .photos {
     display: flex;
@@ -670,9 +699,21 @@ export const styles = css`
     display: flex;
     flex: 1;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     gap: 4px;
     margin-inline-start: 10px;
+  }
+  .zone .name {
+    flex: 1 1 10em;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    text-align: start;
+    font-weight: 400;
+  }
+  .zone .name small {
+    color: var(--subtle);
+    font-size: 12px;
   }
   /* The date pickers hide their native inputs; this one is a visible text field. */
   .zone input {
@@ -696,7 +737,7 @@ export const styles = css`
     flex: none;
     gap: 4px;
   }
-  .zone :is(.note, [role="alert"]) {
+  .zone :is(.area, .note, [role="alert"]) {
     flex-basis: 100%;
     color: var(--subtle);
   }
@@ -777,6 +818,7 @@ export const styles = css`
     }
     article.auto:not([map-hidden]) aside {
       position: absolute;
+      z-index: 1;
       inset-block-start: 16px;
       inset-inline-start: 16px;
       max-height: calc(100% - 32px);
@@ -792,6 +834,7 @@ export const styles = css`
     }
     article.horizontal:not([map-hidden]) aside {
       position: absolute;
+      z-index: 1;
       inset-block: 0;
       inset-inline-start: 0;
       width: var(--panel-width);

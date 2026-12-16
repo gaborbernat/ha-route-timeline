@@ -84,5 +84,9 @@
   "cancel": "Annuller",
   "zoneSaved": "Gemt som zone",
   "zoneFailed": "Zonen kunne ikke gemmes",
-  "zoneExists": "Der findes allerede en zone med dette navn"
+  "zoneExists": "Der findes allerede en zone med dette navn",
+  "levels": "{start} til {end}",
+  "zoneArea": "{radius} omkring dette stop",
+  "retry": "Prøv igen",
+  "mapAttribution": "Kilde til kortet"
 }

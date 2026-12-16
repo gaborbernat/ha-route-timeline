@@ -74,6 +74,9 @@ export class MonthPicker extends LitElement {
       border-radius: 14px;
       box-shadow: 0 6px 24px #0003;
     }
+    [role="dialog"]:focus {
+      outline: none;
+    }
     header {
       display: flex;
       align-items: center;
@@ -201,6 +204,11 @@ export class MonthPicker extends LitElement {
     this.toggle(false, event instanceof KeyboardEvent);
   };
 
+  // Tabbing past the calendar closes it, as a press outside does.
+  private readonly leave = ({ relatedTarget }: FocusEvent) => {
+    if (relatedTarget instanceof Node && !this.renderRoot.contains(relatedTarget)) this.toggle(false);
+  };
+
   private toggle(open: boolean, refocus = false) {
     this.open = open;
     for (const type of ["pointerdown", "keydown"]) {
@@ -289,16 +297,17 @@ export class MonthPicker extends LitElement {
   };
 
   protected render() {
+    const day = this.format.day.format(new Date(this.value));
     return html`<button
         class="trigger"
-        aria-label=${this.label}
+        aria-label=${this.label + ", " + day}
         aria-haspopup="dialog"
         aria-expanded=${this.open}
         @click=${() => {
           this.toggle(!this.open);
         }}
       >
-        ${icon(mdiCalendarMonthOutline)}${this.format.day.format(new Date(this.value))}
+        ${icon(mdiCalendarMonthOutline)}${day}
       </button>
       ${this.open ? this.grid() : null}`;
   }
@@ -319,7 +328,7 @@ export class MonthPicker extends LitElement {
       weekday: "long",
       timeZone: "UTC",
     });
-    return html`<div role="dialog" aria-label=${this.label}>
+    return html`<div role="dialog" aria-label=${this.label} tabindex="-1" @focusout=${this.leave}>
       <header>
         <button
           aria-label=${this.text.previousMonth}

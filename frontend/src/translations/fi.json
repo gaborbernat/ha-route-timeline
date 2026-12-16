@@ -84,5 +84,9 @@
   "cancel": "Peruuta",
   "zoneSaved": "Tallennettu alueeksi",
   "zoneFailed": "Aluetta ei voitu tallentaa",
-  "zoneExists": "Tämän niminen alue on jo olemassa"
+  "zoneExists": "Tämän niminen alue on jo olemassa",
+  "levels": "{start}–{end}",
+  "zoneArea": "{radius} tämän pysähdyksen ympärillä",
+  "retry": "Yritä uudelleen",
+  "mapAttribution": "Kartan lähde"
 }

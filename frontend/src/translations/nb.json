@@ -84,5 +84,9 @@
   "cancel": "Avbryt",
   "zoneSaved": "Lagret som sone",
   "zoneFailed": "Kunne ikke lagre sonen",
-  "zoneExists": "Det finnes allerede en sone med dette navnet"
+  "zoneExists": "Det finnes allerede en sone med dette navnet",
+  "levels": "{start} til {end}",
+  "zoneArea": "{radius} rundt dette stoppet",
+  "retry": "Prøv igjen",
+  "mapAttribution": "Kilde for kartet"
 }

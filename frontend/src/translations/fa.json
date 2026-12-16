@@ -84,5 +84,9 @@
   "cancel": "لغو",
   "zoneSaved": "به‌عنوان منطقه ذخیره شد",
   "zoneFailed": "ذخیره منطقه ممکن نشد",
-  "zoneExists": "منطقه‌ای با این نام از قبل وجود دارد"
+  "zoneExists": "منطقه‌ای با این نام از قبل وجود دارد",
+  "levels": "از {start} تا {end}",
+  "zoneArea": "{radius} در اطراف این توقف",
+  "retry": "تلاش دوباره",
+  "mapAttribution": "منبع نقشه"
 }

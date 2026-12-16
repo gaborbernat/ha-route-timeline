@@ -84,5 +84,9 @@
   "cancel": "منسوخ کریں",
   "zoneSaved": "زون کے طور پر محفوظ ہو گیا",
   "zoneFailed": "زون محفوظ نہیں ہو سکا",
-  "zoneExists": "اس نام کا زون پہلے سے موجود ہے"
+  "zoneExists": "اس نام کا زون پہلے سے موجود ہے",
+  "levels": "{start} سے {end} تک",
+  "zoneArea": "اس قیام کے گرد {radius}",
+  "retry": "دوبارہ کوشش کریں",
+  "mapAttribution": "نقشے کا ماخذ"
 }

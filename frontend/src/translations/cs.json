@@ -84,5 +84,9 @@
   "cancel": "Zrušit",
   "zoneSaved": "Uloženo jako zóna",
   "zoneFailed": "Zónu se nepodařilo uložit",
-  "zoneExists": "Zóna s tímto názvem už existuje"
+  "zoneExists": "Zóna s tímto názvem už existuje",
+  "levels": "z {start} na {end}",
+  "zoneArea": "{radius} kolem této zastávky",
+  "retry": "Zkusit znovu",
+  "mapAttribution": "Zdroj mapy"
 }

@@ -236,20 +236,20 @@ it("renders tracks, maps a selection and switches imagery", async () => {
   const before = map.fit.mock.calls.length;
   root.querySelectorAll<HTMLButtonElement>(".row")[0].click();
   expect(map.fit).toHaveBeenCalledTimes(before + 1);
-  root.querySelectorAll<HTMLButtonElement>("header button")[0].click();
-  await vi.waitFor(() => {
-    expect(callWS).toHaveBeenCalledTimes(4);
-  });
-  root.querySelectorAll<HTMLButtonElement>("header button")[1].click();
+  root.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.click();
   await vi.waitFor(() => {
     expect(callWS).toHaveBeenCalledTimes(5);
   });
-  const change = subscribeMessage.mock.calls[0][0];
-  change("1900-01-01");
-  expect(callWS).toHaveBeenCalledTimes(5);
-  change("*");
+  root.querySelector<HTMLButtonElement>('[aria-label="Next day"]')?.click();
   await vi.waitFor(() => {
     expect(callWS).toHaveBeenCalledTimes(7);
+  });
+  const change = subscribeMessage.mock.calls[0][0];
+  change("1900-01-01");
+  expect(callWS).toHaveBeenCalledTimes(7);
+  change("*");
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(9);
   });
   card.remove();
   expect(unsubscribe).toHaveBeenCalledOnce();
@@ -332,9 +332,14 @@ it("shows empty dates and errors", async () => {
   expect(map.fit).not.toHaveBeenCalled();
   expect(callWS).toHaveBeenCalledTimes(2);
   choose(card, "2025-01-02");
+  const alert = await vi.waitFor(() => find(card.renderRoot, '[role="alert"]'));
+  expect(alert.querySelector("span")?.textContent).toBe("Unable to load Thu, Jan 2, 2025");
+  callWS.mockResolvedValue({ "person.example": [stop] });
+  (find(alert, "button") as HTMLButtonElement).click();
   await vi.waitFor(() => {
-    expect(card.renderRoot.textContent).toContain("Unable to load 2025-01-02");
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
   });
+  expect(card.renderRoot.querySelector('[role="alert"]')).toBeNull();
 });
 
 it("blocks tomorrow in the Home Assistant time zone even when UTC is a day ahead", async () => {
@@ -894,7 +899,11 @@ it("uses the latest language if it changes before the first render", async () =>
   await vi.waitFor(() => {
     expect(card.renderRoot.textContent).toContain("Nincsenek utak vagy megállások");
   });
-  expect(map.options.mock.calls[0][0].locale?.["NavigationControl.ZoomIn"]).toBe("Nagyítás");
+  const { locale } = map.options.mock.calls[0][0];
+  expect([locale?.["NavigationControl.ZoomIn"], locale?.["AttributionControl.ToggleAttribution"]]).toEqual([
+    "Nagyítás",
+    "A térkép forrása",
+  ]);
   expect(map.options).toHaveBeenCalledTimes(1);
 });
 
@@ -1114,6 +1123,83 @@ it("retries the initial subscription and map token on reconnect", async () => {
   });
 });
 
+it("reaches the tools, then the dates and the list, and the map last, with rows that say they expand", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [trip, stop, { ...trip, start: 320, end: 330 }, { ...stop, start: 330, end: 900 }],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(4);
+  });
+  const order = [...card.renderRoot.querySelectorAll("button, route-timeline-month, route-timeline-map")].map(
+    (element) => (element.getAttribute("aria-label") ?? element.className) || element.localName,
+  );
+  expect(order.slice(0, 6)).toEqual([
+    "More options",
+    "Map",
+    "Route timeline",
+    "Previous day",
+    "route-timeline-month",
+    "Next day",
+  ]);
+  expect(order.slice(-2)).toEqual(["route-timeline-map", "Fit map"]);
+  const [plain, visited] = card.renderRoot.querySelectorAll<HTMLButtonElement>(".row");
+  const states = (row: Element) => [row.getAttribute("aria-expanded"), row.getAttribute("aria-controls")];
+  expect(states(plain)).toEqual([null, null]);
+  expect(states(visited)[0]).toBe("false");
+  visited.click();
+  await card.updateComplete;
+  const [expanded, controls] = states(visited);
+  expect([expanded, card.renderRoot.querySelector(".details")?.id]).toEqual(["true", controls]);
+});
+
+it("keeps the picked tracker across dates until a day without it", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS } = setup();
+  const late = Promise.withResolvers<unknown>();
+  const both = { "person.example": [stop], "device_tracker.other": [stop] };
+  callWS.mockImplementation(({ type, date }) => {
+    if (type === "map_tiles/access_token") return Promise.resolve({ token: "demo" });
+    if (date === "2025-03-11") return late.promise;
+    return Promise.resolve(date === "2025-03-12" ? both : { "person.example": [stop] });
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const pressed = () => card.renderRoot.querySelector('nav [aria-pressed="true"]')?.getAttribute("aria-label");
+  card.renderRoot.querySelector<HTMLButtonElement>('nav [aria-label="device_tracker.other"]')?.click();
+  await card.updateComplete;
+  const back = () => card.renderRoot.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.click();
+  // While the day before loads, nothing says the tracker is missing from it.
+  back();
+  await card.updateComplete;
+  late.resolve(both);
+  await vi.waitFor(() => {
+    expect([pressed(), card.renderRoot.querySelectorAll(".row").length]).toEqual(["device_tracker.other", 1]);
+  });
+  back();
+  await vi.waitFor(() => {
+    expect(pressed()).toBe("All");
+  });
+});
+
+it("subscribes again from the Retry button", async () => {
+  const { card, callWS, subscribeMessage } = setup();
+  subscribeMessage.mockRejectedValueOnce(new Error("Offline"));
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  const alert = await vi.waitFor(() => find(card.renderRoot, '[role="alert"]'));
+  expect(alert.querySelector("span")?.textContent).toContain("Cannot subscribe");
+  (find(alert, "button") as HTMLButtonElement).click();
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  expect([subscribeMessage.mock.calls.length, card.renderRoot.querySelector('[role="alert"]')]).toEqual([2, null]);
+});
+
 it("counts a tracker once if it was selected twice", async () => {
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
@@ -1144,12 +1230,12 @@ it("shows current positions only for the selected trackers on today's map", asyn
   ]);
   root.querySelectorAll<HTMLButtonElement>("nav button")[1].click();
   expect(map.marker).toHaveBeenCalledTimes(1);
-  root.querySelectorAll<HTMLButtonElement>("header button")[0].click();
+  root.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.click();
   await vi.waitFor(() => {
     expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(2);
   });
   expect(map.clearMarker).toHaveBeenCalledOnce();
-  root.querySelectorAll<HTMLButtonElement>("header button")[1].click();
+  root.querySelector<HTMLButtonElement>('[aria-label="Next day"]')?.click();
   await vi.waitFor(() => {
     expect(map.marker).toHaveBeenCalledTimes(2);
   });
@@ -1294,7 +1380,10 @@ it("retries a failed refresh when navigating to an overlapping range", async () 
     expect(root.textContent).toContain("Unable to load");
   });
   expect(root.querySelector(".row")).toBeNull();
-  root.querySelectorAll<HTMLButtonElement>("header button")[0].click();
+  // Ending the range on the failed day keeps it in view, one day further back.
+  const end = root.querySelectorAll("input")[1];
+  end.value = String(previous.date);
+  end.dispatchEvent(new Event("change"));
   await vi.waitFor(() => {
     expect(root.querySelectorAll(".row")).toHaveLength(2);
   });
@@ -1502,7 +1591,7 @@ it.each([
 
 it.each([
   { code: "unknown_command", details: 2, error: "" },
-  { code: "home_assistant_error", details: 0, error: "Unable to load 2025-03-08, 2025-03-09" },
+  { code: "home_assistant_error", details: 0, error: "Unable to load Sat, Mar 8, 2025 and Sun, Mar 9, 2025" },
 ])("loads a range day by day only from a backend without range reads ($code)", async ({ code, details, error }) => {
   vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date("2025-03-09T12:00:00Z") });
   const { card, callWS, requests } = setup();
@@ -1515,10 +1604,10 @@ it.each([
   await vi.waitFor(() => {
     expect(root.querySelectorAll("details").length + root.querySelectorAll('[role="alert"]').length).toBeGreaterThan(0);
   });
-  expect([root.querySelectorAll("details").length, root.querySelector('[role="alert"]')?.textContent ?? ""]).toEqual([
-    details,
-    error,
-  ]);
+  expect([
+    root.querySelectorAll("details").length,
+    root.querySelector('[role="alert"] span')?.textContent ?? "",
+  ]).toEqual([details, error]);
 });
 
 it("selects what a tap on the map hits, preferring stops, and reveals its details", async () => {
@@ -1542,12 +1631,15 @@ it("selects what a tap on the map hits, preferring stops, and reveals its detail
   await card.updateComplete;
   const rows = card.renderRoot.querySelectorAll(".row");
   expect(rows[1].getAttribute("aria-pressed")).toBe("true");
-  expect(reveal).toHaveBeenCalledWith({ block: "nearest" });
+  const revealed = () => (reveal.mock.contexts as Element[]).map((element) => element.className);
+  // The details come into view first, then the row, so a tall details block cannot push the row out.
+  expect([revealed(), reveal.mock.calls[0]]).toEqual([["details", "row"], [{ block: "nearest" }]]);
   expect(card.renderRoot.querySelector(".details .line")?.textContent.trim()).toBe("2 visits, 7 min on average");
   rows[3].dispatchEvent(new MouseEvent("click"));
   await card.updateComplete;
+  await card.updateComplete;
   expect(card.renderRoot.querySelector(".details")?.textContent).toContain("previous Jan 1, 00:00");
-  expect(reveal).toHaveBeenCalledOnce();
+  expect(revealed()).toEqual(["details", "row", "details", "row"]);
   map.handlers.get("mousemove")?.({ point: { x: 4, y: 4 } });
   expect(map.canvas.style.cursor).toBe("pointer");
   map.query.mockReturnValue([]);
@@ -1692,22 +1784,33 @@ it.each([
   expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(2.5);
 });
 
-it("shows car rides with the car icon unless the activity says otherwise", async () => {
+it("names a drive Driving with the car icon whatever the phone reported", async () => {
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
     "person.example": [
-      { ...trip, vehicle: "device_tracker.unnamed" },
-      { ...trip, start: 30, end: 40, activity: "Walking", vehicle: "device_tracker.unnamed" },
+      { ...trip, activity: "Walking", vehicle: "device_tracker.unnamed" },
+      { ...trip, start: 30, end: 40, activity: "Walking", riders: ["person.other"] },
+      { ...trip, start: 50, end: 60, activity: "Walking", energy_kwh: 1 },
+      { ...trip, start: 70, end: 80, activity: "Walking" },
     ],
   });
-  card.setConfig({ group_by_tracker: true });
+  card.setConfig({ group_by_tracker: true, summary: "expanded" });
   await vi.waitFor(() => {
-    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(4);
   });
-  const rows = card.renderRoot.querySelectorAll(".row");
+  const rows = [...card.renderRoot.querySelectorAll(".row")];
   expect(rows[0].textContent).toContain("Sam · device_tracker.unnamed");
-  expect(rows[0].querySelector("i path")?.getAttribute("d")).toBe(mdiCar);
-  expect(rows[1].querySelector("i path")?.getAttribute("d")).toBe(mdiWalk);
+  expect(
+    rows.map((row) => [row.querySelector("strong")?.textContent, row.querySelector("i path")?.getAttribute("d")]),
+  ).toEqual([
+    ["Driving", mdiCar],
+    ["Driving", mdiCar],
+    ["Driving", mdiCar],
+    ["Walking", mdiWalk],
+  ]);
+  expect(
+    [...card.renderRoot.querySelectorAll(".activities li > span:first-of-type")].map((name) => name.textContent),
+  ).toEqual(["Driving", "Walking"]);
 });
 
 it("names modes in the dashboard language and keeps icons keyed on reported states", async () => {
@@ -1819,9 +1922,9 @@ it.each([
 });
 
 it.each([
-  ["km", 20000, "1.5 kWh used · 75 Wh/km · 70% → 68%"],
-  ["mi", 20000, "1.5 kWh used · 121 Wh/mi · 70% → 68%"],
-  ["km", 2414, "1.5 kWh used · 1,500 Wh/km · 70% → 68%"],
+  ["km", 20000, "1.5 kWh used · 75 Wh/km · 70% to 68%"],
+  ["mi", 20000, "1.5 kWh used · 121 Wh/mi · 70% to 68%"],
+  ["km", 2414, "1.5 kWh used · 1,500 Wh/km · 70% to 68%"],
 ])("shows a car trip's battery use in %s after %d m on the odometer", async (length, odometer, expected) => {
   const { card, hass, callWS } = setup();
   card.hass = { ...hass, language: "en", config: { ...hass.config, unit_system: { length } } };
@@ -1836,15 +1939,18 @@ it.each([
   row?.click();
   await card.updateComplete;
   expect(card.renderRoot.querySelector(".details .line")?.textContent).toBe(expected);
+  // The two levels wrap together or not at all.
+  expect(card.renderRoot.querySelector(".details .pair")?.textContent).toBe("70% to 68%");
 });
 
 it.each([
-  ["a trip with only the battery level", { ...trip, battery: [70, 68] }, "70% → 68%"],
+  ["a trip with only the battery level", { ...trip, battery: [70, 68] }, "70% to 68%"],
   ["a trip without a distance", { ...trip, distance_m: 0, energy_kwh: 2 }, "2 kWh used"],
+  ["a trip whose battery level held", { ...trip, distance_m: 0, energy_kwh: 2, battery: [70, 70.2] }, "2 kWh used"],
   [
     "a charge with the energy added",
     { ...stop, charging_s: 3600, charged_kwh: 15, battery: [50, 70] },
-    "15 kWh added in 1 hr · 50% → 70%",
+    "15 kWh added in 1 hr · 50% to 70%",
   ],
   ["a charge with only its duration", { ...stop, charging_s: 1800 }, "30 min"],
 ])("details %s", async (_, segment, expected) => {
@@ -1957,33 +2063,60 @@ it.each([
   expect(requests).toHaveLength(1);
 });
 
-it("leaves a photo without a position out when another tracker was elsewhere at that time", async () => {
+it("shows each photo once, on a person before a car, nearest, then the tracker configured first", async () => {
   const { card, hass, callWS } = setup();
   card.hass = immich(hass);
   const day = 86400 * 300;
   callWS.mockImplementation(({ type }) =>
     Promise.resolve(
       type === "route_timeline/photos"
-        ? { photos: [photo("alone", day + 150), photo("together", day + 450)] }
+        ? {
+            photos: [
+              photo("rode", day + 150),
+              photo("parked", day + 450, [5, 5]),
+              photo("walked", day + 460, [1, 2]),
+              photo("first", day + 320),
+              photo("nearer", day + 330, [1, 2.0005]),
+            ],
+          }
         : {
             "person.example": [{ ...stop, start: day + 100, end: day + 600 }],
-            "device_tracker.car": [{ ...stop, center: [5, 5], start: day + 400, end: day + 500 }],
+            "device_tracker.phone": [{ ...stop, center: [1, 2.005], start: day + 300, end: day + 350 }],
+            "device_tracker.car": [
+              { ...trip, start: day + 100, end: day + 200, riders: ["person.example"] },
+              { ...stop, center: [5, 5], start: day + 400, end: day + 500 },
+            ],
           },
     ),
   );
-  card.setConfig({});
-  await vi.waitFor(() => {
-    expect(card.renderRoot.querySelectorAll(".row .badge")).toHaveLength(1);
+  card.setConfig({
+    entities: [
+      { entity: "device_tracker.phone", name: "Phone" },
+      { entity: "device_tracker.car", name: "Car" },
+      { entity: "person.example" },
+    ],
   });
-  const rows = [...card.renderRoot.querySelectorAll(".row")];
-  expect(
-    rows.map((row) => [row.querySelector("span > small")?.textContent, row.querySelector(".badge")?.textContent]),
-  ).toEqual(
-    expect.arrayContaining([
-      ["Sam", "1"],
-      ["device_tracker.car", undefined],
-    ]),
-  );
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row .badge")).toHaveLength(3);
+  });
+  const counts = () =>
+    [...card.renderRoot.querySelectorAll(".row")].map((row) => [
+      row.querySelector("span > small")?.textContent,
+      row.querySelector(".badge")?.textContent,
+    ]);
+  expect(counts()).toEqual([
+    ["Car", undefined],
+    ["Sam", "3"],
+    ["Phone", "1"],
+    ["Car", "1"],
+  ]);
+  // Picking one tracker keeps every photo where it was.
+  card.renderRoot.querySelector<HTMLButtonElement>('nav [aria-label="Car"]')?.click();
+  await card.updateComplete;
+  expect(counts()).toEqual([
+    ["Car", undefined],
+    ["Car", "1"],
+  ]);
 });
 
 it("asks Immich again after a failure and before thumbnails expire", async () => {
@@ -2558,31 +2691,53 @@ it("returns focus to the ⋮ button on Escape and closes when focus leaves", asy
   expect(card.renderRoot.querySelector("#options")).toBeNull();
 });
 
-it("names who rode along on a selected drive", async () => {
+it("lists a shared drive once, on the rider, with the car's riders and energy", async () => {
   const { card, hass, callWS } = setup();
   hass.states["person.lisa"] = { attributes: { friendly_name: "Lisa" } };
+  const drive = {
+    ...trip,
+    riders: ["person.example", "person.lisa", "person.gone"],
+    energy_kwh: 1.5,
+    battery: [70, 68],
+  };
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
-    "device_tracker.car": [
-      { ...trip, riders: ["person.example", "person.lisa", "person.gone"] },
-      { ...trip, start: 30, end: 40 },
+    "device_tracker.car": [drive, { ...stop, center: [3, 3], start: 20, end: 30 }, { ...trip, start: 30, end: 40 }],
+    "person.example": [
+      { ...trip, start: 5, end: 12, activity: "Walking", vehicle: "device_tracker.car" },
+      { ...trip, start: 12, end: 20, vehicle: "device_tracker.car" },
+      { ...stop, start: 20, end: 320 },
     ],
-    "person.example": [{ ...trip, vehicle: "device_tracker.car" }],
   });
-  card.setConfig({ entities: [{ entity: "person.example", name: "Sam B" }, { entity: "device_tracker.car" }] });
+  card.setConfig({
+    entities: [
+      { entity: "person.example", name: "Sam B" },
+      { entity: "device_tracker.car", name: "Car" },
+    ],
+  });
   await vi.waitFor(() => {
     expect(card.renderRoot.querySelectorAll(".row").length).toBeGreaterThan(1);
   });
-  const drive = () =>
-    [...card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")].filter(
-      (row) => !row.textContent.includes("Sam B"),
-    );
-  expect(card.renderRoot.textContent).not.toContain("With ");
-  drive()[0].click();
+  const rows = () => [...card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")];
+  const lines = async (row: HTMLButtonElement) => {
+    row.click();
+    await card.updateComplete;
+    return [...card.renderRoot.querySelectorAll(".details .line")].map((line) => line.textContent.trim());
+  };
+  expect(rows().map((row) => row.querySelector("span > small")?.textContent)).toEqual([
+    "Sam B · Car",
+    "Sam B · Car",
+    "Sam B",
+    "Car",
+  ]);
+  // The longer leg of the ride carries the car's drive; the walk to the car only names it.
+  expect(await lines(rows()[0])).toEqual([]);
+  const ride = await lines(rows()[1]);
+  expect(ride).toEqual(["1.5 kWh used · 1,500 Wh/km · 70% to 68%", "With Lisa and person.gone"]);
+  card.renderRoot.querySelector<HTMLButtonElement>('nav [aria-label="Car"]')?.click();
   await card.updateComplete;
-  expect(card.renderRoot.querySelector(".details .line")?.textContent.trim()).toBe("With Sam B, Lisa, and person.gone");
-  drive()[1].click();
-  await card.updateComplete;
-  expect(card.renderRoot.querySelector(".details")).toBeNull();
+  expect(rows()).toHaveLength(3);
+  expect((await lines(rows()[0]))[1]).toBe("With Sam B, Lisa, and person.gone");
+  expect(await lines(rows()[2])).toEqual([]);
 });
 
 it("adds up distance per tracker, since a person and their car record the same drive", async () => {
@@ -2600,15 +2755,17 @@ it("adds up distance per tracker, since a person and their car record the same d
     expect(root.querySelectorAll(".row")).toHaveLength(4);
   });
   const header = () => root.querySelector("section details summary")?.textContent.replace(/\s+/g, " ").trim();
-  expect(header()).toBe("2Stops: 2 1 km1.2 km");
+  // The last figure stands in for the others on a narrow card: the farthest any tracker went.
+  expect(header()).toBe("2Stops: 2 1 km1.2 km1.2 km");
   expect([...root.querySelectorAll(".distances .tracker")].map((figure) => figure.getAttribute("title"))).toEqual([
     "Sam",
     "device_tracker.car",
   ]);
+  expect(root.querySelector(".distances .largest")?.textContent).toBe("1.2 km");
   root.querySelectorAll<HTMLButtonElement>("nav button")[2].click();
   await card.updateComplete;
   expect(header()).toBe("1Stops: 1 1.2 km");
-  expect(root.querySelectorAll(".distances .tracker")).toHaveLength(0);
+  expect(root.querySelectorAll(".distances :is(.tracker, .largest)")).toHaveLength(0);
   root.querySelectorAll<HTMLButtonElement>("nav button")[0].click();
   card.setConfig({ group_by_tracker: true });
   await vi.waitFor(() => {
@@ -2929,6 +3086,30 @@ async function open(month: MonthPicker) {
   return [...month.renderRoot.querySelectorAll<HTMLButtonElement>("header button")];
 }
 
+it("names the calendar with its day and closes it when focus moves past it", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  const month = await vi.waitFor(() => picker(card));
+  const trigger = find(month.renderRoot, ".trigger");
+  expect([trigger.getAttribute("aria-label"), trigger.textContent.trim()]).toEqual([
+    "Date, Wed, Mar 12, 2025",
+    "Wed, Mar 12, 2025",
+  ]);
+  const [previous] = await open(month);
+  const dialog = find(month.renderRoot, '[role="dialog"]');
+  const leave = async (relatedTarget: EventTarget | null) => {
+    previous.dispatchEvent(new FocusEvent("focusout", { bubbles: true, composed: true, relatedTarget }));
+    await month.updateComplete;
+    return month.renderRoot.querySelector('[role="dialog"]') !== null;
+  };
+  // Within the calendar, or to nowhere such as the browser's own controls, it stays open.
+  expect([await leave(dialog), await leave(trigger), await leave(null)]).toEqual([true, true, true]);
+  expect(await leave(find(card.renderRoot, '[aria-label="Next day"]'))).toBe(false);
+});
+
 it("leaves out short moves and loads a month again when the integration rebuilds its days", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
@@ -3113,7 +3294,30 @@ it("names a range a preset only while it ends today, and keeps its length as a c
   preset(card, "custom");
   await card.updateComplete;
   const [start, end] = card.renderRoot.querySelectorAll<HTMLInputElement>("input");
-  expect([start.value, end.value]).toEqual(["2025-03-05", "2025-03-11"]);
+  expect([start.value, end.value]).toEqual(["2025-02-27", "2025-03-05"]);
+});
+
+it("pages a range by its length without passing the start of history or today", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS, bounds } = setup();
+  bounds.mockResolvedValue({ earliest: "2025-03-01" });
+  callWS.mockResolvedValue({});
+  card.setConfig({ days: 7 });
+  const arrow = (label: string) => find(card.renderRoot, `[aria-label="${label}"]`) as HTMLButtonElement;
+  const shown = () => [...card.renderRoot.querySelectorAll("input")].map(({ value }) => value);
+  await vi.waitFor(() => {
+    expect(shown()).toEqual(["2025-03-06", "2025-03-12"]);
+  });
+  await vi.waitFor(() => {
+    expect(bounds).toHaveBeenCalled();
+  });
+  arrow("Previous day").click();
+  await card.updateComplete;
+  expect([shown(), arrow("Previous day").disabled]).toEqual([["2025-03-01", "2025-03-07"], true]);
+  arrow("Next day").click();
+  await card.updateComplete;
+  expect(shown()).toEqual(["2025-03-06", "2025-03-12"]);
 });
 
 it("moves a day with a sideways swipe on a single day only", async () => {
@@ -3458,6 +3662,10 @@ it("saves a stop as a zone at its nearest frequent place", async () => {
   });
 
   await open(1, "Cafe");
+  expect([
+    field()?.closest("label")?.querySelector("small")?.textContent,
+    save()?.querySelector(".area")?.textContent.trim(),
+  ]).toEqual(["Zone name", "50 m around this stop"]);
   type(" ");
   await save()?.updateComplete;
   expect(save()?.querySelector<HTMLButtonElement>("button[type=submit]")?.disabled).toBe(true);

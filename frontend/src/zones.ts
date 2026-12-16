@@ -85,18 +85,26 @@ class SaveZone extends LitElement {
         if (event.key === "Escape") void this.close();
       }}
     >
-      <input
-        aria-label=${text.zoneName}
-        .value=${draft.name}
-        required
-        @input=${(event: Event) => {
-          draft.name = (event.target as HTMLInputElement).value;
-          this.requestUpdate();
-        }}
-      />
+      <label class="name">
+        <small>${text.zoneName}</small>
+        <input
+          .value=${draft.name}
+          required
+          @input=${(event: Event) => {
+            draft.name = (event.target as HTMLInputElement).value;
+            this.requestUpdate();
+          }}
+        />
+      </label>
       <span class="choices">
         <button type="submit" ?disabled=${saving || !name}>${text.save}</button>
         <button type="button" @click=${() => void this.close()}>${text.cancel}</button>
+      </span>
+      <span class="area">
+        ${text.zoneArea.replace(
+          "{radius}",
+          new Intl.NumberFormat(this.hass.language, { style: "unit", unit: "meter" }).format(draft.radius),
+        )}
       </span>
       ${taken ? html`<span class="note">${text.zoneExists}</span>` : nothing}
       ${

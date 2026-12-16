@@ -84,5 +84,9 @@
   "cancel": "Prekliči",
   "zoneSaved": "Shranjeno kot območje",
   "zoneFailed": "Območja ni bilo mogoče shraniti",
-  "zoneExists": "Območje s tem imenom že obstaja"
+  "zoneExists": "Območje s tem imenom že obstaja",
+  "levels": "z {start} na {end}",
+  "zoneArea": "{radius} okoli tega postanka",
+  "retry": "Poskusi znova",
+  "mapAttribution": "Vir zemljevida"
 }

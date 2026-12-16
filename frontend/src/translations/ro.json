@@ -84,5 +84,9 @@
   "cancel": "Anulează",
   "zoneSaved": "Salvat ca zonă",
   "zoneFailed": "Zona nu a putut fi salvată",
-  "zoneExists": "Există deja o zonă cu acest nume"
+  "zoneExists": "Există deja o zonă cu acest nume",
+  "levels": "de la {start} la {end}",
+  "zoneArea": "{radius} în jurul acestei opriri",
+  "retry": "Reîncearcă",
+  "mapAttribution": "Sursa hărții"
 }

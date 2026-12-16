@@ -84,5 +84,9 @@
   "cancel": "إلغاء",
   "zoneSaved": "تم الحفظ كمنطقة",
   "zoneFailed": "تعذّر حفظ المنطقة",
-  "zoneExists": "توجد منطقة بهذا الاسم بالفعل"
+  "zoneExists": "توجد منطقة بهذا الاسم بالفعل",
+  "levels": "من {start} إلى {end}",
+  "zoneArea": "{radius} حول هذا التوقف",
+  "retry": "إعادة المحاولة",
+  "mapAttribution": "مصدر الخريطة"
 }

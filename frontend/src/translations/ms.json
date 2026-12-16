@@ -84,5 +84,9 @@
   "cancel": "Batal",
   "zoneSaved": "Disimpan sebagai zon",
   "zoneFailed": "Zon tidak dapat disimpan",
-  "zoneExists": "Zon dengan nama ini sudah wujud"
+  "zoneExists": "Zon dengan nama ini sudah wujud",
+  "levels": "dari {start} ke {end}",
+  "zoneArea": "{radius} di sekitar hentian ini",
+  "retry": "Cuba lagi",
+  "mapAttribution": "Sumber peta"
 }

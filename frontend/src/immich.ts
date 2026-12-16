@@ -69,37 +69,64 @@ function address(url: string | undefined) {
   return url.replace(/\/+$/, "");
 }
 
-function photos({ entity, segment }: Row, context: RowContext) {
+function photos(row: Row, context: RowContext) {
   const library = load(context);
-  if (!library) return [];
-  return library.filter(({ taken, latitude, longitude }) => {
-    if (taken < segment.start || taken > segment.end) return false;
-    // Without a position, a photo belongs to this row only if no other tracker was somewhere else at that time.
-    if (latitude === undefined || longitude === undefined)
-      return !context.rows.some(
-        (row) => row.entity !== entity && row.segment.start <= taken && taken <= row.segment.end,
-      );
-    return near(segment, [longitude, latitude]);
-  });
+  return library ? (owners(library, context.all).get(row) ?? []) : [];
+}
+
+// Photos within this distance of a stop or a trip's path count as taken there.
+const limit = 1000;
+const assigned = new WeakMap<Photo[], { rows: Row[]; owners: Map<Row, Photo[]> }>();
+
+// Each photo shows once, on the same row whatever the filter: a person's before a car's, the one taken nearest, then the
+// tracker configured first, which comes first in rows.
+function owners(library: Photo[], rows: Row[]) {
+  const known = assigned.get(library);
+  if (known?.rows.length === rows.length && known.rows.every((row, index) => row === rows[index])) return known.owners;
+  const vehicles = new Set(
+    rows.flatMap(({ entity, segment }) =>
+      "path" in segment && (segment.vehicle || segment.riders?.length || segment.energy_kwh !== undefined)
+        ? [segment.vehicle ?? entity]
+        : [],
+    ),
+  );
+  const result = new Map<Row, Photo[]>();
+  for (const photo of library) {
+    const { taken, latitude, longitude } = photo;
+    const point: Position | undefined =
+      latitude === undefined || longitude === undefined ? undefined : [longitude, latitude];
+    const candidates = rows.flatMap((row) => {
+      if (taken < row.segment.start || taken > row.segment.end) return [];
+      const away = point ? distance(row.segment, point) : 0;
+      return away <= limit ? [{ row, away, vehicle: vehicles.has(row.entity) }] : [];
+    });
+    const owner = candidates
+      .sort((left, right) => Number(left.vehicle) - Number(right.vehicle) || left.away - right.away)
+      .at(0)?.row;
+    if (owner) result.set(owner, [...(result.get(owner) ?? []), photo]);
+  }
+  assigned.set(library, { rows, owners: result });
+  return result;
 }
 
 // A photo taken between two sparse fixes of a fast trip can be far from both, so measure to the line between them.
-function near(segment: Segment, point: Position) {
-  const limit = 1000;
-  if ("center" in segment) return meters(segment.center, point) <= limit;
-  return segment.path.some((start, index) => {
-    const end = segment.path[index + 1] ?? start;
-    const [east, north] = [end[0] - start[0], end[1] - start[1]];
-    const scale = Math.cos((start[1] * Math.PI) / 180) ** 2;
-    const length = east * east * scale + north * north;
-    const share = length
-      ? Math.min(1, Math.max(0, ((point[0] - start[0]) * east * scale + (point[1] - start[1]) * north) / length))
-      : 0;
-    return meters([start[0] + east * share, start[1] + north * share], point) <= limit;
-  });
+function distance(segment: Segment, point: Position) {
+  if ("center" in segment) return meters(segment.center, point);
+  return Math.min(
+    ...segment.path.map((start, index) => {
+      const end = segment.path[index + 1] ?? start;
+      const [east, north] = [end[0] - start[0], end[1] - start[1]];
+      const scale = Math.cos((start[1] * Math.PI) / 180) ** 2;
+      const length = east * east * scale + north * north;
+      const share = length
+        ? Math.min(1, Math.max(0, ((point[0] - start[0]) * east * scale + (point[1] - start[1]) * north) / length))
+        : 0;
+      return meters([start[0] + east * share, start[1] + north * share], point);
+    }),
+  );
 }
 
-function load({ hass, config, rows, refresh }: RowContext) {
+function load({ hass, config, all: rows, refresh }: RowContext) {
   if (config.immich === false || !hass.config.components.includes("immich")) return undefined;
   // Whole UTC days keep live positions and the tracker filter from asking again.
   const day = 86400;

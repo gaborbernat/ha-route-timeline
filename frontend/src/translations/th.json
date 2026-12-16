@@ -84,5 +84,9 @@
   "cancel": "ยกเลิก",
   "zoneSaved": "บันทึกเป็นโซนแล้ว",
   "zoneFailed": "บันทึกโซนไม่ได้",
-  "zoneExists": "มีโซนชื่อนี้อยู่แล้ว"
+  "zoneExists": "มีโซนชื่อนี้อยู่แล้ว",
+  "levels": "{start} ถึง {end}",
+  "zoneArea": "{radius} รอบจุดหยุดนี้",
+  "retry": "ลองอีกครั้ง",
+  "mapAttribution": "ที่มาของแผนที่"
 }

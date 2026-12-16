@@ -84,5 +84,9 @@
   "cancel": "Utzi",
   "zoneSaved": "Eremu gisa gordeta",
   "zoneFailed": "Ezin izan da eremua gorde",
-  "zoneExists": "Badago izen hau duen eremu bat"
+  "zoneExists": "Badago izen hau duen eremu bat",
+  "levels": "{start} eta {end} artean",
+  "zoneArea": "{radius} geldialdi honen inguruan",
+  "retry": "Saiatu berriro",
+  "mapAttribution": "Maparen iturria"
 }

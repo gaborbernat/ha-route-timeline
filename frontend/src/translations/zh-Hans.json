@@ -84,5 +84,9 @@
   "cancel": "取消",
   "zoneSaved": "已保存为区域",
   "zoneFailed": "无法保存区域",
-  "zoneExists": "已存在同名区域"
+  "zoneExists": "已存在同名区域",
+  "levels": "从 {start} 到 {end}",
+  "zoneArea": "此停留点周围 {radius}",
+  "retry": "重试",
+  "mapAttribution": "地图来源"
 }

@@ -84,5 +84,9 @@
   "cancel": "Annulearje",
   "zoneSaved": "Bewarre as sône",
   "zoneFailed": "Koe de sône net bewarje",
-  "zoneExists": "Der is al in sône mei dizze namme"
+  "zoneExists": "Der is al in sône mei dizze namme",
+  "levels": "{start} oant {end}",
+  "zoneArea": "{radius} om dizze stop hinne",
+  "retry": "Opnij besykje",
+  "mapAttribution": "Boarne fan de kaart"
 }

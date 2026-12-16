@@ -84,5 +84,9 @@
   "cancel": "Abbrechen",
   "zoneSaved": "Als Zone gespeichert",
   "zoneFailed": "Zone konnte nicht gespeichert werden",
-  "zoneExists": "Es gibt bereits eine Zone mit diesem Namen"
+  "zoneExists": "Es gibt bereits eine Zone mit diesem Namen",
+  "levels": "von {start} auf {end}",
+  "zoneArea": "{radius} um diesen Aufenthalt",
+  "retry": "Erneut versuchen",
+  "mapAttribution": "Quellenangabe der Karte"
 }

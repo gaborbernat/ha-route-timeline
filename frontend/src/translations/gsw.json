@@ -84,5 +84,9 @@
   "cancel": "Abbräche",
   "zoneSaved": "Als Zone gspicheret",
   "zoneFailed": "Zone het nöd chöne gspicheret wärde",
-  "zoneExists": "Es git scho e Zone mit däm Name"
+  "zoneExists": "Es git scho e Zone mit däm Name",
+  "levels": "vo {start} uf {end}",
+  "zoneArea": "{radius} um dä Halt",
+  "retry": "Nomol probiere",
+  "mapAttribution": "Quälle vo dä Charte"
 }
