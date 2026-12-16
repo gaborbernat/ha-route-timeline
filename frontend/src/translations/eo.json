@@ -75,5 +75,7 @@
   "riders": "Kun {names}",
   "exportTrip": "Eksporti vojaĝon",
   "exportDay": "Eksporti tagon",
-  "exportDays": "Eksporti {count} tagojn"
+  "exportDays": "Eksporti {count} tagojn",
+  "importOlder": "Importi pli malnovan historion…",
+  "staleArchive": "Kalkulita per pli malnovaj agordoj"
 }

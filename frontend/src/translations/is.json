@@ -75,5 +75,7 @@
   "riders": "Með {names}",
   "exportTrip": "Flytja út ferð",
   "exportDay": "Flytja út dag",
-  "exportDays": "Flytja út {count} daga"
+  "exportDays": "Flytja út {count} daga",
+  "importOlder": "Flytja inn eldri sögu…",
+  "staleArchive": "Reiknað með eldri stillingum"
 }

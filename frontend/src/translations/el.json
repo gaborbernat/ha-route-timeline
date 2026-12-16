@@ -75,5 +75,7 @@
   "riders": "Με {names}",
   "exportTrip": "Εξαγωγή διαδρομής",
   "exportDay": "Εξαγωγή ημέρας",
-  "exportDays": "Εξαγωγή {count} ημερών"
+  "exportDays": "Εξαγωγή {count} ημερών",
+  "importOlder": "Εισαγωγή παλαιότερου ιστορικού…",
+  "staleArchive": "Υπολογίστηκε με παλαιότερες ρυθμίσεις"
 }

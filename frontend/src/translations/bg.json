@@ -75,5 +75,7 @@
   "riders": "С {names}",
   "exportTrip": "Експорт на пътуването",
   "exportDay": "Експорт на деня",
-  "exportDays": "Експорт на {count} дни"
+  "exportDays": "Експорт на {count} дни",
+  "importOlder": "Импортиране на по-стара история…",
+  "staleArchive": "Изчислено с по-стари настройки"
 }

@@ -75,5 +75,7 @@
   "riders": "同行：{names}",
   "exportTrip": "导出行程",
   "exportDay": "导出当天",
-  "exportDays": "导出 {count} 天"
+  "exportDays": "导出 {count} 天",
+  "importOlder": "导入更早的历史…",
+  "staleArchive": "按旧设置计算"
 }

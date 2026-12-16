@@ -75,5 +75,7 @@
   "riders": "Amb {names}",
   "exportTrip": "Exporta el trajecte",
   "exportDay": "Exporta el dia",
-  "exportDays": "Exporta {count} dies"
+  "exportDays": "Exporta {count} dies",
+  "importOlder": "Importa historial anterior…",
+  "staleArchive": "Calculat amb una configuració anterior"
 }

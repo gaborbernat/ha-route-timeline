@@ -75,5 +75,7 @@
   "riders": "Mat {names}",
   "exportTrip": "Fahrt exportéieren",
   "exportDay": "Dag exportéieren",
-  "exportDays": "{count} Deeg exportéieren"
+  "exportDays": "{count} Deeg exportéieren",
+  "importOlder": "Méi al Historique importéieren…",
+  "staleArchive": "Mat méi alen Astellunge berechent"
 }

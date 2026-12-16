@@ -10,6 +10,9 @@ import type { Distances } from "./month";
 
 export const firstDay = "0002-01-01";
 
+// The first day with history, as far as the integration knows; undefined when it cannot say.
+export type Bounds = string | undefined;
+
 export function dateControls(
   days: string[],
   today: string,
@@ -17,7 +20,9 @@ export function dateControls(
   text: Messages,
   navigate: (end: string, count: number) => void,
   distances: Distances,
+  first: Bounds,
 ) {
+  const lowest = first ?? firstDay;
   const end = days[0];
   const start = days[days.length - 1];
   const range = days.length > 1;
@@ -51,7 +56,7 @@ export function dateControls(
   return html`<div class="calendar" ?range=${range}>
     <button
       aria-label=${text.previous}
-      ?disabled=${start === firstDay}
+      ?disabled=${start <= lowest}
       @click=${() => {
         navigate(shift(end, -1), days.length);
       }}
@@ -60,20 +65,21 @@ export function dateControls(
     </button>
     ${
       range
-        ? field(text.start, start, earliest < firstDay ? firstDay : earliest, shift(end, -1), (date) => {
+        ? field(text.start, start, earliest < lowest ? lowest : earliest, shift(end, -1), (date) => {
             navigate(end, lengthInDays(date, end));
           })
         : null
     }
     ${
       range
-        ? field(text.end, end, shift(firstDay, days.length - 1), today, (date) => {
+        ? field(text.end, end, [shift(start, 1), shift(lowest, days.length - 1)].sort()[0], today, (date) => {
             const count = lengthInDays(start, date);
             navigate(date, count >= 2 && count <= 30 ? count : days.length);
           })
         : html`<route-timeline-month
             .value=${end}
-            .min=${firstDay}
+            .min=${lowest}
+            .importable=${first !== undefined}
             .max=${today}
             .label=${text.date}
             .format=${format}

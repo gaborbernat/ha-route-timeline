@@ -75,5 +75,7 @@
   "riders": "Con {names}",
   "exportTrip": "Esporta tragitto",
   "exportDay": "Esporta giorno",
-  "exportDays": "Esporta {count} giorni"
+  "exportDays": "Esporta {count} giorni",
+  "importOlder": "Importa cronologia precedente…",
+  "staleArchive": "Calcolato con impostazioni precedenti"
 }

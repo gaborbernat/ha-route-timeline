@@ -75,5 +75,7 @@
   "riders": "Cùng {names}",
   "exportTrip": "Xuất chuyến đi",
   "exportDay": "Xuất ngày",
-  "exportDays": "Xuất {count} ngày"
+  "exportDays": "Xuất {count} ngày",
+  "importOlder": "Nhập lịch sử cũ hơn…",
+  "staleArchive": "Được tính bằng cài đặt cũ hơn"
 }

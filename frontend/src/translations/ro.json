@@ -75,5 +75,7 @@
   "riders": "Cu {names}",
   "exportTrip": "Exportă călătoria",
   "exportDay": "Exportă ziua",
-  "exportDays": "Exportă {count} zile"
+  "exportDays": "Exportă {count} zile",
+  "importOlder": "Importă istoricul mai vechi…",
+  "staleArchive": "Calculat cu setări mai vechi"
 }

@@ -75,5 +75,7 @@
   "riders": "Velük: {names}",
   "exportTrip": "Út exportálása",
   "exportDay": "Nap exportálása",
-  "exportDays": "{count} nap exportálása"
+  "exportDays": "{count} nap exportálása",
+  "importOlder": "Régebbi előzmények importálása…",
+  "staleArchive": "Régebbi beállításokkal számítva"
 }

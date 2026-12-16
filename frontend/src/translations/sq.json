@@ -75,5 +75,7 @@
   "riders": "Me {names}",
   "exportTrip": "Eksporto udhëtimin",
   "exportDay": "Eksporto ditën",
-  "exportDays": "Eksporto {count} ditë"
+  "exportDays": "Eksporto {count} ditë",
+  "importOlder": "Importo historik më të vjetër…",
+  "staleArchive": "Llogaritur me cilësime më të vjetra"
 }

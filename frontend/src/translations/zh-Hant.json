@@ -75,5 +75,7 @@
   "riders": "同行：{names}",
   "exportTrip": "匯出行程",
   "exportDay": "匯出當天",
-  "exportDays": "匯出 {count} 天"
+  "exportDays": "匯出 {count} 天",
+  "importOlder": "匯入更早的歷史…",
+  "staleArchive": "依舊設定計算"
 }

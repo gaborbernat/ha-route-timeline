@@ -75,5 +75,7 @@
   "riders": "Gyda {names}",
   "exportTrip": "Allforio'r daith",
   "exportDay": "Allforio'r diwrnod",
-  "exportDays": "Allforio {count} diwrnod"
+  "exportDays": "Allforio {count} diwrnod",
+  "importOlder": "Mewnforio hanes hŷn…",
+  "staleArchive": "Wedi'i gyfrifo gyda gosodiadau hŷn"
 }

@@ -174,6 +174,7 @@ test("browse synthetic history", async ({ page }) => {
             })),
           });
         }
+        if (type === "route_timeline/bounds") return Promise.resolve({ earliest: "2025-02-01" });
         if (type === "route_timeline/summary")
           return Promise.resolve({
             "2025-02-28": { "device_tracker.demo_van": { distance_m: 3200, trips: 1, stays: 1 } },
@@ -285,6 +286,10 @@ test("browse synthetic history", async ({ page }) => {
   await expect(month.getByRole("button", { name: "Sun, Mar 2, 2025" })).toHaveCount(0);
   if (test.info().project.name.startsWith("phone-"))
     await expect(page.locator("route-timeline-card")).toHaveScreenshot("month.png");
+  await expect(month.getByRole("link", { name: "Import older history…" })).toHaveCount(0);
+  await month.getByRole("button", { name: "Previous month" }).click();
+  await expect(month.getByRole("link", { name: "Import older history…" })).toBeVisible();
+  await expect(month.getByRole("button", { name: "Previous month" })).toBeDisabled();
   await page.keyboard.press("Escape");
   await page.evaluate(() => document.fonts.ready);
   const phone = test.info().project.name.startsWith("phone-");

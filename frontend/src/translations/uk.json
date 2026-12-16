@@ -75,5 +75,7 @@
   "riders": "Разом із: {names}",
   "exportTrip": "Експорт поїздки",
   "exportDay": "Експорт дня",
-  "exportDays": "Експорт днів: {count}"
+  "exportDays": "Експорт днів: {count}",
+  "importOlder": "Імпортувати давнішу історію…",
+  "staleArchive": "Обчислено за давнішими налаштуваннями"
 }

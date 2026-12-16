@@ -75,5 +75,7 @@
   "riders": "همراه {names}",
   "exportTrip": "خروجی سفر",
   "exportDay": "خروجی روز",
-  "exportDays": "خروجی {count} روز"
+  "exportDays": "خروجی {count} روز",
+  "importOlder": "وارد کردن تاریخچهٔ قدیمی‌تر…",
+  "staleArchive": "محاسبه‌شده با تنظیمات قدیمی‌تر"
 }

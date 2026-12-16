@@ -75,5 +75,7 @@
   "riders": "Вместе с: {names}",
   "exportTrip": "Экспорт поездки",
   "exportDay": "Экспорт дня",
-  "exportDays": "Экспорт дней: {count}"
+  "exportDays": "Экспорт дней: {count}",
+  "importOlder": "Импортировать более раннюю историю…",
+  "staleArchive": "Рассчитано по прежним настройкам"
 }

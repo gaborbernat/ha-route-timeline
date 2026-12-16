@@ -75,5 +75,7 @@
   "riders": "Koos: {names}",
   "exportTrip": "Ekspordi sõit",
   "exportDay": "Ekspordi päev",
-  "exportDays": "Ekspordi {count} päeva"
+  "exportDays": "Ekspordi {count} päeva",
+  "importOlder": "Impordi vanem ajalugu…",
+  "staleArchive": "Arvutatud vanemate seadetega"
 }

@@ -1,6 +1,7 @@
 import "./map";
 import "./editor";
 import "./sparse";
+import "./archive";
 import "./rides";
 import "./energy";
 import "./immich";
@@ -28,7 +29,7 @@ import { html, LitElement } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 
-import { dateControls, firstDay } from "./calendar";
+import { type Bounds, dateControls, firstDay } from "./calendar";
 import type { Config } from "./editor";
 import { download, exportable } from "./export";
 import { actions, badges, details, type RowContext } from "./extensions";
@@ -134,8 +135,10 @@ class RouteTimeline extends LitElement {
     const units = previous.config.unit_system.length !== value.config.unit_system.length;
     const language = previous.language !== value.language;
     if (language || units || previous.locale?.time_format !== value.locale?.time_format) this.localize(value);
-    if (restored) this.history?.reconnect();
-    else if (previous.config.components !== value.config.components) this.loaded(value.config.components);
+    if (restored) {
+      this.history?.reconnect();
+      void this.bound(value, this.history);
+    } else if (previous.config.components !== value.config.components) this.loaded(value);
     if (restored || language || units || previous.themes?.darkMode !== value.themes?.darkMode) this.restyle(value);
     else if (previous.states !== value.states) this.rename(previous.states, value.states);
   }
@@ -146,8 +149,12 @@ class RouteTimeline extends LitElement {
     this.requestUpdate();
   }
 
-  private loaded(components: string[]) {
-    if (components.includes("route_timeline")) this.history?.loaded();
+  private loaded(hass: Hass) {
+    const { components } = hass.config;
+    if (components.includes("route_timeline")) {
+      this.history?.loaded();
+      if (this.earliest === undefined) void this.bound(hass, this.history);
+    }
     // Loading Google Places also retires the notice that it is missing.
     if (components.includes("google_places")) {
       if (this.places?.loaded()) this.draw();
@@ -229,9 +236,12 @@ class RouteTimeline extends LitElement {
       },
       (date) => {
         this.renderRoot.querySelector("route-timeline-month")?.forget(date);
+        // Every day changing means an import or new settings, which can move the start of history.
+        if (date === "*") void this.bound(hass, history);
       },
     );
     this.history = history;
+    this.earliest = undefined;
     this.requestUpdate();
     void this.updateComplete.then(() => {
       if (this.history !== history || !this.instance) return;
@@ -239,6 +249,7 @@ class RouteTimeline extends LitElement {
       void this.routeMap.start(this.instance, config, this.text);
       this.routeMap.toggle(this.layers);
       void history.start();
+      void this.bound(hass, history);
     });
   }
 
@@ -358,6 +369,31 @@ class RouteTimeline extends LitElement {
     </div>`;
   }
 
+  // The first day with history: null before there is any, undefined while the integration cannot say.
+  private earliest?: string | null;
+  private asked = 0;
+
+  private get first(): Bounds {
+    return this.earliest === null ? this.today : this.earliest;
+  }
+
+  private async bound(hass: Hass, history: History | undefined) {
+    const request = ++this.asked;
+    let earliest: string | null;
+    try {
+      ({ earliest } = await hass.callWS<{ earliest: string | null }>({ type: "route_timeline/bounds" }));
+    } catch (error) {
+      // An older backend has no bounds and the calendar reaches back as far as dates go; a lost connection or an
+      // integration still loading is asked again once it comes back.
+      if (typeof error !== "object" || error === null || !("code" in error)) throw error;
+      return;
+    }
+    // An import can finish while an earlier answer is on its way, so only the latest answer counts.
+    if (this.history !== history || request !== this.asked) return;
+    this.earliest = earliest;
+    this.requestUpdate();
+  }
+
   private touched?: { x: number; y: number };
 
   // A touch near either screen edge belongs to the system's back gesture, and a second finger means a pinch.
@@ -388,7 +424,7 @@ class RouteTimeline extends LitElement {
     const forward = x < 0 !== (document.documentElement.dir === "rtl");
     const [day] = history.range;
     const target = shift(day, forward ? 1 : -1);
-    if (target >= firstDay && target <= this.today) this.navigate(target, 1);
+    if (target >= (this.first ?? firstDay) && target <= this.today) this.navigate(target, 1);
   }
 
   // The calendar marks each day with the farthest a shown tracker went: a person and their car share one drive.
@@ -510,7 +546,15 @@ class RouteTimeline extends LitElement {
       <aside>
         <header>
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
-          ${dateControls(this.history.range, this.today, this.format, text, this.navigate, this.distances(this.instance))}
+          ${dateControls(
+            this.history.range,
+            this.today,
+            this.format,
+            text,
+            this.navigate,
+            this.distances(this.instance),
+            this.first,
+          )}
           <div class="tools">
             ${this.options(config, this.history.range, text)}
             <button
