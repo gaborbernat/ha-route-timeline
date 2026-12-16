@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
@@ -413,7 +413,7 @@ async def test_ride_in_a_car_with_its_own_stop_rules(
     await edit_track(
         hass, integration, "device_tracker.demo_van", {"minimum_minutes": 30, "default_activity": "driving"}
     )
-    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    freezer.move_to(yesterday_noon())
     # Both ride together, stop for ten minutes, then ride on: too short a stop for the van's own minimum.
     for north in [0, 1, 2, 3, *[4] * 11, 5, 6, 7]:
         for entity in ("person.demo", "device_tracker.demo_van"):
@@ -441,6 +441,12 @@ async def edit_track(hass: HomeAssistant, integration: ConfigEntry, entity: str,
     await hass.config_entries.subentries.async_configure(flow["flow_id"], {"stops": stops})
     await hass.async_block_till_done()
     assert {key: integration.subentries[track.subentry_id].data[key] for key in stops} == stops
+
+
+def yesterday_noon() -> datetime:
+    # The frozen clock also drives the event loop. Jumping it hours ahead, as today's noon does before noon, fires the
+    # websocket heartbeat with no client reading the pong, and the server drops the connection.
+    return dt_util.start_of_local_day() - timedelta(hours=12)
 
 
 async def test_match_rides_on_a_copy_of_the_cached_day(
@@ -475,7 +481,7 @@ async def test_ride_to_the_car_keeps_the_tracker_default(
 ) -> None:
     await edit_track(hass, integration, "device_tracker.demo_van", {"default_activity": "driving"})
     await edit_track(hass, integration, "person.demo", {"default_activity": "walking"})
-    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    freezer.move_to(yesterday_noon())
     # A 15-minute dash at 20 km/h to the parked van, then a ten-minute ride in it, all in one trip of the person. Its
     # speed alone would call the dash a drive.
     parked = 1 + 15 * 330 / 111195
@@ -497,7 +503,7 @@ async def test_track_stay_radius(
     hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, freezer: FrozenDateTimeFactory
 ) -> None:
     await edit_track(hass, integration, "device_tracker.demo_van", {"radius_m": 20})
-    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    freezer.move_to(yesterday_noon())
     # Both trackers wobble 45 m back and forth: inside the integration's radius, outside the van's.
     for minute in range(20):
         for entity in ("person.demo", "device_tracker.demo_van"):
