@@ -2,7 +2,7 @@ import "../src/card";
 
 import { featureFilter, type FilterSpecification } from "@maplibre/maplibre-gl-style-spec";
 import { mdiCar, mdiWalk } from "@mdi/js";
-import type { FeatureCollection } from "geojson";
+import type { FeatureCollection, Geometry } from "geojson";
 import { html } from "lit";
 import type * as MapLibre from "maplibre-gl";
 import type { MapOptions } from "maplibre-gl";
@@ -31,7 +31,12 @@ const map = vi.hoisted(() => ({
   observe: vi.fn<(callback: ResizeObserverCallback) => void>(),
   gestures: vi.fn<(enabled: boolean) => void>(),
   handlers: new Map<string, (event: { point: { x: number; y: number } }) => void>(),
-  query: vi.fn<() => { layer: { id: string }; properties: Record<string, unknown> }[]>(() => []),
+  query: vi.fn<
+    (
+      box: unknown,
+      options: { layers: string[] },
+    ) => { layer: { id: string }; properties: Record<string, unknown>; geometry: Geometry }[]
+  >(() => []),
   canvas: document.createElement("canvas"),
 }));
 vi.mock("maplibre-gl", async (original) => {
@@ -75,6 +80,7 @@ vi.mock("maplibre-gl", async (original) => {
         },
       };
       queryRenderedFeatures = map.query;
+      project = ([x, y]: [number, number]) => ({ x, y });
       getCanvas = () => map.canvas;
       on(event: string, callback: () => void) {
         if (event === "load") map.load.mockImplementation(callback);
@@ -1424,8 +1430,8 @@ it("selects what a tap on the map hits, preferring stops, and reveals its detail
   const reveal = vi.fn();
   Element.prototype.scrollIntoView = reveal;
   map.query.mockReturnValue([
-    { layer: { id: "paths" }, properties: { index: 2 } },
-    { layer: { id: "stops" }, properties: { index: 1 } },
+    { layer: { id: "paths" }, properties: { index: 2, opacity: 1 }, geometry: { type: "Point", coordinates: [4, 4] } },
+    { layer: { id: "stops" }, properties: { index: 1, opacity: 1 }, geometry: { type: "Point", coordinates: [9, 9] } },
   ]);
   map.handlers.get("click")?.({ point: { x: 4, y: 4 } });
   await card.updateComplete;
@@ -1446,6 +1452,83 @@ it("selects what a tap on the map hits, preferring stops, and reveals its detail
   map.handlers.get("click")?.({ point: { x: 4, y: 4 } });
   await card.updateComplete;
   expect(card.renderRoot.querySelectorAll('.row[aria-pressed="true"]')).toHaveLength(1);
+});
+
+it("picks the route closest to a tap and steps through overlapping ones in timeline order", async () => {
+  const { card, callWS } = setup();
+  const rides = [trip, stop, { ...trip, start: 320, end: 330 }, { ...trip, start: 330, end: 340 }];
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": rides });
+  card.setConfig({ collapsed: "timeline" });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(4);
+  });
+  map.load();
+  card.renderRoot.querySelectorAll("details")[0].open = false;
+  const pressed = () =>
+    [...card.renderRoot.querySelectorAll(".row")].findIndex((row) => row.getAttribute("aria-pressed") === "true");
+  // The selected route is drawn opaque and the others dimmed, as on the real map.
+  const route = (index: number, coordinates: number[][]) => ({
+    layer: { id: "paths" },
+    properties: { index, opacity: [-1, index].includes(pressed()) ? 1 : 0.22 },
+    // Routes split by a gap come as several lines.
+    geometry:
+      index === 0
+        ? { type: "LineString" as const, coordinates }
+        : { type: "MultiLineString" as const, coordinates: [coordinates] },
+  });
+  const across = (y: number) => [
+    [-5, y],
+    [5, y],
+  ];
+  const tap = async (...routes: [number, number[][]][]) => {
+    map.query.mockReturnValue(routes.map(([index, coordinates]) => route(index, coordinates)));
+    map.handlers.get("click")?.({ point: { x: 0, y: 0 } });
+    await card.updateComplete;
+    await card.updateComplete;
+    return pressed();
+  };
+  expect(await tap([2, across(6)], [0, across(1)])).toBe(0);
+  expect(card.renderRoot.querySelector("article")?.hasAttribute("folded")).toBe(false);
+  expect(card.renderRoot.querySelectorAll("details")[0].open).toBe(true);
+  // Routes within two pixels of the closest one count as under the tap.
+  const stacked: [number, number[][]][] = [
+    [3, across(2)],
+    [2, across(1)],
+    [0, across(1)],
+  ];
+  const taps = [];
+  for (let count = 0; count < 4; count++) taps.push(await tap(...stacked));
+  expect(taps).toEqual([2, 3, 0, 2]);
+  // A route whose line would pass the tap only if it went on past its end is not the closest one.
+  const short: [number, number[][]] = [
+    0,
+    [
+      [5, 0],
+      [10, 0],
+    ],
+  ];
+  expect(await tap(short, [3, across(3)])).toBe(3);
+});
+
+it("ignores trips the timeline hides on the map", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig({ hide_moving: true });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  const hidden = {
+    layer: { id: "paths" },
+    properties: { index: 0, opacity: 1 },
+    geometry: { type: "LineString" as const, coordinates: [[0, 0]] },
+  };
+  map.query.mockImplementation((_, { layers }) => [hidden].filter(({ layer }) => layers.includes(layer.id)));
+  map.handlers.get("mousemove")?.({ point: { x: 0, y: 0 } });
+  expect(map.canvas.style.cursor).toBe("");
+  map.handlers.get("click")?.({ point: { x: 0, y: 0 } });
+  await card.updateComplete;
+  expect(card.renderRoot.querySelectorAll('.row[aria-pressed="true"]')).toHaveLength(0);
 });
 
 it.each([
@@ -1931,8 +2014,8 @@ it("draws recorded positions as a heatmap and as accuracy circles of the selecte
   const drawn = (name: string) =>
     (map.positions.mock.calls.at(-1)?.[0].features ?? []).map(({ properties }): unknown => properties?.[name]);
   const tenSeconds = Math.log2(1 + 10 / 600);
-  expect(drawn("weight")).toEqual([0, tenSeconds, Math.log2(1.5), tenSeconds]);
-  const [near, far, , unknown] = drawn("scale") as number[];
+  expect(drawn("weight")).toEqual([Math.log2(1.5), 0, tenSeconds, tenSeconds]);
+  const [, near, far, unknown] = drawn("scale") as number[];
   expect(unknown).toBe(0);
   expect(far / near).toBeCloseTo((4 * Math.cos(Math.PI / 180)) / Math.cos(Math.PI / 90), 9);
   await card.updateComplete;
@@ -1944,7 +2027,28 @@ it("draws recorded positions as a heatmap and as accuracy circles of the selecte
     points: true,
   });
   card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[2].click();
-  expect(drawn("shown")).toEqual([false, false, undefined, true]);
+  expect(drawn("shown")).toEqual([undefined, false, false, true]);
+});
+
+it("weighs a stay that midnight splits as the one stay it is on the heatmap", async () => {
+  localStorage.setItem(layersKey, JSON.stringify({ heatmap: true }));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      { ...stop, start: 86400, end: 87000 },
+      { ...stop, start: 86100, end: 86400 },
+    ],
+    "device_tracker.car": [{ ...stop, start: 86100, end: 86400 }],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(3);
+  });
+  map.load();
+  const weights = (map.positions.mock.calls.at(-1)?.[0].features ?? []).map(
+    ({ properties }): unknown => properties?.weight,
+  );
+  expect(weights).toEqual([Math.log2(1 + 900 / 600), Math.log2(1 + 300 / 600)]);
 });
 
 it("draws the routes even when an optional layer fails", async () => {
@@ -1982,6 +2086,24 @@ it("sizes accuracy circles in meters and skips positions of unknown accuracy", a
   const circle = featureFilter(spec?.filter as FilterSpecification, "filter");
   const drawn = (scale: number) => circle.filter({ zoom: 10 }, { type: 1, properties: { scale, shown: true } });
   expect([drawn(0), drawn(first as number)]).toEqual([false, true]);
+});
+
+it("leaves a ride in a tracked car to the car on the heatmap", async () => {
+  localStorage.setItem(layersKey, JSON.stringify({ heatmap: true }));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [{ ...trip, vehicle: "device_tracker.car" }],
+    "device_tracker.car": [trip],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  map.load();
+  const weights = (map.positions.mock.calls.at(-1)?.[0].features ?? []).map(
+    ({ properties }): unknown => properties?.weight,
+  );
+  expect(weights).toEqual([0, 0, 0, Math.log2(1 + 10 / 600)]);
 });
 
 it("restores the remembered layers", async () => {
