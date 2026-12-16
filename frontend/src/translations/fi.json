@@ -51,5 +51,10 @@
   "photos": "Kuvat: {count}",
   "openPhoto": "Avaa Immichissä",
   "immich": "Immich-kuvat",
-  "immichUrl": "Immich-osoite linkeille"
+  "immichUrl": "Immich-osoite linkeille",
+  "options": "Lisää vaihtoehtoja",
+  "layers": "Karttatasot",
+  "heatmap": "Lämpökartta",
+  "points": "GPS-pisteet",
+  "import": "Tuo historia…"
 }

@@ -51,5 +51,10 @@
   "photos": "Grianghraif: {count}",
   "openPhoto": "Oscail in Immich",
   "immich": "Grianghraif Immich",
-  "immichUrl": "Seoladh Immich do naisc"
+  "immichUrl": "Seoladh Immich do naisc",
+  "options": "Tuilleadh roghanna",
+  "layers": "Sraitheanna léarscáile",
+  "heatmap": "Léarscáil teasa",
+  "points": "Pointí GPS",
+  "import": "Iompórtáil stair…"
 }

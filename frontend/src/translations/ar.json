@@ -51,5 +51,10 @@
   "photos": "الصور: {count}",
   "openPhoto": "فتح في Immich",
   "immich": "صور Immich",
-  "immichUrl": "عنوان Immich للروابط"
+  "immichUrl": "عنوان Immich للروابط",
+  "options": "خيارات إضافية",
+  "layers": "طبقات الخريطة",
+  "heatmap": "خريطة حرارية",
+  "points": "نقاط GPS",
+  "import": "استيراد السجل…"
 }

@@ -51,5 +51,10 @@
   "photos": "Fotoj: {count}",
   "openPhoto": "Malfermi en Immich",
   "immich": "Immich-fotoj",
-  "immichUrl": "Immich-adreso por ligiloj"
+  "immichUrl": "Immich-adreso por ligiloj",
+  "options": "Pliaj opcioj",
+  "layers": "Mapaj tavoloj",
+  "heatmap": "Varmomapo",
+  "points": "GPS-punktoj",
+  "import": "Importi historion…"
 }

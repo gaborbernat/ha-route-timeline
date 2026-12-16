@@ -51,5 +51,10 @@
   "photos": "Fotoen: {count}",
   "openPhoto": "An Immich opmaachen",
   "immich": "Immich-Fotoen",
-  "immichUrl": "Immich-Adress fir Linken"
+  "immichUrl": "Immich-Adress fir Linken",
+  "options": "Méi Optiounen",
+  "layers": "Kaarteschichten",
+  "heatmap": "Heatmap",
+  "points": "GPS-Punkten",
+  "import": "Verlaf importéieren…"
 }

@@ -5,6 +5,9 @@ import { expect, test } from "@playwright/test";
 test("browse synthetic history", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   const renderer = await page.context().newPage();
   await renderer.evaluate(
     async (svg) => {
@@ -120,6 +123,14 @@ test("browse synthetic history", async ({ page }) => {
         (Math.atan(Math.sinh(Math.PI * (1 - (2 * (16290 + south / 256)) / 32768))) * 180) / Math.PI,
       ];
     }
+    // Recorded once a minute with 10 m accuracy.
+    function recorded(points: number[][]) {
+      return {
+        path: points.map(position),
+        times: points.map((_, index) => (index ? 60 : 0)),
+        accuracy: points.map(() => 10),
+      };
+    }
     const museum = [520, 164];
     const station = [132, 342];
     const arcade = [220, 84];
@@ -183,7 +194,7 @@ test("browse synthetic history", async ({ page }) => {
               end: start + 1800,
               activity: null,
               distance_m: 3200,
-              path: [garden, [541, 111], [520, 164], [490, 241], [450, 338], [555, 378]].map(position),
+              ...recorded([garden, [541, 111], [520, 164], [490, 241], [450, 338], [555, 378]]),
             },
             {
               start: start + 1800,
@@ -201,7 +212,7 @@ test("browse synthetic history", async ({ page }) => {
             end: start + 840,
             activity: "Bike",
             distance_m: 2350,
-            path: [station, [111, 244], [167, 234], [227, 227], [330, 164], museum].map(position),
+            ...recorded([station, [111, 244], [167, 234], [227, 227], [330, 164], museum]),
           },
           { start: start + 840, end: start + 3240, center: position(museum), zone: "Museum", place: null },
           {
@@ -209,7 +220,7 @@ test("browse synthetic history", async ({ page }) => {
             end: start + 3840,
             activity: "Walking",
             distance_m: 640,
-            path: [museum, [541, 111], garden].map(position),
+            ...recorded([museum, [541, 111], garden]),
           },
           { start: start + 3840, end: start + 8100, center: position(garden), zone: "Botanic Gardens", place: null },
         ],
@@ -232,7 +243,7 @@ test("browse synthetic history", async ({ page }) => {
             energy_kwh: 0.5,
             battery: [63, 62],
             odometer_m: 2896,
-            path: [
+            ...recorded([
               [55, 374],
               [132, 342],
               [171, 328],
@@ -244,7 +255,7 @@ test("browse synthetic history", async ({ page }) => {
               [441, 111],
               [358, 111],
               arcade,
-            ].map(position),
+            ]),
           },
           { start: start - 2100, end: start + 300, center: position(arcade), zone: "The Arcade", place: null },
         ],
@@ -290,8 +301,18 @@ test("browse synthetic history", async ({ page }) => {
   await expect(page.getByText("Trip", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(page.getByText("Trip", { exact: true })).toHaveCount(1);
-  await page.getByLabel("Satellite", { exact: true }).click();
+  const options = page.getByRole("button", { name: "More options" });
+  await options.click();
+  await page.getByRole("menuitemcheckbox", { name: "Satellite" }).click();
   await expect.poll(() => tiles.some((path) => path.startsWith("/imagery/"))).toBeTruthy();
+  await page.getByRole("menuitemcheckbox", { name: "Heatmap" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "GPS points" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  if (phone) await expect(page.locator("route-timeline-map")).toHaveScreenshot("layers.png");
+  await options.click();
+  for (const name of ["Satellite", "Heatmap", "GPS points"]) await page.getByRole("menuitemcheckbox", { name }).click();
+  await page.keyboard.press("Escape");
   await page.evaluate(() => window.dispatchEvent(new Event("refresh")));
   await expect.poll(() => calls.length).toBe(4);
   await page.getByLabel("Previous day").click();

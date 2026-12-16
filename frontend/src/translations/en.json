@@ -51,5 +51,10 @@
   "photos": "Photos: {count}",
   "openPhoto": "Open in Immich",
   "immich": "Immich photos",
-  "immichUrl": "Immich address for links"
+  "immichUrl": "Immich address for links",
+  "options": "More options",
+  "layers": "Map layers",
+  "heatmap": "Heatmap",
+  "points": "GPS points",
+  "import": "Import history…"
 }

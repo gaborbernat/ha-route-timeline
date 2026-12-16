@@ -20,6 +20,7 @@ const map = vi.hoisted(() => ({
   load: vi.fn<() => void>(),
   options: vi.fn<(options: MapOptions) => void>(),
   data: vi.fn<(data: FeatureCollection) => void>(),
+  positions: vi.fn<(data: FeatureCollection) => void>(),
   fit: vi.fn<(bounds: MapLibre.LngLatBounds, options: MapLibre.FitBoundsOptions) => void>(),
   source: vi.fn(),
   layout: vi.fn(),
@@ -58,7 +59,7 @@ vi.mock("maplibre-gl", async (original) => {
       addImage = vi.fn();
       resize = map.resize;
       addSource = map.source;
-      getSource = () => ({ setData: map.data });
+      getSource = (id: string) => ({ setData: id === "positions" ? map.positions : map.data });
       fitBounds = map.fit;
       remove = map.remove;
       getLayer = () => map.source.mock.calls.some(([id]) => id === "satellite");
@@ -142,6 +143,8 @@ const trip = {
     [1, 1],
     [1, 2],
   ],
+  times: [0, 10],
+  accuracy: [5, 20],
   distance_m: 1000,
   activity: null,
 };
@@ -178,8 +181,11 @@ it("renders tracks, maps a selection and switches imagery", async () => {
     coordinates: trip.path,
   });
   const root = card.renderRoot;
-  root.querySelectorAll<HTMLButtonElement>(".tools button")[0].click();
+  root.querySelector<HTMLButtonElement>(".options button")?.click();
+  await card.updateComplete;
+  root.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"]')?.click();
   expect(map.layout).toHaveBeenCalledWith("imagery", "visibility", "visible");
+  localStorage.clear();
   root.querySelectorAll<HTMLButtonElement>("nav button")[2].click();
   await card.updateComplete;
   expect(root.querySelectorAll(".row")).toHaveLength(2);
@@ -1889,4 +1895,112 @@ it("keeps rows plain when Immich does not answer", async () => {
   await card.updateComplete;
   expect(card.renderRoot.querySelector(".badges")).toBeNull();
   expect(card.renderRoot.querySelector(".photos")).toBeNull();
+});
+
+async function menu(card: ReturnType<typeof setup>["card"]) {
+  card.renderRoot.querySelector<HTMLButtonElement>(".options button")?.click();
+  await card.updateComplete;
+  return [...card.renderRoot.querySelectorAll<HTMLElement>('[role="menu"] > *')];
+}
+
+it("draws recorded positions as a heatmap and as accuracy circles of the selected trip", async () => {
+  localStorage.setItem("route-timeline-layers", JSON.stringify({ satellite: true }));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [trip, stop, { ...trip, start: 400, end: 410, path: [[3, 0]], times: [0], accuracy: [8] }],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(3);
+  });
+  map.load();
+  expect(map.positions).toHaveBeenLastCalledWith({ type: "FeatureCollection", features: [] });
+  expect(map.layout).not.toHaveBeenCalledWith("imagery", "visibility", "visible");
+  const items = await menu(card);
+  expect(items.map((item) => item.textContent.trim())).toEqual([
+    "Map layers",
+    "Heatmap",
+    "GPS points",
+    "",
+    "Import history…",
+  ]);
+  items[1].click();
+  expect(map.layout).toHaveBeenCalledWith("heat", "visibility", "visible");
+  const drawn = (name: string) =>
+    (map.positions.mock.calls.at(-1)?.[0].features ?? []).map(({ properties }): unknown => properties?.[name]);
+  expect(drawn("weight")).toEqual([1, 1, 1 + Math.log2(1.5), 1]);
+  const [near, far] = drawn("scale") as number[];
+  expect(far / near).toBeCloseTo((4 * Math.cos(Math.PI / 180)) / Math.cos(Math.PI / 90), 9);
+  await card.updateComplete;
+  card.renderRoot.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')[1].click();
+  expect(map.layout).toHaveBeenCalledWith("fixes", "visibility", "visible");
+  expect(JSON.parse(localStorage.getItem("route-timeline-layers") ?? "")).toEqual({
+    satellite: true,
+    heatmap: true,
+    points: true,
+  });
+  card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[2].click();
+  expect(drawn("shown")).toEqual([false, false, undefined, true]);
+  localStorage.clear();
+});
+
+it("restores the remembered layers", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({ satellite_tile_url: "https://example.test/{z}/{x}/{y}" });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const items = await menu(card);
+  expect(items.map((item) => item.getAttribute("aria-checked"))).toEqual([null, "false", "false", "false", null, null]);
+  localStorage.setItem("route-timeline-layers", JSON.stringify({ points: true }));
+  card.remove();
+  const again = setup();
+  again.callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  again.card.setConfig({});
+  await vi.waitFor(() => {
+    expect(again.card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  expect(map.layout).toHaveBeenCalledWith("fixes", "visibility", "visible");
+  expect(map.layout).toHaveBeenCalledWith("heat", "visibility", "none");
+  localStorage.clear();
+});
+
+it.each([
+  ["Escape", () => new KeyboardEvent("keydown", { key: "Escape" }), false],
+  ["another key", () => new KeyboardEvent("keydown", { key: "Tab" }), true],
+  ["a press outside", () => new PointerEvent("pointerdown"), false],
+])("closes the menu on %s only when it should", async (_, event, open) => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({});
+  await card.updateComplete;
+  await menu(card);
+  card.renderRoot
+    .querySelector('[role="menu"]')
+    ?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+  window.dispatchEvent(event());
+  await card.updateComplete;
+  expect(Boolean(card.renderRoot.querySelector('[role="menu"]'))).toBe(open);
+  card.remove();
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+});
+
+it("opens the integration page in place unless a modifier asks for a new tab", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({});
+  await card.updateComplete;
+  const changed = vi.fn();
+  window.addEventListener("location-changed", changed);
+  const link = (await menu(card)).at(-1) as HTMLAnchorElement;
+  expect(link.dispatchEvent(new MouseEvent("click", { ctrlKey: true, cancelable: true }))).toBe(true);
+  expect(changed).not.toHaveBeenCalled();
+  expect(link.dispatchEvent(new MouseEvent("click", { cancelable: true }))).toBe(false);
+  expect(location.pathname).toBe("/config/integrations/integration/route_timeline");
+  expect(changed).toHaveBeenCalledOnce();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector('[role="menu"]')).toBeNull();
+  window.removeEventListener("location-changed", changed);
 });

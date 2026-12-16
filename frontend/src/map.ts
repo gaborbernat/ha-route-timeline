@@ -1,6 +1,6 @@
 import type { FeatureCollection } from "geojson";
 import { adoptStyles, css, type CSSResult, html, LitElement, unsafeCSS } from "lit";
-import type { GeoJSONSource, Map as MapLibre, Marker } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibre, Marker } from "maplibre-gl";
 
 import type { Config } from "./editor";
 import type { Hass, Position, Row } from "./history";
@@ -12,6 +12,11 @@ let maplibre: typeof Library;
 // Parsed once per page, so each map restart adopts the same stylesheet.
 let maplibreStyles: CSSResult | undefined;
 
+export interface Layers {
+  satellite: boolean;
+  heatmap: boolean;
+  points: boolean;
+}
 export interface LocationMarker {
   name: string;
   position: Position;
@@ -96,7 +101,7 @@ export class RouteMap extends LitElement {
   private ready = false;
   private fitted = false;
   private generation = 0;
-  private satellite = false;
+  private layers: Layers = { satellite: false, heatmap: false, points: false };
   private gestures = true;
 
   // Outside a panel view the card scrolls with the dashboard, so one finger and the wheel have to scroll the page.
@@ -213,7 +218,7 @@ export class RouteMap extends LitElement {
         this.pick(map);
         this.ready = true;
         this.toggleAttribute("ready", true);
-        this.toggle(this.satellite);
+        this.toggle(this.layers);
         this.draw(this.selection, true);
       });
     } catch {
@@ -246,6 +251,18 @@ export class RouteMap extends LitElement {
 
   private paths(map: MapLibre) {
     map.addSource("routes", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    map.addSource("positions", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    map.addLayer({
+      id: "heat",
+      source: "positions",
+      type: "heatmap",
+      layout: { visibility: "none" },
+      paint: {
+        "heatmap-weight": ["get", "weight"],
+        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 8, 8, 16, 24],
+        "heatmap-opacity": 0.75,
+      },
+    });
     const width = this.config.line_width ?? 6;
     map.addLayer({
       id: "casing",
@@ -297,6 +314,44 @@ export class RouteMap extends LitElement {
       type: "circle",
       filter: ["==", ["geometry-type"], "Point"],
       paint: { "circle-color": "white", "circle-radius": 3.5, "circle-opacity": ["get", "opacity"] },
+    });
+    const recorded = ["all", ["has", "scale"], ["get", "shown"]] as ExpressionSpecification;
+    map.addLayer({
+      id: "accuracy",
+      source: "positions",
+      type: "circle",
+      filter: recorded,
+      layout: { visibility: "none" },
+      paint: {
+        "circle-radius": [
+          "interpolate",
+          ["exponential", 2],
+          ["zoom"],
+          0,
+          ["get", "scale"],
+          24,
+          ["*", ["get", "scale"], 2 ** 24],
+        ],
+        "circle-color": ["get", "color"],
+        "circle-opacity": 0.12,
+        "circle-stroke-color": ["get", "color"],
+        "circle-stroke-opacity": 0.4,
+        "circle-stroke-width": 1,
+        "circle-pitch-alignment": "map",
+      },
+    });
+    map.addLayer({
+      id: "fixes",
+      source: "positions",
+      type: "circle",
+      filter: recorded,
+      layout: { visibility: "none" },
+      paint: {
+        "circle-radius": 3,
+        "circle-color": "white",
+        "circle-stroke-color": ["get", "color"],
+        "circle-stroke-width": 1.5,
+      },
     });
     if (this.config.show_direction !== false) {
       const arrow = new Uint8Array(16 * 16 * 4);
@@ -350,12 +405,48 @@ export class RouteMap extends LitElement {
     this.requestUpdate();
   }
 
-  toggle(enabled: boolean) {
-    this.satellite = enabled;
-    if (this.ready && this.map?.getLayer("imagery")) {
-      this.map.setLayoutProperty("imagery", "visibility", enabled ? "visible" : "none");
-      this.map.setLayoutProperty("base", "visibility", enabled ? "none" : "visible");
+  toggle(layers: Layers) {
+    this.layers = layers;
+    if (!this.ready || !this.map) return;
+    const visibility = (shown: boolean) => (shown ? "visible" : "none");
+    if (this.map.getLayer("imagery")) {
+      this.map.setLayoutProperty("imagery", "visibility", visibility(layers.satellite));
+      this.map.setLayoutProperty("base", "visibility", visibility(!layers.satellite));
     }
+    this.map.setLayoutProperty("heat", "visibility", visibility(layers.heatmap));
+    for (const id of ["accuracy", "fixes"]) this.map.setLayoutProperty(id, "visibility", visibility(layers.points));
+    this.spread();
+  }
+
+  // Both layers read every recorded position of the range, so build them only while one of them is on.
+  private spread() {
+    const { heatmap, points } = this.layers;
+    const { rows, highlight } = this.selection;
+    const features: FeatureCollection["features"] = [];
+    for (const row of heatmap || points ? rows : []) {
+      const shown = !highlight || row.segment === highlight.segment;
+      const { segment } = row;
+      if ("center" in segment) {
+        // A long stay outweighs the few positions it records, without letting home drown out everything else.
+        const weight = 1 + Math.log2(1 + (segment.end - segment.start) / 600);
+        features.push({
+          type: "Feature",
+          properties: { weight },
+          geometry: { type: "Point", coordinates: segment.center },
+        });
+        continue;
+      }
+      segment.path.forEach((position, index) => {
+        // Pixels per meter of accuracy at zoom 0; MapLibre scales it by 2 for each zoom level.
+        const scale = (segment.accuracy[index] * 512) / (40075016.686 * Math.cos((position[1] * Math.PI) / 180));
+        features.push({
+          type: "Feature",
+          properties: { weight: 1, scale, color: row.color, shown },
+          geometry: { type: "Point", coordinates: position },
+        });
+      });
+    }
+    void this.map?.getSource<GeoJSONSource>("positions")?.setData({ type: "FeatureCollection", features });
   }
 
   // Folding the timeline panel over the map changes the visible area without resizing the map.
@@ -413,6 +504,7 @@ export class RouteMap extends LitElement {
         })),
     };
     void map.getSource<GeoJSONSource>("routes")?.setData(data);
+    this.spread();
     if (initial || force || this.config.auto_fit !== false) this.fit();
   }
 
@@ -454,7 +546,6 @@ export class RouteMap extends LitElement {
     this.selection = { rows: [], markers: [], states: {} };
     this.markers.splice(0).forEach((marker) => marker.remove());
     this.areas = [];
-    this.satellite = false;
     this.error = false;
     this.requestUpdate();
     this.resize?.disconnect();

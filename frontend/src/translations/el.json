@@ -51,5 +51,10 @@
   "photos": "Φωτογραφίες: {count}",
   "openPhoto": "Άνοιγμα στο Immich",
   "immich": "Φωτογραφίες Immich",
-  "immichUrl": "Διεύθυνση Immich για συνδέσμους"
+  "immichUrl": "Διεύθυνση Immich για συνδέσμους",
+  "options": "Περισσότερες επιλογές",
+  "layers": "Επίπεδα χάρτη",
+  "heatmap": "Θερμικός χάρτης",
+  "points": "Σημεία GPS",
+  "import": "Εισαγωγή ιστορικού…"
 }

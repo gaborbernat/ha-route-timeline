@@ -51,5 +51,10 @@
   "photos": "Argazkiak: {count}",
   "openPhoto": "Ireki Immich-en",
   "immich": "Immich argazkiak",
-  "immichUrl": "Esteketarako Immich helbidea"
+  "immichUrl": "Esteketarako Immich helbidea",
+  "options": "Aukera gehiago",
+  "layers": "Maparen geruzak",
+  "heatmap": "Bero-mapa",
+  "points": "GPS puntuak",
+  "import": "Inportatu historia…"
 }

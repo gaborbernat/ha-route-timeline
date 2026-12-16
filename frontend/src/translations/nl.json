@@ -51,5 +51,10 @@
   "photos": "Foto's: {count}",
   "openPhoto": "Openen in Immich",
   "immich": "Immich-foto's",
-  "immichUrl": "Immich-adres voor links"
+  "immichUrl": "Immich-adres voor links",
+  "options": "Meer opties",
+  "layers": "Kaartlagen",
+  "heatmap": "Heatmap",
+  "points": "GPS-punten",
+  "import": "Geschiedenis importeren…"
 }

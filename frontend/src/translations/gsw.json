@@ -51,5 +51,10 @@
   "photos": "Fotis: {count}",
   "openPhoto": "In Immich öffne",
   "immich": "Immich-Fotis",
-  "immichUrl": "Immich-Adrässe für Links"
+  "immichUrl": "Immich-Adrässe für Links",
+  "options": "Meh Optione",
+  "layers": "Chartene-Ebene",
+  "heatmap": "Heatmap",
+  "points": "GPS-Pünkt",
+  "import": "Verlauf importiere…"
 }

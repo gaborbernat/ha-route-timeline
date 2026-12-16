@@ -51,5 +51,10 @@
   "photos": "사진: {count}",
   "openPhoto": "Immich에서 열기",
   "immich": "Immich 사진",
-  "immichUrl": "링크용 Immich 주소"
+  "immichUrl": "링크용 Immich 주소",
+  "options": "추가 옵션",
+  "layers": "지도 레이어",
+  "heatmap": "히트맵",
+  "points": "GPS 지점",
+  "import": "기록 가져오기…"
 }

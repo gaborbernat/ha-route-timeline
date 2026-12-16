@@ -51,5 +51,10 @@
   "photos": "Fotografije: {count}",
   "openPhoto": "Odpri v Immichu",
   "immich": "Fotografije Immich",
-  "immichUrl": "Naslov Immich za povezave"
+  "immichUrl": "Naslov Immich za povezave",
+  "options": "Več možnosti",
+  "layers": "Plasti zemljevida",
+  "heatmap": "Toplotni zemljevid",
+  "points": "Točke GPS",
+  "import": "Uvozi zgodovino…"
 }

@@ -51,5 +51,10 @@
   "photos": "Fotos: {count}",
   "openPhoto": "Abrir no Immich",
   "immich": "Fotos do Immich",
-  "immichUrl": "Endereço do Immich para links"
+  "immichUrl": "Endereço do Immich para links",
+  "options": "Mais opções",
+  "layers": "Camadas do mapa",
+  "heatmap": "Mapa de calor",
+  "points": "Pontos de GPS",
+  "import": "Importar histórico…"
 }

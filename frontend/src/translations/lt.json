@@ -51,5 +51,10 @@
   "photos": "Nuotraukos: {count}",
   "openPhoto": "Atidaryti Immich",
   "immich": "Immich nuotraukos",
-  "immichUrl": "Immich adresas nuorodoms"
+  "immichUrl": "Immich adresas nuorodoms",
+  "options": "Daugiau parinkčių",
+  "layers": "Žemėlapio sluoksniai",
+  "heatmap": "Šilumos žemėlapis",
+  "points": "GPS taškai",
+  "import": "Importuoti istoriją…"
 }

@@ -51,5 +51,10 @@
   "photos": "படங்கள்: {count}",
   "openPhoto": "Immich-இல் திற",
   "immich": "Immich படங்கள்",
-  "immichUrl": "இணைப்புகளுக்கான Immich முகவரி"
+  "immichUrl": "இணைப்புகளுக்கான Immich முகவரி",
+  "options": "மேலும் விருப்பங்கள்",
+  "layers": "வரைபட அடுக்குகள்",
+  "heatmap": "வெப்ப வரைபடம்",
+  "points": "ஜிபிஎஸ் புள்ளிகள்",
+  "import": "வரலாற்றை இறக்குமதி செய்…"
 }

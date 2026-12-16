@@ -51,5 +51,10 @@
   "photos": "Ảnh: {count}",
   "openPhoto": "Mở trong Immich",
   "immich": "Ảnh Immich",
-  "immichUrl": "Địa chỉ Immich cho liên kết"
+  "immichUrl": "Địa chỉ Immich cho liên kết",
+  "options": "Tùy chọn khác",
+  "layers": "Lớp bản đồ",
+  "heatmap": "Bản đồ nhiệt",
+  "points": "Điểm GPS",
+  "import": "Nhập lịch sử…"
 }

@@ -51,5 +51,10 @@
   "photos": "Фото: {count}",
   "openPhoto": "Открыть в Immich",
   "immich": "Фото из Immich",
-  "immichUrl": "Адрес Immich для ссылок"
+  "immichUrl": "Адрес Immich для ссылок",
+  "options": "Другие параметры",
+  "layers": "Слои карты",
+  "heatmap": "Тепловая карта",
+  "points": "Точки GPS",
+  "import": "Импортировать историю…"
 }

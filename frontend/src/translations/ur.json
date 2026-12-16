@@ -51,5 +51,10 @@
   "photos": "تصاویر: {count}",
   "openPhoto": "Immich میں کھولیں",
   "immich": "Immich تصاویر",
-  "immichUrl": "لنکس کے لیے Immich پتہ"
+  "immichUrl": "لنکس کے لیے Immich پتہ",
+  "options": "مزید اختیارات",
+  "layers": "نقشے کی تہیں",
+  "heatmap": "ہیٹ میپ",
+  "points": "جی پی ایس پوائنٹس",
+  "import": "تاریخچہ درآمد کریں…"
 }

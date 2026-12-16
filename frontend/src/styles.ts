@@ -142,10 +142,70 @@ export const styles = css`
     gap: 4px;
     color: var(--subtle);
   }
-  .tools button[aria-pressed="true"],
-  .tools button[aria-expanded="false"] {
+  .tools > button[aria-expanded="false"],
+  .options > button[aria-expanded="true"] {
     background: var(--tint);
     color: var(--accent);
+  }
+  .options {
+    position: relative;
+  }
+  [role="menu"] {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 4px);
+    inset-inline-end: 0;
+    display: grid;
+    min-width: 200px;
+    padding: 6px;
+    background: var(--paper);
+    color: var(--primary-text-color, #192f40);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px #0003;
+  }
+  [role="menu"] h4 {
+    margin: 6px 10px 4px;
+    color: var(--subtle);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  [role="menu"] hr {
+    width: 100%;
+    margin: 6px 0;
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+  [role^="menuitem"] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  [role="menuitemcheckbox"] svg {
+    color: var(--accent);
+  }
+  [role="menuitemcheckbox"][aria-checked="false"] svg {
+    visibility: hidden;
+  }
+  a[role="menuitem"] {
+    padding-inline-start: 40px;
+  }
+  @media (hover: hover) {
+    a[role="menuitem"]:hover {
+      background: color-mix(in srgb, currentColor 6%, transparent);
+    }
+  }
+  @media (pointer: coarse) {
+    [role^="menuitem"] {
+      min-height: 44px;
+    }
   }
   .calendar {
     container-type: inline-size;

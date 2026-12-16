@@ -51,5 +51,10 @@
   "photos": "Fotoattēli: {count}",
   "openPhoto": "Atvērt Immich",
   "immich": "Immich fotoattēli",
-  "immichUrl": "Immich adrese saitēm"
+  "immichUrl": "Immich adrese saitēm",
+  "options": "Citas iespējas",
+  "layers": "Kartes slāņi",
+  "heatmap": "Siltuma karte",
+  "points": "GPS punkti",
+  "import": "Importēt vēsturi…"
 }

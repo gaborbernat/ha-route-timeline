@@ -20,6 +20,9 @@ export type Trip = Interval & {
   path: Position[];
   distance_m: number;
   activity: string | null;
+  // Parallel to path: seconds since the previous point (the first since start) and accuracy in meters.
+  times: number[];
+  accuracy: number[];
   sparse?: boolean;
   vehicle?: string;
   energy_kwh?: number;

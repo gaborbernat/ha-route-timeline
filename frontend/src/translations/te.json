@@ -51,5 +51,10 @@
   "photos": "ఫోటోలు: {count}",
   "openPhoto": "Immichలో తెరవండి",
   "immich": "Immich ఫోటోలు",
-  "immichUrl": "లింక్‌ల కోసం Immich చిరునామా"
+  "immichUrl": "లింక్‌ల కోసం Immich చిరునామా",
+  "options": "మరిన్ని ఎంపికలు",
+  "layers": "మ్యాప్ లేయర్‌లు",
+  "heatmap": "హీట్‌మ్యాప్",
+  "points": "GPS పాయింట్లు",
+  "import": "చరిత్రను దిగుమతి చేయండి…"
 }

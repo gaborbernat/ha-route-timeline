@@ -51,5 +51,10 @@
   "photos": "Bilder: {count}",
   "openPhoto": "Åpne i Immich",
   "immich": "Immich-bilder",
-  "immichUrl": "Immich-adresse for lenker"
+  "immichUrl": "Immich-adresse for lenker",
+  "options": "Flere valg",
+  "layers": "Kartlag",
+  "heatmap": "Varmekart",
+  "points": "GPS-punkter",
+  "import": "Importer historikk…"
 }

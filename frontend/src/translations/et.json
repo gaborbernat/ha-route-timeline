@@ -51,5 +51,10 @@
   "photos": "Fotod: {count}",
   "openPhoto": "Ava Immichis",
   "immich": "Immichi fotod",
-  "immichUrl": "Immichi aadress linkide jaoks"
+  "immichUrl": "Immichi aadress linkide jaoks",
+  "options": "Rohkem valikuid",
+  "layers": "Kaardikihid",
+  "heatmap": "Soojuskaart",
+  "points": "GPS-punktid",
+  "import": "Impordi ajalugu…"
 }

@@ -51,5 +51,10 @@
   "photos": "Fotos: {count}",
   "openPhoto": "In Immich öffnen",
   "immich": "Immich-Fotos",
-  "immichUrl": "Immich-Adresse für Links"
+  "immichUrl": "Immich-Adresse für Links",
+  "options": "Weitere Optionen",
+  "layers": "Kartenebenen",
+  "heatmap": "Heatmap",
+  "points": "GPS-Punkte",
+  "import": "Verlauf importieren…"
 }

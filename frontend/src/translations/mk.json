@@ -51,5 +51,10 @@
   "photos": "Фотографии: {count}",
   "openPhoto": "Отвори во Immich",
   "immich": "Фотографии од Immich",
-  "immichUrl": "Immich адреса за врските"
+  "immichUrl": "Immich адреса за врските",
+  "options": "Повеќе опции",
+  "layers": "Слоеви на мапата",
+  "heatmap": "Топлинска мапа",
+  "points": "GPS точки",
+  "import": "Увези историја…"
 }

@@ -51,5 +51,10 @@
   "photos": "Foto: {count}",
   "openPhoto": "Buka di Immich",
   "immich": "Foto Immich",
-  "immichUrl": "Alamat Immich untuk tautan"
+  "immichUrl": "Alamat Immich untuk tautan",
+  "options": "Opsi lainnya",
+  "layers": "Lapisan peta",
+  "heatmap": "Peta panas",
+  "points": "Titik GPS",
+  "import": "Impor riwayat…"
 }
