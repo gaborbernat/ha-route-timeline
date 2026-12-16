@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Kei Route vo Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "D Route {track} het kei Tracker",
+      "description": "Route Timeline findet {entity} nöd, drum bliibt d Route {track} läär. Stell d Entität wieder her oder lösch d Route uf de Integrationssiite vo Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "D Route {track} wird nöd ufzeichnet",
+      "description": "De Recorder schliesst {entity} us, drum het Route Timeline kei Verlauf für d Route {track}. Nimm si us de Usschlüss vom Recorder use oder lösch d Route."
+    },
+    "missing_sensor": {
+      "title": "D Route {track} bruucht en fehlende Sensor",
+      "description": "Route Timeline findet {entity} nöd, wo d Route {track} liist. Stell de Sensor wider her oder bearbeit d Route und wähl en andere."
+    },
+    "short_retention": {
+      "title": "De Recorder bhaltet weniger Täg, als d Charte zeigt",
+      "description": "D Charte het en Tag vor {requested} Täg aagfrogt, aber de Recorder bhaltet {kept} Täg, drum sind älteri Täg läär. Erhöh purge_keep_days vom Recorder, zum meh Verlauf z bhalte."
+    },
+    "disabled_entity": {
+      "title": "D Route {track} bruucht e deaktivierti Entität",
+      "description": "{entity}, wo d Route {track} bruucht, isch deaktiviert, drum chan Route Timeline si nöd läse. Aktivier si i de Iistellige vo de Entität oder bearbeit d Route."
+    },
+    "excluded_sensor": {
+      "title": "D Route {track} bruucht en Sensor, wo nöd ufzeichnet wird",
+      "description": "De Recorder schlüüsst {entity} us, wo d Route {track} liist, drum fähled dä Date bi ihrne Fahrte und Ufenthalt. Nimm en us de Usschlüss vom Recorder oder bearbeit d Route und wähl en andere Sensor."
+    }
   }
 }

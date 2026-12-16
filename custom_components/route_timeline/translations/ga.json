@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Ní bealach Route Timeline é: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Níl lorgaire ag an mbealach {track}",
+      "description": "Ní féidir le Route Timeline {entity} a aimsiú, mar sin fanann an bealach {track} folamh. Athchóirigh an t-aonán, nó scrios an bealach ar leathanach comhtháthaithe Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Níl an bealach {track} á thaifeadadh",
+      "description": "Fágann an taifeadán {entity} as, mar sin níl stair ag Route Timeline don bhealach {track}. Bain é as eisiaimh an taifeadáin, nó scrios an bealach."
+    },
+    "missing_sensor": {
+      "title": "Úsáideann an bealach {track} braiteoir atá ar iarraidh",
+      "description": "Ní féidir le Route Timeline {entity} a aimsiú, a léann an bealach {track}. Athchóirigh an braiteoir, nó cuir an bealach in eagar chun ceann eile a roghnú."
+    },
+    "short_retention": {
+      "title": "Coinníonn an taifeadán níos lú laethanta ná a thaispeánann an cárta",
+      "description": "D’iarr an cárta lá ó {requested} lá ó shin, ach coinníonn an taifeadán {kept} lá, mar sin tá laethanta níos sine folamh. Ardaigh purge_keep_days an taifeadáin chun níos mó staire a choinneáil."
+    },
+    "disabled_entity": {
+      "title": "Úsáideann an bealach {track} aonán díchumasaithe",
+      "description": "Tá {entity}, a úsáideann an bealach {track}, díchumasaithe, mar sin ní féidir le Route Timeline é a léamh. Cumasaigh é i socruithe an aonáin, nó cuir an bealach in eagar."
+    },
+    "excluded_sensor": {
+      "title": "Úsáideann an bealach {track} braiteoir nach dtaifeadtar",
+      "description": "Fágann an taifeadán {entity} as, a léann an bealach {track}, mar sin níl na sonraí sin ar a thurais ná ar a stadanna. Bain é as eisiaimh an taifeadáin, nó cuir an bealach in eagar chun braiteoir eile a roghnú."
+    }
   }
 }

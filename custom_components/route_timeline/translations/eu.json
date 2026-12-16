@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Ez da Route Timeline ibilbide bat: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "{track} ibilbideak ez du lokalizagailurik",
+      "description": "Route Timeline-k ez du {entity} aurkitzen, beraz {track} ibilbidea hutsik dago. Leheneratu entitatea, edo ezabatu ibilbidea Route Timeline integrazioaren orrian."
+    },
+    "excluded_tracker": {
+      "title": "{track} ibilbidea ez da grabatzen",
+      "description": "Grabagailuak {entity} baztertzen du, beraz Route Timeline-k ez du {track} ibilbidearen historiarik. Kendu grabagailuaren bazterketetatik, edo ezabatu ibilbidea."
+    },
+    "missing_sensor": {
+      "title": "{track} ibilbideak falta den sentsore bat erabiltzen du",
+      "description": "Route Timeline-k ez du aurkitzen {entity}, {track} ibilbideak irakurtzen duena. Berreskuratu sentsorea, edo editatu ibilbidea beste bat aukeratzeko."
+    },
+    "short_retention": {
+      "title": "Grabagailuak txartelak erakusten dituenak baino egun gutxiago gordetzen ditu",
+      "description": "Txartelak duela {requested} eguneko eguna eskatu du, baina grabagailuak {kept} egun gordetzen ditu, beraz egun zaharragoak hutsik daude. Igo grabagailuaren purge_keep_days historia gehiago gordetzeko."
+    },
+    "disabled_entity": {
+      "title": "{track} ibilbideak desgaitutako entitate bat erabiltzen du",
+      "description": "{track} ibilbideak erabiltzen duen {entity} desgaituta dago, beraz Route Timeline-k ezin du irakurri. Gaitu entitatearen ezarpenetan, edo editatu ibilbidea."
+    },
+    "excluded_sensor": {
+      "title": "{track} ibilbideak erregistratzen ez den sentsore bat erabiltzen du",
+      "description": "Erregistratzaileak {entity} baztertzen du, {track} ibilbideak irakurtzen duena, beraz bere bidaiek eta geldialdiek ez dute datu hori. Kendu erregistratzailearen bazterketetatik, edo editatu ibilbidea beste sentsore bat aukeratzeko."
+    }
   }
 }

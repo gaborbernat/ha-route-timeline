@@ -13,13 +13,12 @@ from homeassistant.components.recorder import get_instance, history
 from homeassistant.components.recorder.db_schema import States, StatesMeta
 from homeassistant.components.recorder.services import SERVICE_PURGE_ENTITIES_SCHEMA, SERVICE_PURGE_SCHEMA
 from homeassistant.components.recorder.util import session_scope
+from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, EventStateChangedData, EventStateReportedData, HomeAssistant, State, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entityfilter import generate_filter
 from homeassistant.helpers.event import (
-    TrackStates,
     async_track_state_change_event,
-    async_track_state_change_filtered,
     async_track_state_report_event,
 )
 from homeassistant.helpers.storage import Store
@@ -62,9 +61,15 @@ class Days:
         self.day_revisions: LRU[date, int] = LRU(62)
         self.purged_before: datetime | None = None
         self.spans = _Spans(hass)
-        changes = async_track_state_change_filtered(
-            hass, TrackStates(all_states=False, entities=_sources(tracks), domains={"zone"}), self.changed
-        ).async_remove
+        sources = _sources(tracks)
+
+        @callback
+        def watched(data: EventStateChangedData) -> bool:
+            return data["entity_id"] in sources or data["entity_id"].startswith("zone.")
+
+        # Tracking the zone domain with async_track_state_change_filtered can deliver a new zone's first state twice,
+        # depending on the order other state listeners subscribed in, so filter the bus directly.
+        changes = hass.bus.async_listen(EVENT_STATE_CHANGED, self.changed, event_filter=watched)
         # A stationary tracker repeats its position without a state change, which only moves last_reported.
         reports = async_track_state_report_event(hass, list(tracks), self.reported)
         readings = async_track_state_change_event(hass, list(_sources(vehicles) - set(vehicles)), self.reading)

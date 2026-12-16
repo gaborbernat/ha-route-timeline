@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Nije ruta u Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Ruta {track} nema uređaj za praćenje",
+      "description": "Route Timeline ne može pronaći {entity}, pa ruta {track} ostaje prazna. Vratite entitet ili izbrišite rutu na stranici integracije Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Ruta {track} se ne snima",
+      "description": "Snimač isključuje {entity}, pa Route Timeline nema historiju za rutu {track}. Uklonite ga iz isključenja snimača ili izbrišite rutu."
+    },
+    "missing_sensor": {
+      "title": "Ruta {track} koristi senzor koji nedostaje",
+      "description": "Route Timeline ne može pronaći {entity}, koji ruta {track} čita. Vratite senzor ili uredite rutu i odaberite drugi."
+    },
+    "short_retention": {
+      "title": "Snimač čuva manje dana nego što kartica prikazuje",
+      "description": "Kartica je tražila dan od prije {requested} dana, ali snimač čuva {kept} dana, pa su stariji dani prazni. Povećajte purge_keep_days snimača da čuvate više historije."
+    },
+    "disabled_entity": {
+      "title": "Ruta {track} koristi onemogućeni entitet",
+      "description": "{entity}, koji ruta {track} koristi, je onemogućen, pa ga Route Timeline ne može čitati. Omogućite ga u postavkama entiteta ili uredite rutu."
+    },
+    "excluded_sensor": {
+      "title": "Ruta {track} koristi senzor koji se ne bilježi",
+      "description": "Snimač isključuje {entity}, koji ruta {track} čita, pa njena putovanja i zaustavljanja nemaju te podatke. Uklonite ga iz isključenja snimača ili uredite rutu i odaberite drugi senzor."
+    }
   }
 }

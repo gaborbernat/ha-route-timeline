@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Nie je trasa Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Trasa {track} nemá lokátor",
+      "description": "Route Timeline nenachádza {entity}, takže trasa {track} zostáva prázdna. Obnovte entitu alebo trasu odstráňte na stránke integrácie Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Trasa {track} sa nezaznamenáva",
+      "description": "Záznamník vylučuje {entity}, takže Route Timeline nemá pre trasu {track} históriu. Odstráňte ju z vylúčení záznamníka alebo odstráňte trasu."
+    },
+    "missing_sensor": {
+      "title": "Trasa {track} používa chýbajúci senzor",
+      "description": "Route Timeline nenachádza {entity}, ktorý trasa {track} číta. Obnovte senzor alebo upravte trasu a zvoľte iný."
+    },
+    "short_retention": {
+      "title": "Záznamník uchováva menej dní, než karta zobrazuje",
+      "description": "Karta požiadala o deň spred {requested} dní, ale záznamník uchováva {kept} dní, takže staršie dni sú prázdne. Zvýšte purge_keep_days záznamníka, aby uchovával viac histórie."
+    },
+    "disabled_entity": {
+      "title": "Trasa {track} používa zakázanú entitu",
+      "description": "Entita {entity}, ktorú trasa {track} používa, je zakázaná, takže ju Route Timeline nemôže čítať. Povoľte ju v nastaveniach entity alebo upravte trasu."
+    },
+    "excluded_sensor": {
+      "title": "Trasa {track} používa nezaznamenávaný senzor",
+      "description": "Rekordér vylučuje {entity}, ktorý trasa {track} číta, takže jej jazdy a zastávky tieto údaje nemajú. Odstráňte ho z vylúčení rekordéra alebo upravte trasu a zvoľte iný senzor."
+    }
   }
 }

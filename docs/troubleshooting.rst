@@ -4,6 +4,21 @@ Troubleshooting
 Route Timeline only reads what Home Assistant already recorded. Most problems trace back to how often a tracker
 reports, what the recorder keeps, or which text a sensor publishes.
 
+Check Repairs first
+-------------------
+
+Route Timeline raises an issue under **Settings → System → Repairs** when a track cannot work:
+
+- the tracker of a track, or a sensor it reads (activity, place, or a car's energy, battery, odometer, charging or
+  charge added), no longer exists, is disabled, or the recorder excludes it;
+- the card asked for a day older than the recorder keeps.
+
+Track issues follow the entities while Home Assistant runs: an issue appears a few seconds after an entity goes away or
+gets disabled, and clears once you restore, enable or replace it. The retention issue names the oldest day the card
+asked for and stays until the recorder keeps that many days. An issue you ignore stays ignored when the integration
+reloads; disabling or deleting the integration clears every issue. A Tesla tracker's car sensors are checked too,
+including the ones its integration ships disabled.
+
 How the data updates
 --------------------
 
@@ -90,5 +105,8 @@ Report a problem
 ----------------
 
 Open an `issue <https://github.com/gaborbernat/ha-route-timeline/issues>`_ with the Home Assistant version, the
-Route Timeline version and a description of the day that looks wrong. Remove coordinates and addresses you don't want
-to share.
+Route Timeline version and a description of the day that looks wrong. Attach the diagnostics from the integration's
+**⋮ → Download diagnostics**: they hold the settings, the tracks, the recorder retention, today's totals, and for each
+tracker and sensor its attribute names, GPS accuracy, source and update times. They leave out coordinates, zone names,
+addresses and today's places, and show a tracker's state only as ``home``, ``not_home`` or ``zone``, so you can attach
+them to a public issue.

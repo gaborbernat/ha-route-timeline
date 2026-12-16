@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Nie 'n Route Timeline-roete nie: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Roete {track} het geen spoorder nie",
+      "description": "Route Timeline kan {entity} nie vind nie, dus bly die roete {track} leeg. Herstel die entiteit, of skrap die roete op die Route Timeline-integrasiebladsy."
+    },
+    "excluded_tracker": {
+      "title": "Roete {track} word nie aangeteken nie",
+      "description": "Die opnemer sluit {entity} uit, dus het Route Timeline geen geskiedenis vir die roete {track} nie. Verwyder dit uit die opnemer se uitsluitings, of skrap die roete."
+    },
+    "missing_sensor": {
+      "title": "Roete {track} gebruik 'n ontbrekende sensor",
+      "description": "Route Timeline kan {entity} nie vind nie, wat die roete {track} lees. Herstel die sensor, of wysig die roete om 'n ander te kies."
+    },
+    "short_retention": {
+      "title": "Die opnemer hou minder dae as wat die kaart wys",
+      "description": "Die kaart het 'n dag van {requested} dae gelede gevra, maar die opnemer hou {kept} dae, dus is ouer dae leeg. Verhoog die opnemer se purge_keep_days om meer geskiedenis te hou."
+    },
+    "disabled_entity": {
+      "title": "Roete {track} gebruik 'n gedeaktiveerde entiteit",
+      "description": "{entity}, wat die roete {track} gebruik, is gedeaktiveer, dus kan Route Timeline dit nie lees nie. Aktiveer dit in die entiteit se instellings, of wysig die roete."
+    },
+    "excluded_sensor": {
+      "title": "Roete {track} gebruik 'n sensor wat nie aangeteken word nie",
+      "description": "Die opnemer sluit {entity} uit, wat die roete {track} lees, dus ontbreek daardie data by sy ritte en stilstande. Verwyder dit uit die opnemer se uitsluitings, of wysig die roete om 'n ander sensor te kies."
+    }
   }
 }

@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Ne Route Timeline maršrutas: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Maršrutas {track} neturi sekiklio",
+      "description": "Route Timeline neranda {entity}, todėl maršrutas {track} lieka tuščias. Atkurkite objektą arba ištrinkite maršrutą Route Timeline integracijos puslapyje."
+    },
+    "excluded_tracker": {
+      "title": "Maršrutas {track} neįrašomas",
+      "description": "Įrašymo įrankis neįtraukia {entity}, todėl Route Timeline neturi maršruto {track} istorijos. Pašalinkite jį iš įrašymo išimčių arba ištrinkite maršrutą."
+    },
+    "missing_sensor": {
+      "title": "Maršrutas {track} naudoja trūkstamą jutiklį",
+      "description": "Route Timeline neranda {entity}, kurį skaito maršrutas {track}. Atkurkite jutiklį arba redaguokite maršrutą ir pasirinkite kitą."
+    },
+    "short_retention": {
+      "title": "Įrašymo įrankis saugo mažiau dienų, nei rodo kortelė",
+      "description": "Kortelė paprašė dienos prieš {requested} d., bet įrašymo įrankis saugo {kept} d., todėl senesnės dienos tuščios. Padidinkite įrašymo įrankio purge_keep_days, kad būtų saugoma daugiau istorijos."
+    },
+    "disabled_entity": {
+      "title": "Maršrutas {track} naudoja išjungtą objektą",
+      "description": "{entity}, kurį naudoja maršrutas {track}, yra išjungtas, todėl Route Timeline negali jo skaityti. Įjunkite jį objekto nustatymuose arba redaguokite maršrutą."
+    },
+    "excluded_sensor": {
+      "title": "Maršrutas {track} naudoja neįrašomą jutiklį",
+      "description": "Įrašytuvas neįtraukia {entity}, kurį skaito maršrutas {track}, todėl jo kelionėse ir sustojimuose šių duomenų nėra. Pašalinkite jį iš įrašytuvo išimčių arba redaguokite maršrutą ir pasirinkite kitą jutiklį."
+    }
   }
 }

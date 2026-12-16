@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Ikke en Route Timeline-rute: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Ruten {track} har ingen tracker",
+      "description": "Route Timeline kan ikke finde {entity}, så ruten {track} forbliver tom. Gendan enheden, eller slet ruten på integrationssiden for Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Ruten {track} bliver ikke optaget",
+      "description": "Optageren udelader {entity}, så Route Timeline har ingen historik for ruten {track}. Fjern den fra optagerens udeladelser, eller slet ruten."
+    },
+    "missing_sensor": {
+      "title": "Ruten {track} bruger en manglende sensor",
+      "description": "Route Timeline kan ikke finde {entity}, som ruten {track} læser. Gendan sensoren, eller redigér ruten og vælg en anden."
+    },
+    "short_retention": {
+      "title": "Optageren gemmer færre dage, end kortet viser",
+      "description": "Kortet bad om en dag for {requested} dage siden, men optageren gemmer {kept} dage, så ældre dage er tomme. Hæv optagerens purge_keep_days for at gemme mere historik."
+    },
+    "disabled_entity": {
+      "title": "Ruten {track} bruger en deaktiveret enhed",
+      "description": "{entity}, som ruten {track} bruger, er deaktiveret, så Route Timeline kan ikke læse den. Aktivér den i enhedens indstillinger, eller redigér ruten."
+    },
+    "excluded_sensor": {
+      "title": "Ruten {track} bruger en sensor, der ikke optages",
+      "description": "Optageren udelukker {entity}, som ruten {track} læser, så dens ture og ophold mangler de data. Fjern den fra optagerens udelukkelser, eller redigér ruten og vælg en anden sensor."
+    }
   }
 }

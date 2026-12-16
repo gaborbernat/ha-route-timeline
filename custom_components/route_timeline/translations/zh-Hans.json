@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "不是 Route Timeline 轨迹：{entities}。"
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "轨迹 {track} 没有追踪器",
+      "description": "Route Timeline 找不到 {entity}，因此轨迹 {track} 保持为空。请恢复该实体，或在 Route Timeline 集成页面删除该轨迹。"
+    },
+    "excluded_tracker": {
+      "title": "轨迹 {track} 未被记录",
+      "description": "记录器排除了 {entity}，因此 Route Timeline 没有轨迹 {track} 的历史。请将其从记录器的排除设置中移除，或删除该轨迹。"
+    },
+    "missing_sensor": {
+      "title": "轨迹 {track} 使用了缺失的传感器",
+      "description": "Route Timeline 找不到路线 {track} 读取的 {entity}。请恢复该传感器，或编辑路线以选择其他传感器。"
+    },
+    "short_retention": {
+      "title": "记录器保留的天数少于卡片显示的天数",
+      "description": "卡片请求了 {requested} 天前的某一天，但记录器只保留 {kept} 天，因此更早的日期为空。请提高记录器的 purge_keep_days 以保留更多历史。"
+    },
+    "disabled_entity": {
+      "title": "路线 {track} 使用了已禁用的实体",
+      "description": "路线 {track} 使用的 {entity} 已禁用，因此 Route Timeline 无法读取。请在实体设置中启用它，或编辑该路线。"
+    },
+    "excluded_sensor": {
+      "title": "路线 {track} 使用了未记录的传感器",
+      "description": "记录器排除了路线 {track} 读取的 {entity}，因此其行程和停留缺少这些数据。请将其从记录器的排除设置中移除，或编辑路线以选择其他传感器。"
+    }
   }
 }

@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Nu este un traseu Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Traseul {track} nu are dispozitiv de urmărire",
+      "description": "Route Timeline nu găsește {entity}, așa că traseul {track} rămâne gol. Restaurează entitatea sau șterge traseul de pe pagina integrării Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Traseul {track} nu este înregistrat",
+      "description": "Înregistratorul exclude {entity}, așa că Route Timeline nu are istoric pentru traseul {track}. Scoate-l din excluderile înregistratorului sau șterge traseul."
+    },
+    "missing_sensor": {
+      "title": "Traseul {track} folosește un senzor lipsă",
+      "description": "Route Timeline nu găsește {entity}, pe care îl citește traseul {track}. Restaurați senzorul sau editați traseul pentru a alege altul."
+    },
+    "short_retention": {
+      "title": "Înregistratorul păstrează mai puține zile decât arată cardul",
+      "description": "Cardul a cerut o zi de acum {requested} zile, dar înregistratorul păstrează {kept} zile, așa că zilele mai vechi sunt goale. Mărește purge_keep_days al înregistratorului pentru a păstra mai mult istoric."
+    },
+    "disabled_entity": {
+      "title": "Traseul {track} folosește o entitate dezactivată",
+      "description": "{entity}, pe care o folosește traseul {track}, este dezactivată, deci Route Timeline nu o poate citi. Activați-o în setările entității sau editați traseul."
+    },
+    "excluded_sensor": {
+      "title": "Traseul {track} folosește un senzor neînregistrat",
+      "description": "Înregistratorul exclude {entity}, pe care îl citește traseul {track}, deci călătoriile și opririle lui nu au aceste date. Scoateți-l din excluderile înregistratorului sau editați traseul pentru a alege alt senzor."
+    }
   }
 }

@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "אינו מסלול של Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "למסלול {track} אין התקן מעקב",
+      "description": "Route Timeline לא מוצא את {entity}, ולכן המסלול {track} נשאר ריק. שחזרו את הישות, או מחקו את המסלול בדף השילוב של Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "המסלול {track} לא מוקלט",
+      "description": "המקליט מחריג את {entity}, ולכן ל-Route Timeline אין היסטוריה למסלול {track}. הסירו אותו מההחרגות של המקליט, או מחקו את המסלול."
+    },
+    "missing_sensor": {
+      "title": "המסלול {track} משתמש בחיישן חסר",
+      "description": "Route Timeline לא מוצא את {entity}, שהמסלול {track} קורא. שחזרו את החיישן, או ערכו את המסלול כדי לבחור אחר."
+    },
+    "short_retention": {
+      "title": "המקליט שומר פחות ימים ממה שהכרטיס מציג",
+      "description": "הכרטיס ביקש יום מלפני {requested} ימים, אך המקליט שומר {kept} ימים, ולכן ימים ישנים יותר ריקים. הגדילו את purge_keep_days של המקליט כדי לשמור יותר היסטוריה."
+    },
+    "disabled_entity": {
+      "title": "המסלול {track} משתמש בישות מושבתת",
+      "description": "{entity}, שהמסלול {track} משתמש בה, מושבתת, ולכן Route Timeline לא יכול לקרוא אותה. הפעילו אותה בהגדרות הישות, או ערכו את המסלול."
+    },
+    "excluded_sensor": {
+      "title": "המסלול {track} משתמש בחיישן שאינו מוקלט",
+      "description": "המקליט מחריג את {entity}, שהמסלול {track} קורא, ולכן הנסיעות והעצירות שלו חסרות את הנתונים האלה. הסירו אותו מההחרגות של המקליט, או ערכו את המסלול כדי לבחור חיישן אחר."
+    }
   }
 }

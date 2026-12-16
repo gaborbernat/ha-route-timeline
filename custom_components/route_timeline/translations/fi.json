@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Ei Route Timelinen reitti: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Reitillä {track} ei ole paikanninta",
+      "description": "Route Timeline ei löydä kohdetta {entity}, joten reitti {track} jää tyhjäksi. Palauta kohde tai poista reitti Route Timeline -integraation sivulta."
+    },
+    "excluded_tracker": {
+      "title": "Reittiä {track} ei tallenneta",
+      "description": "Tallennin jättää pois kohteen {entity}, joten Route Timelinella ei ole historiaa reitille {track}. Poista se tallentimen poissulkemisista tai poista reitti."
+    },
+    "missing_sensor": {
+      "title": "Reitti {track} käyttää puuttuvaa anturia",
+      "description": "Route Timeline ei löydä anturia {entity}, jota reitti {track} lukee. Palauta anturi tai muokkaa reittiä valitaksesi toisen."
+    },
+    "short_retention": {
+      "title": "Tallennin säilyttää vähemmän päiviä kuin kortti näyttää",
+      "description": "Kortti pyysi päivää {requested} päivän takaa, mutta tallennin säilyttää {kept} päivää, joten vanhemmat päivät ovat tyhjiä. Kasvata tallentimen purge_keep_days-arvoa säilyttääksesi enemmän historiaa."
+    },
+    "disabled_entity": {
+      "title": "Reitti {track} käyttää poistettua kohdetta",
+      "description": "Kohde {entity}, jota reitti {track} käyttää, on poistettu käytöstä, joten Route Timeline ei voi lukea sitä. Ota se käyttöön kohteen asetuksista tai muokkaa reittiä."
+    },
+    "excluded_sensor": {
+      "title": "Reitti {track} käyttää tallentamatonta anturia",
+      "description": "Tallennin jättää pois anturin {entity}, jota reitti {track} lukee, joten sen matkoilta ja pysähdyksiltä puuttuvat nämä tiedot. Poista se tallentimen poissulkemisista tai muokkaa reittiä valitaksesi toisen anturin."
+    }
   }
 }

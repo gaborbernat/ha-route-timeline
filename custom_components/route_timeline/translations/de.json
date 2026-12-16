@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Keine Route von Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Route {track} hat keinen Tracker",
+      "description": "Route Timeline findet {entity} nicht, daher bleibt die Route {track} leer. Stelle die Entität wieder her oder lösche die Route auf der Integrationsseite von Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Route {track} wird nicht aufgezeichnet",
+      "description": "Der Recorder schließt {entity} aus, daher hat Route Timeline keinen Verlauf für die Route {track}. Entferne sie aus den Ausschlüssen des Recorders oder lösche die Route."
+    },
+    "missing_sensor": {
+      "title": "Route {track} nutzt einen fehlenden Sensor",
+      "description": "Route Timeline findet {entity} nicht, den die Route {track} liest. Stelle den Sensor wieder her oder bearbeite die Route und wähle einen anderen."
+    },
+    "short_retention": {
+      "title": "Der Recorder behält weniger Tage, als die Karte zeigt",
+      "description": "Die Karte hat einen Tag vor {requested} Tagen angefragt, der Recorder behält aber {kept} Tage, daher sind ältere Tage leer. Erhöhe purge_keep_days des Recorders, um mehr Verlauf zu behalten."
+    },
+    "disabled_entity": {
+      "title": "Route {track} nutzt eine deaktivierte Entität",
+      "description": "{entity}, die die Route {track} nutzt, ist deaktiviert, daher kann Route Timeline sie nicht lesen. Aktiviere sie in den Einstellungen der Entität oder bearbeite die Route."
+    },
+    "excluded_sensor": {
+      "title": "Route {track} nutzt einen nicht aufgezeichneten Sensor",
+      "description": "Der Recorder schließt {entity} aus, den die Route {track} liest, daher fehlen diese Daten ihren Fahrten und Aufenthalten. Entferne ihn aus den Ausschlüssen des Recorders oder bearbeite die Route und wähle einen anderen Sensor."
+    }
   }
 }

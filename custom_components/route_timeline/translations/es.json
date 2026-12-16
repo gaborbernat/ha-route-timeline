@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "No es un recorrido de Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "El recorrido {track} no tiene rastreador",
+      "description": "Route Timeline no encuentra {entity}, así que el recorrido {track} queda vacío. Restaura la entidad o elimina el recorrido en la página de la integración Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "El recorrido {track} no se registra",
+      "description": "El registrador excluye {entity}, así que Route Timeline no tiene historial del recorrido {track}. Quítalo de las exclusiones del registrador o elimina el recorrido."
+    },
+    "missing_sensor": {
+      "title": "El recorrido {track} usa un sensor que falta",
+      "description": "Route Timeline no encuentra {entity}, que lee el recorrido {track}. Restaura el sensor o edita el recorrido para elegir otro."
+    },
+    "short_retention": {
+      "title": "El registrador guarda menos días de los que muestra la tarjeta",
+      "description": "La tarjeta pidió un día de hace {requested} días, pero el registrador guarda {kept} días, así que los días anteriores están vacíos. Aumenta purge_keep_days del registrador para guardar más historial."
+    },
+    "disabled_entity": {
+      "title": "El recorrido {track} usa una entidad desactivada",
+      "description": "{entity}, que usa el recorrido {track}, está desactivada, así que Route Timeline no puede leerla. Actívala en los ajustes de la entidad o edita el recorrido."
+    },
+    "excluded_sensor": {
+      "title": "El recorrido {track} usa un sensor no registrado",
+      "description": "El registrador excluye {entity}, que lee el recorrido {track}, así que sus trayectos y paradas no tienen esos datos. Quítalo de las exclusiones del registrador o edita el recorrido para elegir otro sensor."
+    }
   }
 }

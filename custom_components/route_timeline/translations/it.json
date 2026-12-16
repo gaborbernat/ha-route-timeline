@@ -248,5 +248,31 @@
     "unknown_track": {
       "message": "Non è un percorso di Route Timeline: {entities}."
     }
+  },
+  "issues": {
+    "missing_tracker": {
+      "title": "Il percorso {track} non ha un localizzatore",
+      "description": "Route Timeline non trova {entity}, quindi il percorso {track} resta vuoto. Ripristina l’entità o elimina il percorso nella pagina dell’integrazione Route Timeline."
+    },
+    "excluded_tracker": {
+      "title": "Il percorso {track} non viene registrato",
+      "description": "Il registratore esclude {entity}, quindi Route Timeline non ha cronologia per il percorso {track}. Rimuovilo dalle esclusioni del registratore o elimina il percorso."
+    },
+    "missing_sensor": {
+      "title": "Il percorso {track} usa un sensore mancante",
+      "description": "Route Timeline non trova {entity}, che il percorso {track} legge. Ripristina il sensore o modifica il percorso per sceglierne un altro."
+    },
+    "short_retention": {
+      "title": "Il registratore conserva meno giorni di quanti ne mostra la scheda",
+      "description": "La scheda ha chiesto un giorno di {requested} giorni fa, ma il registratore ne conserva {kept}, quindi i giorni precedenti sono vuoti. Aumenta purge_keep_days del registratore per conservare più cronologia."
+    },
+    "disabled_entity": {
+      "title": "Il percorso {track} usa un’entità disattivata",
+      "description": "{entity}, usata dal percorso {track}, è disattivata, quindi Route Timeline non può leggerla. Attivala nelle impostazioni dell’entità o modifica il percorso."
+    },
+    "excluded_sensor": {
+      "title": "Il percorso {track} usa un sensore non registrato",
+      "description": "Il registratore esclude {entity}, che il percorso {track} legge, quindi i suoi viaggi e soste sono privi di quei dati. Rimuovilo dalle esclusioni del registratore o modifica il percorso per scegliere un altro sensore."
+    }
   }
 }
