@@ -683,6 +683,7 @@ async def test_nightly_run_reads_only_its_days(
     assert [(call.args[2] - call.args[1]) / timedelta(days=1) for call in reads.call_args_list] == pytest.approx([3, 3])
 
 
+@pytest.mark.usefixtures("old_history")
 @pytest.mark.parametrize(
     ("imported", "issues"),
     [

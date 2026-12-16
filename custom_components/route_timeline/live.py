@@ -148,17 +148,23 @@ def parts(items: Sequence[Visit | Route]) -> list[Stay | Trip]:
 
 
 def _joined(parts: list[Stay | Trip]) -> list[Stay | Trip]:
-    # Days end at midnight, so a stay or trip across it arrives as two parts that share the boundary.
+    # Days end at midnight, so a stay or trip across it arrives as two parts that share the boundary. Parts that meet
+    # at any other time are different trips, such as a walk and the ride it was split from.
     joined: list[Stay | Trip] = []
     for part in parts:
         previous = joined[-1] if joined else None
-        if isinstance(previous, Trip) and isinstance(part, Trip) and previous.end == part.start:
+        midnight = previous is not None and previous.end == part.start == _midnight(part.start)
+        if midnight and isinstance(previous, Trip) and isinstance(part, Trip):
             joined[-1] = replace(previous, end=part.end, distance_km=previous.distance_km + part.distance_km)
-        elif isinstance(previous, Stay) and isinstance(part, Stay) and previous.end == part.start:
+        elif midnight and isinstance(previous, Stay) and isinstance(part, Stay):
             joined[-1] = replace(previous, end=part.end)
         else:
             joined.append(part)
     return joined
+
+
+def _midnight(moment: datetime) -> datetime:
+    return dt_util.start_of_local_day(dt_util.as_local(moment).date())
 
 
 def _part(item: Visit | Route) -> Stay | Trip:

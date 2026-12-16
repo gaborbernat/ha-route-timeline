@@ -120,6 +120,7 @@ async def test_detected_car_sensor_issues(hass: HomeAssistant, integration: Conf
     ]
 
 
+@pytest.mark.usefixtures("old_history")
 async def test_reload_keeps_issues_and_disable_clears_them(
     hass: HomeAssistant, integration: ConfigEntry, client: MockHAClientWebSocket
 ) -> None:
@@ -148,6 +149,7 @@ async def test_remove_clears_issues(hass: HomeAssistant, integration: ConfigEntr
     )
 
 
+@pytest.mark.usefixtures("old_history")
 @pytest.mark.parametrize(
     ("days", "expected"),
     [
@@ -169,6 +171,7 @@ async def test_short_retention(
     assert _issues(hass, "short_retention") == expected
 
 
+@pytest.mark.usefixtures("old_history")
 async def test_short_retention_holds_until_the_recorder_keeps_enough(
     hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture
 ) -> None:
@@ -185,6 +188,34 @@ async def test_short_retention_holds_until_the_recorder_keeps_enough(
         [[("short_retention", {"requested": "30", "kept": "10"})]] * 2,
         [],
     )
+
+
+@pytest.mark.parametrize(
+    ("raised", "back"),
+    [
+        # A month grid starts before the oldest history: no retention would show those days.
+        pytest.param([], 30, id="before-history"),
+        # An issue raised for such days before clears on the next request.
+        pytest.param([{"requested": "80", "kept": "10"}], 0, id="raised-before-history"),
+    ],
+)
+async def test_short_retention_ignores_days_before_history(
+    hass: HomeAssistant, client: MockHAClientWebSocket, raised: list[dict[str, str]], back: int
+) -> None:
+    for placeholders in raised:
+        ir.async_create_issue(
+            hass,
+            "route_timeline",
+            "short_retention",
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="short_retention",
+            translation_placeholders=placeholders,
+        )
+    day = dt_util.now().date() - timedelta(days=back)
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": day.isoformat()})
+    await client.receive_json()
+    assert _issues(hass, "short_retention") == []
 
 
 async def test_diagnostics(
