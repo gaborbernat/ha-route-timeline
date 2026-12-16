@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline è già configurato.",
-      "reconfigure_successful": "Percorsi aggiornati."
+      "reconfigure_successful": "Impostazioni aggiornate."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Scegli ogni localizzatore una sola volta."
+      },
+      "abort": {
+        "reconfigure_successful": "Percorso aggiornato."
       }
     }
   }

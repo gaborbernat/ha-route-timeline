@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline je už nastavené.",
-      "reconfigure_successful": "Trasy aktualizované."
+      "reconfigure_successful": "Nastavenia boli aktualizované."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Každý lokátor vyberte iba raz."
+      },
+      "abort": {
+        "reconfigure_successful": "Trasa bola aktualizovaná."
       }
     }
   }

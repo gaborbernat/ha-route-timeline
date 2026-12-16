@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline уже налаштовано.",
-      "reconfigure_successful": "Маршрути оновлено."
+      "reconfigure_successful": "Налаштування оновлено."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Виберіть кожен трекер лише один раз."
+      },
+      "abort": {
+        "reconfigure_successful": "Маршрут оновлено."
       }
     }
   }

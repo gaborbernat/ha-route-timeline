@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "A Route Timeline már be van állítva.",
-      "reconfigure_successful": "Útvonalak frissítve."
+      "reconfigure_successful": "A beállítások frissültek."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Minden nyomkövetőt csak egyszer válassz ki."
+      },
+      "abort": {
+        "reconfigure_successful": "Az útvonal frissült."
       }
     }
   }

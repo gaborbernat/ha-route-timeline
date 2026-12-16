@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "تم إعداد Route Timeline مسبقًا.",
-      "reconfigure_successful": "تم تحديث المسارات."
+      "reconfigure_successful": "تم تحديث الإعدادات."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "اختر كل جهاز مرة واحدة فقط."
+      },
+      "abort": {
+        "reconfigure_successful": "تم تحديث المسار."
       }
     }
   }

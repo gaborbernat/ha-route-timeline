@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline നേരത്തേ സജ്ജീകരിച്ചിട്ടുണ്ട്.",
-      "reconfigure_successful": "വഴികൾ പുതുക്കി."
+      "reconfigure_successful": "ക്രമീകരണങ്ങൾ പുതുക്കി."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "ഓരോ ട്രാക്കറും ഒരിക്കൽ മാത്രം തിരഞ്ഞെടുക്കുക."
+      },
+      "abort": {
+        "reconfigure_successful": "വഴി പുതുക്കി."
       }
     }
   }

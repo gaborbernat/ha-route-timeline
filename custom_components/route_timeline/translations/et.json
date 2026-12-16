@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline on juba seadistatud.",
-      "reconfigure_successful": "Marsruudid uuendatud."
+      "reconfigure_successful": "Seaded on uuendatud."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Vali iga jälgija ainult üks kord."
+      },
+      "abort": {
+        "reconfigure_successful": "Marsruut on uuendatud."
       }
     }
   }

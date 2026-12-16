@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline כבר מוגדר.",
-      "reconfigure_successful": "המסלולים עודכנו."
+      "reconfigure_successful": "ההגדרות עודכנו."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "יש לבחור כל התקן פעם אחת בלבד."
+      },
+      "abort": {
+        "reconfigure_successful": "המסלול עודכן."
       }
     }
   }

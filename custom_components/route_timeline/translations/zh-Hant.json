@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "已設定 Route Timeline。",
-      "reconfigure_successful": "軌跡已更新。"
+      "reconfigure_successful": "設定已更新。"
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "請勿重複選取同一個追蹤器。"
+      },
+      "abort": {
+        "reconfigure_successful": "軌跡已更新。"
       }
     }
   }

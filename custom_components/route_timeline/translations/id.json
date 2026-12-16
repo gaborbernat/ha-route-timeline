@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline sudah dikonfigurasi.",
-      "reconfigure_successful": "Rute diperbarui."
+      "reconfigure_successful": "Pengaturan diperbarui."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Pilih setiap pelacak hanya sekali."
+      },
+      "abort": {
+        "reconfigure_successful": "Rute diperbarui."
       }
     }
   }

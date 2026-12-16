@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline је већ подешен.",
-      "reconfigure_successful": "Руте су ажуриране."
+      "reconfigure_successful": "Подешавања су ажурирана."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Сваки уређај изаберите само једном."
+      },
+      "abort": {
+        "reconfigure_successful": "Рута је ажурирана."
       }
     }
   }

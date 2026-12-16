@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "ตั้งค่า Route Timeline แล้ว",
-      "reconfigure_successful": "อัปเดตเส้นทางแล้ว"
+      "reconfigure_successful": "อัปเดตการตั้งค่าแล้ว"
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "เลือกอุปกรณ์แต่ละเครื่องเพียงครั้งเดียว"
+      },
+      "abort": {
+        "reconfigure_successful": "อัปเดตเส้นทางแล้ว"
       }
     }
   }

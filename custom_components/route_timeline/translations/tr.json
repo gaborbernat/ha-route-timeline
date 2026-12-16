@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline zaten yapılandırılmış.",
-      "reconfigure_successful": "Rotalar güncellendi."
+      "reconfigure_successful": "Ayarlar güncellendi."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Her takip cihazını yalnızca bir kez seçin."
+      },
+      "abort": {
+        "reconfigure_successful": "Rota güncellendi."
       }
     }
   }

@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline je že nastavljen.",
-      "reconfigure_successful": "Poti posodobljene."
+      "reconfigure_successful": "Nastavitve so posodobljene."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Vsak sledilnik izberite le enkrat."
+      },
+      "abort": {
+        "reconfigure_successful": "Pot je posodobljena."
       }
     }
   }

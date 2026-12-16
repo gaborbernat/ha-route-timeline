@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Tá Route Timeline cumraithe cheana.",
-      "reconfigure_successful": "Bealaí nuashonraithe."
+      "reconfigure_successful": "Nuashonraíodh na socruithe."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Ná roghnaigh aon lorgaire faoi dhó."
+      },
+      "abort": {
+        "reconfigure_successful": "Nuashonraíodh an bealach."
       }
     }
   }

@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline-ն արդեն կարգավորված է։",
-      "reconfigure_successful": "Երթուղիները թարմացվել են։"
+      "reconfigure_successful": "Կարգավորումները թարմացվեցին։"
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Յուրաքանչյուր սարք ընտրեք միայն մեկ անգամ։"
+      },
+      "abort": {
+        "reconfigure_successful": "Երթուղին թարմացվեց։"
       }
     }
   }

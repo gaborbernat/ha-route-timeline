@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline đã được cấu hình.",
-      "reconfigure_successful": "Đã cập nhật lộ trình."
+      "reconfigure_successful": "Đã cập nhật thiết lập."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Chỉ chọn mỗi thiết bị một lần."
+      },
+      "abort": {
+        "reconfigure_successful": "Đã cập nhật lộ trình."
       }
     }
   }

@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline is reeds opgestel.",
-      "reconfigure_successful": "Roetes bygewerk."
+      "reconfigure_successful": "Instellings bygewerk."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Kies elke spoorder net een keer."
+      },
+      "abort": {
+        "reconfigure_successful": "Roete bygewerk."
       }
     }
   }

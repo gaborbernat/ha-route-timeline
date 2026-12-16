@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline پہلے سے ترتیب یافتہ ہے۔",
-      "reconfigure_successful": "راستے تازہ کر دیے گئے۔"
+      "reconfigure_successful": "ترتیبات اپ ڈیٹ ہو گئیں۔"
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "ہر ٹریکر صرف ایک بار منتخب کریں۔"
+      },
+      "abort": {
+        "reconfigure_successful": "راستہ اپ ڈیٹ ہو گیا۔"
       }
     }
   }

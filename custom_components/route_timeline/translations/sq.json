@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline është konfiguruar tashmë.",
-      "reconfigure_successful": "Itineraret u përditësuan."
+      "reconfigure_successful": "Cilësimet u përditësuan."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Zgjidh çdo gjurmues vetëm një herë."
+      },
+      "abort": {
+        "reconfigure_successful": "Itinerari u përditësua."
       }
     }
   }

@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline আগেই কনফিগার করা হয়েছে।",
-      "reconfigure_successful": "পথ হালনাগাদ হয়েছে।"
+      "reconfigure_successful": "সেটিংস আপডেট হয়েছে।"
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "প্রতিটি ট্র্যাকার একবারই বেছে নিন।"
+      },
+      "abort": {
+        "reconfigure_successful": "পথ আপডেট হয়েছে।"
       }
     }
   }

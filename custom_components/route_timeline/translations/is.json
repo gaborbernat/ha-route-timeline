@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline er þegar sett upp.",
-      "reconfigure_successful": "Leiðir uppfærðar."
+      "reconfigure_successful": "Stillingar uppfærðar."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Veldu hvert feriltæki aðeins einu sinni."
+      },
+      "abort": {
+        "reconfigure_successful": "Leið uppfærð."
       }
     }
   }

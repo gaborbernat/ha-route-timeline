@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline قبلاً پیکربندی شده است.",
-      "reconfigure_successful": "مسیرها به‌روز شدند."
+      "reconfigure_successful": "تنظیمات به‌روزرسانی شد."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "هر ردیاب را فقط یک بار انتخاب کنید."
+      },
+      "abort": {
+        "reconfigure_successful": "مسیر به‌روزرسانی شد."
       }
     }
   }

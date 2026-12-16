@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Το Route Timeline έχει ήδη ρυθμιστεί.",
-      "reconfigure_successful": "Οι διαδρομές ενημερώθηκαν."
+      "reconfigure_successful": "Οι ρυθμίσεις ενημερώθηκαν."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Επιλέξτε κάθε συσκευή μόνο μία φορά."
+      },
+      "abort": {
+        "reconfigure_successful": "Η διαδρομή ενημερώθηκε."
       }
     }
   }

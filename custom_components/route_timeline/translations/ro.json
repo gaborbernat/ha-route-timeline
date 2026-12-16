@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline este deja configurat.",
-      "reconfigure_successful": "Trasee actualizate."
+      "reconfigure_successful": "Setările au fost actualizate."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Alege fiecare dispozitiv o singură dată."
+      },
+      "abort": {
+        "reconfigure_successful": "Traseul a fost actualizat."
       }
     }
   }

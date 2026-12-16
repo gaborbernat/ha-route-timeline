@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline er allerede konfigurert.",
-      "reconfigure_successful": "Ruter oppdatert."
+      "reconfigure_successful": "Innstillingene er oppdatert."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Velg hver sporer bare én gang."
+      },
+      "abort": {
+        "reconfigure_successful": "Ruten er oppdatert."
       }
     }
   }

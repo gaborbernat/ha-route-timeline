@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline konfiguratuta dago jada.",
-      "reconfigure_successful": "Ibilbideak eguneratu dira."
+      "reconfigure_successful": "Ezarpenak eguneratu dira."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Aukeratu lokalizagailu bakoitza behin bakarrik."
+      },
+      "abort": {
+        "reconfigure_successful": "Ibilbidea eguneratu da."
       }
     }
   }

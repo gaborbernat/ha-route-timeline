@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline უკვე გამართულია.",
-      "reconfigure_successful": "მარშრუტები განახლდა."
+      "reconfigure_successful": "პარამეტრები განახლდა."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "თითოეული ტრეკერი მხოლოდ ერთხელ აირჩიეთ."
+      },
+      "abort": {
+        "reconfigure_successful": "მარშრუტი განახლდა."
       }
     }
   }

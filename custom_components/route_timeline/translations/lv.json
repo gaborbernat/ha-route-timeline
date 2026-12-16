@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline jau ir konfigurēts.",
-      "reconfigure_successful": "Maršruti atjaunināti."
+      "reconfigure_successful": "Iestatījumi atjaunināti."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Katru izsekotāju izvēlieties tikai vienreiz."
+      },
+      "abort": {
+        "reconfigure_successful": "Maršruts atjaunināts."
       }
     }
   }

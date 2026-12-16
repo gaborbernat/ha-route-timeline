@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline is already configured.",
-      "reconfigure_successful": "Tracks updated."
+      "reconfigure_successful": "Settings updated."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Choose each tracker only once."
+      },
+      "abort": {
+        "reconfigure_successful": "Track updated."
       }
     }
   }

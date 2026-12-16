@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline ஏற்கெனவே அமைக்கப்பட்டுள்ளது.",
-      "reconfigure_successful": "வழித்தடங்கள் புதுப்பிக்கப்பட்டன."
+      "reconfigure_successful": "அமைப்புகள் புதுப்பிக்கப்பட்டன."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "ஒவ்வொரு கண்காணிப்பியையும் ஒருமுறை மட்டும் தேர்ந்தெடுக்கவும்."
+      },
+      "abort": {
+        "reconfigure_successful": "வழித்தடம் புதுப்பிக்கப்பட்டது."
       }
     }
   }

@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline est déjà configuré.",
-      "reconfigure_successful": "Parcours mis à jour."
+      "reconfigure_successful": "Réglages mis à jour."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Ne choisissez chaque traceur qu’une fois."
+      },
+      "abort": {
+        "reconfigure_successful": "Parcours mis à jour."
       }
     }
   }

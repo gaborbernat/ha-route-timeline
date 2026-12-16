@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Mae Route Timeline wedi’i ffurfweddu eisoes.",
-      "reconfigure_successful": "Diweddarwyd y llwybrau."
+      "reconfigure_successful": "Diweddarwyd y gosodiadau."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Dewiswch bob traciwr unwaith yn unig."
+      },
+      "abort": {
+        "reconfigure_successful": "Diweddarwyd y llwybr."
       }
     }
   }

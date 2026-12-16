@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline jam estas agordita.",
-      "reconfigure_successful": "Itineroj ĝisdatigitaj."
+      "reconfigure_successful": "Agordoj ĝisdatigitaj."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Elektu ĉiun spurilon nur unufoje."
+      },
+      "abort": {
+        "reconfigure_successful": "Itinero ĝisdatigita."
       }
     }
   }

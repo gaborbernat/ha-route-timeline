@@ -32,7 +32,7 @@
     },
     "abort": {
       "already_configured": "Route Timeline on jo määritetty.",
-      "reconfigure_successful": "Reitit päivitetty."
+      "reconfigure_successful": "Asetukset päivitetty."
     }
   },
   "selector": {
@@ -86,6 +86,9 @@
       },
       "error": {
         "duplicate_track": "Valitse kukin paikannin vain kerran."
+      },
+      "abort": {
+        "reconfigure_successful": "Reitti päivitetty."
       }
     }
   }
