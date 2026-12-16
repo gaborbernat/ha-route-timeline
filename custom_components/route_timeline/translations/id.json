@@ -262,10 +262,6 @@
       "title": "Rute {track} memakai sensor yang hilang",
       "description": "Route Timeline tidak dapat menemukan {entity}, yang dibaca rute {track}. Pulihkan sensor, atau edit rute untuk memilih yang lain."
     },
-    "short_retention": {
-      "title": "Perekam menyimpan lebih sedikit hari daripada yang ditampilkan kartu",
-      "description": "Kartu meminta hari dari {requested} hari lalu, tetapi perekam menyimpan {kept} hari, jadi hari yang lebih lama kosong. Naikkan purge_keep_days perekam untuk menyimpan riwayat lebih lama."
-    },
     "disabled_entity": {
       "title": "Rute {track} memakai entitas yang dinonaktifkan",
       "description": "{entity}, yang dipakai rute {track}, dinonaktifkan, sehingga Route Timeline tidak dapat membacanya. Aktifkan di pengaturan entitas, atau edit rute."

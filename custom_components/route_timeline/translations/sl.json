@@ -262,10 +262,6 @@
       "title": "Pot {track} uporablja manjkajoč senzor",
       "description": "Route Timeline ne najde {entity}, ki ga bere pot {track}. Obnovite senzor ali uredite pot in izberite drugega."
     },
-    "short_retention": {
-      "title": "Snemalnik hrani manj dni, kot jih prikazuje kartica",
-      "description": "Kartica je zahtevala dan izpred {requested} dni, snemalnik pa hrani {kept} dni, zato so starejši dnevi prazni. Povečajte purge_keep_days snemalnika, da hrani več zgodovine."
-    },
     "disabled_entity": {
       "title": "Pot {track} uporablja onemogočeno entiteto",
       "description": "{entity}, ki jo uporablja pot {track}, je onemogočena, zato je Route Timeline ne more brati. Omogočite jo v nastavitvah entitete ali uredite pot."

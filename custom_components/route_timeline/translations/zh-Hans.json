@@ -262,10 +262,6 @@
       "title": "轨迹 {track} 使用了缺失的传感器",
       "description": "Route Timeline 找不到路线 {track} 读取的 {entity}。请恢复该传感器，或编辑路线以选择其他传感器。"
     },
-    "short_retention": {
-      "title": "记录器保留的天数少于卡片显示的天数",
-      "description": "卡片请求了 {requested} 天前的某一天，但记录器只保留 {kept} 天，因此更早的日期为空。请提高记录器的 purge_keep_days 以保留更多历史。"
-    },
     "disabled_entity": {
       "title": "路线 {track} 使用了已禁用的实体",
       "description": "路线 {track} 使用的 {entity} 已禁用，因此 Route Timeline 无法读取。请在实体设置中启用它，或编辑该路线。"

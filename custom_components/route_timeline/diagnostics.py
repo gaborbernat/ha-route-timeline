@@ -40,7 +40,7 @@ async def async_get_config_entry_diagnostics(  # ruff: ignore[unused-async]  # s
     if entry.state is ConfigEntryState.LOADED:
         runtime = entry.runtime_data
         days = runtime.days
-        result["cached_days"] = len(days.cache)
+        result["cached_days"] = len(days.cache.recorded)
         # Sensor entity ids show what a Tesla tracker's detection found; months and sizes show how full the archive is.
         result["vehicle_sensors"] = days.vehicles
         result["archive"] = {

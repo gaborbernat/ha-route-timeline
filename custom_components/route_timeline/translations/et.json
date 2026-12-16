@@ -262,10 +262,6 @@
       "title": "Marsruut {track} kasutab puuduvat andurit",
       "description": "Route Timeline ei leia andurit {entity}, mida marsruut {track} loeb. Taasta andur või muuda marsruuti, et valida teine."
     },
-    "short_retention": {
-      "title": "Salvesti hoiab vähem päevi, kui kaart näitab",
-      "description": "Kaart küsis päeva {requested} päeva tagant, kuid salvesti hoiab {kept} päeva, seega on vanemad päevad tühjad. Suurenda salvesti purge_keep_days väärtust, et hoida rohkem ajalugu."
-    },
     "disabled_entity": {
       "title": "Marsruut {track} kasutab keelatud olemit",
       "description": "Olem {entity}, mida marsruut {track} kasutab, on keelatud, seega ei saa Route Timeline seda lugeda. Luba see olemi seadetes või muuda marsruuti."

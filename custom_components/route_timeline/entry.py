@@ -15,6 +15,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.const import EVENT_CALL_SERVICE, Platform
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.start import async_at_started
@@ -30,7 +31,7 @@ from .frequent import Frequent
 from .history import CHANGED, Days, remove_reports
 from .live import DAY, Runtime, Today, loaded
 from .photos import photos
-from .repairs import check_retention, clear_issues, watch_tracks
+from .repairs import clear_issues, watch_tracks
 from .vehicle import SENSORS, detect
 
 if TYPE_CHECKING:
@@ -112,7 +113,6 @@ async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     if (days := loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return
-    await check_retention(hass, days, [msg["date"]])
     connection.send_result(msg["id"], (await days.read([msg["date"]]))[msg["date"]])
 
 
@@ -139,9 +139,7 @@ async def _read_range(
     if not 1 <= count <= longest:
         connection.send_error(msg["id"], "invalid_format", f"A range spans 1 to {longest} days")
         return None
-    selected = [msg["start"] + timedelta(days=offset) for offset in range(count)]
-    await check_retention(hass, days, selected)
-    return await days.read(selected)
+    return await days.read([msg["start"] + timedelta(days=offset) for offset in range(count)])
 
 
 @websocket_api.require_admin
@@ -221,6 +219,9 @@ async def async_setup_entry(
     hass: HomeAssistant,
     entry: RouteTimelineEntry,
 ) -> bool:
+    # Earlier versions raised an issue when the card asked past the recorder's retention; the archive keeps those days
+    # now, so an issue left from them has nothing to fix.
+    ir.async_delete_issue(hass, "route_timeline", "short_retention")
     data = entry.data
     tracked = [track for track in entry.subentries.values() if track.subentry_type == TRACK]
     subentries = [track.data for track in tracked]

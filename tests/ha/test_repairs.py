@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
-    from pytest_homeassistant_custom_component.typing import ClientSessionGenerator, MockHAClientWebSocket
+    from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
     from pytest_mock import MockerFixture
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [
@@ -120,13 +120,7 @@ async def test_detected_car_sensor_issues(hass: HomeAssistant, integration: Conf
     ]
 
 
-@pytest.mark.usefixtures("old_history")
-async def test_reload_keeps_issues_and_disable_clears_them(
-    hass: HomeAssistant, integration: ConfigEntry, client: MockHAClientWebSocket
-) -> None:
-    start = dt_util.now().date() - timedelta(days=30)
-    await client.send_json_auto_id({"type": "route_timeline/day", "date": start.isoformat()})
-    await client.receive_json()
+async def test_reload_keeps_issues_and_disable_clears_them(hass: HomeAssistant, integration: ConfigEntry) -> None:
     raised = [key for key, _ in _issues(hass)]
     # An ignored issue would come back on every reload if unloading cleared it.
     await hass.config_entries.async_reload(integration.entry_id)
@@ -134,8 +128,8 @@ async def test_reload_keeps_issues_and_disable_clears_them(
     kept = [key for key, _ in _issues(hass)]
     await hass.config_entries.async_set_disabled_by(integration.entry_id, ConfigEntryDisabler.USER)
     assert (raised, kept, _issues(hass)) == (
-        ["missing_sensor", "missing_sensor", "missing_tracker", "missing_tracker", "short_retention"],
-        ["missing_sensor", "missing_sensor", "missing_tracker", "missing_tracker", "short_retention"],
+        ["missing_sensor", "missing_sensor", "missing_tracker", "missing_tracker"],
+        ["missing_sensor", "missing_sensor", "missing_tracker", "missing_tracker"],
         [],
     )
 
@@ -149,72 +143,18 @@ async def test_remove_clears_issues(hass: HomeAssistant, integration: ConfigEntr
     )
 
 
-@pytest.mark.usefixtures("old_history")
-@pytest.mark.parametrize(
-    ("days", "expected"),
-    [
-        pytest.param(9, [], id="kept"),
-        # Ten days back reaches past the recorder's ten times 24 hours, so that day's morning is gone.
-        pytest.param(10, [("short_retention", {"requested": "10", "kept": "10"})], id="purged"),
-    ],
-)
-async def test_short_retention(
-    hass: HomeAssistant, client: MockHAClientWebSocket, days: int, expected: list[tuple[str, dict[str, str]]]
-) -> None:
-    start = dt_util.now().date() - timedelta(days=days)
-    await client.send_json_auto_id({
-        "type": "route_timeline/days",
-        "start": start.isoformat(),
-        "end": start.isoformat(),
-    })
-    await client.receive_json()
-    assert _issues(hass, "short_retention") == expected
-
-
-@pytest.mark.usefixtures("old_history")
-async def test_short_retention_holds_until_the_recorder_keeps_enough(
-    hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture
-) -> None:
-    held = []
-    for back in (30, 0):
-        day = dt_util.now().date() - timedelta(days=back)
-        await client.send_json_auto_id({"type": "route_timeline/day", "date": day.isoformat()})
-        await client.receive_json()
-        held.append(_issues(hass, "short_retention"))
-    mocker.patch.object(get_instance(hass), "keep_days", 31)
-    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
-    await client.receive_json()
-    assert (held, _issues(hass, "short_retention")) == (
-        [[("short_retention", {"requested": "30", "kept": "10"})]] * 2,
-        [],
+async def test_setup_drops_the_retired_retention_issue(hass: HomeAssistant, integration: ConfigEntry) -> None:
+    ir.async_create_issue(
+        hass,
+        "route_timeline",
+        "short_retention",
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="short_retention",
+        translation_placeholders={"requested": "80", "kept": "60"},
     )
-
-
-@pytest.mark.parametrize(
-    ("raised", "back"),
-    [
-        # A month grid starts before the oldest history: no retention would show those days.
-        pytest.param([], 30, id="before-history"),
-        # An issue raised for such days before clears on the next request.
-        pytest.param([{"requested": "80", "kept": "10"}], 0, id="raised-before-history"),
-    ],
-)
-async def test_short_retention_ignores_days_before_history(
-    hass: HomeAssistant, client: MockHAClientWebSocket, raised: list[dict[str, str]], back: int
-) -> None:
-    for placeholders in raised:
-        ir.async_create_issue(
-            hass,
-            "route_timeline",
-            "short_retention",
-            is_fixable=False,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="short_retention",
-            translation_placeholders=placeholders,
-        )
-    day = dt_util.now().date() - timedelta(days=back)
-    await client.send_json_auto_id({"type": "route_timeline/day", "date": day.isoformat()})
-    await client.receive_json()
+    await hass.config_entries.async_reload(integration.entry_id)
+    await hass.async_block_till_done()
     assert _issues(hass, "short_retention") == []
 
 

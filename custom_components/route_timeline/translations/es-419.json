@@ -262,10 +262,6 @@
       "title": "El recorrido {track} usa un sensor que falta",
       "description": "Route Timeline no encuentra {entity}, que lee el recorrido {track}. Restaura el sensor o edita el recorrido para elegir otro."
     },
-    "short_retention": {
-      "title": "El registrador guarda menos días de los que muestra la tarjeta",
-      "description": "La tarjeta pidió un día de hace {requested} días, pero el registrador guarda {kept} días, así que los días anteriores están vacíos. Aumenta purge_keep_days del registrador para guardar más historial."
-    },
     "disabled_entity": {
       "title": "El recorrido {track} usa una entidad desactivada",
       "description": "{entity}, que usa el recorrido {track}, está desactivada, así que Route Timeline no puede leerla. Actívala en la configuración de la entidad o edita el recorrido."

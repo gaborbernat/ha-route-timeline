@@ -262,10 +262,6 @@
       "title": "Il percorso {track} usa un sensore mancante",
       "description": "Route Timeline non trova {entity}, che il percorso {track} legge. Ripristina il sensore o modifica il percorso per sceglierne un altro."
     },
-    "short_retention": {
-      "title": "Il registratore conserva meno giorni di quanti ne mostra la scheda",
-      "description": "La scheda ha chiesto un giorno di {requested} giorni fa, ma il registratore ne conserva {kept}, quindi i giorni precedenti sono vuoti. Aumenta purge_keep_days del registratore per conservare più cronologia."
-    },
     "disabled_entity": {
       "title": "Il percorso {track} usa un’entità disattivata",
       "description": "{entity}, usata dal percorso {track}, è disattivata, quindi Route Timeline non può leggerla. Attivala nelle impostazioni dell’entità o modifica il percorso."

@@ -262,10 +262,6 @@
       "title": "El recorregut {track} fa servir un sensor que falta",
       "description": "Route Timeline no troba {entity}, que llegeix el recorregut {track}. Restaura el sensor o edita el recorregut per triar-ne un altre."
     },
-    "short_retention": {
-      "title": "L’enregistrador conserva menys dies dels que mostra la targeta",
-      "description": "La targeta ha demanat un dia de fa {requested} dies, però l’enregistrador en conserva {kept}, de manera que els dies anteriors són buits. Augmenteu purge_keep_days de l’enregistrador per conservar més historial."
-    },
     "disabled_entity": {
       "title": "El recorregut {track} fa servir una entitat desactivada",
       "description": "{entity}, que fa servir el recorregut {track}, està desactivada, així que Route Timeline no la pot llegir. Activa-la a la configuració de l'entitat o edita el recorregut."

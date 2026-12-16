@@ -262,10 +262,6 @@
       "title": "Trasa {track} používa chýbajúci senzor",
       "description": "Route Timeline nenachádza {entity}, ktorý trasa {track} číta. Obnovte senzor alebo upravte trasu a zvoľte iný."
     },
-    "short_retention": {
-      "title": "Záznamník uchováva menej dní, než karta zobrazuje",
-      "description": "Karta požiadala o deň spred {requested} dní, ale záznamník uchováva {kept} dní, takže staršie dni sú prázdne. Zvýšte purge_keep_days záznamníka, aby uchovával viac histórie."
-    },
     "disabled_entity": {
       "title": "Trasa {track} používa zakázanú entitu",
       "description": "Entita {entity}, ktorú trasa {track} používa, je zakázaná, takže ju Route Timeline nemôže čítať. Povoľte ju v nastaveniach entity alebo upravte trasu."

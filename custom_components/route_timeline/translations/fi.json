@@ -262,10 +262,6 @@
       "title": "Reitti {track} käyttää puuttuvaa anturia",
       "description": "Route Timeline ei löydä anturia {entity}, jota reitti {track} lukee. Palauta anturi tai muokkaa reittiä valitaksesi toisen."
     },
-    "short_retention": {
-      "title": "Tallennin säilyttää vähemmän päiviä kuin kortti näyttää",
-      "description": "Kortti pyysi päivää {requested} päivän takaa, mutta tallennin säilyttää {kept} päivää, joten vanhemmat päivät ovat tyhjiä. Kasvata tallentimen purge_keep_days-arvoa säilyttääksesi enemmän historiaa."
-    },
     "disabled_entity": {
       "title": "Reitti {track} käyttää poistettua kohdetta",
       "description": "Kohde {entity}, jota reitti {track} käyttää, on poistettu käytöstä, joten Route Timeline ei voi lukea sitä. Ota se käyttöön kohteen asetuksista tai muokkaa reittiä."

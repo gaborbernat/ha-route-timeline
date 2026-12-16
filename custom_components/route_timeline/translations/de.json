@@ -262,10 +262,6 @@
       "title": "Route {track} nutzt einen fehlenden Sensor",
       "description": "Route Timeline findet {entity} nicht, den die Route {track} liest. Stelle den Sensor wieder her oder bearbeite die Route und wähle einen anderen."
     },
-    "short_retention": {
-      "title": "Der Recorder behält weniger Tage, als die Karte zeigt",
-      "description": "Die Karte hat einen Tag vor {requested} Tagen angefragt, der Recorder behält aber {kept} Tage, daher sind ältere Tage leer. Erhöhe purge_keep_days des Recorders, um mehr Verlauf zu behalten."
-    },
     "disabled_entity": {
       "title": "Route {track} nutzt eine deaktivierte Entität",
       "description": "{entity}, die die Route {track} nutzt, ist deaktiviert, daher kann Route Timeline sie nicht lesen. Aktiviere sie in den Einstellungen der Entität oder bearbeite die Route."

@@ -262,10 +262,6 @@
       "title": "Mae’r llwybr {track} yn defnyddio synhwyrydd coll",
       "description": "Ni all Route Timeline ddod o hyd i {entity}, y mae'r llwybr {track} yn ei ddarllen. Adferwch y synhwyrydd, neu golygwch y llwybr i ddewis un arall."
     },
-    "short_retention": {
-      "title": "Mae’r cofnodydd yn cadw llai o ddyddiau nag y mae’r cerdyn yn eu dangos",
-      "description": "Gofynnodd y cerdyn am ddiwrnod {requested} diwrnod yn ôl, ond mae’r cofnodydd yn cadw {kept} diwrnod, felly mae dyddiau hŷn yn wag. Codwch purge_keep_days y cofnodydd i gadw mwy o hanes."
-    },
     "disabled_entity": {
       "title": "Mae'r llwybr {track} yn defnyddio endid sydd wedi'i analluogi",
       "description": "Mae {entity}, y mae'r llwybr {track} yn ei ddefnyddio, wedi'i analluogi, felly ni all Route Timeline ei ddarllen. Galluogwch ef yng ngosodiadau'r endid, neu golygwch y llwybr."

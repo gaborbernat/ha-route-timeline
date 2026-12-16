@@ -262,10 +262,6 @@
       "title": "Rutten {track} använder en saknad sensor",
       "description": "Route Timeline hittar inte {entity}, som rutten {track} läser. Återställ sensorn eller redigera rutten för att välja en annan."
     },
-    "short_retention": {
-      "title": "Inspelaren behåller färre dagar än kortet visar",
-      "description": "Kortet bad om en dag för {requested} dagar sedan, men inspelaren behåller {kept} dagar, så äldre dagar är tomma. Höj inspelarens purge_keep_days för att behålla mer historik."
-    },
     "disabled_entity": {
       "title": "Rutten {track} använder en inaktiverad entitet",
       "description": "{entity}, som rutten {track} använder, är inaktiverad, så Route Timeline kan inte läsa den. Aktivera den i entitetens inställningar eller redigera rutten."
