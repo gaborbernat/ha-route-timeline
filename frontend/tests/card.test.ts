@@ -6,7 +6,7 @@ import type { FeatureCollection, Geometry } from "geojson";
 import { html } from "lit";
 import type * as MapLibre from "maplibre-gl";
 import type { MapOptions } from "maplibre-gl";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 
 import type { Config } from "../src/editor";
 import { badge, extend, line } from "../src/extensions";
@@ -2122,17 +2122,15 @@ it("leaves a ride in a tracked car to the car on the heatmap", async () => {
 });
 
 it("exports the selected trip, the day or the range as GPX and GeoJSON", async () => {
-  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout"], shouldAdvanceTime: true });
   vi.setSystemTime(new Date("1970-01-02T12:00:00Z"));
-  const files: { name: string; body: string }[] = [];
   const blobs: Blob[] = [];
+  const revoke = vi.fn();
   vi.stubGlobal(
     "URL",
-    Object.assign(URL, { createObjectURL: (blob: Blob) => (blobs.push(blob), "blob:demo"), revokeObjectURL: vi.fn() }),
+    Object.assign(URL, { createObjectURL: (blob: Blob) => (blobs.push(blob), "blob:demo"), revokeObjectURL: revoke }),
   );
-  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    files.push({ name: this.download, body: "" });
-  });
+  const files = downloads();
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockImplementation(({ date }) =>
     Promise.resolve({
@@ -2162,6 +2160,11 @@ it("exports the selected trip, the day or the range as GPX and GeoJSON", async (
     expect(files).toHaveLength(1);
   });
   expect(card.renderRoot.querySelector("#options")).toBeNull();
+  // Like Home Assistant's own downloads: a hidden link, clicked while on the page, its URL kept for the companion apps.
+  expect(files[0]).toEqual({ name: "route-timeline-1970-01-01_1970-01-02.geojson", hidden: true, attached: true });
+  expect([document.querySelector("a"), revoke.mock.calls.length]).toEqual([null, 0]);
+  vi.advanceTimersByTime(10_000);
+  expect(revoke).toHaveBeenCalledWith("blob:demo");
   expect(JSON.parse(await blobs[0].text())).toEqual({
     type: "FeatureCollection",
     features: [
@@ -2171,7 +2174,8 @@ it("exports the selected trip, the day or the range as GPX and GeoJSON", async (
           tracker: "Sam",
           start: "1970-01-01T00:00:10.000Z",
           end: "1970-01-01T00:00:20.000Z",
-          name: "Sam · Walking",
+          name: "Walking",
+          desc: "Sam",
           activity: "Walking",
           distance_m: 1000,
           coordinateProperties: { times: ["1970-01-01T00:00:10.000Z", "1970-01-01T00:00:20.000Z"] },
@@ -2185,6 +2189,7 @@ it("exports the selected trip, the day or the range as GPX and GeoJSON", async (
           start: "1970-01-01T00:00:20.000Z",
           end: "1970-01-01T00:05:20.000Z",
           name: "Park",
+          desc: "Sam",
         },
         geometry: { type: "Point", coordinates: [1, 2] },
       },
@@ -2227,28 +2232,53 @@ it("exports the selected trip, the day or the range as GPX and GeoJSON", async (
     "route-timeline-1970-01-01_1970-01-02.gpx",
     "route-timeline-1970-01-01-0000.gpx",
   ]);
-  click.mockRestore();
 });
 
-it("names exported stops by zone or place and leaves out trips without point times", async () => {
+function downloads() {
+  const files: { name: string; hidden: boolean; attached: boolean }[] = [];
+  const record = ({ target }: Event) => {
+    if (target instanceof HTMLAnchorElement)
+      files.push({ name: target.download, hidden: target.style.display === "none", attached: target.isConnected });
+  };
+  document.addEventListener("click", record, { capture: true });
+  onTestFinished(() => {
+    document.removeEventListener("click", record, { capture: true });
+  });
+  return files;
+}
+
+it("names exported stops as the timeline does, in time order, with a stay across midnight whole", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("1970-01-02T12:00:00Z"));
   const blobs: Blob[] = [];
   vi.stubGlobal(
     "URL",
     Object.assign(URL, { createObjectURL: (blob: Blob) => (blobs.push(blob), "blob:demo"), revokeObjectURL: vi.fn() }),
   );
-  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+  downloads();
   const { card, callWS } = setup();
-  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
-    "person.example": [
-      trip,
-      { ...stop, place: "Cafe" },
-      { ...trip, start: 320, end: 330, times: undefined },
-      { ...stop, start: 330, end: 900 },
-    ],
+  const day = 86400;
+  callWS.mockImplementation(({ type, date, latitude }) => {
+    if (type === "map_tiles/access_token") return Promise.resolve({ token: "demo" });
+    if (type === "google_places/nearby") return Promise.resolve(latitude === 5 ? { name: "Gallery" } : null);
+    return Promise.resolve(
+      date === "1970-01-01"
+        ? {
+            "person.example": [
+              { ...stop, zone: "Gym", place: "Cafe", start: 0, end: 10 },
+              trip,
+              { ...stop, place: "Cafe", center: [5, 5], start: 20, end: 300 },
+              { ...trip, start: 300, end: 330, times: undefined },
+              { ...stop, place: "Cafe", start: 330, end: day },
+            ],
+            "device_tracker.car": [{ ...stop, place: null, center: [9, 9], start: 15, end: 25 }],
+          }
+        : { "person.example": [{ ...stop, place: "Cafe", start: day, end: day + 600 }] },
+    );
   });
-  card.setConfig({});
+  card.setConfig({ days: 2, google_places: true });
   await vi.waitFor(() => {
-    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(4);
+    expect(card.renderRoot.textContent).toContain("Gallery");
   });
   card.renderRoot.querySelector<HTMLButtonElement>(".options > button")?.click();
   await card.updateComplete;
@@ -2257,12 +2287,15 @@ it("names exported stops by zone or place and leaves out trips without point tim
     expect(blobs).toHaveLength(1);
   });
   const { features } = JSON.parse(await blobs[0].text()) as FeatureCollection;
-  expect(features.map(({ geometry, properties }): unknown[] => [geometry.type, properties?.name])).toEqual([
-    ["LineString", "Sam"],
-    ["Point", "Cafe"],
-    ["Point", undefined],
+  // A zone names a stop before a looked-up place, which comes before the recorded name; a stop without any says so.
+  expect(features.map(({ properties }): unknown[] => [properties?.name, properties?.desc, properties?.start])).toEqual([
+    ["Gym", "Sam", "1970-01-01T00:00:00.000Z"],
+    ["Trip", "Sam", "1970-01-01T00:00:10.000Z"],
+    ["Stop", "device_tracker.car", "1970-01-01T00:00:15.000Z"],
+    ["Gallery", "Sam", "1970-01-01T00:00:20.000Z"],
+    ["Cafe", "Sam", "1970-01-01T00:05:30.000Z"],
   ]);
-  click.mockRestore();
+  expect(features.at(-1)?.properties?.end).toBe("1970-01-02T00:10:00.000Z");
 });
 
 it.each([
@@ -2376,8 +2409,9 @@ it("announces the layers as a labeled disclosure of pressed toggles", async () =
   const [heading, heatmap] = await menu(card);
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   const panel = card.renderRoot.querySelectorAll("#options")[0];
-  expect([trigger.getAttribute("aria-controls"), panel.getAttribute("role")]).toEqual([panel.id, "group"]);
-  expect(panel.getAttribute("aria-labelledby")).toBe(heading.id);
+  const group = card.renderRoot.querySelectorAll("#options > div")[0];
+  expect([trigger.getAttribute("aria-controls"), group.getAttribute("role")]).toEqual([panel.id, "group"]);
+  expect(group.getAttribute("aria-labelledby")).toBe(heading.id);
   expect(heatmap.getAttribute("aria-pressed")).toBe("false");
   heatmap.click();
   await card.updateComplete;

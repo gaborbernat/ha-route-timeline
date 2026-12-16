@@ -32,7 +32,7 @@ import { dateControls, firstDay } from "./calendar";
 import type { Config } from "./editor";
 import { download, exportable } from "./export";
 import { actions, badges, details, type RowContext } from "./extensions";
-import { type Hass, History, type Row, shift, type Tracker, type Visit } from "./history";
+import { type Hass, History, type Row, type Segment, shift, type Tracker, type Visit } from "./history";
 import { icon } from "./icon";
 import { formatters, type Messages, messages } from "./locale";
 import type { Layers, LocationMarker, RouteMap } from "./map";
@@ -324,7 +324,12 @@ class RouteTimeline extends LitElement {
           html`<button
             @click=${() => {
               this.open(false);
-              void download(rows, (row) => this.trackerName(row), format, file);
+              void download(
+                rows,
+                { tracker: (row) => this.trackerName(row), title: (segment) => this.segmentName(segment) },
+                format,
+                file,
+              );
             }}
           >
             ${icon(mdiDownload)}${format === "gpx" ? "GPX" : "GeoJSON"}
@@ -752,14 +757,15 @@ class RouteTimeline extends LitElement {
     })}`;
   }
 
+  private segmentName(segment: Segment) {
+    if ("center" in segment) return this.placeName(segment) ?? this.text.stop;
+    return segment.activity ? modeName(segment.activity, this.text) : this.text.trip;
+  }
+
   private row(row: Row, context: RowContext) {
     const { segment, color } = row;
     const stay = "center" in segment;
-    const title = stay
-      ? (this.placeName(segment) ?? this.text.stop)
-      : segment.activity
-        ? modeName(segment.activity, this.text)
-        : this.text.trip;
+    const title = this.segmentName(segment);
     const custom = stay ? undefined : modeIcon(this.config?.activity_icon_map, segment.activity ?? this.text.trip);
     const vehicle = stay ? undefined : segment.vehicle;
     const driving = !stay && vehicle && (!segment.activity || activityIcon(segment.activity) === mdiCar);
