@@ -329,10 +329,10 @@ async def test_card(hass: HomeAssistant, client: MockHAClientWebSocket, integrat
             "gzip",
         )
     chunks = sorted((www / "assets").glob("*.js"))
-    assert [chunk.name.split("-")[0] for chunk in chunks] == ["maplibre", "maplibre"]
+    assert [chunk.name.split("-")[0] for chunk in chunks] == ["gpx", "maplibre", "maplibre"]
     # MapLibre's stylesheet loads with its chunk, not with the module every dashboard page loads.
     # The worker chunk is named maplibre-gl-worker-<hash>, so the library chunk has the shorter name.
-    library = min(chunks, key=lambda chunk: len(chunk.name))
+    library = min((chunk for chunk in chunks if chunk.name.startswith("maplibre")), key=lambda chunk: len(chunk.name))
     assert [b".maplibregl-ctrl-icon" in path.read_bytes() for path in [www / "route-timeline-card.js", library]] == [
         False,
         True,

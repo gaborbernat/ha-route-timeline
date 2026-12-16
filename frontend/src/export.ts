@@ -70,7 +70,7 @@ export async function download(rows: Row[], names: Names, format: Format, file: 
   const body =
     format === "gpx"
       ? new XMLSerializer().serializeToString(
-          (await import("@dwayneparton/geojson-to-gpx")).default(data, {
+          (await import("./gpx")).default(data, {
             creator: "Route Timeline",
             metadata: { name: file },
           }),
