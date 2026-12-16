@@ -77,5 +77,12 @@
   "exportDay": "Dag exporteren",
   "exportDays": "{count} dagen exporteren",
   "importOlder": "Oudere geschiedenis importeren…",
-  "staleArchive": "Berekend met oudere instellingen"
+  "staleArchive": "Berekend met oudere instellingen",
+  "saveZone": "Opslaan als zone",
+  "zoneName": "Zonenaam",
+  "save": "Opslaan",
+  "cancel": "Annuleren",
+  "zoneSaved": "Opgeslagen als zone",
+  "zoneFailed": "Zone kon niet worden opgeslagen",
+  "zoneExists": "Er bestaat al een zone met deze naam"
 }

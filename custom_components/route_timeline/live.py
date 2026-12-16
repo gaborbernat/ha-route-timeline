@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from homeassistant.core import Event, EventStateChangedData, HomeAssistant
 
     from .engine.day import Route, Visit
+    from .frequent import Frequent
     from .history import Days
 
 
@@ -37,6 +38,7 @@ class Runtime:
     days: Days
     today: Today
     exposed: list[ConfigSubentry]
+    frequent: Frequent
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)

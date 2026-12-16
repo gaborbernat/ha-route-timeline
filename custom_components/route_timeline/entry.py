@@ -26,6 +26,7 @@ from .action import register_actions
 from .archive import BUDGET_MB, YEARS, Archive, remove_archive
 from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
+from .frequent import Frequent
 from .history import CHANGED, Days, remove_reports
 from .live import DAY, Runtime, Today, loaded
 from .photos import photos
@@ -58,6 +59,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, _summarize)
     register_actions(hass)
     websocket_api.async_register_command(hass, _bounds)
+    websocket_api.async_register_command(hass, _places)
     return True
 
 
@@ -87,6 +89,17 @@ async def _bounds(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         return
     earliest = await days.earliest()
     connection.send_result(msg["id"], {"earliest": earliest.isoformat() if earliest else None})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "route_timeline/places"})
+@websocket_api.async_response
+async def _places(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, int]) -> None:
+    entries: list[RouteTimelineEntry] = hass.config_entries.async_loaded_entries("route_timeline")
+    if not entries:
+        connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
+        return
+    connection.send_result(msg["id"], await entries[0].runtime_data.frequent.read())
 
 
 @websocket_api.require_admin
@@ -241,8 +254,10 @@ async def async_setup_entry(
     await archive.load()
     await archive.track(tracks)
     days = Days(hass, tracks, settings, vehicles, archive)
+    # Places cluster every tracker's stops together, so they share the entry's stay radius.
+    frequent = Frequent(hass, entry, days, defaults.radius_m)
     try:
-        await _start(hass, entry, days, tracked)
+        await _start(hass, entry, days, tracked, frequent)
     except BaseException:
         # A retried or failed setup builds a new Days, so this one must stop listening.
         days.unsubscribe()
@@ -250,7 +265,9 @@ async def async_setup_entry(
     return True
 
 
-async def _start(hass: HomeAssistant, entry: RouteTimelineEntry, days: Days, subentries: list[ConfigSubentry]) -> None:
+async def _start(
+    hass: HomeAssistant, entry: RouteTimelineEntry, days: Days, subentries: list[ConfigSubentry], frequent: Frequent
+) -> None:
     await days.spans.load()
     exposed = [track for track in subentries if track.data.get("expose")]
     today = Today(hass, entry, days, [track.data["entity"] for track in exposed])
@@ -264,7 +281,7 @@ async def _start(hass: HomeAssistant, entry: RouteTimelineEntry, days: Days, sub
             registry.async_update_device(
                 device.id, remove_config_entry_id=entry.entry_id, remove_config_subentry_id=subentry_id
             )
-    entry.runtime_data = Runtime(days=days, today=today, exposed=exposed)
+    entry.runtime_data = Runtime(days=days, today=today, exposed=exposed, frequent=frequent)
 
     @callback
     def nightly(_now: datetime) -> None:
@@ -282,6 +299,7 @@ async def _start(hass: HomeAssistant, entry: RouteTimelineEntry, days: Days, sub
     # Adding, editing or removing a track changes the entry, and a reload applies it.
     entry.async_on_unload(entry.add_update_listener(_reload))
     entry.async_on_unload(hass.bus.async_listen(EVENT_CALL_SERVICE, days.purge))
+    entry.async_on_unload(async_dispatcher_connect(hass, CHANGED, frequent.changed))
     async_dispatcher_send(hass, CHANGED, "*")
     # Browsers keep the old module after an upgrade unless its URL changes.
     module = f"/route_timeline/route-timeline-card.js?v={(await async_get_integration(hass, entry.domain)).version}"

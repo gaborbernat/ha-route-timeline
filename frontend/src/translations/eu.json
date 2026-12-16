@@ -77,5 +77,12 @@
   "exportDay": "Esportatu eguna",
   "exportDays": "Esportatu {count} egun",
   "importOlder": "Inportatu historia zaharragoa…",
-  "staleArchive": "Ezarpen zaharragoekin kalkulatua"
+  "staleArchive": "Ezarpen zaharragoekin kalkulatua",
+  "saveZone": "Gorde eremu gisa",
+  "zoneName": "Eremuaren izena",
+  "save": "Gorde",
+  "cancel": "Utzi",
+  "zoneSaved": "Eremu gisa gordeta",
+  "zoneFailed": "Ezin izan da eremua gorde",
+  "zoneExists": "Badago izen hau duen eremu bat"
 }

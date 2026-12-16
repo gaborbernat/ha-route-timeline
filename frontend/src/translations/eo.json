@@ -77,5 +77,12 @@
   "exportDay": "Eksporti tagon",
   "exportDays": "Eksporti {count} tagojn",
   "importOlder": "Importi pli malnovan historion…",
-  "staleArchive": "Kalkulita per pli malnovaj agordoj"
+  "staleArchive": "Kalkulita per pli malnovaj agordoj",
+  "saveZone": "Konservi kiel zonon",
+  "zoneName": "Nomo de zono",
+  "save": "Konservi",
+  "cancel": "Nuligi",
+  "zoneSaved": "Konservita kiel zono",
+  "zoneFailed": "Ne eblis konservi la zonon",
+  "zoneExists": "Zono kun ĉi tiu nomo jam ekzistas"
 }

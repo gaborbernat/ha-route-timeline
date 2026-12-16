@@ -138,6 +138,15 @@ selected trip alone. Each trip keeps the time of every recorded position, and ea
 name the timeline shows, its tracker as the description, and its arrival time; a stay across midnight stays one waypoint.
 The file is built in the browser; nothing leaves Home Assistant.
 
+A selected stop outside every zone offers **Save as zone**. The field starts with the name the row shows, and **Save**
+creates a Home Assistant zone there; a note warns when a zone already has that name. When the stop belongs to a place
+visited on at least two outings in the last 90 days, the zone sits at that place's center with a radius that covers
+every visit, at least the stay radius and at most 1000 m. Stops inside a zone don't count, a place that overlaps a zone
+is left out so it can't take that zone's stays, and people who arrive together make one outing. The first tap after
+a restart waits a few seconds while older days are read. Otherwise the zone uses the stop's own position and Home Assistant's default 100 m radius.
+Only administrators can create zones. Days read after the save show the zone name for stops inside it. Rename or resize
+it later under **Settings → Areas, labels & zones → Zones**.
+
 A dashed route has too few recorded positions to follow the roads. When a person rides in a car that has its own
 tracker, the trip names the car, and selecting it also highlights the car's route. A car is a tracker with vehicle
 sensors, or one whose **Activity without a sensor** is **Driving**. A trip counts as a ride when, during the car's

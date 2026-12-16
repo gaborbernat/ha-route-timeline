@@ -77,5 +77,12 @@
   "exportDay": "Eksportēt dienu",
   "exportDays": "Eksportēt dienas: {count}",
   "importOlder": "Importēt vecāku vēsturi…",
-  "staleArchive": "Aprēķināts ar vecākiem iestatījumiem"
+  "staleArchive": "Aprēķināts ar vecākiem iestatījumiem",
+  "saveZone": "Saglabāt kā zonu",
+  "zoneName": "Zonas nosaukums",
+  "save": "Saglabāt",
+  "cancel": "Atcelt",
+  "zoneSaved": "Saglabāts kā zona",
+  "zoneFailed": "Neizdevās saglabāt zonu",
+  "zoneExists": "Zona ar šādu nosaukumu jau pastāv"
 }

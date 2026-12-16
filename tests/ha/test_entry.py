@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import date, timedelta
 from pathlib import Path
@@ -12,6 +13,7 @@ from homeassistant.components.recorder.db_schema import States
 from homeassistant.components.recorder.util import session_scope
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
@@ -21,6 +23,7 @@ from sqlalchemy import update
 
 from custom_components import route_timeline
 from custom_components.route_timeline import history as route_history
+from custom_components.route_timeline.history import CHANGED
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
@@ -29,6 +32,7 @@ if TYPE_CHECKING:
     from pytest_homeassistant_custom_component.typing import MockHAClientWebSocket, WebSocketGenerator
     from pytest_mock import MockerFixture
 
+    from custom_components.route_timeline.frequent import Answer
     from custom_components.route_timeline.history import Snapshot
 
 Stored = dict[str, dict[str, list[float]]]
@@ -603,6 +607,7 @@ async def test_newer_entry_is_not_migrated(hass: HomeAssistant, integration: Con
         pytest.param({"type": "route_timeline/summary", "start": "2025-01-01", "end": "2025-01-02"}, id="summary"),
         pytest.param({"type": "route_timeline/subscribe"}, id="subscribe"),
         pytest.param({"type": "route_timeline/bounds"}, id="bounds"),
+        pytest.param({"type": "route_timeline/places"}, id="places"),
     ],
 )
 async def test_unloaded(
@@ -976,3 +981,142 @@ async def test_unusable_accuracy_reads_as_unknown(
     await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
     # The recorder stores an infinite or undefined accuracy as null, so it reads as unknown and rounds safely.
     assert (await client.receive_json())["result"]["person.demo"][0]["accuracy"] == [0, 0]
+
+
+async def test_frequent_places(
+    hass: HomeAssistant,
+    client: MockHAClientWebSocket,
+    integration: ConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    mocker: MockerFixture,
+) -> None:
+    # Days are only cached while the recorder keeps them, so a long retention lets the shown day reach the cache.
+    mocker.patch.object(get_instance(hass), "keep_days", 100)
+    hass.states.async_set("zone.gym", "0", {"latitude": 1.1, "longitude": 2, "radius": 80, "friendly_name": "Gym"})
+    today = dt_util.start_of_local_day()
+    for days_ago in (12, 5, 4, 0):
+        freezer.move_to(today - timedelta(days=days_ago) + timedelta(hours=8))
+        hass.states.async_set("sensor.label", "Home")
+        for _ in range(7):
+            hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+            freezer.tick(600)
+        for _ in range(7):
+            hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.1})
+            freezer.tick(600)
+    await hass.async_block_till_done()
+    shown = (today - timedelta(days=1)).date()
+    await stops(client, shown)
+    days = integration.runtime_data.days
+    read = days.read
+    release = asyncio.Event()
+
+    async def held(selected: list[date], entities: None = None, *, keep: bool = True) -> dict[date, Snapshot]:
+        await release.wait()
+        return await read(selected, entities, keep=keep)
+
+    fills = mocker.spy(integration, "async_create_background_task")
+    mocker.patch.object(days, "read", autospec=True, side_effect=held)
+    # Each request waits a few seconds for the fill; a second one leaves it running instead of starting another.
+    answers = [await waited_places(client, freezer) for _ in range(2)]
+    assert (answers, fills.call_count) == ([{"places": [], "complete": False}] * 2, 1)
+    release.set()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    recorded = mocker.spy(route_history, "_history")
+    await stops(client, shown)
+    await client.send_json_auto_id({"type": "route_timeline/places"})
+    # Stops inside the gym zone are already named, so only home is offered.
+    home = {"center": [2, 1], "radius": 75, "name": "Home", "visits": 4, "trackers": ["person.demo"]}
+    assert ((await client.receive_json())["result"], recorded.call_count) == ({"places": [home], "complete": True}, 0)
+    async_dispatcher_send(hass, CHANGED, dt_util.now().date().isoformat())
+    await client.send_json_auto_id({"type": "route_timeline/places"})
+    assert ((await client.receive_json())["result"], recorded.call_count) == ({"places": [home], "complete": True}, 1)
+    # A change to every day, such as a purge, reads them all again.
+    async_dispatcher_send(hass, CHANGED, "*")
+    await client.send_json_auto_id({"type": "route_timeline/places"})
+    assert ((await client.receive_json())["result"], recorded.call_count) == ({"places": [home], "complete": True}, 3)
+
+
+async def waited_places(client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory) -> Answer:
+    await client.send_json_auto_id({"type": "route_timeline/places"})
+    reply = asyncio.ensure_future(client.receive_json())
+    # The frozen clock drives the event loop, so the request's wait ends only as the clock moves.
+    while not reply.done():
+        freezer.tick(1)
+        await asyncio.sleep(0)
+    return reply.result()["result"]
+
+
+async def test_frequent_places_answer_when_unloaded_mid_read(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, mocker: MockerFixture
+) -> None:
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    await hass.async_block_till_done()
+    started = asyncio.Event()
+
+    async def stuck(*_: object, **__: object) -> bool:
+        started.set()
+        return await asyncio.Event().wait()
+
+    mocker.patch.object(integration.runtime_data.days, "read", autospec=True, side_effect=stuck)
+    await client.send_json_auto_id({"type": "route_timeline/places"})
+    await started.wait()
+    assert await hass.config_entries.async_unload(integration.entry_id)
+    assert (await client.receive_json())["result"] == {"places": [], "complete": False}
+
+
+@pytest.mark.parametrize("changed", [pytest.param("*", id="all"), pytest.param("today", id="day")])
+async def test_frequent_places_read_a_changed_day_again(
+    hass: HomeAssistant,
+    client: MockHAClientWebSocket,
+    integration: ConfigEntry,
+    mocker: MockerFixture,
+    changed: str,
+) -> None:
+    for latitude in (1, 1.01, 1, 1.01, 1):
+        hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": latitude})
+    await hass.async_block_till_done()
+    days = integration.runtime_data.days
+    read = days.read
+
+    async def changing(selected: list[date], entities: None = None, *, keep: bool) -> dict[date, Snapshot]:
+        if reading.call_count == 1:
+            async_dispatcher_send(hass, CHANGED, dt_util.now().date().isoformat() if changed == "today" else changed)
+        return await read(selected, entities, keep=keep)
+
+    reading = mocker.patch.object(days, "read", autospec=True, side_effect=changing)
+    answers = []
+    for _ in range(2):
+        await client.send_json_auto_id({"type": "route_timeline/places"})
+        answers.append((await client.receive_json())["result"]["complete"])
+    assert answers == [False, True]
+
+
+# Neither a place whose stops lie just outside a small zone nor one that mixes a zone's stops with outside ones is
+# offered: both would put a second zone on top of the first.
+@pytest.mark.parametrize(
+    ("radius", "norths"),
+    [pytest.param(30, (35, -35), id="center-inside"), pytest.param(80, (70, 100), id="stop-inside")],
+)
+async def test_frequent_places_leave_zones_out(
+    hass: HomeAssistant,
+    client: MockHAClientWebSocket,
+    freezer: FrozenDateTimeFactory,
+    radius: int,
+    norths: tuple[int, int],
+) -> None:
+    hass.states.async_set("zone.pin", "0", {"latitude": 1, "longitude": 2, "radius": radius, "friendly_name": "Pin"})
+    today = dt_util.start_of_local_day()
+    for days_ago, north in zip((2, 1), norths, strict=True):
+        freezer.move_to(today - timedelta(days=days_ago) + timedelta(hours=8))
+        for position in ((2, 1 + north / 111195), (2, 1 + days_ago / 2)):
+            for _ in range(7):
+                hass.states.async_set("person.demo", "away", {"longitude": position[0], "latitude": position[1]})
+                freezer.tick(600)
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/places"})
+    assert (await client.receive_json())["result"] == {"places": [], "complete": True}
+
+
+async def test_frequent_places_without_history(client: MockHAClientWebSocket) -> None:
+    await client.send_json_auto_id({"type": "route_timeline/places"})
+    assert (await client.receive_json())["result"] == {"places": [], "complete": True}

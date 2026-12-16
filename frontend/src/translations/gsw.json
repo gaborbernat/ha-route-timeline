@@ -77,5 +77,12 @@
   "exportDay": "Tag exportiere",
   "exportDays": "{count} Täg exportiere",
   "importOlder": "Älteri Verläuf importiere…",
-  "staleArchive": "Mit ältere Iistellige berächnet"
+  "staleArchive": "Mit ältere Iistellige berächnet",
+  "saveZone": "Als Zone spichere",
+  "zoneName": "Zonename",
+  "save": "Spichere",
+  "cancel": "Abbräche",
+  "zoneSaved": "Als Zone gspicheret",
+  "zoneFailed": "Zone het nöd chöne gspicheret wärde",
+  "zoneExists": "Es git scho e Zone mit däm Name"
 }

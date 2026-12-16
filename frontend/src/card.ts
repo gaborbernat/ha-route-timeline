@@ -43,6 +43,7 @@ import { Places } from "./places";
 import { styles } from "./styles";
 import { totals } from "./summary";
 import { samePlace } from "./visits";
+import { forgetPlaces } from "./zones";
 
 // Each card remembers its own layers, told apart by what it shows.
 function storageKey(config: Config) {
@@ -238,6 +239,7 @@ class RouteTimeline extends LitElement {
         this.renderRoot.querySelector("route-timeline-month")?.forget(date);
         // Every day changing means an import or new settings, which can move the start of history.
         if (date === "*") void this.bound(hass, history);
+        forgetPlaces(hass);
       },
     );
     this.history = history;
@@ -521,6 +523,7 @@ class RouteTimeline extends LitElement {
       format: this.format,
       rows: this.history.range.flatMap((date) => this.visible(date)),
       refresh: this.refresh,
+      placeName: (visit) => this.placeName(visit),
     };
     const dimensions = {
       "--height": config.map_height_px ? String(config.map_height_px) + "px" : undefined,

@@ -146,7 +146,7 @@ shutil.copytree('custom_components/route_timeline', target, ignore=shutil.ignore
 engine = target / 'engine'
 engine.mkdir()
 (engine / '__init__.py').touch()
-for module in ('day.py', 'timeline.py'):
+for module in ('day.py', 'places.py', 'timeline.py'):
     shutil.copyfile(Path('src/route_timeline') / module, engine / module)
 shutil.copytree('frontend/dist', target / 'www')
 # Home Assistant's static files skip on-the-fly compression but serve a .gz copy next to the file.
@@ -214,6 +214,7 @@ commands = [
     "-o",
     "asyncio_default_fixture_loop_scope=function",
     "--cov=custom_components.route_timeline.entry",
+    "--cov=custom_components.route_timeline.frequent",
     "--cov=custom_components.route_timeline.config_flow",
     "--cov=custom_components.route_timeline.history",
     "--cov=custom_components.route_timeline.photos",

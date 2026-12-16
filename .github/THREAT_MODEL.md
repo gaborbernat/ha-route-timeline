@@ -10,18 +10,20 @@ The integration runs inside Home Assistant. It reads the recorder's position his
 configured, groups it into trips and stops, adds a car's battery and charging readings to its trips and stops, keeps the
 results of the last 62 days in memory, and answers admin-only websocket commands: `route_timeline/subscribe`,
 `route_timeline/day`, `route_timeline/days`, `route_timeline/summary`, which returns only distance and counts per day,
-and `route_timeline/bounds`. Every night it saves finished days into an archive in Home Assistant's `.storage` folder,
-so they outlive the recorder's retention; an administrator can also import a Google Timeline export or a GPX file into
-that archive. The dashboard card runs in the browser of a signed-in user, calls those commands, and draws the result on
-a map. Base map tiles come through Home Assistant's tile proxy. Two options, both off by default, reach further:
-**Google Places** names stops outside zones through an existing `google_places/nearby` service, and **Satellite tile
-URL** makes the browser fetch imagery straight from a provider. When Home Assistant's Immich integration is set up, the
-admin-only `route_timeline/photos` command asks each Immich server for the photos taken in the shown days and returns
-thumbnail paths signed for Home Assistant's Immich view; a card option turns this off. A per-track option, also off by
-default, **Create sensors and events**, publishes that track's daily totals, current stay, last trip and trip and stay
-events as Home Assistant entities, which every user, automation and exposed voice assistant can read. Administrators can
-also read stays and trips through the `route_timeline.get_timeline` action and, for trackers exposed to Assist, through
-two read-only Assist tools whose answers go to the configured conversation agent and to clients of Home Assistant's MCP
+`route_timeline/bounds`, and `route_timeline/places`, which returns places visited on at least two outings in the last
+90 days, computed in memory from the same days. The card's **Save as zone** calls Home Assistant's own `zone/create`.
+Every night it saves finished days into an archive in Home Assistant's `.storage` folder, so they outlive the recorder's
+retention; an administrator can also import a Google Timeline export or a GPX file into that archive. The dashboard card
+runs in the browser of a signed-in user, calls those commands, and draws the result on a map. Base map tiles come
+through Home Assistant's tile proxy. Two options, both off by default, reach further: **Google Places** names stops
+outside zones through an existing `google_places/nearby` service, and **Satellite tile URL** makes the browser fetch
+imagery straight from a provider. When Home Assistant's Immich integration is set up, the admin-only
+`route_timeline/photos` command asks each Immich server for the photos taken in the shown days and returns thumbnail
+paths signed for Home Assistant's Immich view; a card option turns this off. A per-track option, also off by default,
+**Create sensors and events**, publishes that track's daily totals, current stay, last trip and trip and stay events as
+Home Assistant entities, which every user, automation and exposed voice assistant can read. Administrators can also read
+stays and trips through the `route_timeline.get_timeline` action and, for trackers exposed to Assist, through two
+read-only Assist tools whose answers go to the configured conversation agent and to clients of Home Assistant's MCP
 server.
 
 ```mermaid
@@ -84,6 +86,7 @@ An attacker who controls any of these already has what Route Timeline could give
 | ---------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Spoofing               | An unauthenticated client calls `route_timeline/day`.                     | Commands register on Home Assistant's authenticated websocket only.                                                       |
 | Tampering              | A zone named `<img onerror=…>` runs script in the card.                   | Lit escapes interpolated text; the card never assigns `innerHTML`.                                                        |
+| Elevation of privilege | A non-administrator creates a zone from the card.                         | The card calls core `zone/create`, which requires an administrator.                                                       |
 | Information disclosure | A cached day is served without authentication.                            | The cache is read only from inside the authenticated command handlers.                                                    |
 | Information disclosure | Stop coordinates leave the house while Google Places is off.              | The card creates no Places lookup unless the option is on.                                                                |
 | Tampering              | A zone or place name carries instructions for the conversation agent.     | Tools collapse whitespace and control characters, cut names to 64 characters, and only read.                              |
