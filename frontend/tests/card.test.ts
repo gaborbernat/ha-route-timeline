@@ -2040,6 +2040,8 @@ it.each([
   });
   const rows = card.renderRoot.querySelectorAll<HTMLButtonElement>(".row");
   expect([...rows].map((row) => row.querySelector(".badge")?.textContent ?? null)).toEqual(["22", "2", null]);
+  // The trip has nothing else to show, and expands once its photos arrive.
+  expect(rows[1].getAttribute("aria-expanded")).toBe("false");
   expect(rows[0].querySelector(".badge")?.getAttribute("aria-label")).toBe("Photos: 22");
   rows[0].click();
   await card.updateComplete;
@@ -2732,12 +2734,101 @@ it("lists a shared drive once, on the rider, with the car's riders and energy", 
   // The longer leg of the ride carries the car's drive; the walk to the car only names it.
   expect(await lines(rows()[0])).toEqual([]);
   const ride = await lines(rows()[1]);
-  expect(ride).toEqual(["1.5 kWh used · 1,500 Wh/km · 70% to 68%", "With Lisa and person.gone"]);
+  expect(ride).toEqual(["With Lisa and person.gone", "1.5 kWh used · 1,500 Wh/km · 70% to 68%"]);
+  // On its own the rider's trip has nothing more to show, so it no longer expands.
+  expect(rows()[1].getAttribute("aria-expanded")).toBe("true");
+  card.renderRoot.querySelector<HTMLButtonElement>('nav [aria-label="Sam B"]')?.click();
+  await card.updateComplete;
+  expect(rows()[1].getAttribute("aria-expanded")).toBeNull();
   card.renderRoot.querySelector<HTMLButtonElement>('nav [aria-label="Car"]')?.click();
   await card.updateComplete;
   expect(rows()).toHaveLength(3);
-  expect((await lines(rows()[0]))[1]).toBe("With Sam B, Lisa, and person.gone");
+  expect((await lines(rows()[0]))[0]).toBe("With Sam B, Lisa, and person.gone");
   expect(await lines(rows()[2])).toEqual([]);
+});
+
+it("hands a shared drive's photos and parking stop to the rider", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = immich(hass);
+  const day = 86400 * 500;
+  const drive = {
+    ...trip,
+    start: day + 10,
+    end: day + 20,
+    path: [
+      [5, 5],
+      [5, 6],
+    ],
+    riders: ["person.example"],
+  };
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(
+      type === "route_timeline/photos"
+        ? { photos: [photo("window", day + 15, [5, 5.5])] }
+        : {
+            "person.example": [
+              { ...trip, start: day + 10, end: day + 20, vehicle: "device_tracker.car" },
+              { ...stop, place: "Shop", start: day + 20, end: day + 400 },
+            ],
+            "device_tracker.car": [drive, { ...stop, place: "Shop", start: day + 20, end: day + 300 }],
+          },
+    ),
+  );
+  card.setConfig({
+    summary: "expanded",
+    entities: [{ entity: "person.example" }, { entity: "device_tracker.car", name: "Car" }],
+  });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row .badge")).toHaveLength(1);
+  });
+  const rows = [...card.renderRoot.querySelectorAll(".row")];
+  // The photo was taken from the car's route, far from the phone's, and still shows on the ride.
+  expect(
+    rows.map((row) => [row.querySelector("strong")?.textContent, row.querySelector(".badge")?.textContent]),
+  ).toEqual([
+    ["Driving", "1"],
+    ["Shop", undefined],
+  ]);
+  const [, car] = card.renderRoot.querySelectorAll(".totals");
+  (find(car, ".places button") as HTMLButtonElement).click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector('.row[aria-pressed="true"] strong')?.textContent).toBe("Shop");
+});
+
+it("totals a car's group with the drives its riders' trips stand for", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [{ ...trip, vehicle: "device_tracker.car" }],
+    "device_tracker.car": [
+      { ...trip, distance_m: 1200, riders: ["person.example"] },
+      { ...trip, start: 400, end: 500 },
+    ],
+  });
+  card.setConfig({ group_by_tracker: true });
+  await vi.waitFor(() => {
+    expect(
+      [...card.renderRoot.querySelectorAll("h3")].map((heading) => heading.textContent.replace(/\s+/g, "")),
+    ).toEqual(["Sam1km", "device_tracker.car2.2km"]);
+  });
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+});
+
+it("selects a place's stop for the tracker whose summary lists it", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [{ ...stop, place: "Shop" }],
+    "person.other": [{ ...stop, place: "Shop" }],
+  });
+  card.setConfig({ summary: "expanded" });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".totals")).toHaveLength(2);
+  });
+  (find(card.renderRoot.querySelectorAll(".totals")[1], ".places button") as HTMLButtonElement).click();
+  await card.updateComplete;
+  expect([...card.renderRoot.querySelectorAll(".row")].map((row) => row.getAttribute("aria-pressed"))).toEqual([
+    "false",
+    "true",
+  ]);
 });
 
 it("adds up distance per tracker, since a person and their car record the same drive", async () => {

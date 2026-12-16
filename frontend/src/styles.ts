@@ -63,6 +63,10 @@ export const styles = css`
     max-height: 430px;
     scrollbar-width: thin;
   }
+  /* A row scrolled into view lands below the sticky day header instead of under it. */
+  section:has(summary) {
+    scroll-padding-top: 40px;
+  }
   :host([panel]) section {
     overscroll-behavior: contain;
   }

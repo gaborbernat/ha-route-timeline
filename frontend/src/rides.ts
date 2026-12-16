@@ -1,11 +1,11 @@
 import { mdiAccountMultiple } from "@mdi/js";
 
 import { extend, line } from "./extensions";
-import type { Row } from "./history";
+import type { Row, Segment, Trip } from "./history";
 
 extend({
   details(row, { hass, all, text, ride }) {
-    const { segment } = ride(row) ?? row;
+    const segment = carried(row.segment, ride(row));
     if (!("path" in segment)) return null;
     // A person's row shows the car's drive, where the person is already named.
     const others = segment.riders?.filter((entity) => entity !== row.entity) ?? [];
@@ -18,11 +18,11 @@ extend({
   },
 });
 
-// A person riding in a tracked car records the same drive as the car. Their trip stands for both, so the car's trip and
-// the stop where it parked afterwards leave the list, and each rider's longest overlapping trip carries the car's drive.
+// A person riding in a tracked car records the same drive as the car. Their trip stands for both, so the car's drive and
+// the stop where it parked afterwards leave the list, and the rider's longest overlapping trip carries the drive.
 export function shared(rows: Row[]) {
   const hidden = new Set<Row>();
-  const rides = new Map<Row, Row>();
+  const rides = new Map<Row, Row[]>();
   for (const car of rows) {
     const drive = car.segment;
     if (!("path" in drive) || !drive.riders?.length) continue;
@@ -40,11 +40,31 @@ export function shared(rows: Row[]) {
       ({ entity, segment }) => entity === car.entity && "center" in segment && segment.start === drive.end,
     );
     if (parked) hidden.add(parked);
-    for (const trips of Map.groupBy(riders, ({ entity }) => entity).values())
-      rides.set(
-        trips.reduce((best, trip) => (overlap(trip) > overlap(best) ? trip : best)),
-        car,
-      );
+    for (const trips of Map.groupBy(riders, ({ entity }) => entity).values()) {
+      const trip = trips.reduce((best, candidate) => (overlap(candidate) > overlap(best) ? candidate : best));
+      rides.set(trip, [...(rides.get(trip) ?? []), car]);
+    }
   }
   return { hidden, rides };
+}
+
+// A phone's one trip can span drives the car split at a short stop; they count as one drive for its energy and riders.
+export function carried(segment: Segment, drives: Row[]): Segment {
+  if (!drives.length) return segment;
+  const [first, ...rest] = drives.map((drive) => drive.segment as Trip);
+  if (!rest.length) return first;
+  const last = rest[rest.length - 1];
+  const total = (pick: (trip: Trip) => number | undefined) => {
+    const values = [first, ...rest].map(pick);
+    return values.every((value) => value !== undefined) ? values.reduce((sum, value) => sum + value, 0) : undefined;
+  };
+  return {
+    ...first,
+    end: last.end,
+    distance_m: [first, ...rest].reduce((sum, { distance_m }) => sum + distance_m, 0),
+    energy_kwh: total(({ energy_kwh }) => energy_kwh),
+    odometer_m: total(({ odometer_m }) => odometer_m),
+    battery: first.battery && last.battery ? [first.battery[0], last.battery[1]] : undefined,
+    riders: [...new Set([first, ...rest].flatMap(({ riders }) => riders ?? []))],
+  };
 }

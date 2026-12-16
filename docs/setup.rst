@@ -170,7 +170,8 @@ that missed a stop still links.
 A trip linked to a car shows as **Driving** with a car icon, whatever the phone reported, and so does a car's drive
 with riders or energy use. With every tracker shown, a shared drive appears once, on the person's trip: selecting it
 names who else rode along and shows the car's energy use, and the car's own drive and the stop where it parked
-afterwards stay out of the list and off the map. Pick the car's chip to see its drives and stops; selecting a drive
+afterwards stay out of the list and off the map. When the car logged a short stop that the phone did not, the person's
+trip carries both drives, and their energy use adds up. Pick the car's chip to see its drives and stops; selecting a drive
 there names who rode along.
 
 Photos from Immich
@@ -181,7 +182,8 @@ with a count marks the stops and trips where photos were taken. Select the row t
 open it in Immich. Each photo appears once, on the same row whichever tracker you pick. A geotagged photo goes to a stop
 within 1 km of it, or a trip whose route passes within 1 km, and a photo without a location to any stop or trip at that
 time. A person's row comes before a car's, then the row nearest to where the photo was taken, then the tracker listed
-first in the card.
+first in the card. A photo that goes to a car's drive shows on the person's trip while that drive stays out of the
+list.
 
 Each Immich entry signs in with one user's API key and adds that user's own photos, so add an entry per person whose
 photos you want. Photos a partner shares into the timeline come from that partner's entry, not from yours. Archived

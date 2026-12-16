@@ -4,6 +4,7 @@ import { html, type TemplateResult } from "lit";
 import { badge, extend, line, type RowContext } from "./extensions";
 import type { Trip } from "./history";
 import { imperial } from "./locale";
+import { carried } from "./rides";
 
 extend({
   badges({ segment }, { text }) {
@@ -11,7 +12,7 @@ extend({
   },
   details(row, context) {
     // A person who rode in the car shows the car's drive.
-    const { segment } = context.ride(row) ?? row;
+    const segment = carried(row.segment, context.ride(row));
     const battery = segment.battery ? levels(segment.battery, context) : null;
     if ("center" in segment) {
       if (!segment.charging_s) return null;

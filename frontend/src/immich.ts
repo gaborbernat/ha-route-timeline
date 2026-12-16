@@ -69,9 +69,14 @@ function address(url: string | undefined) {
   return url.replace(/\/+$/, "");
 }
 
+// A car's drive left out of the list for its rider's trip hands its photos to that trip.
 function photos(row: Row, context: RowContext) {
   const library = load(context);
-  return library ? (owners(library, context.all).get(row) ?? []) : [];
+  if (!library) return [];
+  const found = owners(library, context.all);
+  return [row, ...context.ride(row)]
+    .flatMap((owner) => found.get(owner) ?? [])
+    .sort((left, right) => left.taken - right.taken);
 }
 
 // Photos within this distance of a stop or a trip's path count as taken there.
@@ -82,7 +87,7 @@ const assigned = new WeakMap<Photo[], { rows: Row[]; owners: Map<Row, Photo[]> }
 // tracker configured first, which comes first in rows.
 function owners(library: Photo[], rows: Row[]) {
   const known = assigned.get(library);
-  if (known?.rows.length === rows.length && known.rows.every((row, index) => row === rows[index])) return known.owners;
+  if (known?.rows === rows) return known.owners;
   const vehicles = new Set(
     rows.flatMap(({ entity, segment }) =>
       "path" in segment && (segment.vehicle || segment.riders?.length || segment.energy_kwh !== undefined)

@@ -323,12 +323,14 @@ test("browse synthetic history", async ({ page }) => {
   await expect(page.getByLabel("End date")).toHaveValue("2025-03-01");
   await expect(page.getByText("City Library")).toBeVisible();
   expect(calls).toEqual(["2025-03-01", "2025-02-28"]);
-  expect(
-    await page
-      .locator("section summary")
-      .first()
-      .evaluate((header) => getComputedStyle(header).position),
-  ).toBe("sticky");
+  // Day headers stay in view, and a row scrolled into view lands below them.
+  const header = page.locator("section summary").first();
+  expect(await header.evaluate((summary) => getComputedStyle(summary).position)).toBe("sticky");
+  const padding = await page
+    .locator("section")
+    .first()
+    .evaluate((list) => parseFloat(getComputedStyle(list).scrollPaddingTop));
+  expect(padding).toBeGreaterThanOrEqual((await header.boundingBox())?.height ?? Infinity);
   if (!phone) await expect(card).toHaveScreenshot("timeline.png");
   const summary = page.getByRole("button", { name: "Summary" });
   await summary.click();

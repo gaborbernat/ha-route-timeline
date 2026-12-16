@@ -13,8 +13,8 @@ export interface RowContext {
   rows: Row[];
   // Every row of the shown days, whatever the tracker filter, in the order the trackers are configured.
   all: Row[];
-  // The car's trip that a person's trip rode along in, when the list shows the person's trip in its place.
-  ride: (row: Row) => Row | undefined;
+  // The car's drives a person's trip rode along in, when the list shows the person's trip in their place.
+  ride: (row: Row) => Row[];
   // Extensions that load data after the first render ask the card to draw again once it arrives.
   refresh: () => void;
   // The name the row shows for a stop, so a detail can start from the same words.
