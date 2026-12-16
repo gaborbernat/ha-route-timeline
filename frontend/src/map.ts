@@ -320,7 +320,8 @@ export class RouteMap extends LitElement {
       id: "accuracy",
       source: "positions",
       type: "circle",
-      filter: recorded,
+      // An accuracy of 0 means the tracker did not report one, so the point gets no circle.
+      filter: ["all", recorded, [">", ["get", "scale"], 0]],
       layout: { visibility: "none" },
       paint: {
         "circle-radius": [
@@ -438,7 +439,9 @@ export class RouteMap extends LitElement {
       }
       segment.path.forEach((position, index) => {
         // Pixels per meter of accuracy at zoom 0; MapLibre scales it by 2 for each zoom level.
-        const scale = (segment.accuracy[index] * 512) / (40075016.686 * Math.cos((position[1] * Math.PI) / 180));
+        // A backend older than the card sends no accuracy, which reads as unknown.
+        const accuracy = segment.accuracy?.[index] ?? 0;
+        const scale = (accuracy * 512) / (40075016.686 * Math.cos((position[1] * Math.PI) / 180));
         features.push({
           type: "Feature",
           properties: { weight: 1, scale, color: row.color, shown },

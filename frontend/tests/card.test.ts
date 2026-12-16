@@ -1907,7 +1907,11 @@ it("draws recorded positions as a heatmap and as accuracy circles of the selecte
   localStorage.setItem("route-timeline-layers", JSON.stringify({ satellite: true }));
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
-    "person.example": [trip, stop, { ...trip, start: 400, end: 410, path: [[3, 0]], times: [0], accuracy: [8] }],
+    "person.example": [
+      trip,
+      stop,
+      { ...trip, start: 400, end: 410, path: [[3, 0]], times: undefined, accuracy: undefined },
+    ],
   });
   card.setConfig({});
   await vi.waitFor(() => {
@@ -1929,7 +1933,8 @@ it("draws recorded positions as a heatmap and as accuracy circles of the selecte
   const drawn = (name: string) =>
     (map.positions.mock.calls.at(-1)?.[0].features ?? []).map(({ properties }): unknown => properties?.[name]);
   expect(drawn("weight")).toEqual([1, 1, 1 + Math.log2(1.5), 1]);
-  const [near, far] = drawn("scale") as number[];
+  const [near, far, , unknown] = drawn("scale") as number[];
+  expect(unknown).toBe(0);
   expect(far / near).toBeCloseTo((4 * Math.cos(Math.PI / 180)) / Math.cos(Math.PI / 90), 9);
   await card.updateComplete;
   card.renderRoot.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')[1].click();
