@@ -92,7 +92,11 @@ def test_offline_activity_keeps_the_last_one(settings: Settings) -> None:
         pytest.param("not_home, 76, fuel, 20001, Ventura Boulevard", "76", id="number-brand"),
         pytest.param("not_home, 24 Hour Fitness, fitness_centre, 21841, Ventura", "24 Hour Fitness", id="number-word"),
         pytest.param("work", "work", id="lowercase"),
-        pytest.param("work, office, 1, Main Street", "work", id="lowercase-before-category"),
+        pytest.param("not_home, secondary, Oxnard Street, Los Angeles, California", "Oxnard Street", id="city-after"),
+        pytest.param("not_home, path, Pressman Trail, Woodland Hills", "Pressman Trail", id="suburb-after"),
+        pytest.param("not_home, parking, Variel Avenue, 91367", "Variel Avenue", id="postcode-after"),
+        pytest.param("not_home, path", "path", id="lone-category"),
+        pytest.param("7-Eleven, Topanga Canyon Boulevard", "7-Eleven", id="brand-before-street"),
         pytest.param("dm-drogerie markt, chemist, 3, Hauptstraße", "dm-drogerie markt", id="lowercase-brand"),
         pytest.param("Ralphs, supermarket", "Ralphs", id="trailing-category"),
         pytest.param(
@@ -119,6 +123,8 @@ def test_readable_place_name(settings: Settings, state: str, name: str | None) -
         pytest.param((1000, 2000), [False], id="after-gap"),
         pytest.param((100, 1000), [True], id="clipped-gap"),
         pytest.param((101, 1000), [False], id="clipped-short"),
+        pytest.param((0, 500), [False], id="gap-split-before-midnight"),
+        pytest.param((500, 2000), [False], id="gap-split-after-midnight"),
     ],
 )
 def test_flag_sparse_route(settings: Settings, window: tuple[float, float], sparse: list[bool]) -> None:

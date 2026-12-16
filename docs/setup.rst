@@ -27,9 +27,9 @@ does not name the drive.
 - ``Walking`` and ``on_foot`` show as **Walking**, ``Running`` as **Running**, and ``Cycling``, ``on_bicycle`` and
   ``Bike`` as **Bike**. The card shows these four in your language.
 - ``Still``, ``Stationary``, ``tilting`` and ``Unknown`` name no activity. When they cover most of a trip, or the
-  tracker has no activity sensor, the speed names it: **Driving** above 15 km/h on average or when any minute of it
-  passes 25 km/h, **Walking** up to 7 km/h, and no activity in between.
-- A **Walking** trip faster than 7 km/h on average is named from its speed the same way.
+  tracker has no activity sensor, the speed names it: **Driving** above 15 km/h on average or when a minute of it
+  spanning at least three positions passes 25 km/h, **Walking** up to 7 km/h, and no activity in between.
+- A **Walking** trip shows as **Driving** when it is that fast by the same measure.
 - A **Driving** trip slower than 6 km/h shows as **Walking** if the sensor also reported walking, and with no activity
   otherwise.
 - Other states, such as ``Train`` or ``Sailing``, keep their name.
@@ -39,7 +39,7 @@ mdi:car-sports`` still changes the icon of **Driving** trips.
 
 A place sensor from the `Places <https://github.com/custom-components/places>`_ integration joins several fields into
 one state, such as ``not_home, Ralphs, supermarket, 20060, Ventura Boulevard``. The card shows the name, ``Ralphs``,
-skipping the tracker state and the map category before the address. An address without a name shows as house number
+skipping the tracker state and lowercase map categories followed by other fields. An address without a name shows as house number
 and street, such as ``20060 Ventura Boulevard``.
 
 .. tab:: Choose tracks
@@ -217,8 +217,8 @@ GPS noise can split one stop into two with a short hop between them. Route Timel
 joins, when:
 
 - the hop lasts under a minute and the two stops are within three stop radii, or
-- the hop is shorter than the minimum stop time, the stops are within one stop radius, and the hop stays within the
-  stop radius of the joined stop or has a single stray position.
+- the hop is shorter than the minimum stop time, the stops are within one stop radius, and the hop is a single stray
+  position.
 
 A hop that the activity sensor reports for at least that activity's minimum time, such as a short bike ride, is never
 joined.

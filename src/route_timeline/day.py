@@ -127,11 +127,9 @@ def _name(state: str) -> str | None:
 
 
 def _category(parts: list[str], index: int) -> bool:
-    # A lowercase name such as "work" stays; a category is followed by the street or a house number.
-    following = parts[index + 1 : index + 2]
-    return bool(
-        _CATEGORY.fullmatch(parts[index]) and following and (index == len(parts) - 2 or _HOUSE.fullmatch(following[0]))
-    )
+    # Places puts the category before the address, so a lowercase field followed by anything is one. A lone lowercase
+    # state such as "work" is a name.
+    return bool(_CATEGORY.fullmatch(parts[index])) and index + 1 < len(parts)
 
 
 def _route(trip: Trip, start: float, end: float) -> Route:

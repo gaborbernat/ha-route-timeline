@@ -148,14 +148,14 @@ def _joined(first: Stay, hop: Trip, last: Stay, settings: Settings) -> Position 
     held = (first.end - first.start) + (last.end - last.start)
     center = interpolate(first.center, last.center, (last.end - last.start) / held if held else 0.5)
     # Nobody travels between two real places in under a minute, so such a hop is a position jump. One stray fix
-    # between two halves of a stop is noise too; a hop that keeps going somewhere is an outing.
+    # between two halves of a stop is noise too; a hop of several fixes went somewhere, since the stop detection would
+    # have kept fixes that stayed close.
     jump_s, stray = 60, 3
     if hop.end - hop.start < jump_s:
         return center if distance(first.center, last.center) <= 3 * radius else None
     if hop.end - hop.start >= settings.minimum_s or distance(first.center, last.center) > radius:
         return None
-    inside = all(distance(center, fix.position) <= radius for fix in hop.path)
-    return center if inside or len(hop.path) <= stray else None
+    return center if len(hop.path) <= stray else None
 
 
 def interpolate(center: Position, point: Position, fraction: float) -> Position:
@@ -389,28 +389,35 @@ def _activity(points: list[Fix], steps: list[float], activities: Changes, start:
         current, since = state, time
     dominant = max(held, key=held.__getitem__)
     speed = sum(steps) * 3.6 / (end - start) if end > start else 0
-    walking_pace, driving_minimum, driving_pace, driving_sustained = 7, 6, 15, 25
+    walking_pace, driving_minimum, driving_pace = 7, 6, 15
     if dominant == "Driving" and speed < driving_minimum:
         return "Walking" if held.get("Walking") else None
-    if dominant is None or (dominant == "Walking" and speed > walking_pace):
-        if speed > driving_pace or _sustained(points, steps) > driving_sustained:
+    if dominant == "Walking":
+        return "Driving" if speed > driving_pace or _sustained(points, steps) else "Walking"
+    if dominant is None:
+        if speed > driving_pace or _sustained(points, steps):
             return "Driving"
         return "Walking" if speed <= walking_pace else None
     return dominant
 
 
-def _sustained(points: list[Fix], steps: list[float]) -> float:
-    # The fastest stretch of at least a minute, which a traffic jam cannot dilute the way it dilutes the mean.
-    window_s = 60
+def _sustained(points: list[Fix], steps: list[float]) -> bool:
+    # A minute faster than any walk, which a traffic jam cannot dilute the way it dilutes the mean. The stretch must
+    # hold three fixes, so one long step across a gap in the data does not count.
+    window_s, fixes, driving_kmh = 60, 3, 25
     travelled = list(itertools.accumulate(steps, initial=0.0))
-    fastest = 0.0
     first = 0
     for last, fix in enumerate(points):
-        while fix.time - points[first + 1].time >= window_s:
+        while fix.time - points[first + 1].time >= window_s and last - first >= fixes:
             first += 1
-        if (span := fix.time - points[first].time) >= window_s:
-            fastest = max(fastest, (travelled[last] - travelled[first]) / span)
-    return fastest * 3.6
+        span = fix.time - points[first].time
+        if (
+            span >= window_s
+            and last - first + 1 >= fixes
+            and (travelled[last] - travelled[first]) * 3.6 / span > driving_kmh
+        ):
+            return True
+    return False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
