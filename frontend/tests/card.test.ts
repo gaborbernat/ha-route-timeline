@@ -800,6 +800,69 @@ it("localizes the editor and dashboard picker", async () => {
   }
 });
 
+it.each([
+  ["a person", "person.sam", ["route_timeline"], true],
+  ["a GPS tracker", "device_tracker.phone", ["route_timeline"], true],
+  ["a router tracker", "device_tracker.laptop", ["route_timeline"], false],
+  ["another entity", "light.kitchen", ["route_timeline"], false],
+  ["a person without the integration", "person.sam", [], false],
+])("suggests the card for %s before any track is known", (_, entity, components, suggested) => {
+  const { hass } = setup();
+  hass.states["device_tracker.phone"] = { attributes: { source_type: "gps" } };
+  hass.states["device_tracker.laptop"] = { attributes: { source_type: "router" } };
+  expect(suggest({ ...hass, config: { ...hass.config, components } }, entity)).toEqual(
+    suggested ? { config: { type: "custom:route-timeline-card", entities: [{ entity }] } } : null,
+  );
+});
+
+it("suggests the card only for the tracks a card has shown", async () => {
+  const { card, hass, callWS } = setup();
+  localStorage.setItem("route-timeline-tracks", "{broken");
+  expect(suggest(hass, "person.example")).not.toBeNull();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [trip],
+    "device_tracker.car": [{ ...trip, start: 30, end: 40 }],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  card.renderRoot.querySelectorAll<HTMLButtonElement>("nav button")[1].click();
+  await card.updateComplete;
+  expect(JSON.parse(localStorage.getItem("route-timeline-tracks") ?? "")).toEqual([
+    "person.example",
+    "device_tracker.car",
+  ]);
+  expect([suggest(hass, "device_tracker.car"), suggest(hass, "person.other")]).toEqual([
+    { config: { type: "custom:route-timeline-card", entities: [{ entity: "device_tracker.car" }] } },
+    null,
+  ]);
+  const blocked = vi.spyOn(localStorage, "getItem").mockImplementation(() => {
+    throw new DOMException("Blocked", "SecurityError");
+  });
+  expect(() => suggest(hass, "person.example")).toThrow("Blocked");
+  blocked.mockRestore();
+});
+
+function suggest(hass: Hass, entity: string) {
+  const dashboard = window as Window &
+    typeof globalThis & {
+      customCards: { type: string; getEntitySuggestion: (hass: Hass, entity: string) => unknown }[];
+    };
+  const card = dashboard.customCards.find(({ type }) => type === "route-timeline-card");
+  return card?.getEntitySuggestion(hass, entity);
+}
+
+it("spans the section grid and links its documentation", () => {
+  const { card } = setup();
+  expect(card.getGridOptions()).toEqual({ columns: "full", min_columns: 6 });
+  const dashboard = window as Window & typeof globalThis & { customCards: Record<string, unknown>[] };
+  expect(dashboard.customCards.find(({ type }) => type === "route-timeline-card")).toMatchObject({
+    preview: true,
+    documentationURL: "https://ha-route-timeline.readthedocs.io/en/latest/setup.html",
+  });
+});
+
 it("uses the latest language if it changes before the first render", async () => {
   const { card, hass, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "first" }).mockResolvedValue({});
@@ -2351,7 +2414,11 @@ it("keeps each card's layers apart and survives a broken saved value", async () 
   (await menu(second.card))[2].click();
   first.card.renderRoot.querySelectorAll<HTMLButtonElement>("#options button")[0].click();
   expect(
-    Object.fromEntries(Object.keys(localStorage).map((key) => [key, JSON.parse(localStorage.getItem(key) ?? "")])),
+    Object.fromEntries(
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith("route-timeline-layers"))
+        .map((key) => [key, JSON.parse(localStorage.getItem(key) ?? "")]),
+    ),
   ).toEqual({
     [layersKey]: { satellite: false, heatmap: false, points: true },
     'route-timeline-layers:["Car",["person.example"]]': { satellite: false, heatmap: false, points: true },

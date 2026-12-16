@@ -58,12 +58,28 @@ function remembered(config: Config): Layers {
   }
 }
 
+// The card picker suggests the card before any card has loaded, so the trackers seen last are kept between visits.
+const tracksKey = "route-timeline-tracks";
+
+function knownTracks(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(tracksKey) ?? "[]") as string[];
+  } catch (error) {
+    if (error instanceof SyntaxError) return [];
+    throw error;
+  }
+}
+
 class RouteTimeline extends LitElement {
   static getConfigElement() {
     return document.createElement("route-timeline-editor");
   }
   static getStubConfig() {
     return { days: 1 };
+  }
+  // A map with a timeline needs width more than anything, so the card spans the section and grows with its content.
+  getGridOptions() {
+    return { columns: "full", min_columns: 6 };
   }
   static styles = styles;
   private config?: Config;
@@ -414,6 +430,9 @@ class RouteTimeline extends LitElement {
   private draw(force = false) {
     if (!this.history || !this.instance) return;
     this.trackers = this.history.trackers;
+    const known = knownTracks();
+    const seen = [...this.trackers.keys()].filter((entity) => !known.includes(entity));
+    if (seen.length) localStorage.setItem(tracksKey, JSON.stringify([...known, ...seen]));
     if (this.filter && !this.trackers.has(this.filter)) this.filter = "";
     const rows = this.history.range.flatMap((date) => this.visible(date));
     this.highlight = rows.find(
@@ -854,13 +873,32 @@ function activityIcon(activity: string) {
 
 customElements.define("route-timeline-card", RouteTimeline);
 
-const dashboard = window as Window & { customCards?: { type: string; name: string; description: string }[] };
+interface CustomCard {
+  type: string;
+  name: string;
+  description: string;
+  preview: boolean;
+  documentationURL: string;
+  getEntitySuggestion: (hass: Hass, entity: string) => { config: Config & { type: string } } | null;
+}
+const dashboard = window as Window & { customCards?: CustomCard[] };
 dashboard.customCards ??= [];
 dashboard.customCards.push({
   type: "route-timeline-card",
   name: "Route Timeline",
   get description() {
     return messages().title;
+  },
+  preview: true,
+  documentationURL: "https://ha-route-timeline.readthedocs.io/en/latest/setup.html",
+  // Only for the trackers the integration records; before a card has shown them, people and GPS trackers are likely.
+  getEntitySuggestion(hass, entity) {
+    if (!hass.config.components.includes("route_timeline")) return null;
+    const known = knownTracks();
+    const tracked = known.length
+      ? known.includes(entity)
+      : entity.startsWith("person.") || hass.states[entity]?.attributes.source_type === "gps";
+    return tracked ? { config: { type: "custom:route-timeline-card", entities: [{ entity }] } } : null;
   },
 });
 
