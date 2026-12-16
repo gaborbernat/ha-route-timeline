@@ -18,7 +18,10 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
-from pytest_homeassistant_custom_component.components.recorder.common import async_wait_purge_done
+from pytest_homeassistant_custom_component.components.recorder.common import (
+    async_wait_purge_done,
+    async_wait_recording_done,
+)
 from sqlalchemy import update
 
 from custom_components import route_timeline
@@ -1050,7 +1053,7 @@ async def test_frequent_places_answer_when_unloaded_mid_read(
     hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, mocker: MockerFixture
 ) -> None:
     hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
-    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
     started = asyncio.Event()
 
     async def stuck(*_: object, **__: object) -> bool:
@@ -1074,7 +1077,7 @@ async def test_frequent_places_read_a_changed_day_again(
 ) -> None:
     for latitude in (1, 1.01, 1, 1.01, 1):
         hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": latitude})
-    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
     days = integration.runtime_data.days
     read = days.read
 
@@ -1112,7 +1115,7 @@ async def test_frequent_places_leave_zones_out(
             for _ in range(7):
                 hass.states.async_set("person.demo", "away", {"longitude": position[0], "latitude": position[1]})
                 freezer.tick(600)
-    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
     await client.send_json_auto_id({"type": "route_timeline/places"})
     assert (await client.receive_json())["result"] == {"places": [], "complete": True}
 
