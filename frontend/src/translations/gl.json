@@ -63,5 +63,6 @@
   "away": "Fóra",
   "placeStats": "{count}× · {total} en total · {average} de media",
   "lastVisit": "última {date}",
-  "showAll": "Amosar todos ({count})"
+  "showAll": "Amosar todos ({count})",
+  "noData": "Sen datos"
 }

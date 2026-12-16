@@ -63,5 +63,6 @@
   "away": "Prom",
   "placeStats": "Apmeklējumi: {count} · kopā {total} · vidēji {average}",
   "lastVisit": "pēdējo reizi {date}",
-  "showAll": "Rādīt visus ({count})"
+  "showAll": "Rādīt visus ({count})",
+  "noData": "Nav datu"
 }

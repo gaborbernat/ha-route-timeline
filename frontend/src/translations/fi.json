@@ -63,5 +63,6 @@
   "away": "Poissa",
   "placeStats": "{count}× · yhteensä {total} · keskimäärin {average}",
   "lastVisit": "viimeksi {date}",
-  "showAll": "Näytä kaikki {count}"
+  "showAll": "Näytä kaikki {count}",
+  "noData": "Ei tietoja"
 }

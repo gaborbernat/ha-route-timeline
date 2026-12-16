@@ -63,5 +63,6 @@
   "away": "Dışarıda",
   "placeStats": "{count}× · toplam {total} · ortalama {average}",
   "lastVisit": "son {date}",
-  "showAll": "Tümünü göster ({count})"
+  "showAll": "Tümünü göster ({count})",
+  "noData": "Veri yok"
 }

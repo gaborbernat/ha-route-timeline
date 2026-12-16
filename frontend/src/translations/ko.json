@@ -63,5 +63,6 @@
   "away": "외출",
   "placeStats": "{count}× · 총 {total} · 평균 {average}",
   "lastVisit": "최근 {date}",
-  "showAll": "모두 보기 ({count})"
+  "showAll": "모두 보기 ({count})",
+  "noData": "데이터 없음"
 }

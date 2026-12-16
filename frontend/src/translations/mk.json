@@ -63,5 +63,6 @@
   "away": "Надвор",
   "placeStats": "{count}× · вкупно {total} · во просек {average}",
   "lastVisit": "последна {date}",
-  "showAll": "Прикажи ги сите ({count})"
+  "showAll": "Прикажи ги сите ({count})",
+  "noData": "Нема податоци"
 }

@@ -63,5 +63,6 @@
   "away": "מחוץ לבית",
   "placeStats": "{count}× · {total} בסך הכול · {average} בממוצע",
   "lastVisit": "אחרון {date}",
-  "showAll": "הצגת כולם ({count})"
+  "showAll": "הצגת כולם ({count})",
+  "noData": "אין נתונים"
 }

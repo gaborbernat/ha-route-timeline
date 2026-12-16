@@ -63,5 +63,6 @@
   "away": "வெளியே",
   "placeStats": "{count}× · மொத்தம் {total} · சராசரி {average}",
   "lastVisit": "கடைசி {date}",
-  "showAll": "அனைத்தையும் காட்டு ({count})"
+  "showAll": "அனைத்தையும் காட்டு ({count})",
+  "noData": "தரவு இல்லை"
 }

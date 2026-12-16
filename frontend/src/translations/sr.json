@@ -63,5 +63,6 @@
   "away": "Ван куће",
   "placeStats": "Посета: {count} · укупно {total} · просечно {average}",
   "lastVisit": "последња {date}",
-  "showAll": "Прикажи све ({count})"
+  "showAll": "Прикажи све ({count})",
+  "noData": "Нема података"
 }

@@ -63,5 +63,6 @@
   "away": "Away",
   "placeStats": "{count}× · {total} total · {average} average",
   "lastVisit": "last {date}",
-  "showAll": "Show all {count}"
+  "showAll": "Show all {count}",
+  "noData": "No data"
 }

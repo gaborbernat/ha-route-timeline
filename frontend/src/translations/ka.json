@@ -63,5 +63,6 @@
   "away": "გარეთ",
   "placeStats": "{count}× · სულ {total} · საშუალოდ {average}",
   "lastVisit": "ბოლო {date}",
-  "showAll": "ყველას ჩვენება ({count})"
+  "showAll": "ყველას ჩვენება ({count})",
+  "noData": "მონაცემები არ არის"
 }

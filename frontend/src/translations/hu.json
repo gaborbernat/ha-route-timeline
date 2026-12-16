@@ -63,5 +63,6 @@
   "away": "Távol",
   "placeStats": "{count}× · összesen {total} · átlagosan {average}",
   "lastVisit": "legutóbb {date}",
-  "showAll": "Mind a(z) {count} megjelenítése"
+  "showAll": "Mind a(z) {count} megjelenítése",
+  "noData": "Nincs adat"
 }

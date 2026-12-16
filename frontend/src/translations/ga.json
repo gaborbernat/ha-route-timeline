@@ -63,5 +63,6 @@
   "away": "As baile",
   "placeStats": "{count}× · {total} san iomlán · {average} ar an meán",
   "lastVisit": "is déanaí {date}",
-  "showAll": "Taispeáin iad uile ({count})"
+  "showAll": "Taispeáin iad uile ({count})",
+  "noData": "Gan sonraí"
 }

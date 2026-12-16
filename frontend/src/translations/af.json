@@ -63,5 +63,6 @@
   "away": "Weg",
   "placeStats": "{count}× · {total} altesaam · {average} gemiddeld",
   "lastVisit": "laaste {date}",
-  "showAll": "Wys al {count}"
+  "showAll": "Wys al {count}",
+  "noData": "Geen data"
 }

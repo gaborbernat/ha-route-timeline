@@ -63,5 +63,6 @@
   "away": "Տնից դուրս",
   "placeStats": "{count}× · ընդհանուր {total} · միջինը {average}",
   "lastVisit": "վերջինը {date}",
-  "showAll": "Ցույց տալ բոլորը ({count})"
+  "showAll": "Ցույց տալ բոլորը ({count})",
+  "noData": "Տվյալներ չկան"
 }

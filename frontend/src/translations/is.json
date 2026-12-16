@@ -63,5 +63,6 @@
   "away": "Að heiman",
   "placeStats": "{count}× · {total} alls · {average} að meðaltali",
   "lastVisit": "síðast {date}",
-  "showAll": "Sýna öll {count}"
+  "showAll": "Sýna öll {count}",
+  "noData": "Engin gögn"
 }

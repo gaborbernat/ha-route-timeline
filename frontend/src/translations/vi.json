@@ -63,5 +63,6 @@
   "away": "Vắng nhà",
   "placeStats": "{count}× · tổng {total} · trung bình {average}",
   "lastVisit": "lần cuối {date}",
-  "showAll": "Hiện tất cả ({count})"
+  "showAll": "Hiện tất cả ({count})",
+  "noData": "Không có dữ liệu"
 }

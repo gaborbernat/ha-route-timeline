@@ -1,6 +1,5 @@
 import "./map";
 import "./editor";
-import "./visits";
 import "./sparse";
 import "./energy";
 import "./immich";
@@ -30,7 +29,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { dateControls } from "./calendar";
 import type { Config } from "./editor";
 import { actions, badges, details, type RowContext } from "./extensions";
-import { type Hass, History, type Row, type Tracker } from "./history";
+import { type Hass, History, type Row, type Tracker, type Visit } from "./history";
 import { icon } from "./icon";
 import { formatters, type Messages, messages } from "./locale";
 import type { Layers, LocationMarker, RouteMap } from "./map";
@@ -38,6 +37,7 @@ import { modeIcon, modeName } from "./modes";
 import { Places } from "./places";
 import { styles } from "./styles";
 import { totals } from "./summary";
+import { samePlace } from "./visits";
 
 // Each card remembers its own layers, told apart by what it shows.
 function storageKey(config: Config) {
@@ -449,9 +449,11 @@ class RouteTimeline extends LitElement {
   private day(day: string, context: RowContext) {
     if (!this.history?.groups.has(day)) return null;
     const rows = this.visible(day);
-    // A person and the car they ride in record the same drive, so only a single tracker's distance adds up.
-    const single = new Set(rows.map(({ entity }) => entity)).size === 1;
-    const total = single ? distance(rows) : 0;
+    // A person and the car they ride in record the same drive, so each tracker's distance stays on its own.
+    const trackers = [...Map.groupBy(rows, ({ entity }) => entity).values()].flatMap((items) => {
+      const meters = distance(items);
+      return meters ? [{ row: items[0], meters }] : [];
+    });
     const visible = this.config?.hide_moving ? rows.filter(({ segment }) => "center" in segment) : rows;
     const groups = Map.groupBy(visible, (row) => (this.config?.group_by_tracker ? row.entity : ""));
     const stops = rows.filter(({ segment }) => "center" in segment).length;
@@ -462,7 +464,22 @@ class RouteTimeline extends LitElement {
     return html`<details open>
       <summary>
         ${heading}<span class="spoken">${this.text.stops.replace("{count}", String(stops))}</span>
-        <span>${total ? this.format.distance(total) : ""}</span>${icon(mdiChevronDown)}
+        <span class="distances"
+          >${
+            this.config?.group_by_tracker
+              ? null
+              : trackers.map(({ row, meters }) =>
+                  trackers.length > 1
+                    ? html`<span
+                        class="tracker"
+                        style=${styleMap({ "--track": row.color })}
+                        title=${this.trackerName(row)}
+                        ><span>${this.format.distance(meters)}</span></span
+                      >`
+                    : html`<span>${this.format.distance(meters)}</span>`,
+                )
+          }</span
+        >${icon(mdiChevronDown)}
       </summary>
       ${
         visible.length
@@ -475,6 +492,10 @@ class RouteTimeline extends LitElement {
           : html`<p>${this.text.empty}</p>`
       }
     </details>`;
+  }
+
+  private placeName(visit: Visit) {
+    return visit.zone ?? this.places?.name(visit.center) ?? visit.place ?? undefined;
   }
 
   private groupHeading(tracker: Tracker, rows: Row[]) {
@@ -506,8 +527,13 @@ class RouteTimeline extends LitElement {
     const home = this.instance?.states["zone.home"]?.attributes.friendly_name;
     const groups = Map.groupBy(context.rows, ({ entity }) => entity);
     return html`${[...groups.values()].map((rows) => {
-      const { distance, trips, home: atHome, away, activities, places } = totals(rows, home);
-      const shown = this.allPlaces.has(rows[0].entity) ? places : places.slice(0, 5);
+      const { distance, trips, home: atHome, away, missing, activities, places: all } = totals(rows, home);
+      // Home already has its own figure, and an unnamed stop says nothing on its own.
+      const places = all.flatMap((place) => {
+        const name = this.placeName(place.visit);
+        return name && place.visit.zone !== home ? [{ ...place, name }] : [];
+      });
+      const shown = this.allPlaces.has(rows[0].entity) ? places : places.slice(0, 3);
       const figures = [
         [text.distance, format.distance(distance)],
         [text.trips, String(trips)],
@@ -517,6 +543,7 @@ class RouteTimeline extends LitElement {
               [text.atHome, format.duration(atHome)],
               [text.away, format.duration(away)],
             ]),
+        ...(missing >= 60 ? [[text.noData, format.duration(missing)]] : []),
       ];
       return html`<div class="totals" style=${styleMap({ "--track": rows[0].color })}>
         ${groups.size > 1 ? html`<h4>${this.trackerName(rows[0])}</h4>` : null}
@@ -530,7 +557,7 @@ class RouteTimeline extends LitElement {
           )}
         </dl>
         ${
-          distance
+          activities.length > 1
             ? html`<p class="bar" aria-hidden="true">
                   ${activities.map(
                     (activity, index) =>
@@ -543,7 +570,9 @@ class RouteTimeline extends LitElement {
                   ${activities.map(
                     (activity, index) =>
                       html`<li style=${styleMap({ "--share": shade(index) })}>
-                        ${icon(activityIcon(activity.name ?? ""))}<span>${activity.name ?? text.trip}</span>
+                        ${icon(activityIcon(activity.name ?? ""))}<span
+                          >${activity.name ? modeName(activity.name, text) : text.trip}</span
+                        >
                         <span>${format.distance(activity.distance)} · ${format.duration(activity.time)}</span>
                       </li>`,
                   )}
@@ -554,16 +583,33 @@ class RouteTimeline extends LitElement {
           places.length
             ? html`<ol class="places">
                 ${shown.map(
-                  ({ visit, visits, total, last }) =>
+                  ({ visit, name, visits, total, last }) =>
                     html`<li>
-                      <strong>${visit.zone ?? this.places?.name(visit.center) ?? visit.place ?? text.stop}</strong>
-                      <small
-                        >${text.placeStats
-                          .replace("{count}", String(visits))
-                          .replace("{total}", format.duration(total))
-                          .replace("{average}", format.duration(total / visits))}
-                        · ${text.lastVisit.replace("{date}", format.when(last))}</small
+                      <button
+                        @click=${() => {
+                          // The place's latest stay begins at its last arrival, even when midnight splits it into rows.
+                          void this.select(
+                            rows.find(
+                              ({ segment }) =>
+                                "center" in segment && segment.start === last && samePlace(segment, visit),
+                            ),
+                            true,
+                          );
+                        }}
                       >
+                        <strong>${name}</strong>
+                        <small
+                          >${
+                            visits > 1
+                              ? text.placeStats
+                                  .replace("{count}", String(visits))
+                                  .replace("{total}", format.duration(total))
+                                  .replace("{average}", format.duration(total / visits))
+                              : format.duration(total)
+                          }
+                          · ${text.lastVisit.replace("{date}", format.when(last))}</small
+                        >
+                      </button>
                     </li>`,
                 )}
               </ol>`
@@ -590,7 +636,7 @@ class RouteTimeline extends LitElement {
     const { segment, color } = row;
     const stay = "center" in segment;
     const title = stay
-      ? (segment.zone ?? this.places?.name(segment.center) ?? segment.place ?? this.text.stop)
+      ? (this.placeName(segment) ?? this.text.stop)
       : segment.activity
         ? modeName(segment.activity, this.text)
         : this.text.trip;

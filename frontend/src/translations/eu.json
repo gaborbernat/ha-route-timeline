@@ -63,5 +63,6 @@
   "away": "Kanpoan",
   "placeStats": "{count}× · {total} guztira · batez beste {average}",
   "lastVisit": "azkena {date}",
-  "showAll": "Erakutsi guztiak ({count})"
+  "showAll": "Erakutsi guztiak ({count})",
+  "noData": "Daturik ez"
 }

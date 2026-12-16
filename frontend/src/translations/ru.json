@@ -63,5 +63,6 @@
   "away": "Вне дома",
   "placeStats": "Визитов: {count} · всего {total} · в среднем {average}",
   "lastVisit": "последний {date}",
-  "showAll": "Показать все ({count})"
+  "showAll": "Показать все ({count})",
+  "noData": "Нет данных"
 }

@@ -63,5 +63,6 @@
   "away": "Borte",
   "placeStats": "{count}× · {total} totalt · {average} i snitt",
   "lastVisit": "sist {date}",
-  "showAll": "Vis alle {count}"
+  "showAll": "Vis alle {count}",
+  "noData": "Ingen data"
 }

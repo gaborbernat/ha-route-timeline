@@ -63,5 +63,6 @@
   "away": "Fuort",
   "placeStats": "{count}× · {total} totaal · {average} gemiddeld",
   "lastVisit": "lêst {date}",
-  "showAll": "Alle {count} sjen litte"
+  "showAll": "Alle {count} sjen litte",
+  "noData": "Gjin gegevens"
 }

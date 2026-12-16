@@ -63,5 +63,6 @@
   "away": "Plecat",
   "placeStats": "{count}× · {total} în total · {average} în medie",
   "lastVisit": "ultima {date}",
-  "showAll": "Afișează toate ({count})"
+  "showAll": "Afișează toate ({count})",
+  "noData": "Fără date"
 }

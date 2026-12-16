@@ -63,5 +63,6 @@
   "away": "Ne namuose",
   "placeStats": "Apsilankymų: {count} · iš viso {total} · vidutiniškai {average}",
   "lastVisit": "paskutinį kartą {date}",
-  "showAll": "Rodyti visus ({count})"
+  "showAll": "Rodyti visus ({count})",
+  "noData": "Nėra duomenų"
 }

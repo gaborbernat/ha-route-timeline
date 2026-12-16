@@ -63,5 +63,6 @@
   "away": "Van kuće",
   "placeStats": "Poseta: {count} · ukupno {total} · prosečno {average}",
   "lastVisit": "poslednja {date}",
-  "showAll": "Prikaži sve ({count})"
+  "showAll": "Prikaži sve ({count})",
+  "noData": "Nema podataka"
 }

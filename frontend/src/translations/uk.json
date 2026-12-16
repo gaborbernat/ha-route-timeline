@@ -63,5 +63,6 @@
   "away": "Поза домом",
   "placeStats": "Візитів: {count} · усього {total} · у середньому {average}",
   "lastVisit": "останній {date}",
-  "showAll": "Показати всі ({count})"
+  "showAll": "Показати всі ({count})",
+  "noData": "Немає даних"
 }

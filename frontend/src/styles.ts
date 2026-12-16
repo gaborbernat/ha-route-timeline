@@ -430,11 +430,40 @@ export const styles = css`
     margin-inline-start: auto;
     color: var(--subtle);
   }
-  .places li {
+  .places button {
     display: grid;
+    justify-content: start;
+    gap: 0;
+    width: calc(100% + 16px);
+    margin-inline-start: -8px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    text-align: start;
   }
   .places small {
     color: var(--subtle);
+    font-weight: 400;
+  }
+  .distances {
+    display: flex;
+    gap: 10px;
+  }
+  .distances > span {
+    white-space: nowrap;
+  }
+  @container (max-width:480px) {
+    .distances .tracker {
+      display: none;
+    }
+  }
+  .distances .tracker::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 4px;
+    border-radius: 50%;
+    background: var(--track);
   }
   .more {
     justify-self: start;

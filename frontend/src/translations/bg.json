@@ -63,5 +63,6 @@
   "away": "Навън",
   "placeStats": "{count}× · общо {total} · средно {average}",
   "lastVisit": "последно {date}",
-  "showAll": "Покажи всички {count}"
+  "showAll": "Покажи всички {count}",
+  "noData": "Няма данни"
 }

@@ -63,5 +63,6 @@
   "away": "بیرون",
   "placeStats": "{count}× · مجموع {total} · میانگین {average}",
   "lastVisit": "آخرین {date}",
-  "showAll": "نمایش همه ({count})"
+  "showAll": "نمایش همه ({count})",
+  "noData": "بدون داده"
 }

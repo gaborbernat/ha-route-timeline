@@ -63,5 +63,6 @@
   "away": "Eemal",
   "placeStats": "{count}× · kokku {total} · keskmiselt {average}",
   "lastVisit": "viimati {date}",
-  "showAll": "Näita kõiki ({count})"
+  "showAll": "Näita kõiki ({count})",
+  "noData": "Andmed puuduvad"
 }

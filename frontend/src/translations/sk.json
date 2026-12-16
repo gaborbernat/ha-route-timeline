@@ -63,5 +63,6 @@
   "away": "Mimo domu",
   "placeStats": "Návštevy: {count} · spolu {total} · priemerne {average}",
   "lastVisit": "naposledy {date}",
-  "showAll": "Zobraziť všetky ({count})"
+  "showAll": "Zobraziť všetky ({count})",
+  "noData": "Žiadne údaje"
 }

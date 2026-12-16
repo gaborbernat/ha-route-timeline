@@ -63,5 +63,6 @@
   "away": "Unterwegs",
   "placeStats": "{count}× · {total} insgesamt · {average} im Schnitt",
   "lastVisit": "zuletzt {date}",
-  "showAll": "Alle {count} anzeigen"
+  "showAll": "Alle {count} anzeigen",
+  "noData": "Keine Daten"
 }

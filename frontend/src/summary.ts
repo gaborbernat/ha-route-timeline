@@ -17,6 +17,7 @@ export interface Totals {
   trips: number;
   home: number;
   away: number;
+  missing: number;
   activities: Activity[];
   places: Place[];
 }
@@ -51,11 +52,14 @@ export function totals(rows: Row[], home: string | undefined): Totals {
   const recorded = segments.reduce((sum, { start, end }) => sum + end - start, 0);
   const atHome = visits.filter(({ zone }) => zone === home);
   const homeTime = atHome.reduce((sum, { start, end }) => sum + end - start, 0);
+  // A tracker that stops reporting leaves gaps between its segments; counting them as away would overstate it.
+  const span = Math.max(...segments.map(({ end }) => end)) - segments[0].start;
   return {
     distance: [...activities.values()].reduce((sum, { distance }) => sum + distance, 0),
     trips,
     home: homeTime,
     away: recorded - homeTime,
+    missing: span - recorded,
     activities: [...activities.values()].sort((left, right) => right.distance - left.distance),
     places: places.sort((left, right) => right.total - left.total),
   };

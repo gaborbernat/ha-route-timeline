@@ -63,5 +63,6 @@
   "away": "Zdoma",
   "placeStats": "Obiski: {count} · skupaj {total} · povprečno {average}",
   "lastVisit": "nazadnje {date}",
-  "showAll": "Pokaži vse ({count})"
+  "showAll": "Pokaži vse ({count})",
+  "noData": "Ni podatkov"
 }

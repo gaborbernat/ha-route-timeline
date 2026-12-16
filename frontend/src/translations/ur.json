@@ -63,5 +63,6 @@
   "away": "باہر",
   "placeStats": "{count}× · کل {total} · اوسطاً {average}",
   "lastVisit": "آخری {date}",
-  "showAll": "سب دکھائیں ({count})"
+  "showAll": "سب دکھائیں ({count})",
+  "noData": "کوئی ڈیٹا نہیں"
 }

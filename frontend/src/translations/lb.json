@@ -63,5 +63,6 @@
   "away": "Ënnerwee",
   "placeStats": "{count}× · {total} am Ganzen · {average} am Duerchschnëtt",
   "lastVisit": "lescht {date}",
-  "showAll": "All {count} weisen"
+  "showAll": "All {count} weisen",
+  "noData": "Keng Donnéeën"
 }

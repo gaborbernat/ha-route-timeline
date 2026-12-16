@@ -63,5 +63,6 @@
   "away": "Di luar",
   "placeStats": "{count}× · jumlah {total} · purata {average}",
   "lastVisit": "terakhir {date}",
-  "showAll": "Tunjukkan semua {count}"
+  "showAll": "Tunjukkan semua {count}",
+  "noData": "Tiada data"
 }

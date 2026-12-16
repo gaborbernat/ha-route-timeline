@@ -63,5 +63,6 @@
   "away": "Oddi cartref",
   "placeStats": "{count}× · {total} i gyd · {average} ar gyfartaledd",
   "lastVisit": "olaf {date}",
-  "showAll": "Dangos y cyfan ({count})"
+  "showAll": "Dangos y cyfan ({count})",
+  "noData": "Dim data"
 }

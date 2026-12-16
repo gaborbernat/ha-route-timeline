@@ -63,5 +63,6 @@
   "away": "Fuera",
   "placeStats": "{count}× · {total} en total · {average} de media",
   "lastVisit": "última {date}",
-  "showAll": "Mostrar los {count}"
+  "showAll": "Mostrar los {count}",
+  "noData": "Sin datos"
 }

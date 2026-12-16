@@ -1005,7 +1005,7 @@ it("counts a tracker once if it was selected twice", async () => {
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
   card.setConfig({ entities: [{ entity: "person.example" }, { entity: "person.example" }] });
   await vi.waitFor(() => {
-    expect(card.renderRoot.querySelector("summary span:last-of-type")?.textContent).toBe("1 km");
+    expect(card.renderRoot.querySelector(".distances")?.textContent).toBe("1 km");
   });
   expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
 });
@@ -2150,10 +2150,15 @@ it("adds up distance per tracker, since a person and their car record the same d
     expect(root.querySelectorAll(".row")).toHaveLength(4);
   });
   const header = () => root.querySelector("section details summary")?.textContent.replace(/\s+/g, " ").trim();
-  expect(header()).toBe("2Stops: 2");
+  expect(header()).toBe("2Stops: 2 1 km1.2 km");
+  expect([...root.querySelectorAll(".distances .tracker")].map((figure) => figure.getAttribute("title"))).toEqual([
+    "Sam",
+    "device_tracker.car",
+  ]);
   root.querySelectorAll<HTMLButtonElement>("nav button")[2].click();
   await card.updateComplete;
   expect(header()).toBe("1Stops: 1 1.2 km");
+  expect(root.querySelectorAll(".distances .tracker")).toHaveLength(0);
   root.querySelectorAll<HTMLButtonElement>("nav button")[0].click();
   card.setConfig({ group_by_tracker: true });
   await vi.waitFor(() => {
@@ -2162,6 +2167,7 @@ it("adds up distance per tracker, since a person and their car record the same d
       "device_tracker.car1.2km",
     ]);
   });
+  expect(root.querySelector(".distances")?.textContent.trim()).toBe("");
 });
 
 const day = 86400;
@@ -2192,7 +2198,9 @@ it("summarizes trips, time at home and places for the range, per tracker", async
     { ...office, start: 4500, end: day },
     { ...office, start: day, end: day + 3600 },
     drive(day + 3600, day + 4200, null, 9000),
-    { ...home, start: day + 4200, end: day + 7800 },
+    // Half a minute without data is too short to show.
+    { ...home, start: day + 4230, end: day + 7830 },
+    { ...office, start: day + 7830, end: day + 15030 },
   ];
   callWS.mockResolvedValueOnce({ token: "demo" }).mockImplementation(({ date }) => {
     const second = date === "1970-01-02";
@@ -2204,7 +2212,7 @@ it("summarizes trips, time at home and places for the range, per tracker", async
   card.setConfig({ days: 2 });
   const root = card.renderRoot;
   await vi.waitFor(() => {
-    expect(root.querySelectorAll(".row")).toHaveLength(8);
+    expect(root.querySelectorAll(".row")).toHaveLength(9);
   });
   expect(root.querySelector(".summary button")?.getAttribute("aria-expanded")).toBe("false");
   expect(root.querySelector(".totals")).toBeNull();
@@ -2217,7 +2225,7 @@ it("summarizes trips, time at home and places for the range, per tracker", async
     "Distance 19.5 km",
     "Trips 2",
     "At home 2 hr",
-    "Away 24 hr 10 min",
+    "Away 1 day 2 hr",
   ]);
   expect([...person.querySelectorAll(".activities li")].map(text)).toEqual([
     "Driving 10 km · 10 min",
@@ -2226,21 +2234,57 @@ it("summarizes trips, time at home and places for the range, per tracker", async
   ]);
   expect(person.querySelectorAll(".bar span")).toHaveLength(3);
   expect([...person.querySelectorAll(".places li")].map(text)).toEqual([
-    "Office 1× · 23 hr 45 min total · 23 hr 45 min average · last Jan 1, 01:15",
-    "Home 2× · 2 hr total · 1 hr average · last Jan 2, 01:10",
+    "Office 2× · 1 day 1 hr total · 12 hr 53 min average · last Jan 2, 02:10",
   ]);
+  person.querySelector<HTMLButtonElement>(".places button")?.click();
+  await card.updateComplete;
+  const selected = root.querySelector('.row[aria-pressed="true"]');
+  expect([text(selected?.querySelector("strong")), text(selected?.querySelector("time"))]).toEqual([
+    "Office",
+    "02:1004:10",
+  ]);
+  // The half of the first stay after midnight has no earlier stay of its own to point back to.
+  const [, , , , , afterMidnight] = root.querySelectorAll<HTMLButtonElement>(".row");
+  afterMidnight.click();
+  await card.updateComplete;
+  expect(text(root.querySelector(".details"))).toBe("2 visits, 12 hr 53 min on average");
   expect([...car.querySelectorAll("dl div")].map(text)).toEqual([
     "Distance 10.1 km",
     "Trips 1",
     "At home 0 min",
     "Away 10 min",
   ]);
-  expect(car.querySelector(".places")).toBeNull();
+  expect([car.querySelector(".places"), car.querySelector(".bar"), car.querySelector(".activities")]).toEqual([
+    null,
+    null,
+    null,
+  ]);
 });
 
-it("opens the summary as configured, lists the top places first and leaves out home time without a home zone", async () => {
+it("keeps another zone and the gaps without data apart from home and away", async () => {
+  const { card, hass, callWS } = setup();
+  hass.states["zone.home"] = { attributes: { friendly_name: "Home" } };
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      { ...home, start: 0, end: 3600 },
+      { ...home, zone: "Gym", start: 3600, end: 7200 },
+      { ...home, start: 7200 + day, end: 7200 + day + 3600 },
+    ],
+  });
+  card.setConfig({ summary: "expanded" });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".totals dl div")).toHaveLength(5);
+  });
+  expect(
+    [...card.renderRoot.querySelectorAll(".totals dl div")].map((figure) =>
+      figure.textContent.replace(/\s+/g, " ").trim(),
+    ),
+  ).toEqual(["Distance 0 km", "Trips 0", "At home 2 hr", "Away 1 hr", "No data 1 day"]);
+});
+
+it("opens the summary as configured, lists the top named places first and leaves out home time without a home zone", async () => {
   const { card, callWS } = setup();
-  const places = Array.from({ length: 6 }, (_, index) => ({
+  const places = Array.from({ length: 7 }, (_, index) => ({
     start: index * 1000,
     end: index * 1000 + 100 * (index + 1),
     center: [index, index],
@@ -2251,20 +2295,33 @@ it("opens the summary as configured, lists the top places first and leaves out h
   card.setConfig({ summary: "expanded" });
   const root = card.renderRoot;
   await vi.waitFor(() => {
-    expect(root.querySelectorAll(".places li")).toHaveLength(5);
+    expect(root.querySelectorAll(".places li")).toHaveLength(3);
   });
+  expect(root.querySelector(".places small")?.textContent.replace(/\s+/g, " ").trim()).toBe(
+    "12 min · last Jan 1, 01:40",
+  );
   expect(root.querySelector(".totals h4")).toBeNull();
   expect(root.querySelector(".bar")).toBeNull();
-  expect([...root.querySelectorAll(".totals dt")].map((term) => term.textContent)).toEqual(["Distance", "Trips"]);
-  expect(root.querySelector(".places strong")?.textContent).toBe("Place 5");
+  expect([...root.querySelectorAll(".totals dt")].map((term) => term.textContent)).toEqual([
+    "Distance",
+    "Trips",
+    "No data",
+  ]);
+  expect(root.querySelector(".places strong")?.textContent).toBe("Place 6");
   root.querySelector<HTMLButtonElement>(".more")?.click();
   await card.updateComplete;
-  expect(root.querySelectorAll(".places li")).toHaveLength(6);
-  expect(root.querySelector(".places li:last-child strong")?.textContent).toBe("Stop");
+  expect([...root.querySelectorAll(".places strong")].map((name) => name.textContent)).toEqual([
+    "Place 6",
+    "Place 5",
+    "Place 4",
+    "Place 3",
+    "Place 2",
+    "Place 1",
+  ]);
   expect(root.querySelector(".more")).toBeNull();
   root.querySelector<HTMLButtonElement>("header button[aria-label='Previous day']")?.click();
   await vi.waitFor(() => {
-    expect(root.querySelectorAll(".places li")).toHaveLength(5);
+    expect(root.querySelectorAll(".places li")).toHaveLength(3);
   });
 });
 

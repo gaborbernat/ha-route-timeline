@@ -63,5 +63,6 @@
   "away": "বাইরে",
   "placeStats": "{count}× · মোট {total} · গড়ে {average}",
   "lastVisit": "শেষ {date}",
-  "showAll": "সব {count}টি দেখান"
+  "showAll": "সব {count}টি দেখান",
+  "noData": "কোনো তথ্য নেই"
 }

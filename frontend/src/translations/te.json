@@ -63,5 +63,6 @@
   "away": "బయట",
   "placeStats": "{count}× · మొత్తం {total} · సగటున {average}",
   "lastVisit": "చివరిది {date}",
-  "showAll": "అన్నీ చూపించు ({count})"
+  "showAll": "అన్నీ చూపించు ({count})",
+  "noData": "డేటా లేదు"
 }

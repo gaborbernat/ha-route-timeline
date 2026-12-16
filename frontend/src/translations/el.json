@@ -63,5 +63,6 @@
   "away": "Εκτός σπιτιού",
   "placeStats": "{count}× · {total} συνολικά · {average} κατά μέσο όρο",
   "lastVisit": "τελευταία {date}",
-  "showAll": "Εμφάνιση όλων ({count})"
+  "showAll": "Εμφάνιση όλων ({count})",
+  "noData": "Χωρίς δεδομένα"
 }

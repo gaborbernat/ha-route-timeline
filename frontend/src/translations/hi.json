@@ -63,5 +63,6 @@
   "away": "बाहर",
   "placeStats": "{count}× · कुल {total} · औसतन {average}",
   "lastVisit": "अंतिम {date}",
-  "showAll": "सभी {count} दिखाएँ"
+  "showAll": "सभी {count} दिखाएँ",
+  "noData": "कोई डेटा नहीं"
 }

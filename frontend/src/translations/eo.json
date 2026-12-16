@@ -63,5 +63,6 @@
   "away": "For",
   "placeStats": "{count}× · {total} entute · {average} averaĝe",
   "lastVisit": "laste {date}",
-  "showAll": "Montri ĉiujn {count}"
+  "showAll": "Montri ĉiujn {count}",
+  "noData": "Neniuj datumoj"
 }

@@ -63,5 +63,6 @@
   "away": "Ude",
   "placeStats": "{count}× · {total} i alt · {average} i gennemsnit",
   "lastVisit": "senest {date}",
-  "showAll": "Vis alle {count}"
+  "showAll": "Vis alle {count}",
+  "noData": "Ingen data"
 }

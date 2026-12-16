@@ -63,5 +63,6 @@
   "away": "Poza domem",
   "placeStats": "Wizyty: {count} · łącznie {total} · średnio {average}",
   "lastVisit": "ostatnio {date}",
-  "showAll": "Pokaż wszystkie ({count})"
+  "showAll": "Pokaż wszystkie ({count})",
+  "noData": "Brak danych"
 }

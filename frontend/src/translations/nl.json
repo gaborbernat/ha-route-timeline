@@ -63,5 +63,6 @@
   "away": "Weg",
   "placeStats": "{count}× · {total} totaal · {average} gemiddeld",
   "lastVisit": "laatst {date}",
-  "showAll": "Alle {count} tonen"
+  "showAll": "Alle {count} tonen",
+  "noData": "Geen gegevens"
 }

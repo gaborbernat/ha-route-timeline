@@ -63,5 +63,6 @@
   "away": "Jashtë",
   "placeStats": "{count}× · gjithsej {total} · mesatarisht {average}",
   "lastVisit": "e fundit {date}",
-  "showAll": "Shfaqi të gjitha ({count})"
+  "showAll": "Shfaqi të gjitha ({count})",
+  "noData": "Pa të dhëna"
 }

@@ -63,5 +63,6 @@
   "away": "外出",
   "placeStats": "{count}× · 合計 {total} · 平均 {average}",
   "lastVisit": "最終 {date}",
-  "showAll": "すべて表示 ({count})"
+  "showAll": "すべて表示 ({count})",
+  "noData": "データなし"
 }

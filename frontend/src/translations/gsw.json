@@ -63,5 +63,6 @@
   "away": "Unterwägs",
   "placeStats": "{count}× · {total} total · {average} im Schnitt",
   "lastVisit": "zletscht {date}",
-  "showAll": "Alli {count} zeige"
+  "showAll": "Alli {count} zeige",
+  "noData": "Kei Date"
 }

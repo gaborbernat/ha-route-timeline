@@ -63,5 +63,6 @@
   "away": "പുറത്ത്",
   "placeStats": "{count}× · ആകെ {total} · ശരാശരി {average}",
   "lastVisit": "അവസാനം {date}",
-  "showAll": "എല്ലാം കാണിക്കുക ({count})"
+  "showAll": "എല്ലാം കാണിക്കുക ({count})",
+  "noData": "ഡാറ്റയില്ല"
 }
