@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "此文件既不是 Google 时间线导出文件，也不是带时间的 GPX 轨迹。"
+      "invalid_file": "此文件既不是 Google 时间线导出文件，也不是带时间的 GPX 轨迹。",
+      "too_large": "文件大于 {limit} MB。"
     },
     "abort": {
       "imported": "已导入 {days} 天。跳过的条目：{skipped}。排除的其他设备位置：{others}。",

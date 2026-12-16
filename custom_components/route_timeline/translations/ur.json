@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "یہ فائل نہ Google Timeline کی برآمد ہے اور نہ ہی اوقات والا GPX ٹریک۔"
+      "invalid_file": "یہ فائل نہ Google Timeline کی برآمد ہے اور نہ ہی اوقات والا GPX ٹریک۔",
+      "too_large": "فائل {limit} MB سے بڑی ہے۔"
     },
     "abort": {
       "imported": "{days} دن درآمد کیے گئے۔ چھوڑے گئے اندراجات: {skipped}. دوسرے آلات سے نکالے گئے مقامات: {others}.",

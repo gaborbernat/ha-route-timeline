@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "ഈ ഫയൽ Google Timeline എക്സ്പോർട്ടോ സമയങ്ങളുള്ള GPX ട്രാക്കോ അല്ല."
+      "invalid_file": "ഈ ഫയൽ Google Timeline എക്സ്പോർട്ടോ സമയങ്ങളുള്ള GPX ട്രാക്കോ അല്ല.",
+      "too_large": "ഫയൽ {limit} MB-യിൽ കൂടുതലാണ്."
     },
     "abort": {
       "imported": "{days} ദിവസം ഇറക്കുമതി ചെയ്തു. ഒഴിവാക്കിയ എൻട്രികൾ: {skipped}. മറ്റ് ഉപകരണങ്ങളിൽ നിന്ന് ഒഴിവാക്കിയ സ്ഥാനങ്ങൾ: {others}.",

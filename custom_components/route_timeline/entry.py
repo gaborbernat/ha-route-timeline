@@ -249,7 +249,11 @@ async def async_setup_entry(
         for track in subentries
     }
     archive = Archive(
-        hass, entry.options.get("archive_years", YEARS), entry.options.get("archive_mb", BUDGET_MB), settings
+        hass,
+        entry.options.get("archive_years", YEARS),
+        entry.options.get("archive_mb", BUDGET_MB),
+        settings,
+        {entity: tracks[entity] | vehicles[entity] for entity in tracks},
     )
     await archive.load()
     await archive.track(tracks)

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "O ficheiro não é uma exportação do Google Timeline nem um trajeto GPX com horas."
+      "invalid_file": "O ficheiro não é uma exportação do Google Timeline nem um trajeto GPX com horas.",
+      "too_large": "O ficheiro tem mais de {limit} MB."
     },
     "abort": {
       "imported": "{days} dias importados. Entradas ignoradas: {skipped}. Posições de outros dispositivos excluídas: {others}.",

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Datoteka nije izvoz iz Google Timelinea ni GPX trasa s vremenima."
+      "invalid_file": "Datoteka nije izvoz iz Google Timelinea ni GPX trasa s vremenima.",
+      "too_large": "Datoteka je veća od {limit} MB."
     },
     "abort": {
       "imported": "Uvezeno dana: {days}. Preskočeni unosi: {skipped}. Izostavljeni položaji s drugih uređaja: {others}.",

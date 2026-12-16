@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Tệp này không phải bản xuất Google Timeline cũng không phải tuyến GPX có thời gian."
+      "invalid_file": "Tệp này không phải bản xuất Google Timeline cũng không phải tuyến GPX có thời gian.",
+      "too_large": "Tệp lớn hơn {limit} MB."
     },
     "abort": {
       "imported": "Đã nhập {days} ngày. Mục đã bỏ qua: {skipped}. Vị trí từ thiết bị khác đã bị loại: {others}.",

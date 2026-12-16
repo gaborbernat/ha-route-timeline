@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Nid yw'r ffeil yn allforiad Google Timeline nac yn drac GPX gydag amseroedd."
+      "invalid_file": "Nid yw'r ffeil yn allforiad Google Timeline nac yn drac GPX gydag amseroedd.",
+      "too_large": "Mae'r ffeil yn fwy na {limit} MB."
     },
     "abort": {
       "imported": "Mewnforiwyd {days} diwrnod. Cofnodion a hepgorwyd: {skipped}. Safleoedd o ddyfeisiau eraill a adawyd allan: {others}.",

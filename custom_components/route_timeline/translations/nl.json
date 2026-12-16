@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Het bestand is geen export van Google Timeline en geen GPX-track met tijden."
+      "invalid_file": "Het bestand is geen export van Google Timeline en geen GPX-track met tijden.",
+      "too_large": "Het bestand is groter dan {limit} MB."
     },
     "abort": {
       "imported": "{days} dagen geïmporteerd. Overgeslagen items: {skipped}. Weggelaten posities van andere apparaten: {others}.",

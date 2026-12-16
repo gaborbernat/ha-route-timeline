@@ -37,6 +37,10 @@ def read(path: Path, oldest: float) -> Imported:
 
 
 def _gpx(path: Path, oldest: float) -> Imported:
+    # gpxpy reads the whole file and holds about twenty times its size, so a larger file is refused before reading it.
+    # That bound also keeps a GPX file far below the position cap a JSON file needs, since JSON is read as a stream.
+    if path.stat().st_size > GPX_LIMIT_MB * 1_000_000:
+        raise TooLargeError(GPX_LIMIT_MB)
     try:
         parsed = gpxpy.parse(path.read_text(encoding="utf-8"))
     except GPXException as error:
@@ -61,6 +65,10 @@ def _gpx(path: Path, oldest: float) -> Imported:
         skipped=len(points) - len(timed),
         others=0,
     )
+
+
+class TooLargeError(Exception):
+    pass
 
 
 def _points(parsed: GPX) -> Iterator[GPXTrackPoint]:
@@ -371,6 +379,7 @@ _COORDINATES: Final[re.Pattern[str]] = re.compile(
     """,
     re.VERBOSE,
 )
+GPX_LIMIT_MB: Final[int] = 10
 _VISIT_STEP: Final[timedelta] = timedelta(minutes=5)
 _LONGEST_VISIT: Final[timedelta] = timedelta(days=31)
 _SECTIONS: Final[frozenset[str]] = frozenset({"semanticSegments", "timelineObjects", "locations"})
@@ -403,6 +412,8 @@ _ACTIVITIES: Final[MappingProxyType[str, str]] = MappingProxyType({
 })
 
 __all__ = [
+    "GPX_LIMIT_MB",
     "Imported",
+    "TooLargeError",
     "read",
 ]

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "File ini bukan ekspor Google Timeline atau trek GPX dengan waktu."
+      "invalid_file": "File ini bukan ekspor Google Timeline atau trek GPX dengan waktu.",
+      "too_large": "Ukuran file lebih dari {limit} MB."
     },
     "abort": {
       "imported": "{days} hari diimpor. Entri yang dilewati: {skipped}. Posisi dari perangkat lain yang tidak disertakan: {others}.",

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Bu dosya bir Google Timeline dışa aktarımı veya zaman bilgisi olan bir GPX izi değil."
+      "invalid_file": "Bu dosya bir Google Timeline dışa aktarımı veya zaman bilgisi olan bir GPX izi değil.",
+      "too_large": "Dosya {limit} MB'tan büyük."
     },
     "abort": {
       "imported": "{days} gün içe aktarıldı. Atlanan kayıtlar: {skipped}. Diğer cihazlardan dışarıda bırakılan konumlar: {others}.",

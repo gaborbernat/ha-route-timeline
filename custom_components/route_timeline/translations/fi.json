@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Tiedosto ei ole Google Timelinen vienti eikä aikaleimoja sisältävä GPX-reitti."
+      "invalid_file": "Tiedosto ei ole Google Timelinen vienti eikä aikaleimoja sisältävä GPX-reitti.",
+      "too_large": "Tiedosto on suurempi kuin {limit} Mt."
     },
     "abort": {
       "imported": "Tuotiin {days} päivää. Ohitetut merkinnät: {skipped}. Pois jätetyt sijainnit muilta laitteilta: {others}.",

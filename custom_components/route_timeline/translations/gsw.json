@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "D Datei isch weder en Google-Timeline-Export no en GPX-Track mit Ziite."
+      "invalid_file": "D Datei isch weder en Google-Timeline-Export no en GPX-Track mit Ziite.",
+      "too_large": "D Datei isch grösser als {limit} MB."
     },
     "abort": {
       "imported": "{days} Täg importiert. Übersprungeni Iiträg: {skipped}. Usglaani Positione vo andere Grät: {others}.",

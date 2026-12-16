@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Filen er verken en eksport fra Google Timeline eller et GPX-spor med tidspunkter."
+      "invalid_file": "Filen er verken en eksport fra Google Timeline eller et GPX-spor med tidspunkter.",
+      "too_large": "Filen er større enn {limit} MB."
     },
     "abort": {
       "imported": "Importerte {days} dager. Hoppet over oppføringer: {skipped}. Utelatte posisjoner fra andre enheter: {others}.",

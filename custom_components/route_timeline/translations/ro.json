@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Fișierul nu este un export Google Timeline și nici un traseu GPX cu ore."
+      "invalid_file": "Fișierul nu este un export Google Timeline și nici un traseu GPX cu ore.",
+      "too_large": "Fișierul depășește {limit} MB."
     },
     "abort": {
       "imported": "Au fost importate {days} zile. Intrări omise: {skipped}. Poziții de la alte dispozitive lăsate deoparte: {others}.",

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "این فایل نه خروجی Google Timeline است و نه مسیر GPX دارای زمان."
+      "invalid_file": "این فایل نه خروجی Google Timeline است و نه مسیر GPX دارای زمان.",
+      "too_large": "حجم فایل بیشتر از {limit} مگابایت است."
     },
     "abort": {
       "imported": "{days} روز وارد شد. ورودی‌های ردشده: {skipped}. موقعیت‌های کنارگذاشته از دستگاه‌های دیگر: {others}.",

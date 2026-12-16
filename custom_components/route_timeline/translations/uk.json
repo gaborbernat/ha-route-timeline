@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Файл не є експортом Google Timeline чи треком GPX із часом."
+      "invalid_file": "Файл не є експортом Google Timeline чи треком GPX із часом.",
+      "too_large": "Файл більший за {limit} МБ."
     },
     "abort": {
       "imported": "Імпортовано днів: {days}. Пропущено записів: {skipped}. Виключено позицій з інших пристроїв: {others}.",

@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Die lêer is nie 'n Google Timeline-uitvoer of 'n GPX-spoor met tye nie."
+      "invalid_file": "Die lêer is nie 'n Google Timeline-uitvoer of 'n GPX-spoor met tye nie.",
+      "too_large": "Lêer is groter as {limit} MB."
     },
     "abort": {
       "imported": "{days} dae ingevoer. Oorgeslane inskrywings: {skipped}. Posisies van ander toestelle weggelaat: {others}.",

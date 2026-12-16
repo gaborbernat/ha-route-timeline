@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "Skráin er hvorki útflutningur úr Google Timeline né GPX-ferill með tímum."
+      "invalid_file": "Skráin er hvorki útflutningur úr Google Timeline né GPX-ferill með tímum.",
+      "too_large": "Skráin er stærri en {limit} MB."
     },
     "abort": {
       "imported": "{days} dagar fluttir inn. Færslum sleppt: {skipped}. Staðsetningum frá öðrum tækjum sleppt: {others}.",

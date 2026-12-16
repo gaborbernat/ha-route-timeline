@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "La dosiero estas nek eksporto de Google Timeline nek GPX-spuro kun horoj."
+      "invalid_file": "La dosiero estas nek eksporto de Google Timeline nek GPX-spuro kun horoj.",
+      "too_large": "La dosiero estas pli granda ol {limit} MB."
     },
     "abort": {
       "imported": "Importis {days} tagojn. Preterlasitaj eroj: {skipped}. Ellasitaj pozicioj de aliaj aparatoj: {others}.",

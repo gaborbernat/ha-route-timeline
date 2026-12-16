@@ -99,7 +99,7 @@ An attacker who controls any of these already has what Route Timeline could give
 | Denial of service      | A request for year 1 or year 9999 makes the recorder scan without bounds. | Dates are bounded by the schema; the card reads one day per request, the action and the tools at most 31.                 |
 | Information disclosure | A Home Assistant backup carries years of location history.                | Retention and size limits; purging a tracker or removing its track deletes its archive.                                   |
 | Tampering              | A non-admin user calls `recorder.purge_entities` to wipe archived days.   | The archive acts on a purge call only when an admin or an automation made it.                                             |
-| Denial of service      | A huge import exhausts memory or disk.                                    | Uploads cap at 100 MB, files are streamed, positions are capped, and the size limit prunes.                               |
+| Denial of service      | A huge import exhausts memory or disk.                                    | Uploads cap at 100 MB; GPX is read whole up to 10 MB; JSON streams up to a million positions; size limit prunes.          |
 
 ## Release chain
 

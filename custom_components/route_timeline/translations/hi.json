@@ -302,7 +302,8 @@
       }
     },
     "error": {
-      "invalid_file": "यह फ़ाइल न तो Google Timeline का एक्सपोर्ट है और न ही समय वाला GPX ट्रैक।"
+      "invalid_file": "यह फ़ाइल न तो Google Timeline का एक्सपोर्ट है और न ही समय वाला GPX ट्रैक।",
+      "too_large": "फ़ाइल {limit} MB से बड़ी है।"
     },
     "abort": {
       "imported": "{days} दिन आयात किए गए। छोड़ी गई प्रविष्टियाँ: {skipped}. अन्य डिवाइसों की छोड़ी गई स्थितियाँ: {others}.",
