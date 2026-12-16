@@ -89,5 +89,6 @@
   "showCar": "Dangos y car",
   "carDrive": "{name}: gyrrwyd {distance}",
   "stops": "Arosiadau",
-  "firstVisit": "Yr unig ymweliad yn y cyfnod hwn"
+  "firstVisit": "Yr unig ymweliad yn y cyfnod hwn",
+  "reportedAs": "Adroddwyd fel {activity}"
 }

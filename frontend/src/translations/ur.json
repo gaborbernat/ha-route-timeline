@@ -89,5 +89,6 @@
   "showCar": "گاڑی دکھائیں",
   "carDrive": "{name} نے {distance} طے کیا",
   "stops": "قیام",
-  "firstVisit": "اس مدت میں واحد دورہ"
+  "firstVisit": "اس مدت میں واحد دورہ",
+  "reportedAs": "{activity} کے طور پر درج"
 }

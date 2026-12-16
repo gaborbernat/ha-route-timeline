@@ -89,5 +89,6 @@
   "showCar": "Arată mașina",
   "carDrive": "{name} a parcurs {distance}",
   "stops": "Opriri",
-  "firstVisit": "Singura vizită în această perioadă"
+  "firstVisit": "Singura vizită în această perioadă",
+  "reportedAs": "Raportat ca {activity}"
 }

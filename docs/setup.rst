@@ -176,9 +176,9 @@ A trip linked to a car shows as **Driving** with a car icon, whatever the phone 
 riders or energy use. With every tracker shown, a shared drive appears once, on the person's trip: selecting it names
 who else rode along and shows the car's energy use, and the car's own drive and the stop where it parked afterwards stay
 out of the list and off the map. When the car logged a short stop that the phone did not, the person's trip carries both
-drives, and their energy use adds up. The person's trip also says how far the car drove, and **Show car** picks the
-car's chip and selects its drive. Pick the car's chip to see its drives and stops; selecting a drive there names who
-rode along.
+drives, and their energy use adds up. A stop where the car charged stays in the list. The person's trip also says how
+far the car drove and what the phone itself reported, and **Show car** picks the car's chip and selects its drive. Pick
+the car's chip to see its drives and stops; selecting a drive there names who rode along.
 
 Photos from Immich
 ~~~~~~~~~~~~~~~~~~

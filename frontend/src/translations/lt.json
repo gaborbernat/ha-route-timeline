@@ -89,5 +89,6 @@
   "showCar": "Rodyti automobilį",
   "carDrive": "{name}: nuvažiuota {distance}",
   "stops": "Sustojimai",
-  "firstVisit": "Vienintelis apsilankymas šiuo laikotarpiu"
+  "firstVisit": "Vienintelis apsilankymas šiuo laikotarpiu",
+  "reportedAs": "Užfiksuota kaip {activity}"
 }

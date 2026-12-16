@@ -89,5 +89,6 @@
   "showCar": "Zobraziť auto",
   "carDrive": "{name}: najazdené {distance}",
   "stops": "Zastávky",
-  "firstVisit": "Jediná návšteva v tomto období"
+  "firstVisit": "Jediná návšteva v tomto období",
+  "reportedAs": "Hlásené ako {activity}"
 }

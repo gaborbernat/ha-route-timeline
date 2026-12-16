@@ -89,5 +89,6 @@
   "showCar": "Sýna bíl",
   "carDrive": "{name} ók {distance}",
   "stops": "Viðkomur",
-  "firstVisit": "Eina heimsóknin á tímabilinu"
+  "firstVisit": "Eina heimsóknin á tímabilinu",
+  "reportedAs": "Skráð sem {activity}"
 }

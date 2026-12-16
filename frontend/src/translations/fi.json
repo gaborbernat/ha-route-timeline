@@ -89,5 +89,6 @@
   "showCar": "Näytä auto",
   "carDrive": "{name} ajoi {distance}",
   "stops": "Pysähdykset",
-  "firstVisit": "Ainoa käynti tällä jaksolla"
+  "firstVisit": "Ainoa käynti tällä jaksolla",
+  "reportedAs": "Ilmoitettu: {activity}"
 }

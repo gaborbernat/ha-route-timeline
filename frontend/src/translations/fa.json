@@ -89,5 +89,6 @@
   "showCar": "نمایش خودرو",
   "carDrive": "{name}: {distance} رانندگی",
   "stops": "توقف‌ها",
-  "firstVisit": "تنها بازدید در این بازه"
+  "firstVisit": "تنها بازدید در این بازه",
+  "reportedAs": "گزارش‌شده به‌عنوان {activity}"
 }

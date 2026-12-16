@@ -89,5 +89,6 @@
   "showCar": "Прикажи аутомобил",
   "carDrive": "{name}: пређено {distance}",
   "stops": "Заустављања",
-  "firstVisit": "Једина посета у овом периоду"
+  "firstVisit": "Једина посета у овом периоду",
+  "reportedAs": "Пријављено као {activity}"
 }

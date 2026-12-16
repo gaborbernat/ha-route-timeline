@@ -89,5 +89,6 @@
   "showCar": "Wys motor",
   "carDrive": "{name} het {distance} gery",
   "stops": "Stilhouplekke",
-  "firstVisit": "Enigste besoek in hierdie tydperk"
+  "firstVisit": "Enigste besoek in hierdie tydperk",
+  "reportedAs": "Aangemeld as {activity}"
 }

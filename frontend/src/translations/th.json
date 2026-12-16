@@ -89,5 +89,6 @@
   "showCar": "แสดงรถ",
   "carDrive": "{name} ขับ {distance}",
   "stops": "จุดหยุด",
-  "firstVisit": "การมาเยือนครั้งเดียวในช่วงนี้"
+  "firstVisit": "การมาเยือนครั้งเดียวในช่วงนี้",
+  "reportedAs": "บันทึกเป็น{activity}"
 }

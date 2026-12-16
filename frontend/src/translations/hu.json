@@ -89,5 +89,6 @@
   "showCar": "Autó megjelenítése",
   "carDrive": "{name}: {distance} vezetés",
   "stops": "Megállások",
-  "firstVisit": "Egyetlen látogatás ebben az időszakban"
+  "firstVisit": "Egyetlen látogatás ebben az időszakban",
+  "reportedAs": "Jelentett tevékenység: {activity}"
 }

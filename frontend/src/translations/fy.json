@@ -89,5 +89,6 @@
   "showCar": "Auto sjen litte",
   "carDrive": "{name} ried {distance}",
   "stops": "Stops",
-  "firstVisit": "Ienige besite yn dizze perioade"
+  "firstVisit": "Ienige besite yn dizze perioade",
+  "reportedAs": "Meld as {activity}"
 }

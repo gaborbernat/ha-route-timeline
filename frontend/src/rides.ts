@@ -1,8 +1,9 @@
-import { mdiAccountMultiple, mdiCar } from "@mdi/js";
+import { mdiAccountMultiple, mdiCar, mdiCellphone } from "@mdi/js";
 import { html } from "lit";
 
 import { extend, line } from "./extensions";
 import type { Row, Segment, Trip } from "./history";
+import { mode, modeName } from "./modes";
 
 extend({
   details(row, { hass, all, text, format, ride }) {
@@ -28,7 +29,13 @@ extend({
           text.riders.replace("{names}", new Intl.ListFormat(hass.language).format(others.map(name))),
         )
       : null;
-    return car || riders ? html`${car}${riders}` : null;
+    // A ride counts as driving, so what the phone itself reported says so here.
+    const own = row.segment;
+    const reported =
+      "path" in own && own.activity && own.activity !== mode(own)
+        ? line(mdiCellphone, text.reportedAs.replace("{activity}", modeName(own.activity, text)))
+        : null;
+    return car || riders || reported ? html`${car}${riders}${reported}` : null;
   },
   actions(row, { ride, text, show }) {
     const drive = ride(row).at(0);
@@ -67,7 +74,8 @@ export function shared(rows: Row[]) {
     const parked = rows.find(
       ({ entity, segment }) => entity === car.entity && "center" in segment && segment.start === drive.end,
     );
-    if (parked) hidden.add(parked);
+    // A stop where the car charged has news of its own, so it stays in the list.
+    if (parked && "center" in parked.segment && !parked.segment.charging_s) hidden.add(parked);
     for (const trips of Map.groupBy(riders, ({ entity }) => entity).values()) {
       const trip = trips.reduce((best, candidate) => (overlap(candidate) > overlap(best) ? candidate : best));
       rides.set(trip, [...(rides.get(trip) ?? []), car]);

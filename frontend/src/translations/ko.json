@@ -89,5 +89,6 @@
   "showCar": "차량 보기",
   "carDrive": "{name} 주행 {distance}",
   "stops": "체류 수",
-  "firstVisit": "이 기간의 유일한 방문"
+  "firstVisit": "이 기간의 유일한 방문",
+  "reportedAs": "{activity}(으)로 기록됨"
 }

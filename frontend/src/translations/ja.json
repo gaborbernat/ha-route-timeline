@@ -89,5 +89,6 @@
   "showCar": "車を表示",
   "carDrive": "{name} の走行 {distance}",
   "stops": "滞在数",
-  "firstVisit": "この期間で唯一の訪問"
+  "firstVisit": "この期間で唯一の訪問",
+  "reportedAs": "記録上の移動手段: {activity}"
 }

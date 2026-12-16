@@ -89,5 +89,6 @@
   "showCar": "Show car",
   "carDrive": "{name} drove {distance}",
   "stops": "Stops",
-  "firstVisit": "Only visit in this period"
+  "firstVisit": "Only visit in this period",
+  "reportedAs": "Reported as {activity}"
 }

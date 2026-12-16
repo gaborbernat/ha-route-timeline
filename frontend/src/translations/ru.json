@@ -89,5 +89,6 @@
   "showCar": "Показать машину",
   "carDrive": "{name}: пробег {distance}",
   "stops": "Остановки",
-  "firstVisit": "Единственный визит за период"
+  "firstVisit": "Единственный визит за период",
+  "reportedAs": "Определено как {activity}"
 }

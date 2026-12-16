@@ -89,5 +89,6 @@
   "showCar": "Auto zeige",
   "carDrive": "{name} isch {distance} gfahre",
   "stops": "Halte",
-  "firstVisit": "Einzige Bsuech i däm Zitruum"
+  "firstVisit": "Einzige Bsuech i däm Zitruum",
+  "reportedAs": "Gmäldet als {activity}"
 }

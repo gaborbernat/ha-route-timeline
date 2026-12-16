@@ -89,5 +89,6 @@
   "showCar": "顯示車輛",
   "carDrive": "{name} 行駛 {distance}",
   "stops": "停留次數",
-  "firstVisit": "此期間唯一一次到訪"
+  "firstVisit": "此期間唯一一次到訪",
+  "reportedAs": "記錄為{activity}"
 }

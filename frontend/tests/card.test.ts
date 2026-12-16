@@ -2781,8 +2781,8 @@ it("lists a shared drive once, on the rider, with the car's riders and energy", 
     "Sam B",
     "Car",
   ]);
-  // The longer leg of the ride carries the car's drive; the walk to the car only names it.
-  expect(await lines(rows()[0])).toEqual([]);
+  // The longer leg of the ride carries the car's drive; the walk to the car only names it, and keeps what the phone saw.
+  expect(await lines(rows()[0])).toEqual(["Reported as Walking"]);
   const ride = await lines(rows()[1]);
   // The car's drive stays out of the list, so the ride says how far the car went and leads to it.
   expect(ride).toEqual(["Car drove 1 km", "With Lisa and person.gone", "1.5 kWh used · 1,500 Wh/km · 70% to 68%"]);

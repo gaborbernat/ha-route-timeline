@@ -89,5 +89,6 @@
   "showCar": "Näita autot",
   "carDrive": "{name} sõitis {distance}",
   "stops": "Peatused",
-  "firstVisit": "Ainus külastus sel perioodil"
+  "firstVisit": "Ainus külastus sel perioodil",
+  "reportedAs": "Teatatud kui {activity}"
 }

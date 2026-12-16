@@ -89,5 +89,6 @@
   "showCar": "إظهار السيارة",
   "carDrive": "قطعت {name} مسافة {distance}",
   "stops": "التوقفات",
-  "firstVisit": "الزيارة الوحيدة في هذه الفترة"
+  "firstVisit": "الزيارة الوحيدة في هذه الفترة",
+  "reportedAs": "سُجّل كـ{activity}"
 }

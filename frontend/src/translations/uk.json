@@ -89,5 +89,6 @@
   "showCar": "Показати авто",
   "carDrive": "{name}: пробіг {distance}",
   "stops": "Зупинки",
-  "firstVisit": "Єдиний візит за період"
+  "firstVisit": "Єдиний візит за період",
+  "reportedAs": "Визначено як {activity}"
 }

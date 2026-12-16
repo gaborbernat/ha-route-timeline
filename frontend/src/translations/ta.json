@@ -89,5 +89,6 @@
   "showCar": "காரைக் காட்டு",
   "carDrive": "{name} ஓட்டியது {distance}",
   "stops": "நிறுத்தங்கள்",
-  "firstVisit": "இந்தக் காலத்தில் ஒரே வருகை"
+  "firstVisit": "இந்தக் காலத்தில் ஒரே வருகை",
+  "reportedAs": "{activity} எனப் பதிவானது"
 }

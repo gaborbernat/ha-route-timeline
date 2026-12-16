@@ -89,5 +89,6 @@
   "showCar": "Erakutsi autoa",
   "carDrive": "{name}: {distance} gidatuta",
   "stops": "Geldialdiak",
-  "firstVisit": "Aldi honetako bisita bakarra"
+  "firstVisit": "Aldi honetako bisita bakarra",
+  "reportedAs": "{activity} gisa jakinarazia"
 }

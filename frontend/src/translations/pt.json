@@ -89,5 +89,6 @@
   "showCar": "Mostrar carro",
   "carDrive": "{name}: {distance} percorridos",
   "stops": "Paragens",
-  "firstVisit": "Única visita neste período"
+  "firstVisit": "Única visita neste período",
+  "reportedAs": "Registado como {activity}"
 }

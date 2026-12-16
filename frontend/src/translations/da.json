@@ -89,5 +89,6 @@
   "showCar": "Vis bil",
   "carDrive": "{name} kørte {distance}",
   "stops": "Stop",
-  "firstVisit": "Eneste besøg i perioden"
+  "firstVisit": "Eneste besøg i perioden",
+  "reportedAs": "Rapporteret som {activity}"
 }

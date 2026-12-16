@@ -89,5 +89,6 @@
   "showCar": "Tunjukkan kereta",
   "carDrive": "{name} memandu {distance}",
   "stops": "Hentian",
-  "firstVisit": "Satu-satunya lawatan dalam tempoh ini"
+  "firstVisit": "Satu-satunya lawatan dalam tempoh ini",
+  "reportedAs": "Dilaporkan sebagai {activity}"
 }

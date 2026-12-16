@@ -89,5 +89,6 @@
   "showCar": "കാർ കാണിക്കുക",
   "carDrive": "{name} ഓടിയത് {distance}",
   "stops": "ഇടവേളകൾ",
-  "firstVisit": "ഈ കാലയളവിലെ ഏക സന്ദർശനം"
+  "firstVisit": "ഈ കാലയളവിലെ ഏക സന്ദർശനം",
+  "reportedAs": "{activity} എന്ന് രേഖപ്പെടുത്തി"
 }

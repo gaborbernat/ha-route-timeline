@@ -89,5 +89,6 @@
   "showCar": "Auto tonen",
   "carDrive": "{name} reed {distance}",
   "stops": "Stops",
-  "firstVisit": "Enige bezoek in deze periode"
+  "firstVisit": "Enige bezoek in deze periode",
+  "reportedAs": "Gemeld als {activity}"
 }

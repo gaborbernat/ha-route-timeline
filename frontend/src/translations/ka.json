@@ -89,5 +89,6 @@
   "showCar": "მანქანის ჩვენება",
   "carDrive": "{name}: გავლილია {distance}",
   "stops": "გაჩერებები",
-  "firstVisit": "ერთადერთი ვიზიტი ამ პერიოდში"
+  "firstVisit": "ერთადერთი ვიზიტი ამ პერიოდში",
+  "reportedAs": "დაფიქსირდა როგორც {activity}"
 }

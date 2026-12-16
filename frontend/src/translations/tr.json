@@ -89,5 +89,6 @@
   "showCar": "Aracı göster",
   "carDrive": "{name}: {distance} sürüş",
   "stops": "Duraklamalar",
-  "firstVisit": "Bu dönemdeki tek ziyaret"
+  "firstVisit": "Bu dönemdeki tek ziyaret",
+  "reportedAs": "{activity} olarak bildirildi"
 }

@@ -85,9 +85,10 @@
   "zoneArea": "इस ठहराव के आसपास {radius}",
   "retry": "फिर से कोशिश करें",
   "mapAttribution": "मानचित्र का स्रोत",
-  "visitOf": "{count} में से यात्रा {index}, औसतन {average}",
+  "visitOf": "{count} में से {index}वीं विज़िट, औसतन {average}",
   "showCar": "कार दिखाएँ",
   "carDrive": "{name} ने {distance} चलाया",
   "stops": "ठहराव",
-  "firstVisit": "इस अवधि में एकमात्र यात्रा"
+  "firstVisit": "इस अवधि में एकमात्र यात्रा",
+  "reportedAs": "{activity} के रूप में दर्ज"
 }

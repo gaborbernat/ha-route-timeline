@@ -89,5 +89,6 @@
   "showCar": "הצג רכב",
   "carDrive": "{name} נסע {distance}",
   "stops": "עצירות",
-  "firstVisit": "הביקור היחיד בתקופה זו"
+  "firstVisit": "הביקור היחיד בתקופה זו",
+  "reportedAs": "דווח כ{activity}"
 }

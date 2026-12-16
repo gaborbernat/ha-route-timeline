@@ -89,5 +89,6 @@
   "showCar": "Auto weisen",
   "carDrive": "{name} ass {distance} gefuer",
   "stops": "Arrêten",
-  "firstVisit": "Eenzege Besuch an dësem Zäitraum"
+  "firstVisit": "Eenzege Besuch an dësem Zäitraum",
+  "reportedAs": "Gemellt als {activity}"
 }

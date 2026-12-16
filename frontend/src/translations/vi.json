@@ -89,5 +89,6 @@
   "showCar": "Hiện xe",
   "carDrive": "{name} đã chạy {distance}",
   "stops": "Điểm dừng",
-  "firstVisit": "Lần ghé duy nhất trong khoảng này"
+  "firstVisit": "Lần ghé duy nhất trong khoảng này",
+  "reportedAs": "Ghi nhận là {activity}"
 }

@@ -85,9 +85,10 @@
   "zoneArea": "এই বিরতির চারপাশে {radius}",
   "retry": "আবার চেষ্টা করুন",
   "mapAttribution": "মানচিত্রের উৎস",
-  "visitOf": "{count}টির মধ্যে {index}তম ভ্রমণ, গড়ে {average}",
+  "visitOf": "{count}টির মধ্যে {index}তম পরিদর্শন, গড়ে {average}",
   "showCar": "গাড়ি দেখান",
   "carDrive": "{name} চলেছে {distance}",
   "stops": "বিরতি",
-  "firstVisit": "এই সময়ে একমাত্র ভ্রমণ"
+  "firstVisit": "এই সময়ে একমাত্র ভ্রমণ",
+  "reportedAs": "{activity} হিসেবে জানানো হয়েছে"
 }

@@ -89,5 +89,6 @@
   "showCar": "Taispeáin an carr",
   "carDrive": "{name}: tiomáineadh {distance}",
   "stops": "Stadanna",
-  "firstVisit": "An t-aon chuairt sa tréimhse seo"
+  "firstVisit": "An t-aon chuairt sa tréimhse seo",
+  "reportedAs": "Tuairiscithe mar {activity}"
 }

@@ -89,5 +89,6 @@
   "showCar": "Rādīt automašīnu",
   "carDrive": "{name}: nobraukti {distance}",
   "stops": "Pieturas",
-  "firstVisit": "Vienīgais apmeklējums šajā periodā"
+  "firstVisit": "Vienīgais apmeklējums šajā periodā",
+  "reportedAs": "Reģistrēts kā {activity}"
 }

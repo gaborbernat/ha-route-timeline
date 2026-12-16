@@ -89,5 +89,6 @@
   "showCar": "Shfaq makinën",
   "carDrive": "{name} përshkoi {distance}",
   "stops": "Ndalesa",
-  "firstVisit": "Vizita e vetme në këtë periudhë"
+  "firstVisit": "Vizita e vetme në këtë periudhë",
+  "reportedAs": "Raportuar si {activity}"
 }
