@@ -77,5 +77,12 @@
   "exportDay": "Easpórtáil an lá",
   "exportDays": "Easpórtáil {count} lá",
   "importOlder": "Iompórtáil stair níos sine…",
-  "staleArchive": "Ríofa le socruithe níos sine"
+  "staleArchive": "Ríofa le socruithe níos sine",
+  "saveZone": "Sábháil mar chrios",
+  "zoneName": "Ainm an chreasa",
+  "save": "Sábháil",
+  "cancel": "Cealaigh",
+  "zoneSaved": "Sábháilte mar chrios",
+  "zoneFailed": "Níorbh fhéidir an crios a shábháil",
+  "zoneExists": "Tá crios leis an ainm seo ann cheana"
 }

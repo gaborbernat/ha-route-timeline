@@ -77,5 +77,12 @@
   "exportDay": "Esporta giorno",
   "exportDays": "Esporta {count} giorni",
   "importOlder": "Importa cronologia precedente…",
-  "staleArchive": "Calcolato con impostazioni precedenti"
+  "staleArchive": "Calcolato con impostazioni precedenti",
+  "saveZone": "Salva come zona",
+  "zoneName": "Nome della zona",
+  "save": "Salva",
+  "cancel": "Annulla",
+  "zoneSaved": "Salvato come zona",
+  "zoneFailed": "Impossibile salvare la zona",
+  "zoneExists": "Esiste già una zona con questo nome"
 }

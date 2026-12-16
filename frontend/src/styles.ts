@@ -666,6 +666,47 @@ export const styles = css`
     color: var(--accent);
     font-weight: 600;
   }
+  .zone {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: 10px;
+  }
+  /* The date pickers hide their native inputs; this one is a visible text field. */
+  .zone input {
+    position: static;
+    width: auto;
+    height: auto;
+    opacity: 1;
+    cursor: text;
+    flex: 1 1 10em;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--divider-color, #ccc);
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  /* Save and Cancel wrap together, never one without the other. */
+  .zone .choices {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+  .zone :is(.note, [role="alert"]) {
+    flex-basis: 100%;
+    color: var(--subtle);
+  }
+  .zone [role="alert"] {
+    color: var(--error-color, #db4437);
+  }
+  .saved {
+    padding-inline: 10px;
+    color: var(--subtle);
+  }
   .spoken {
     position: absolute;
     width: 1px;

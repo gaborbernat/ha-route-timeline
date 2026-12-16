@@ -12,6 +12,7 @@ import type { Config } from "../src/editor";
 import { badge, extend, line } from "../src/extensions";
 import { dates, type Hass } from "../src/history";
 import type { Distances, MonthPicker } from "../src/month";
+import { meters } from "../src/visits";
 
 // The map loads MapLibre on demand. Loading it up front keeps each test's map start as quick as before.
 await import("../src/maplibre");
@@ -1542,7 +1543,7 @@ it("selects what a tap on the map hits, preferring stops, and reveals its detail
   const rows = card.renderRoot.querySelectorAll(".row");
   expect(rows[1].getAttribute("aria-pressed")).toBe("true");
   expect(reveal).toHaveBeenCalledWith({ block: "nearest" });
-  expect(card.renderRoot.querySelector(".details")?.textContent.trim()).toBe("2 visits, 7 min on average");
+  expect(card.renderRoot.querySelector(".details .line")?.textContent.trim()).toBe("2 visits, 7 min on average");
   rows[3].dispatchEvent(new MouseEvent("click"));
   await card.updateComplete;
   expect(card.renderRoot.querySelector(".details")?.textContent).toContain("previous Jan 1, 00:00");
@@ -2696,7 +2697,7 @@ it("summarizes trips, time at home and places for the range, per tracker", async
   const [, , , , , afterMidnight] = root.querySelectorAll<HTMLButtonElement>(".row");
   afterMidnight.click();
   await card.updateComplete;
-  expect(text(root.querySelector(".details"))).toBe("2 visits, 12 hr 53 min on average");
+  expect(text(root.querySelector(".details .line"))).toBe("2 visits, 12 hr 53 min on average");
   expect([...car.querySelectorAll("dl div")].map(text)).toEqual([
     "Distance 10.1 km",
     "Trips 1",
@@ -3375,4 +3376,167 @@ it("notes on a selected row that an archived day was computed with older setting
   current.click();
   await card.updateComplete;
   expect(card.renderRoot.querySelector(".details")?.textContent).not.toContain("Computed with older settings");
+});
+
+it("saves a stop as a zone at its nearest frequent place", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = { ...hass, states: { ...hass.states, "zone.home": { attributes: { friendly_name: "Home" } } } };
+  const edge = meters([40, 40.001], [40, 40]);
+  const create = vi.fn<(request: Record<string, unknown>) => Promise<unknown>>();
+  create
+    .mockResolvedValueOnce({})
+    .mockRejectedValueOnce({ code: "invalid_format", message: "Name taken" })
+    .mockRejectedValueOnce({})
+    .mockResolvedValueOnce({});
+  callWS.mockImplementation(async (request) => {
+    if (request.type === "route_timeline/places")
+      return {
+        complete: true,
+        places: [
+          { center: [1, 2.0012], radius: 500, name: "Plaza", visits: 12, trackers: ["person.example"] },
+          { center: [1, 2.0005], radius: 1800.4, name: "Pressman Gym", visits: 9, trackers: ["person.example"] },
+          { center: [5, 5.0002], radius: 50, name: null, visits: 3, trackers: ["person.example"] },
+          { center: [9, 9.0001], radius: 60.4, name: "Bench", visits: 2, trackers: ["person.example"] },
+          { center: [40, 40.001], radius: edge, name: "Edge", visits: 2, trackers: ["person.example"] },
+        ],
+      };
+    if (request.type === "zone/create") return create(request);
+    if (request.type === "route_timeline/day")
+      return {
+        "person.example": [
+          { ...stop, place: "Gym" },
+          { ...stop, start: 400, end: 500, center: [5, 5], place: "Cafe" },
+          { ...stop, start: 600, end: 700, zone: "Home" },
+          { ...stop, start: 800, end: 900, center: [9, 9] },
+          { ...stop, start: 1000, end: 1100, center: [30, 30] },
+          { ...stop, start: 1200, end: 1300, center: [40, 40] },
+        ],
+      };
+    return { token: "demo" };
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(6);
+  });
+  const rows = () => card.renderRoot.querySelectorAll<HTMLButtonElement>(".row");
+  const save = () => card.renderRoot.querySelector("route-timeline-save-zone");
+  const field = () => save()?.querySelector("input");
+  const type = (value: string) => {
+    const input = field();
+    if (input) {
+      input.value = value;
+      input.dispatchEvent(new Event("input"));
+    }
+  };
+  const open = async (row: number, name: string) => {
+    rows()[row].click();
+    await card.updateComplete;
+    save()?.querySelector("button")?.click();
+    await vi.waitFor(() => {
+      expect([field()?.value, (card.renderRoot as ShadowRoot).activeElement === field()]).toEqual([name, true]);
+    });
+  };
+  const submit = async (expected: string) => {
+    save()?.querySelector("form")?.requestSubmit();
+    await vi.waitFor(() => {
+      expect(save()?.querySelector("[role=status], [role=alert]")?.textContent).toBe(expected);
+    });
+  };
+  rows()[2].click();
+  await card.updateComplete;
+  expect(save()).toBeNull();
+
+  await open(0, "Gym");
+  await submit("Saved as a zone");
+  expect(create).toHaveBeenLastCalledWith({
+    type: "zone/create",
+    name: "Gym",
+    latitude: 2.0005,
+    longitude: 1,
+    radius: 1000,
+    icon: "mdi:map-marker",
+  });
+
+  await open(1, "Cafe");
+  type(" ");
+  await save()?.updateComplete;
+  expect(save()?.querySelector<HTMLButtonElement>("button[type=submit]")?.disabled).toBe(true);
+  type("sam");
+  await save()?.updateComplete;
+  expect(save()?.querySelector(".note")).toBeNull();
+  type(" home ");
+  await save()?.updateComplete;
+  expect(save()?.querySelector(".note")?.textContent).toBe("A zone with this name already exists");
+  type(" Corner Cafe ");
+  await save()?.updateComplete;
+  expect(save()?.querySelector(".note")).toBeNull();
+  await submit("Couldn't save the zone: Name taken");
+  expect(create).toHaveBeenLastCalledWith(
+    expect.objectContaining({ name: "Corner Cafe", latitude: 5.0002, radius: 50 }),
+  );
+  await submit("Couldn't save the zone");
+  field()?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await save()?.updateComplete;
+  expect(save()?.querySelector("form")).not.toBeNull();
+  field()?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await vi.waitFor(() => {
+    expect([save()?.querySelector("form"), (card.renderRoot as ShadowRoot).activeElement]).toEqual([
+      null,
+      save()?.querySelector("button"),
+    ]);
+  });
+  save()?.querySelector("button")?.click();
+  await vi.waitFor(() => {
+    expect(field()?.value).toBe("Cafe");
+  });
+  expect(save()?.querySelector("[role=alert]")).toBeNull();
+
+  await open(3, "Bench");
+  await submit("Saved as a zone");
+  expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ name: "Bench", latitude: 9.0001, radius: 60 }));
+
+  await open(4, "");
+  type("Lookout");
+  await submit("Saved as a zone");
+  expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ latitude: 30, radius: 100 }));
+
+  await open(5, "Edge");
+  save()?.querySelector<HTMLButtonElement>("button[type=button]")?.click();
+  await save()?.updateComplete;
+  expect(save()?.querySelector("form")).toBeNull();
+  expect(callWS.mock.calls.filter(([request]) => request.type === "route_timeline/places")).toHaveLength(1);
+});
+
+it.each([
+  ["a failed", () => Promise.reject(new Error("not_loaded"))],
+  ["an incomplete", () => Promise.resolve({ complete: false, places: [] })],
+])("asks for frequent places again after %s answer or a change", async (_, first) => {
+  const { card, callWS, subscribeMessage } = setup();
+  const places = vi.fn<() => Promise<unknown>>();
+  const gym = { center: [1, 2.0005], radius: 80, name: "Gym", visits: 2, trackers: ["person.example"] };
+  places.mockImplementationOnce(first).mockResolvedValue({ complete: true, places: [gym] });
+  callWS.mockImplementation((request) => {
+    if (request.type === "route_timeline/places") return places();
+    if (request.type === "route_timeline/day") return Promise.resolve({ "person.example": [stop] });
+    return Promise.resolve({ token: "demo" });
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  card.renderRoot.querySelector<HTMLButtonElement>(".row")?.click();
+  await card.updateComplete;
+  const save = () => card.renderRoot.querySelector("route-timeline-save-zone");
+  const names = [];
+  for (const changed of [undefined, undefined, undefined, "2025-01-01"]) {
+    if (changed) subscribeMessage.mock.calls[0][0](changed);
+    save()?.querySelector("button")?.click();
+    await vi.waitFor(() => {
+      expect(save()?.querySelector("input")).not.toBeNull();
+    });
+    names.push(save()?.querySelector("input")?.value);
+    save()?.querySelector<HTMLButtonElement>("button[type=button]")?.click();
+    await save()?.updateComplete;
+  }
+  expect([names, places.mock.calls.length]).toEqual([["", "Gym", "Gym", "Gym"], 3]);
 });

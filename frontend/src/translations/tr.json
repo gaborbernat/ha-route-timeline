@@ -77,5 +77,12 @@
   "exportDay": "Günü dışa aktar",
   "exportDays": "{count} günü dışa aktar",
   "importOlder": "Daha eski geçmişi içe aktar…",
-  "staleArchive": "Eski ayarlarla hesaplandı"
+  "staleArchive": "Eski ayarlarla hesaplandı",
+  "saveZone": "Bölge olarak kaydet",
+  "zoneName": "Bölge adı",
+  "save": "Kaydet",
+  "cancel": "İptal",
+  "zoneSaved": "Bölge olarak kaydedildi",
+  "zoneFailed": "Bölge kaydedilemedi",
+  "zoneExists": "Bu adla bir bölge zaten var"
 }

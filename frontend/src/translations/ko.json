@@ -77,5 +77,12 @@
   "exportDay": "하루 내보내기",
   "exportDays": "{count}일 내보내기",
   "importOlder": "이전 기록 가져오기…",
-  "staleArchive": "이전 설정으로 계산됨"
+  "staleArchive": "이전 설정으로 계산됨",
+  "saveZone": "영역으로 저장",
+  "zoneName": "영역 이름",
+  "save": "저장",
+  "cancel": "취소",
+  "zoneSaved": "영역으로 저장됨",
+  "zoneFailed": "영역을 저장하지 못했습니다",
+  "zoneExists": "이 이름의 구역이 이미 있습니다"
 }

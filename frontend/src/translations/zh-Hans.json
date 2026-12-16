@@ -77,5 +77,12 @@
   "exportDay": "导出当天",
   "exportDays": "导出 {count} 天",
   "importOlder": "导入更早的历史…",
-  "staleArchive": "按旧设置计算"
+  "staleArchive": "按旧设置计算",
+  "saveZone": "保存为区域",
+  "zoneName": "区域名称",
+  "save": "保存",
+  "cancel": "取消",
+  "zoneSaved": "已保存为区域",
+  "zoneFailed": "无法保存区域",
+  "zoneExists": "已存在同名区域"
 }

@@ -1,7 +1,7 @@
 import { html, type TemplateResult } from "lit";
 
 import type { Config } from "./editor";
-import type { Hass, Row } from "./history";
+import type { Hass, Row, Visit } from "./history";
 import { icon } from "./icon";
 import type { formatters, Messages } from "./locale";
 
@@ -13,6 +13,8 @@ export interface RowContext {
   rows: Row[];
   // Extensions that load data after the first render ask the card to draw again once it arrives.
   refresh: () => void;
+  // The name the row shows for a stop, so a detail can start from the same words.
+  placeName: (visit: Visit) => string | undefined;
 }
 
 // Optional details plug in here so a collapsed row stays calm: badges only when they apply, everything else once the

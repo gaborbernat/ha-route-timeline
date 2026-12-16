@@ -77,5 +77,12 @@
   "exportDay": "この日をエクスポート",
   "exportDays": "{count}日分をエクスポート",
   "importOlder": "以前の履歴をインポート…",
-  "staleArchive": "以前の設定で計算"
+  "staleArchive": "以前の設定で計算",
+  "saveZone": "ゾーンとして保存",
+  "zoneName": "ゾーン名",
+  "save": "保存",
+  "cancel": "キャンセル",
+  "zoneSaved": "ゾーンとして保存しました",
+  "zoneFailed": "ゾーンを保存できませんでした",
+  "zoneExists": "この名前のゾーンはすでにあります"
 }
