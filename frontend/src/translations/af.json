@@ -90,5 +90,17 @@
   "carDrive": "{name} het {distance} gery",
   "stops": "Stilhouplekke",
   "firstVisit": "Enigste besoek in hierdie tydperk",
-  "reportedAs": "Aangemeld as {activity}"
+  "reportedAs": "Aangemeld as {activity}",
+  "settings": "Instellings…",
+  "settingsTitle": "Kaartinstellings",
+  "features": "Wys",
+  "trackers": "Spoorders",
+  "reset": "Stel terug na paneelverstekke",
+  "close": "Maak toe",
+  "allHidden": "Alle spoorders is versteek.",
+  "energy": "Energie en battery",
+  "visitInfo": "Besoekinligting",
+  "rides": "Motor en passasiers",
+  "location": "Huidige ligging",
+  "export": "Uitvoer"
 }

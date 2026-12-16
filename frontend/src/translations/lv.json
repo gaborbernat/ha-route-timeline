@@ -90,5 +90,17 @@
   "carDrive": "{name}: nobraukti {distance}",
   "stops": "Pieturas",
   "firstVisit": "Vienīgais apmeklējums šajā periodā",
-  "reportedAs": "Reģistrēts kā {activity}"
+  "reportedAs": "Reģistrēts kā {activity}",
+  "settings": "Iestatījumi…",
+  "settingsTitle": "Kartītes iestatījumi",
+  "features": "Rādīt",
+  "trackers": "Izsekotāji",
+  "reset": "Atjaunot paneļa noklusējumus",
+  "close": "Aizvērt",
+  "allHidden": "Visi izsekotāji ir paslēpti.",
+  "energy": "Enerģija un akumulators",
+  "visitInfo": "Apmeklējumu informācija",
+  "rides": "Automašīna un pasažieri",
+  "location": "Pašreizējā atrašanās vieta",
+  "export": "Eksportēt"
 }

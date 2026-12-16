@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} conducidos",
   "stops": "Paradas",
   "firstVisit": "Única visita neste período",
-  "reportedAs": "Rexistrado como {activity}"
+  "reportedAs": "Rexistrado como {activity}",
+  "settings": "Axustes…",
+  "settingsTitle": "Axustes da tarxeta",
+  "features": "Amosar",
+  "trackers": "Rastrexadores",
+  "reset": "Restablecer os valores do panel",
+  "close": "Pechar",
+  "allHidden": "Todos os rastrexadores están agochados.",
+  "energy": "Enerxía e batería",
+  "visitInfo": "Información de visitas",
+  "rides": "Coche e pasaxeiros",
+  "location": "Localización actual",
+  "export": "Exportar"
 }

@@ -90,5 +90,17 @@
   "carDrive": "{name}: gyrrwyd {distance}",
   "stops": "Arosiadau",
   "firstVisit": "Yr unig ymweliad yn y cyfnod hwn",
-  "reportedAs": "Adroddwyd fel {activity}"
+  "reportedAs": "Adroddwyd fel {activity}",
+  "settings": "Gosodiadau…",
+  "settingsTitle": "Gosodiadau'r cerdyn",
+  "features": "Dangos",
+  "trackers": "Tracwyr",
+  "reset": "Ailosod i ragosodiadau'r dangosfwrdd",
+  "close": "Cau",
+  "allHidden": "Mae pob traciwr wedi'i guddio.",
+  "energy": "Ynni a batri",
+  "visitInfo": "Gwybodaeth ymweliadau",
+  "rides": "Car a theithwyr",
+  "location": "Lleoliad presennol",
+  "export": "Allforio"
 }

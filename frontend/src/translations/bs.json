@@ -90,5 +90,17 @@
   "carDrive": "{name}: vožnja {distance}",
   "stops": "Zaustavljanja",
   "firstVisit": "Jedina posjeta u ovom periodu",
-  "reportedAs": "Prijavljeno kao {activity}"
+  "reportedAs": "Prijavljeno kao {activity}",
+  "settings": "Postavke…",
+  "settingsTitle": "Postavke kartice",
+  "features": "Prikaži",
+  "trackers": "Trakeri",
+  "reset": "Vrati na zadane postavke kontrolne ploče",
+  "close": "Zatvori",
+  "allHidden": "Svi trakeri su skriveni.",
+  "energy": "Energija i baterija",
+  "visitInfo": "Podaci o posjetama",
+  "rides": "Auto i putnici",
+  "location": "Trenutna lokacija",
+  "export": "Izvoz"
 }

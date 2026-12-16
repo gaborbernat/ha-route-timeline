@@ -36,8 +36,8 @@ export function stays(segments: Segment[]) {
 }
 
 extend({
-  details({ entity, segment }, { rows, text, format }) {
-    if (!("center" in segment)) return null;
+  details({ entity, segment }, { rows, text, format, config }) {
+    if (!("center" in segment) || config.show_visits === false) return null;
     const visits = stays(
       rows
         .filter((row) => row.entity === entity)

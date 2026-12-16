@@ -90,5 +90,17 @@
   "carDrive": "{name}: przejechano {distance}",
   "stops": "Postoje",
   "firstVisit": "Jedyna wizyta w tym okresie",
-  "reportedAs": "Zgłoszono jako {activity}"
+  "reportedAs": "Zgłoszono jako {activity}",
+  "settings": "Ustawienia…",
+  "settingsTitle": "Ustawienia karty",
+  "features": "Pokaż",
+  "trackers": "Lokalizatory",
+  "reset": "Przywróć domyślne ustawienia pulpitu",
+  "close": "Zamknij",
+  "allHidden": "Wszystkie lokalizatory są ukryte.",
+  "energy": "Energia i bateria",
+  "visitInfo": "Informacje o wizytach",
+  "rides": "Samochód i pasażerowie",
+  "location": "Bieżąca lokalizacja",
+  "export": "Eksport"
 }

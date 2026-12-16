@@ -90,5 +90,17 @@
   "carDrive": "{name} ajoi {distance}",
   "stops": "Pysähdykset",
   "firstVisit": "Ainoa käynti tällä jaksolla",
-  "reportedAs": "Ilmoitettu: {activity}"
+  "reportedAs": "Ilmoitettu: {activity}",
+  "settings": "Asetukset…",
+  "settingsTitle": "Kortin asetukset",
+  "features": "Näytä",
+  "trackers": "Seurantalaitteet",
+  "reset": "Palauta kojelaudan oletukset",
+  "close": "Sulje",
+  "allHidden": "Kaikki seurantalaitteet on piilotettu.",
+  "energy": "Energia ja akku",
+  "visitInfo": "Käyntitiedot",
+  "rides": "Auto ja matkustajat",
+  "location": "Nykyinen sijainti",
+  "export": "Vie"
 }

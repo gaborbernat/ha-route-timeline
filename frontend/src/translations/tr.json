@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} sürüş",
   "stops": "Duraklamalar",
   "firstVisit": "Bu dönemdeki tek ziyaret",
-  "reportedAs": "{activity} olarak bildirildi"
+  "reportedAs": "{activity} olarak bildirildi",
+  "settings": "Ayarlar…",
+  "settingsTitle": "Kart ayarları",
+  "features": "Göster",
+  "trackers": "İzleyiciler",
+  "reset": "Pano varsayılanlarına sıfırla",
+  "close": "Kapat",
+  "allHidden": "Tüm izleyiciler gizli.",
+  "energy": "Enerji ve batarya",
+  "visitInfo": "Ziyaret bilgisi",
+  "rides": "Araç ve yolcular",
+  "location": "Geçerli konum",
+  "export": "Dışa aktar"
 }

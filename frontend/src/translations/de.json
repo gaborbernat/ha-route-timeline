@@ -90,5 +90,17 @@
   "carDrive": "{name} fuhr {distance}",
   "stops": "Aufenthalte",
   "firstVisit": "Einziger Besuch in diesem Zeitraum",
-  "reportedAs": "Gemeldet als {activity}"
+  "reportedAs": "Gemeldet als {activity}",
+  "settings": "Einstellungen…",
+  "settingsTitle": "Karteneinstellungen",
+  "features": "Anzeigen",
+  "trackers": "Tracker",
+  "reset": "Auf Dashboard-Standard zurücksetzen",
+  "close": "Schließen",
+  "allHidden": "Alle Tracker sind ausgeblendet.",
+  "energy": "Energie und Akku",
+  "visitInfo": "Besuchsinfos",
+  "rides": "Auto und Mitfahrende",
+  "location": "Aktueller Standort",
+  "export": "Export"
 }

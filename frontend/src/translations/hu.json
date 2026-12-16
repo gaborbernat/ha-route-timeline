@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} vezetés",
   "stops": "Megállások",
   "firstVisit": "Egyetlen látogatás ebben az időszakban",
-  "reportedAs": "Jelentett tevékenység: {activity}"
+  "reportedAs": "Jelentett tevékenység: {activity}",
+  "settings": "Beállítások…",
+  "settingsTitle": "Kártya beállításai",
+  "features": "Megjelenítés",
+  "trackers": "Követők",
+  "reset": "Visszaállítás az irányítópult alapértékeire",
+  "close": "Bezárás",
+  "allHidden": "Minden követő el van rejtve.",
+  "energy": "Energia és akkumulátor",
+  "visitInfo": "Látogatási adatok",
+  "rides": "Autó és utasok",
+  "location": "Jelenlegi hely",
+  "export": "Exportálás"
 }

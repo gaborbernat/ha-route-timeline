@@ -90,5 +90,17 @@
   "carDrive": "{name} a parcurs {distance}",
   "stops": "Opriri",
   "firstVisit": "Singura vizită în această perioadă",
-  "reportedAs": "Raportat ca {activity}"
+  "reportedAs": "Raportat ca {activity}",
+  "settings": "Setări…",
+  "settingsTitle": "Setările cardului",
+  "features": "Afișează",
+  "trackers": "Dispozitive de urmărire",
+  "reset": "Revino la valorile implicite ale panoului",
+  "close": "Închide",
+  "allHidden": "Toate dispozitivele de urmărire sunt ascunse.",
+  "energy": "Energie și baterie",
+  "visitInfo": "Informații despre vizite",
+  "rides": "Mașină și pasageri",
+  "location": "Locația curentă",
+  "export": "Exportă"
 }

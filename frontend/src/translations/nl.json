@@ -90,5 +90,17 @@
   "carDrive": "{name} reed {distance}",
   "stops": "Stops",
   "firstVisit": "Enige bezoek in deze periode",
-  "reportedAs": "Gemeld als {activity}"
+  "reportedAs": "Gemeld als {activity}",
+  "settings": "Instellingen…",
+  "settingsTitle": "Kaartinstellingen",
+  "features": "Tonen",
+  "trackers": "Trackers",
+  "reset": "Terugzetten naar dashboardstandaard",
+  "close": "Sluiten",
+  "allHidden": "Alle trackers zijn verborgen.",
+  "energy": "Energie en accu",
+  "visitInfo": "Bezoekinfo",
+  "rides": "Auto en passagiers",
+  "location": "Huidige locatie",
+  "export": "Exporteren"
 }

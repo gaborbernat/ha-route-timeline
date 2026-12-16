@@ -90,5 +90,17 @@
   "carDrive": "{name} ass {distance} gefuer",
   "stops": "Arrêten",
   "firstVisit": "Eenzege Besuch an dësem Zäitraum",
-  "reportedAs": "Gemellt als {activity}"
+  "reportedAs": "Gemellt als {activity}",
+  "settings": "Astellungen…",
+  "settingsTitle": "Kaartenastellungen",
+  "features": "Weisen",
+  "trackers": "Tracker",
+  "reset": "Op Dashboard-Standard zrécksetzen",
+  "close": "Zoumaachen",
+  "allHidden": "All Tracker sinn verstoppt.",
+  "energy": "Energie a Batterie",
+  "visitInfo": "Besuchsinfoen",
+  "rides": "Auto a Matfuerer",
+  "location": "Aktuell Plaz",
+  "export": "Export"
 }

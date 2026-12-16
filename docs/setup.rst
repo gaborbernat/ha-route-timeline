@@ -145,6 +145,20 @@ selected trip alone. Each trip keeps the time of every recorded position, and ea
 name the timeline shows, its tracker as the description, and its arrival time; a stay across midnight stays one waypoint.
 The file is built in the browser; nothing leaves Home Assistant.
 
+**Settings…** at the bottom of the ⋮ menu opens the card's settings for you alone. Under **Show**, switch off the parts
+you don't use: Immich photos, energy and battery, visit info, car and riders, **Save as zone**, the **Summary**, zones,
+the current location, the heatmap, GPS points and **Export**. Under **Trackers**, hide one of the trackers the card
+shows: its chip, rows, routes and position leave the card, and the **Summary** and the calendar leave out its distances.
+A rider's trip still names the car it took, since the integration links them whatever the card shows. With every
+tracker hidden, the card says so and offers **Settings…** to bring one back. **Reset to dashboard defaults** drops your
+choices. The browser keeps them for each card on this device; changing the card's title or track list starts them over.
+You can hide only what the dashboard shows, never add to it, and hiding changes nothing for administrators-only actions
+such as saving a zone.
+
+In the card editor, **Show** sets which of these parts every viewer starts with. Each starts on, so existing cards
+look the same. Photos, zones, the **Summary** and the current location keep their own settings in the editor, and the
+track list sets which trackers the card can show.
+
 A selected stop outside every zone offers **Save as zone**. The **Zone name** field starts with the name the row shows, a
 note gives the zone's radius, and **Save** creates a Home Assistant zone there; another note warns when a zone already
 has that name. When the stop belongs to a place

@@ -438,15 +438,115 @@ test("browse synthetic history", async ({ page }) => {
   await expect(presets.getByRole("button", { name: "Last 30 days" })).toHaveAttribute("aria-pressed", "true");
   await month.getByRole("button", { name: /^Sat, Mar 1, 2025/ }).click();
   await expect(page.locator("section details")).toHaveCount(0);
+  // Settings… opens a modal panel for this viewer alone; the keyboard reaches every box and Escape returns to ⋮.
+  const grouped = test.info().project.name.startsWith("grouped-");
+  await options.click();
+  await page.getByRole("button", { name: "Settings…" }).click();
+  const settings = page.getByRole("dialog", { name: "Card settings" });
+  await expect(settings.getByRole("checkbox", { name: "Immich photos" })).toBeFocused();
+  if (!grouped) await expect(page).toHaveScreenshot("settings.png");
+  await settings.getByRole("checkbox", { name: "River" }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "River", exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+  await expect(options).toBeFocused();
+  if (!grouped) await expect(card).toHaveScreenshot("hidden.png");
+  await options.click();
+  await page.getByRole("button", { name: "Settings…" }).click();
+  await settings.getByRole("button", { name: "Reset to dashboard defaults" }).click();
+  await settings.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("button", { name: "River", exact: true })).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
   await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
   await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();
   await expect(page.getByLabel("اليوم السابق")).toHaveCSS("direction", "rtl");
   await expect(page.getByRole("button", { name: /^تاريخ, / })).toBeVisible();
+  await page.getByRole("button", { name: "خيارات إضافية" }).click();
+  await page.getByRole("button", { name: "الإعدادات…" }).click();
+  await expect(page.getByRole("dialog", { name: "إعدادات البطاقة" })).toHaveCSS("direction", "rtl");
+  if (test.info().project.name.startsWith("phone-")) await expect(page).toHaveScreenshot("settings-rtl.png");
+  await page.keyboard.press("Escape");
   await page.locator("route-timeline-card").evaluate((card) => {
     card.remove();
   });
   await expect.poll(() => calls.at(-1)).toBe("disconnect");
   await page.unrouteAll({ behavior: "wait" });
   expect(errors).toEqual([]);
+});
+
+test("sets what every viewer starts with in the card editor", async ({ page }) => {
+  await page.route("**/*", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/")
+      return route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><body><script type="module" src="/route_timeline/route-timeline-card.js"></script></body>`,
+      });
+    if (path.startsWith("/route_timeline/"))
+      return route.fulfill({ path: path.replace("/route_timeline/", "dist/"), contentType: "text/javascript" });
+    return route.abort();
+  });
+  await page.goto("https://example.test/");
+  // Home Assistant draws the form; this stand-in draws each switch of the schema as a checkbox, as ha-form would.
+  const changed = await page.evaluate(async () => {
+    interface Field {
+      name?: string;
+      title?: string;
+      label?: string;
+      selector?: { boolean?: object };
+      schema?: Field[];
+    }
+    customElements.define(
+      "ha-form",
+      class extends HTMLElement {
+        schema: Field[] = [];
+        data: Record<string, unknown> = {};
+        connectedCallback() {
+          const add = (fields: Field[], parent: HTMLElement) => {
+            for (const field of fields) {
+              if (field.schema) {
+                const group = document.createElement("fieldset");
+                group.append(Object.assign(document.createElement("legend"), { textContent: field.title }));
+                parent.append(group);
+                add(field.schema, group);
+              } else if (field.selector?.boolean && field.name) {
+                const name = field.name;
+                const box = Object.assign(document.createElement("input"), {
+                  type: "checkbox",
+                  checked: this.data[name] === true,
+                });
+                box.addEventListener("change", () => {
+                  this.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { [name]: box.checked } } }));
+                });
+                const label = document.createElement("label");
+                label.append(box, field.label ?? name);
+                parent.append(label);
+              }
+            }
+          };
+          add(this.schema, this);
+        }
+      },
+    );
+    await customElements.whenDefined("route-timeline-card");
+    const editor = document.createElement("route-timeline-editor") as HTMLElement & {
+      setConfig(config: object): void;
+    };
+    editor.setConfig({ show_heatmap: false });
+    const changes: unknown[] = [];
+    editor.addEventListener("config-changed", (event) => changes.push((event as CustomEvent).detail));
+    document.body.append(editor);
+    (window as Window & typeof globalThis & { changes: unknown[] }).changes = changes;
+    return changes;
+  });
+  expect(changed).toEqual([]);
+  const show = page.getByRole("group", { name: "Show" });
+  await expect(show.getByRole("checkbox")).toHaveCount(7);
+  await expect(show.getByRole("checkbox", { name: "Heatmap" })).not.toBeChecked();
+  await show.getByRole("checkbox", { name: "Export" }).focus();
+  await page.keyboard.press("Space");
+  await expect
+    .poll(() => page.evaluate(() => (window as Window & typeof globalThis & { changes: unknown[] }).changes))
+    .toEqual([{ config: { show_heatmap: false, show_export: false } }]);
 });

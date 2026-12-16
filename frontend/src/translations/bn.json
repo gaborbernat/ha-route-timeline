@@ -90,5 +90,17 @@
   "carDrive": "{name} চলেছে {distance}",
   "stops": "বিরতি",
   "firstVisit": "এই সময়ে একমাত্র ভ্রমণ",
-  "reportedAs": "{activity} হিসেবে জানানো হয়েছে"
+  "reportedAs": "{activity} হিসেবে জানানো হয়েছে",
+  "settings": "সেটিংস…",
+  "settingsTitle": "কার্ড সেটিংস",
+  "features": "দেখান",
+  "trackers": "ট্র্যাকার",
+  "reset": "ড্যাশবোর্ডের ডিফল্টে ফিরুন",
+  "close": "বন্ধ করুন",
+  "allHidden": "সব ট্র্যাকার লুকানো আছে।",
+  "energy": "শক্তি ও ব্যাটারি",
+  "visitInfo": "পরিদর্শনের তথ্য",
+  "rides": "গাড়ি ও যাত্রী",
+  "location": "বর্তমান অবস্থান",
+  "export": "রপ্তানি"
 }

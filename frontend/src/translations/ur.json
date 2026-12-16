@@ -90,5 +90,17 @@
   "carDrive": "{name} نے {distance} طے کیا",
   "stops": "قیام",
   "firstVisit": "اس مدت میں واحد دورہ",
-  "reportedAs": "{activity} کے طور پر درج"
+  "reportedAs": "{activity} کے طور پر درج",
+  "settings": "ترتیبات…",
+  "settingsTitle": "کارڈ کی ترتیبات",
+  "features": "دکھائیں",
+  "trackers": "ٹریکرز",
+  "reset": "ڈیش بورڈ کے ڈیفالٹ پر بحال کریں",
+  "close": "بند کریں",
+  "allHidden": "تمام ٹریکرز چھپے ہوئے ہیں۔",
+  "energy": "توانائی اور بیٹری",
+  "visitInfo": "دورے کی معلومات",
+  "rides": "گاڑی اور سوار",
+  "location": "موجودہ مقام",
+  "export": "برآمد"
 }

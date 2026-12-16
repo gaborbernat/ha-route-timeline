@@ -90,5 +90,17 @@
   "carDrive": "{name} ने {distance} चलाया",
   "stops": "ठहराव",
   "firstVisit": "इस अवधि में एकमात्र यात्रा",
-  "reportedAs": "{activity} के रूप में दर्ज"
+  "reportedAs": "{activity} के रूप में दर्ज",
+  "settings": "सेटिंग…",
+  "settingsTitle": "कार्ड सेटिंग",
+  "features": "दिखाएँ",
+  "trackers": "ट्रैकर",
+  "reset": "डैशबोर्ड डिफ़ॉल्ट पर रीसेट करें",
+  "close": "बंद करें",
+  "allHidden": "सभी ट्रैकर छिपे हुए हैं।",
+  "energy": "ऊर्जा और बैटरी",
+  "visitInfo": "विज़िट जानकारी",
+  "rides": "कार और सवार",
+  "location": "वर्तमान स्थान",
+  "export": "निर्यात"
 }

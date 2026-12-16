@@ -90,5 +90,17 @@
   "carDrive": "{name} køyrde {distance}",
   "stops": "Stopp",
   "firstVisit": "Einaste besøk i perioden",
-  "reportedAs": "Registrert som {activity}"
+  "reportedAs": "Registrert som {activity}",
+  "settings": "Innstillingar…",
+  "settingsTitle": "Kortinnstillingar",
+  "features": "Vis",
+  "trackers": "Sporarar",
+  "reset": "Tilbakestill til standardane til dashbordet",
+  "close": "Lukk",
+  "allHidden": "Alle sporarar er gøymde.",
+  "energy": "Energi og batteri",
+  "visitInfo": "Besøksinfo",
+  "rides": "Bil og passasjerar",
+  "location": "Noverande posisjon",
+  "export": "Eksporter"
 }

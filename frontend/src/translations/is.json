@@ -90,5 +90,17 @@
   "carDrive": "{name} ók {distance}",
   "stops": "Viðkomur",
   "firstVisit": "Eina heimsóknin á tímabilinu",
-  "reportedAs": "Skráð sem {activity}"
+  "reportedAs": "Skráð sem {activity}",
+  "settings": "Stillingar…",
+  "settingsTitle": "Stillingar spjalds",
+  "features": "Sýna",
+  "trackers": "Rekjarar",
+  "reset": "Endurstilla á sjálfgildi mælaborðs",
+  "close": "Loka",
+  "allHidden": "Allir rekjarar eru faldir.",
+  "energy": "Orka og rafhlaða",
+  "visitInfo": "Upplýsingar um heimsóknir",
+  "rides": "Bíll og farþegar",
+  "location": "Núverandi staðsetning",
+  "export": "Flytja út"
 }

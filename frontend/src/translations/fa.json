@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} رانندگی",
   "stops": "توقف‌ها",
   "firstVisit": "تنها بازدید در این بازه",
-  "reportedAs": "گزارش‌شده به‌عنوان {activity}"
+  "reportedAs": "گزارش‌شده به‌عنوان {activity}",
+  "settings": "تنظیمات…",
+  "settingsTitle": "تنظیمات کارت",
+  "features": "نمایش",
+  "trackers": "ردیاب‌ها",
+  "reset": "بازگشت به پیش‌فرض‌های داشبورد",
+  "close": "بستن",
+  "allHidden": "همه ردیاب‌ها پنهان هستند.",
+  "energy": "انرژی و باتری",
+  "visitInfo": "اطلاعات بازدید",
+  "rides": "خودرو و سرنشینان",
+  "location": "موقعیت فعلی",
+  "export": "خروجی"
 }

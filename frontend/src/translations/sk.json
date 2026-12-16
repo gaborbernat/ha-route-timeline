@@ -90,5 +90,17 @@
   "carDrive": "{name}: najazdené {distance}",
   "stops": "Zastávky",
   "firstVisit": "Jediná návšteva v tomto období",
-  "reportedAs": "Hlásené ako {activity}"
+  "reportedAs": "Hlásené ako {activity}",
+  "settings": "Nastavenia…",
+  "settingsTitle": "Nastavenia karty",
+  "features": "Zobraziť",
+  "trackers": "Sledovače",
+  "reset": "Obnoviť predvolené nastavenia panela",
+  "close": "Zavrieť",
+  "allHidden": "Všetky sledovače sú skryté.",
+  "energy": "Energia a batéria",
+  "visitInfo": "Informácie o návštevách",
+  "rides": "Auto a spolujazdci",
+  "location": "Aktuálna poloha",
+  "export": "Export"
 }

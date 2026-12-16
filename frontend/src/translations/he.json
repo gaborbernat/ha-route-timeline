@@ -90,5 +90,17 @@
   "carDrive": "{name} נסע {distance}",
   "stops": "עצירות",
   "firstVisit": "הביקור היחיד בתקופה זו",
-  "reportedAs": "דווח כ{activity}"
+  "reportedAs": "דווח כ{activity}",
+  "settings": "הגדרות…",
+  "settingsTitle": "הגדרות הכרטיס",
+  "features": "הצג",
+  "trackers": "עוקבים",
+  "reset": "איפוס לברירות המחדל של לוח המחוונים",
+  "close": "סגירה",
+  "allHidden": "כל העוקבים מוסתרים.",
+  "energy": "אנרגיה וסוללה",
+  "visitInfo": "מידע על ביקורים",
+  "rides": "רכב ונוסעים",
+  "location": "מיקום נוכחי",
+  "export": "ייצוא"
 }

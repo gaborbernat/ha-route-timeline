@@ -29,6 +29,13 @@ export interface Config {
   days?: number;
   reverse_timeline_order?: boolean;
   show_zones?: boolean;
+  show_energy?: boolean;
+  show_visits?: boolean;
+  show_rides?: boolean;
+  show_save_zone?: boolean;
+  show_heatmap?: boolean;
+  show_points?: boolean;
+  show_export?: boolean;
   google_places?: boolean;
   immich?: boolean;
   immich_url?: string;
@@ -178,6 +185,20 @@ function fields(text: Messages, hass?: Hass) {
       { name: "fit_zones", label: map("fit_zones", "Fit zones"), selector: { boolean: {} } },
       { name: "show_zones", label: text.zones, selector: { boolean: {} } },
     ]),
+    // Each viewer can switch these again for themselves from the card's menu; here they set what everyone starts with.
+    group(text.features, "eye-outline", [
+      ...(
+        [
+          ["show_energy", text.energy],
+          ["show_visits", text.visitInfo],
+          ["show_rides", text.rides],
+          ["show_save_zone", text.saveZone],
+          ["show_heatmap", text.heatmap],
+          ["show_points", text.points],
+          ["show_export", text.export],
+        ] as const
+      ).map(([name, label]) => ({ name, label, selector: { boolean: {} } })),
+    ]),
     group(text.satellite, "layers-outline", [
       { name: "satellite_tile_url", label: text.tiles, selector: { text: {} } },
       { name: "satellite_attribution", label: text.attribution, selector: { text: {} } },
@@ -194,6 +215,21 @@ function fields(text: Messages, hass?: Hass) {
   ];
 }
 
+const shownByDefault = Object.fromEntries(
+  [
+    "auto_fit",
+    "show_direction",
+    "immich",
+    "show_energy",
+    "show_visits",
+    "show_rides",
+    "show_save_zone",
+    "show_heatmap",
+    "show_points",
+    "show_export",
+  ].map((name) => [name, true]),
+);
+
 class TimelineEditor extends LitElement {
   static properties = { hass: { attribute: false } };
   declare hass?: Hass;
@@ -208,7 +244,7 @@ class TimelineEditor extends LitElement {
     const text = messages(this.hass?.language);
     return html`<ha-form
       .hass=${this.hass}
-      .data=${{ auto_fit: true, show_direction: true, immich: true, ...this.config }}
+      .data=${{ ...shownByDefault, ...this.config }}
       .schema=${guard([text, this.hass?.localize, this.hass?.config.components], () => fields(text, this.hass))}
       .computeLabel=${(field: { label: string }) => field.label}
       @value-changed=${(event: CustomEvent<{ value: Config }>) => {

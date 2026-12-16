@@ -90,5 +90,17 @@
   "carDrive": "{name} đã chạy {distance}",
   "stops": "Điểm dừng",
   "firstVisit": "Lần ghé duy nhất trong khoảng này",
-  "reportedAs": "Ghi nhận là {activity}"
+  "reportedAs": "Ghi nhận là {activity}",
+  "settings": "Cài đặt…",
+  "settingsTitle": "Cài đặt thẻ",
+  "features": "Hiển thị",
+  "trackers": "Thiết bị theo dõi",
+  "reset": "Đặt lại về mặc định của bảng điều khiển",
+  "close": "Đóng",
+  "allHidden": "Mọi thiết bị theo dõi đều bị ẩn.",
+  "energy": "Năng lượng và pin",
+  "visitInfo": "Thông tin ghé thăm",
+  "rides": "Xe và hành khách",
+  "location": "Vị trí hiện tại",
+  "export": "Xuất"
 }

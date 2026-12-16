@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} gidatuta",
   "stops": "Geldialdiak",
   "firstVisit": "Aldi honetako bisita bakarra",
-  "reportedAs": "{activity} gisa jakinarazia"
+  "reportedAs": "{activity} gisa jakinarazia",
+  "settings": "Ezarpenak…",
+  "settingsTitle": "Txartelaren ezarpenak",
+  "features": "Erakutsi",
+  "trackers": "Jarraitzaileak",
+  "reset": "Berrezarri panelaren balio lehenetsiak",
+  "close": "Itxi",
+  "allHidden": "Jarraitzaile guztiak ezkutatuta daude.",
+  "energy": "Energia eta bateria",
+  "visitInfo": "Bisiten informazioa",
+  "rides": "Autoa eta bidaiariak",
+  "location": "Uneko kokapena",
+  "export": "Esportatu"
 }

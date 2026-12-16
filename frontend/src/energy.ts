@@ -7,10 +7,13 @@ import { imperial } from "./locale";
 import { carried } from "./rides";
 
 extend({
-  badges({ segment }, { text }) {
-    return "center" in segment && segment.charging_s ? [badge(mdiLightningBolt, text.charging)] : [];
+  badges({ segment }, { text, config }) {
+    return config.show_energy !== false && "center" in segment && segment.charging_s
+      ? [badge(mdiLightningBolt, text.charging)]
+      : [];
   },
   details(row, context) {
+    if (context.config.show_energy === false) return null;
     // A person who rode in the car shows the car's drive.
     const segment = carried(row.segment, context.ride(row));
     const battery = segment.battery ? levels(segment.battery, context) : null;

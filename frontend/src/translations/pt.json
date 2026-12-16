@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} percorridos",
   "stops": "Paragens",
   "firstVisit": "Única visita neste período",
-  "reportedAs": "Registado como {activity}"
+  "reportedAs": "Registado como {activity}",
+  "settings": "Definições…",
+  "settingsTitle": "Definições do cartão",
+  "features": "Mostrar",
+  "trackers": "Rastreadores",
+  "reset": "Repor as predefinições do painel",
+  "close": "Fechar",
+  "allHidden": "Todos os rastreadores estão ocultos.",
+  "energy": "Energia e bateria",
+  "visitInfo": "Informações de visitas",
+  "rides": "Carro e passageiros",
+  "location": "Localização atual",
+  "export": "Exportar"
 }

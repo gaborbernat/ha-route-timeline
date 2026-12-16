@@ -171,8 +171,8 @@ declare global {
 }
 
 extend({
-  actions({ segment }, { hass, text, placeName }) {
-    if (!("center" in segment) || segment.zone) return [];
+  actions({ segment }, { hass, text, placeName, config }) {
+    if (!("center" in segment) || segment.zone || config.show_save_zone === false) return [];
     return [
       html`<route-timeline-save-zone
         .hass=${hass}

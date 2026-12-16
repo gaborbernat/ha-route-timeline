@@ -90,5 +90,17 @@
   "carDrive": "{name} isch {distance} gfahre",
   "stops": "Halte",
   "firstVisit": "Einzige Bsuech i däm Zitruum",
-  "reportedAs": "Gmäldet als {activity}"
+  "reportedAs": "Gmäldet als {activity}",
+  "settings": "Iistellige…",
+  "settingsTitle": "Charte-Iistellige",
+  "features": "Aazeige",
+  "trackers": "Tracker",
+  "reset": "Uf Dashboard-Standard zruggsetze",
+  "close": "Zuemache",
+  "allHidden": "Alli Tracker sind usbländet.",
+  "energy": "Energie und Akku",
+  "visitInfo": "Bsuech-Infos",
+  "rides": "Auto und Mitfahrendi",
+  "location": "Aktuelle Standort",
+  "export": "Export"
 }

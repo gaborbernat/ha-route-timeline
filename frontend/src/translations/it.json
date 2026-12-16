@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} percorsi",
   "stops": "Soste",
   "firstVisit": "Unica visita in questo periodo",
-  "reportedAs": "Rilevato come {activity}"
+  "reportedAs": "Rilevato come {activity}",
+  "settings": "Impostazioni…",
+  "settingsTitle": "Impostazioni della scheda",
+  "features": "Mostra",
+  "trackers": "Tracker",
+  "reset": "Ripristina i valori della plancia",
+  "close": "Chiudi",
+  "allHidden": "Tutti i tracker sono nascosti.",
+  "energy": "Energia e batteria",
+  "visitInfo": "Info sulle visite",
+  "rides": "Auto e passeggeri",
+  "location": "Posizione attuale",
+  "export": "Esporta"
 }

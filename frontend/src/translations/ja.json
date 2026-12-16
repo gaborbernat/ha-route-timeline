@@ -90,5 +90,17 @@
   "carDrive": "{name} の走行 {distance}",
   "stops": "滞在数",
   "firstVisit": "この期間で唯一の訪問",
-  "reportedAs": "記録上の移動手段: {activity}"
+  "reportedAs": "記録上の移動手段: {activity}",
+  "settings": "設定…",
+  "settingsTitle": "カードの設定",
+  "features": "表示",
+  "trackers": "トラッカー",
+  "reset": "ダッシュボードの既定値に戻す",
+  "close": "閉じる",
+  "allHidden": "すべてのトラッカーが非表示です。",
+  "energy": "エネルギーとバッテリー",
+  "visitInfo": "訪問情報",
+  "rides": "車と同乗者",
+  "location": "現在地",
+  "export": "エクスポート"
 }

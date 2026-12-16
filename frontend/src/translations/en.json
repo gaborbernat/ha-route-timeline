@@ -90,5 +90,17 @@
   "carDrive": "{name} drove {distance}",
   "stops": "Stops",
   "firstVisit": "Only visit in this period",
-  "reportedAs": "Reported as {activity}"
+  "reportedAs": "Reported as {activity}",
+  "settings": "Settings…",
+  "settingsTitle": "Card settings",
+  "features": "Show",
+  "trackers": "Trackers",
+  "reset": "Reset to dashboard defaults",
+  "close": "Close",
+  "allHidden": "Every tracker is hidden.",
+  "energy": "Energy and battery",
+  "visitInfo": "Visit info",
+  "rides": "Car and riders",
+  "location": "Current location",
+  "export": "Export"
 }

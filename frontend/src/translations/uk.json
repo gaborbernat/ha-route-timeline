@@ -90,5 +90,17 @@
   "carDrive": "{name}: пробіг {distance}",
   "stops": "Зупинки",
   "firstVisit": "Єдиний візит за період",
-  "reportedAs": "Визначено як {activity}"
+  "reportedAs": "Визначено як {activity}",
+  "settings": "Налаштування…",
+  "settingsTitle": "Налаштування картки",
+  "features": "Показувати",
+  "trackers": "Трекери",
+  "reset": "Скинути до налаштувань панелі",
+  "close": "Закрити",
+  "allHidden": "Усі трекери приховано.",
+  "energy": "Енергія та батарея",
+  "visitInfo": "Відомості про візити",
+  "rides": "Авто й пасажири",
+  "location": "Поточне місцезнаходження",
+  "export": "Експорт"
 }

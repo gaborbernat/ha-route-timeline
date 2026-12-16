@@ -90,5 +90,17 @@
   "carDrive": "{name}: tiomáineadh {distance}",
   "stops": "Stadanna",
   "firstVisit": "An t-aon chuairt sa tréimhse seo",
-  "reportedAs": "Tuairiscithe mar {activity}"
+  "reportedAs": "Tuairiscithe mar {activity}",
+  "settings": "Socruithe…",
+  "settingsTitle": "Socruithe an chárta",
+  "features": "Taispeáin",
+  "trackers": "Rianairí",
+  "reset": "Athshocraigh go réamhshocruithe an phainéil",
+  "close": "Dún",
+  "allHidden": "Tá gach rianaire i bhfolach.",
+  "energy": "Fuinneamh agus ceallra",
+  "visitInfo": "Eolas cuairte",
+  "rides": "Carr agus paisinéirí",
+  "location": "Suíomh reatha",
+  "export": "Easpórtáil"
 }

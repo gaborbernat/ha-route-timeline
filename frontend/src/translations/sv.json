@@ -90,5 +90,17 @@
   "carDrive": "{name} körde {distance}",
   "stops": "Stopp",
   "firstVisit": "Enda besöket under perioden",
-  "reportedAs": "Rapporterat som {activity}"
+  "reportedAs": "Rapporterat som {activity}",
+  "settings": "Inställningar…",
+  "settingsTitle": "Kortinställningar",
+  "features": "Visa",
+  "trackers": "Spårare",
+  "reset": "Återställ till instrumentpanelens standard",
+  "close": "Stäng",
+  "allHidden": "Alla spårare är dolda.",
+  "energy": "Energi och batteri",
+  "visitInfo": "Besöksinfo",
+  "rides": "Bil och passagerare",
+  "location": "Aktuell plats",
+  "export": "Exportera"
 }

@@ -206,6 +206,72 @@ export const styles = css`
       min-height: 44px;
     }
   }
+  dialog {
+    width: min(360px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 16px;
+    background: var(--paper);
+    color: var(--primary-text-color, #192f40);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px #0004;
+  }
+  dialog::backdrop {
+    background: #0006;
+  }
+  #settings {
+    margin: 0 0 12px;
+    padding: 0;
+    color: inherit;
+    font-size: 18px;
+    border: 0;
+  }
+  dialog fieldset {
+    display: grid;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+  }
+  dialog legend {
+    margin-bottom: 4px;
+    color: var(--subtle);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  dialog label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+  }
+  dialog input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  dialog footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  dialog footer button {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 8px;
+    color: var(--accent);
+  }
+  dialog footer button:last-child {
+    background: var(--accent);
+    color: var(--paper);
+  }
+  @media (pointer: coarse) {
+    dialog label,
+    dialog footer button {
+      min-height: 44px;
+    }
+  }
   .calendar {
     position: relative;
     container-type: inline-size;

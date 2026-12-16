@@ -14,6 +14,7 @@ import {
   mdiCheck,
   mdiChevronDown,
   mdiChevronUp,
+  mdiCog,
   mdiCrosshairsGps,
   mdiDotsVertical,
   mdiDownload,
@@ -41,6 +42,7 @@ import { mode, modeIcon, modeName } from "./modes";
 import { type Distances, follow, integration } from "./month";
 import { Places } from "./places";
 import { shared } from "./rides";
+import { applied, type Feature, features, remember, remembered as viewed, shown, stored, type View } from "./settings";
 import { styles } from "./styles";
 import { totals } from "./summary";
 import { samePlace } from "./visits";
@@ -52,25 +54,14 @@ function storageKey(config: Config) {
 }
 
 function remembered(config: Config): Layers {
-  const layers = { satellite: false, heatmap: false, points: false };
-  try {
-    return { ...layers, ...(JSON.parse(localStorage.getItem(storageKey(config)) ?? "{}") as Partial<Layers>) };
-  } catch (error) {
-    if (error instanceof SyntaxError) return layers;
-    throw error;
-  }
+  return { satellite: false, heatmap: false, points: false, ...(stored(storageKey(config)) as Partial<Layers>) };
 }
 
 // The card picker suggests the card before any card has loaded, so the trackers seen last are kept between visits.
 const tracksKey = "route-timeline-tracks";
 
-function knownTracks(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(tracksKey) ?? "[]") as string[];
-  } catch (error) {
-    if (error instanceof SyntaxError) return [];
-    throw error;
-  }
+function knownTracks() {
+  return (stored(tracksKey) ?? []) as string[];
 }
 
 class RouteTimeline extends LitElement {
@@ -85,11 +76,15 @@ class RouteTimeline extends LitElement {
     return { columns: "full", min_columns: 6 };
   }
   static styles = styles;
+  // What the dashboard set, and what this viewer sees once their own choices on this device are applied on top.
+  private dashboard?: Config;
   private config?: Config;
+  private view: View = { features: {}, hidden: [] };
   private instance?: Hass;
   private filter = "";
   private layers: Layers = { satellite: false, heatmap: false, points: false };
   private menu = false;
+  private configuring = false;
   private allPlaces = new Set<string>();
   private summaryOpen = false;
   private loaders = new Map<string, Distances>();
@@ -123,12 +118,14 @@ class RouteTimeline extends LitElement {
   setConfig(config: Config) {
     const count = config.days ?? 1;
     if (!Number.isInteger(count) || count < 1 || count > 30) throw Error(this.text.invalidDays);
-    this.config = config;
+    this.dashboard = config;
+    this.view = viewed(config);
+    this.config = applied(config, this.view);
     this.layers = remembered(config);
     this.filter = "";
     this.folded = config.collapsed === "timeline";
     this.mapHidden = config.collapsed === "map";
-    this.summaryOpen = config.summary === "expanded";
+    this.summaryOpen = this.config.summary === "expanded";
     this.restart();
   }
 
@@ -175,7 +172,7 @@ class RouteTimeline extends LitElement {
     const map = this.renderRoot.querySelector("route-timeline-map");
     if (!this.history || !this.config || !map) return;
     void map.start(hass, this.config, this.text);
-    map.toggle(this.layers);
+    map.toggle(this.mapLayers);
     this.draw();
   }
 
@@ -198,6 +195,7 @@ class RouteTimeline extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.open(false);
+    this.configuring = false;
     this.disconnect();
   }
 
@@ -257,7 +255,7 @@ class RouteTimeline extends LitElement {
       if (this.history !== history || !this.instance) return;
       // A theme or unit change before the first render has no map to restart yet.
       void this.routeMap.start(this.instance, config, this.text);
-      this.routeMap.toggle(this.layers);
+      this.routeMap.toggle(this.mapLayers);
       void history.start();
       void this.bound(hass, history);
     });
@@ -267,8 +265,124 @@ class RouteTimeline extends LitElement {
     // Another view may show the same card, so start from what it saved last.
     this.layers = { ...remembered(config), [name]: !this.layers[name] };
     localStorage.setItem(storageKey(config), JSON.stringify(this.layers));
-    this.routeMap.toggle(this.layers);
+    this.routeMap.toggle(this.mapLayers);
     this.requestUpdate();
+  }
+
+  // A layer the viewer switched off as a feature stays off whatever its menu toggle last said.
+  private get mapLayers(): Layers {
+    return {
+      satellite: this.layers.satellite,
+      heatmap: this.layers.heatmap && this.config?.show_heatmap !== false,
+      points: this.layers.points && this.config?.show_points !== false,
+    };
+  }
+
+  private opener?: HTMLElement;
+
+  private readonly configure = async ({ currentTarget }: Event) => {
+    this.opener = currentTarget as HTMLElement;
+    this.open(false);
+    this.configuring = true;
+    await this.updateComplete;
+    this.renderRoot.querySelectorAll("dialog")[0].showModal();
+  };
+
+  private settings(text: Messages) {
+    const { dashboard, instance, history } = this;
+    if (!this.configuring || !dashboard || !instance || !history) return null;
+    const settle = (view: View) => {
+      const zones = this.config?.show_zones;
+      this.view = view;
+      remember(dashboard, view);
+      this.config = applied(dashboard, view);
+      this.loaders.clear();
+      // Zones are drawn when the map starts, so only switching them restarts it.
+      if (zones !== this.config.show_zones) this.restyle(instance);
+      else {
+        this.routeMap.toggle(this.mapLayers);
+        this.draw(true);
+      }
+    };
+    const labels: Record<Feature, string> = {
+      immich: text.immich,
+      show_energy: text.energy,
+      show_visits: text.visitInfo,
+      show_rides: text.rides,
+      show_save_zone: text.saveZone,
+      summary: text.summary,
+      show_zones: text.zones,
+      location: text.location,
+      show_heatmap: text.heatmap,
+      show_points: text.points,
+      show_export: text.export,
+    };
+    const offered = features.filter((feature) => feature !== "immich" || instance.config.components.includes("immich"));
+    const box = (label: string, checked: boolean, change: (on: boolean) => void) =>
+      html`<label
+        ><input
+          type="checkbox"
+          .checked=${checked}
+          @change=${({ target }: Event) => {
+            change((target as HTMLInputElement).checked);
+          }}
+        />${label}</label
+      >`;
+    return html`<dialog
+      aria-labelledby="settings"
+      @close=${async () => {
+        // A card leaving the page closes its open panel too, with nothing left to focus.
+        if (!this.configuring) return;
+        this.configuring = false;
+        this.requestUpdate();
+        await this.updateComplete;
+        // The menu that opened the panel is gone by now, so its button takes the focus back.
+        (this.opener?.isConnected
+          ? this.opener
+          : this.renderRoot.querySelectorAll<HTMLElement>(".options > button")[0]
+        ).focus();
+      }}
+    >
+      <h3 id="settings">${text.settingsTitle}</h3>
+      <fieldset>
+        <legend>${text.features}</legend>
+        ${offered.map((feature) =>
+          box(labels[feature], shown(dashboard, this.view, feature), (on) => {
+            settle({ ...this.view, features: { ...this.view.features, [feature]: on } });
+          }),
+        )}
+      </fieldset>
+      <fieldset>
+        <legend>${text.trackers}</legend>
+        ${[
+          ...new Map([
+            ...(dashboard.entities ?? []).map((track) => [track.entity, track] as const),
+            ...history.trackers,
+          ]).values(),
+        ].map((tracker) =>
+          box(this.trackerName(tracker), !this.view.hidden.includes(tracker.entity), (on) => {
+            const rest = this.view.hidden.filter((entity) => entity !== tracker.entity);
+            settle({ ...this.view, hidden: on ? rest : [...rest, tracker.entity] });
+          }),
+        )}
+      </fieldset>
+      <footer>
+        <button
+          @click=${() => {
+            settle({ features: {}, hidden: [] });
+          }}
+        >
+          ${text.reset}
+        </button>
+        <button
+          @click=${({ target }: Event) => {
+            (target as HTMLElement).closest("dialog")?.close();
+          }}
+        >
+          ${text.close}
+        </button>
+      </footer>
+    </dialog>`;
   }
 
   // Each card listens on the window, so it reacts only to presses outside its own menu and to Escape from within itself.
@@ -307,6 +421,13 @@ class RouteTimeline extends LitElement {
       >
         ${icon(mdiCheck)}${label}
       </button>`;
+    const layers = (
+      [
+        ["satellite", text.satellite, config.satellite_tile_url],
+        ["heatmap", text.heatmap, config.show_heatmap],
+        ["points", text.points, config.show_points],
+      ] as const
+    ).filter(([, , offered]) => offered);
     return html`<div class="options" @focusout=${this.leave}>
       <button
         aria-label=${text.options}
@@ -322,12 +443,18 @@ class RouteTimeline extends LitElement {
       ${
         this.menu
           ? html`<div id="options" tabindex="-1">
-              <div role="group" aria-labelledby="layers">
-                <h4 id="layers">${text.layers}</h4>
-                ${config.satellite_tile_url ? toggle("satellite", text.satellite) : null}
-                ${toggle("heatmap", text.heatmap)} ${toggle("points", text.points)}
+              ${
+                layers.length
+                  ? html`<div role="group" aria-labelledby="layers">
+                      <h4 id="layers">${text.layers}</h4>
+                      ${layers.map(([name, label]) => toggle(name, label))}
+                    </div>`
+                  : null
+              }
+              ${config.show_export ? this.exports(range, text) : null}
+              <div>
+                <button aria-haspopup="dialog" @click=${this.configure}>${icon(mdiCog)}${text.settings}</button>
               </div>
-              ${this.exports(range, text)}
             </div>`
           : null
       }
@@ -478,21 +605,22 @@ class RouteTimeline extends LitElement {
 
   private draw(force = false) {
     if (!this.history || !this.instance) return;
-    this.trackers = this.history.trackers;
+    const hidden = new Set(this.view.hidden);
+    this.trackers = new Map([...this.history.trackers].filter(([entity]) => !hidden.has(entity)));
     const known = knownTracks();
-    const seen = [...this.trackers.keys()].filter((entity) => !known.includes(entity));
+    const seen = [...this.history.trackers.keys()].filter((entity) => !known.includes(entity));
     if (seen.length) localStorage.setItem(tracksKey, JSON.stringify([...known, ...seen]));
     // A picked tracker stays picked across dates; only days that have all arrived without it let it go.
     const arrived = this.history.range.every((date) => this.history?.groups.has(date));
     if (this.filter && arrived && !this.trackers.has(this.filter)) this.filter = "";
-    const { range, groups } = this.history;
+    const { range } = this.history;
     this.rows = range.flatMap((date) => this.visible(date));
     const order = [...this.trackers.keys()];
-    const all = range.flatMap((date) => groups.get(date)?.rows ?? []);
+    const all = range.flatMap((date) => this.listed(date));
     this.all = order.flatMap((entity) => all.filter((row) => row.entity === entity));
     this.left = new Set(range.flatMap((date) => [...shared(this.visible(date)).hidden]));
     // A rider's trip names the car's drive even while a tracker filter hides the car.
-    this.rides = new Map(range.flatMap((date) => [...shared(groups.get(date)?.rows ?? []).rides]));
+    this.rides = new Map(range.flatMap((date) => [...shared(this.listed(date)).rides]));
     this.expandable = new WeakMap();
     const rows = range.flatMap((date) => this.shown(date));
     this.highlight = rows.find(
@@ -503,7 +631,7 @@ class RouteTimeline extends LitElement {
     if (!this.config?.hide_current_location && !this.highlight && today) {
       for (const tracker of today.trackers) {
         const { entity, color } = tracker;
-        if (this.filter && this.filter !== entity) continue;
+        if ((this.filter && this.filter !== entity) || !this.trackers.has(entity)) continue;
         const { longitude, latitude } = this.instance.states[entity]?.attributes ?? {};
         if (
           typeof longitude === "number" &&
@@ -524,8 +652,13 @@ class RouteTimeline extends LitElement {
     return name ?? this.instance?.states[entity]?.attributes.friendly_name ?? entity;
   }
 
+  // A tracker the viewer hid is gone from everything the card shows; the backend still links its trips.
+  private listed(date: string) {
+    return (this.history?.groups.get(date)?.rows ?? []).filter((row) => this.trackers.has(row.entity));
+  }
+
   private visible(date: string) {
-    return (this.history?.groups.get(date)?.rows ?? []).filter((row) => !this.filter || row.entity === this.filter);
+    return this.listed(date).filter((row) => !this.filter || row.entity === this.filter);
   }
 
   // The list and the map leave out a car's drive that a rider's trip shown with it already stands for.
@@ -633,12 +766,19 @@ class RouteTimeline extends LitElement {
               ? html`<p class="notice">${text.placesNotice}</p>`
               : null
           }
-          ${this.summary(context)}
-          ${repeat(
-            days,
-            (day) => day,
-            (day) => this.day(day, context),
-          )}
+          ${
+            this.history.trackers.size && !this.trackers.size
+              ? html`<p class="notice">
+                  <span>${text.allHidden}</span
+                  ><button aria-haspopup="dialog" @click=${this.configure}>${text.settings}</button>
+                </p>`
+              : html`${this.summary(context)}
+                ${repeat(
+                  days,
+                  (day) => day,
+                  (day) => this.day(day, context),
+                )}`
+          }
           ${this.history.loading ? html`<p role="status">${text.loading}</p>` : null}
         </section>
       </aside>
@@ -661,6 +801,7 @@ class RouteTimeline extends LitElement {
       >
         ${icon(mdiCrosshairsGps)}
       </button>
+      ${this.settings(text)}
     </article>`;
   }
 

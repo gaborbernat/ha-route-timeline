@@ -90,5 +90,17 @@
   "carDrive": "{name}: пробег {distance}",
   "stops": "Остановки",
   "firstVisit": "Единственный визит за период",
-  "reportedAs": "Определено как {activity}"
+  "reportedAs": "Определено как {activity}",
+  "settings": "Настройки…",
+  "settingsTitle": "Настройки карточки",
+  "features": "Показывать",
+  "trackers": "Трекеры",
+  "reset": "Сбросить к настройкам панели",
+  "close": "Закрыть",
+  "allHidden": "Все трекеры скрыты.",
+  "energy": "Энергия и батарея",
+  "visitInfo": "Сведения о визитах",
+  "rides": "Машина и пассажиры",
+  "location": "Текущее местоположение",
+  "export": "Экспорт"
 }

@@ -90,5 +90,17 @@
   "carDrive": "{name} ขับ {distance}",
   "stops": "จุดหยุด",
   "firstVisit": "การมาเยือนครั้งเดียวในช่วงนี้",
-  "reportedAs": "บันทึกเป็น{activity}"
+  "reportedAs": "บันทึกเป็น{activity}",
+  "settings": "การตั้งค่า…",
+  "settingsTitle": "การตั้งค่าการ์ด",
+  "features": "แสดง",
+  "trackers": "ตัวติดตาม",
+  "reset": "รีเซ็ตเป็นค่าเริ่มต้นของแดชบอร์ด",
+  "close": "ปิด",
+  "allHidden": "ตัวติดตามทั้งหมดถูกซ่อน",
+  "energy": "พลังงานและแบตเตอรี่",
+  "visitInfo": "ข้อมูลการเยือน",
+  "rides": "รถและผู้โดยสาร",
+  "location": "ตำแหน่งปัจจุบัน",
+  "export": "ส่งออก"
 }
