@@ -96,10 +96,11 @@ You cannot select a future date, or a day before the earliest one the recorder o
 
 The calendar's footer offers **Last 7 days** and **Last 30 days**, which end today, and **Custom range**, which shows a
 **Start date** and an **End date** inside the calendar and keeps the days already shown; from one day it adds the day
-before. In range mode the button shows the first and last day, and the calendar marks the days in between. Pick the
-**End date** first, then the **Start date**. For example, choose March 1 and February 27 in a leap year to see four
-days, including February 29. The arrows move to the previous or next span of the same length, stopping at today and at
-the earliest day with history. Pick a day in the calendar to go back to one day.
+before, or the day after on the first day of history. In range mode the button shows the first and last day, and the
+calendar marks the days in between. Pick the **End date** first, then the **Start date**. For example, choose March 1
+and February 27 in a leap year to see four days, including February 29. The arrows move to the previous or next span of
+the same length, stopping at today and at the earliest day with history. Pick a day in the calendar to go back to one
+day.
 
 The card can show up to 30 days. To open in range mode every time, set **Calendar days** in the card editor.
 For example, set it to **7** to open on the past week, including today. Changing dates on the card leaves that

@@ -3505,10 +3505,20 @@ it("takes a typed date only when the field is left or on Enter", async () => {
 });
 
 it.each([
-  ["forward on the first day of history", "2025-03-05", ["2025-03-05", "2025-03-06"]],
-  // Nothing lies after today, so history that begins today still grows back.
-  ["back when history begins today", "2025-03-12", ["2025-03-11", "2025-03-12"]],
-])("grows one day %s", async (_, earliest, span) => {
+  [
+    "grows forward on the first day of history",
+    "2025-03-05",
+    ["2025-03-05", "2025-03-06"],
+    ["2025-03-06", "2025-03-12"],
+  ],
+  // History that begins today has no other day, so the start field has nothing to offer.
+  [
+    "stays on today when history begins today",
+    "2025-03-12",
+    ["2025-03-12", "2025-03-12"],
+    ["2025-03-12", "2025-03-12"],
+  ],
+])("%s with Custom", async (_, earliest, span, [low, high]) => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
   const { card, callWS, bounds } = setup();
@@ -3524,6 +3534,8 @@ it.each([
   await vi.waitFor(() => {
     expect([picker(card).start, picker(card).value]).toEqual(span);
   });
+  const [start, end] = await fields(card);
+  expect([start.disabled, end.min, end.max]).toEqual([span[0] === span[1], low, high]);
 });
 
 it("pages a range by its length without passing the start of history or today", async () => {

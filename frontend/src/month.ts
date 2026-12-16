@@ -493,9 +493,11 @@ export class MonthPicker extends LitElement {
           aria-pressed=${custom}
           @click=${() => {
             this.custom = true;
-            // One day grows by the day before it, or by the day after at the start of history; a range keeps its days.
-            const end = this.value === this.min && this.value < this.max ? shift(this.value, 1) : this.value;
-            if (count === 1) this.dispatchEvent(new CustomEvent("range", { detail: { end, count: 2 } }));
+            // One day grows by the day before it, or by the day after at the start of history; history that begins
+            // today has no other day, and a range keeps its days.
+            const end = this.value === this.min ? shift(this.value, 1) : this.value;
+            if (count === 1 && this.min < this.max)
+              this.dispatchEvent(new CustomEvent("range", { detail: { end, count: 2 } }));
             this.requestUpdate();
           }}
         >
@@ -522,6 +524,7 @@ export class MonthPicker extends LitElement {
           type="date"
           min=${low}
           max=${high}
+          ?disabled=${low > high}
           .value=${day}
           @blur=${commit}
           @keydown=${(event: KeyboardEvent) => {
