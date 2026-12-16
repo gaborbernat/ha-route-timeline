@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} i gyd · {average} ar gyfartaledd",
   "lastVisit": "olaf {date}",
   "showAll": "Dangos y cyfan ({count})",
-  "noData": "Dim data"
+  "noData": "Dim data",
+  "oneDay": "Un diwrnod",
+  "week": "Y 7 diwrnod diwethaf",
+  "month": "Y 30 diwrnod diwethaf",
+  "custom": "Ystod bersonol",
+  "previousMonth": "Mis blaenorol",
+  "nextMonth": "Mis nesaf"
 }

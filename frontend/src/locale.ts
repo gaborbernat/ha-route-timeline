@@ -41,6 +41,8 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
     style: "unit",
     unit: miles ? "mile" : "kilometer",
   });
+  const fine = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
+  const coarse = new Intl.NumberFormat(language, { maximumFractionDigits: 0 });
   return {
     clock,
     day,
@@ -57,6 +59,11 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
     },
     distance: (meters: number) => length.format(meters / (miles ? 1609.344 : 1000)),
     when: (seconds: number) => moment.format(seconds * 1000),
+    // A bare number for tight spaces such as a calendar cell, in the unit distance uses.
+    compact(meters: number) {
+      const value = meters / (miles ? 1609.344 : 1000);
+      return (value < 10 ? fine : coarse).format(value);
+    },
   };
 }
 

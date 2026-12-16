@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} în total · {average} în medie",
   "lastVisit": "ultima {date}",
   "showAll": "Afișează toate ({count})",
-  "noData": "Fără date"
+  "noData": "Fără date",
+  "oneDay": "O zi",
+  "week": "Ultimele 7 zile",
+  "month": "Ultimele 30 de zile",
+  "custom": "Interval personalizat",
+  "previousMonth": "Luna anterioară",
+  "nextMonth": "Luna următoare"
 }

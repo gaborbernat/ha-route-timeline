@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} إجمالًا · {average} بالمتوسط",
   "lastVisit": "الأخيرة {date}",
   "showAll": "عرض الكل ({count})",
-  "noData": "لا بيانات"
+  "noData": "لا بيانات",
+  "oneDay": "يوم واحد",
+  "week": "آخر 7 أيام",
+  "month": "آخر 30 يومًا",
+  "custom": "نطاق مخصص",
+  "previousMonth": "الشهر السابق",
+  "nextMonth": "الشهر التالي"
 }

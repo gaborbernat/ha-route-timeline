@@ -64,5 +64,11 @@
   "placeStats": "Apmeklējumi: {count} · kopā {total} · vidēji {average}",
   "lastVisit": "pēdējo reizi {date}",
   "showAll": "Rādīt visus ({count})",
-  "noData": "Nav datu"
+  "noData": "Nav datu",
+  "oneDay": "Viena diena",
+  "week": "Pēdējās 7 dienas",
+  "month": "Pēdējās 30 dienas",
+  "custom": "Pielāgots periods",
+  "previousMonth": "Iepriekšējais mēnesis",
+  "nextMonth": "Nākamais mēnesis"
 }

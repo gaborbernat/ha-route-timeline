@@ -64,5 +64,11 @@
   "placeStats": "{count}× · összesen {total} · átlagosan {average}",
   "lastVisit": "legutóbb {date}",
   "showAll": "Mind a(z) {count} megjelenítése",
-  "noData": "Nincs adat"
+  "noData": "Nincs adat",
+  "oneDay": "Egy nap",
+  "week": "Elmúlt 7 nap",
+  "month": "Elmúlt 30 nap",
+  "custom": "Egyéni időszak",
+  "previousMonth": "Előző hónap",
+  "nextMonth": "Következő hónap"
 }

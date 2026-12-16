@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} total · {average} im Schnitt",
   "lastVisit": "zletscht {date}",
   "showAll": "Alli {count} zeige",
-  "noData": "Kei Date"
+  "noData": "Kei Date",
+  "oneDay": "Ei Tag",
+  "week": "Letschti 7 Täg",
+  "month": "Letschti 30 Täg",
+  "custom": "Eigete Zitruum",
+  "previousMonth": "Vorherige Monet",
+  "nextMonth": "Nächste Monet"
 }

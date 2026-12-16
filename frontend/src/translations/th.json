@@ -64,5 +64,11 @@
   "placeStats": "{count}× · รวม {total} · เฉลี่ย {average}",
   "lastVisit": "ล่าสุด {date}",
   "showAll": "แสดงทั้งหมด ({count})",
-  "noData": "ไม่มีข้อมูล"
+  "noData": "ไม่มีข้อมูล",
+  "oneDay": "หนึ่งวัน",
+  "week": "7 วันที่ผ่านมา",
+  "month": "30 วันที่ผ่านมา",
+  "custom": "กำหนดช่วงเอง",
+  "previousMonth": "เดือนก่อนหน้า",
+  "nextMonth": "เดือนถัดไป"
 }

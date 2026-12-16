@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} altesaam · {average} gemiddeld",
   "lastVisit": "laaste {date}",
   "showAll": "Wys al {count}",
-  "noData": "Geen data"
+  "noData": "Geen data",
+  "oneDay": "Een dag",
+  "week": "Laaste 7 dae",
+  "month": "Laaste 30 dae",
+  "custom": "Pasgemaakte tydperk",
+  "previousMonth": "Vorige maand",
+  "nextMonth": "Volgende maand"
 }

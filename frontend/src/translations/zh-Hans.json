@@ -64,5 +64,11 @@
   "placeStats": "{count}× · 共 {total} · 平均 {average}",
   "lastVisit": "最近 {date}",
   "showAll": "全部显示（{count}）",
-  "noData": "无数据"
+  "noData": "无数据",
+  "oneDay": "一天",
+  "week": "过去 7 天",
+  "month": "过去 30 天",
+  "custom": "自定义范围",
+  "previousMonth": "上个月",
+  "nextMonth": "下个月"
 }

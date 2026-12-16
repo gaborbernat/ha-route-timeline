@@ -64,5 +64,11 @@
   "placeStats": "Візитів: {count} · усього {total} · у середньому {average}",
   "lastVisit": "останній {date}",
   "showAll": "Показати всі ({count})",
-  "noData": "Немає даних"
+  "noData": "Немає даних",
+  "oneDay": "Один день",
+  "week": "Останні 7 днів",
+  "month": "Останні 30 днів",
+  "custom": "Власний період",
+  "previousMonth": "Попередній місяць",
+  "nextMonth": "Наступний місяць"
 }

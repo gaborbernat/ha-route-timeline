@@ -26,14 +26,15 @@ import { html, LitElement } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 
-import { dateControls } from "./calendar";
+import { dateControls, firstDay } from "./calendar";
 import type { Config } from "./editor";
 import { actions, badges, details, type RowContext } from "./extensions";
-import { type Hass, History, type Row, type Tracker, type Visit } from "./history";
+import { type Hass, History, type Row, shift, type Tracker, type Visit } from "./history";
 import { icon } from "./icon";
 import { formatters, type Messages, messages } from "./locale";
 import type { Layers, LocationMarker, RouteMap } from "./map";
 import { modeIcon, modeName } from "./modes";
+import type { Distances } from "./month";
 import { Places } from "./places";
 import { styles } from "./styles";
 import { totals } from "./summary";
@@ -69,6 +70,7 @@ class RouteTimeline extends LitElement {
   private menu = false;
   private allPlaces = new Set<string>();
   private summaryOpen = false;
+  private loaders = new Map<string, Distances>();
   private highlight?: Row;
   private folded = false;
   private mapHidden = false;
@@ -170,6 +172,7 @@ class RouteTimeline extends LitElement {
 
   private restart() {
     this.disconnect();
+    this.loaders.clear();
     if (!this.isConnected || !this.instance || !this.config) return;
     const hass = this.instance;
     const config = this.config;
@@ -276,6 +279,54 @@ class RouteTimeline extends LitElement {
     </div>`;
   }
 
+  private touched?: { x: number; y: number };
+
+  private readonly touch = ({ touches: [{ clientX: x, clientY: y }] }: TouchEvent) => {
+    this.touched = { x, y };
+  };
+
+  // A clearly sideways swipe over a single day's timeline moves a day, the way the arrows do; scrolling stays vertical.
+  private readonly swipe = ({ changedTouches: [{ clientX, clientY }] }: TouchEvent) => {
+    const { touched, history } = this;
+    if (!touched || !history || history.range.length > 1) return;
+    const x = clientX - touched.x;
+    if (Math.abs(x) < 60 || Math.abs(x) < 2 * Math.abs(clientY - touched.y)) return;
+    // In a right-to-left layout the next day lies to the left, so the same swipe goes the other way.
+    const forward = x < 0 !== (document.documentElement.dir === "rtl");
+    const [day] = history.range;
+    const target = shift(day, forward ? 1 : -1);
+    if (target >= firstDay && target <= this.today) this.navigate(target, 1);
+  };
+
+  // The calendar marks each day with the farthest a shown tracker went: a person and their car share one drive.
+  private distances(hass: Hass) {
+    const filter = this.filter;
+    const known = this.loaders.get(filter);
+    if (known) return known;
+    const loader: Distances = async (start, end) => {
+      let days: Record<string, Record<string, { distance_m: number }>>;
+      try {
+        days = await hass.callWS({ type: "route_timeline/summary", start, end });
+      } catch (error) {
+        // The marks only help pick a day, so an older backend or a failed request leaves the calendar plain.
+        if (typeof error !== "object" || error === null || !("code" in error)) throw error;
+        return undefined;
+      }
+      const shown = (entity: string) => (filter ? entity === filter : this.trackers.has(entity));
+      return Object.fromEntries(
+        Object.entries(days).map(([day, trackers]) => [
+          day,
+          Math.max(
+            0,
+            ...Object.entries(trackers).flatMap(([entity, { distance_m }]) => (shown(entity) ? [distance_m] : [])),
+          ),
+        ]),
+      );
+    };
+    this.loaders.set(filter, loader);
+    return loader;
+  }
+
   private get routeMap() {
     return this.renderRoot.querySelectorAll<RouteMap>("route-timeline-map")[0];
   }
@@ -363,7 +414,7 @@ class RouteTimeline extends LitElement {
       <aside>
         <header>
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
-          ${dateControls(this.history.range, this.today, this.format, text, this.navigate)}
+          ${dateControls(this.history.range, this.today, this.format, text, this.navigate, this.distances(this.instance))}
           <div class="tools">
             ${this.options(config, text)}
             <button
@@ -398,7 +449,7 @@ class RouteTimeline extends LitElement {
           ${this.chip("", text.all)}
           ${[...this.trackers.values()].map((row) => this.chip(row.entity, this.trackerName(row), row.color))}
         </nav>
-        <section>
+        <section @touchstart=${this.touch} @touchend=${this.swipe}>
           ${error ? html`<p role="alert">${error}</p>` : null} ${this.summary(context)}
           ${repeat(
             days,

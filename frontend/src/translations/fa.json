@@ -64,5 +64,11 @@
   "placeStats": "{count}× · مجموع {total} · میانگین {average}",
   "lastVisit": "آخرین {date}",
   "showAll": "نمایش همه ({count})",
-  "noData": "بدون داده"
+  "noData": "بدون داده",
+  "oneDay": "یک روز",
+  "week": "۷ روز گذشته",
+  "month": "۳۰ روز گذشته",
+  "custom": "بازه دلخواه",
+  "previousMonth": "ماه قبل",
+  "nextMonth": "ماه بعد"
 }

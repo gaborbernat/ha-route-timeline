@@ -64,5 +64,11 @@
   "placeStats": "Posjeta: {count} · ukupno {total} · prosječno {average}",
   "lastVisit": "posljednja {date}",
   "showAll": "Prikaži sve ({count})",
-  "noData": "Nema podataka"
+  "noData": "Nema podataka",
+  "oneDay": "Jedan dan",
+  "week": "Posljednjih 7 dana",
+  "month": "Posljednjih 30 dana",
+  "custom": "Prilagođeni period",
+  "previousMonth": "Prethodni mjesec",
+  "nextMonth": "Sljedeći mjesec"
 }

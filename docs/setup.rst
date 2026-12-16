@@ -78,12 +78,15 @@ it. To follow a different tracker, add a track for it and delete the old one.
 Choose a date range
 -------------------
 
-The card opens on today in the Home Assistant time zone. Pick a date or use the arrows to move one day at a time.
+The card opens on today in the Home Assistant time zone. Use the arrows, or swipe the timeline sideways on a touch
+screen, to move one day at a time. The date button opens a month calendar that starts the week the way your language
+does; days with movement carry a dot and the distance of the tracker that moved most, so a quiet day is easy to skip.
 You cannot select a future date.
 
-Turn on **Range** to include the previous day. Pick the **End date** first, then the **Start date**.
-For example, choose March 1 and February 27 in a leap year to see four days, including February 29.
-The arrows move both dates by one day. Turn off **Range** to keep just the end date.
+**Range** offers **Last 7 days** and **Last 30 days**, which end today, and **Custom range**, which shows a **Start
+date** and an **End date**. Pick the **End date** first, then the **Start date**. For example, choose March 1 and
+February 27 in a leap year to see four days, including February 29. The arrows move both dates by one day. Choose **One
+day** to keep just the end date.
 
 The card can show up to 30 days. To open in range mode every time, set **Calendar days** in the card editor.
 For example, set it to **7** to open on the past week, including today. Changing dates on the card leaves that

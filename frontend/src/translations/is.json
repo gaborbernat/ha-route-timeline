@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} alls · {average} að meðaltali",
   "lastVisit": "síðast {date}",
   "showAll": "Sýna öll {count}",
-  "noData": "Engin gögn"
+  "noData": "Engin gögn",
+  "oneDay": "Einn dagur",
+  "week": "Síðustu 7 dagar",
+  "month": "Síðustu 30 dagar",
+  "custom": "Sérsniðið tímabil",
+  "previousMonth": "Fyrri mánuður",
+  "nextMonth": "Næsti mánuður"
 }

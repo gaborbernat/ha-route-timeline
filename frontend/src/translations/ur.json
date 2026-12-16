@@ -64,5 +64,11 @@
   "placeStats": "{count}× · کل {total} · اوسطاً {average}",
   "lastVisit": "آخری {date}",
   "showAll": "سب دکھائیں ({count})",
-  "noData": "کوئی ڈیٹا نہیں"
+  "noData": "کوئی ڈیٹا نہیں",
+  "oneDay": "ایک دن",
+  "week": "پچھلے 7 دن",
+  "month": "پچھلے 30 دن",
+  "custom": "حسب ضرورت مدت",
+  "previousMonth": "پچھلا مہینہ",
+  "nextMonth": "اگلا مہینہ"
 }

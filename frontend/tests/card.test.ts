@@ -11,6 +11,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { Config } from "../src/editor";
 import { badge, extend, line } from "../src/extensions";
 import { dates, type Hass } from "../src/history";
+import type { Distances, MonthPicker } from "../src/month";
 
 // The map loads MapLibre on demand. Loading it up front keeps each test's map start as quick as before.
 await import("../src/maplibre");
@@ -147,6 +148,28 @@ function setup() {
   return { card, hass, unsubscribe, subscribeMessage, callWS, requests };
 }
 
+function find(root: ParentNode, selector: string) {
+  const found = root.querySelector(selector);
+  if (!found) throw new Error("Missing " + selector);
+  return found;
+}
+
+function picker(card: HTMLElement & { renderRoot: Element | DocumentFragment }) {
+  const found: MonthPicker | null = card.renderRoot.querySelector("route-timeline-month");
+  if (!found) throw new Error("Missing month picker");
+  return found;
+}
+
+function choose(card: HTMLElement & { renderRoot: Element | DocumentFragment }, date: string) {
+  picker(card).dispatchEvent(new CustomEvent("select", { detail: date }));
+}
+
+function preset(card: HTMLElement & { renderRoot: Element | DocumentFragment }, value: string) {
+  const select = find(card.renderRoot, "select") as HTMLSelectElement;
+  select.value = value;
+  select.dispatchEvent(new Event("change"));
+}
+
 const trip = {
   start: 10,
   end: 20,
@@ -278,12 +301,8 @@ it("shows empty dates and errors", async () => {
   });
   map.load();
   expect(map.fit).not.toHaveBeenCalled();
-  const date = card.renderRoot.querySelectorAll("input")[0];
-  date.value = "";
-  date.dispatchEvent(new Event("change"));
   expect(callWS).toHaveBeenCalledTimes(2);
-  date.value = "2025-01-02";
-  date.dispatchEvent(new Event("change"));
+  choose(card, "2025-01-02");
   await vi.waitFor(() => {
     expect(card.renderRoot.textContent).toContain("Unable to load 2025-01-02");
   });
@@ -298,15 +317,12 @@ it("blocks tomorrow in the Home Assistant time zone even when UTC is a day ahead
   card.setConfig({});
   await vi.advanceTimersByTimeAsync(0);
   const root = card.renderRoot;
-  const date = root.querySelectorAll("input")[0];
+  const date = picker(card);
   const next = root.querySelectorAll<HTMLButtonElement>('[aria-label="Next day"]')[0];
   expect(date.value).toBe("2025-03-09");
   expect(date.max).toBe("2025-03-09");
   expect(next.disabled).toBe(true);
   next.click();
-  date.value = "2025-03-10";
-  date.dispatchEvent(new Event("change"));
-  expect(date.value).toBe("2025-03-09");
   expect(callWS.mock.calls.slice(1)).toEqual([[{ type: "route_timeline/day", date: "2025-03-09" }]]);
   await vi.advanceTimersByTimeAsync(60000);
   expect(date.max).toBe("2025-03-10");
@@ -321,8 +337,7 @@ it("changes the range across leap day and reuses the days already loaded", async
   card.setConfig({});
   await vi.advanceTimersByTimeAsync(0);
   const root = card.renderRoot;
-  const toggle = root.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0];
-  toggle.click();
+  preset(card, "custom");
   await vi.advanceTimersByTimeAsync(0);
   const [start, end] = root.querySelectorAll("input");
   expect(start.min).toBe("2024-02-02");
@@ -343,10 +358,10 @@ it("changes the range across leap day and reuses the days already loaded", async
     "2024-02-29",
     "2024-03-01",
   ]);
-  toggle.click();
+  preset(card, "1");
   await vi.advanceTimersByTimeAsync(0);
-  expect(root.querySelectorAll("input")).toHaveLength(1);
-  expect(root.querySelectorAll("input")[0].value).toBe("2024-03-01");
+  expect(root.querySelectorAll("input")).toHaveLength(0);
+  expect(picker(card).value).toBe("2024-03-01");
   expect(root.querySelectorAll(".row")).toHaveLength(1);
   expect(callWS.mock.calls.slice(1).map(([request]) => request.date)).toEqual([
     "2024-03-02",
@@ -365,7 +380,7 @@ it("reuses the outstanding request for today when opening range mode", async () 
   card.setConfig({});
   await vi.advanceTimersByTimeAsync(0);
   expect(card.renderRoot.querySelector('[role="status"]')?.textContent).toContain("Loading history");
-  card.renderRoot.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0].click();
+  preset(card, "custom");
   today.resolve({ "person.demo": [trip] });
   await vi.advanceTimersByTimeAsync(0);
   expect(card.renderRoot.querySelectorAll("details")).toHaveLength(2);
@@ -387,7 +402,7 @@ it("keeps a queued refresh for a date that remains in the range", async () => {
   card.setConfig({});
   await vi.advanceTimersByTimeAsync(0);
   subscribeMessage.mock.calls[0][0]("2025-01-01");
-  card.renderRoot.querySelectorAll<HTMLButtonElement>('[aria-label="Range"]')[0].click();
+  preset(card, "custom");
   today.resolve({});
   await vi.advanceTimersByTimeAsync(0);
   expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
@@ -528,9 +543,7 @@ it("uses the date chosen while subscribing and stops on removal", async () => {
   await vi.waitFor(() => {
     expect(subscribeMessage).toHaveBeenCalledTimes(1);
   });
-  const date = card.renderRoot.querySelectorAll("input")[0];
-  date.value = "2020-02-15";
-  date.dispatchEvent(new Event("change"));
+  choose(card, "2020-02-15");
   subscribing.resolve(unsubscribe);
   await vi.waitFor(() => {
     expect(callWS).toHaveBeenCalledWith({ date: "2020-02-15", type: "route_timeline/day" });
@@ -746,7 +759,7 @@ it("changes language and units without reloading history", async () => {
   await vi.waitFor(() => {
     expect(card.renderRoot.textContent).toContain("1 km");
   });
-  const date = card.renderRoot.querySelectorAll("input")[0].value;
+  const date = picker(card).value;
   card.hass = { ...hass, language: "de-AT", config: { ...hass.config, unit_system: { length: "mi" } } };
   await vi.waitFor(() => {
     expect(map.options.mock.calls.at(-1)?.[0].locale?.["NavigationControl.ZoomIn"]).toBe("Vergrößern");
@@ -754,7 +767,7 @@ it("changes language and units without reloading history", async () => {
   expect(card.renderRoot.textContent).toContain("Routenverlauf");
   expect(card.renderRoot.textContent).toContain("0,62");
   expect(card.renderRoot.textContent).toContain("Aufenthalt");
-  expect(card.renderRoot.querySelectorAll("input")[0].value).toBe(date);
+  expect(picker(card).value).toBe(date);
   expect(subscribeMessage).toHaveBeenCalledTimes(1);
   expect(callWS.mock.calls.filter(([request]) => request.type === "route_timeline/day")).toHaveLength(1);
 });
@@ -1059,11 +1072,9 @@ it.each([
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [stop] });
   card.setConfig({ hide_current_location: true });
   await vi.advanceTimersByTimeAsync(0);
-  const input = card.renderRoot.querySelectorAll("input")[0];
-  input.value = follow ? "2025-03-31" : "2025-03-30";
-  input.dispatchEvent(new Event("change"));
+  choose(card, follow ? "2025-03-31" : "2025-03-30");
   await vi.advanceTimersByTimeAsync(60000);
-  expect(input.value).toBe(date);
+  expect(picker(card).value).toBe(date);
   expect(callWS.mock.calls.at(-1)?.[0].date).toBe(date);
 });
 
@@ -1206,9 +1217,7 @@ it("uses current tracker names and preserves explicit labels", async () => {
   await vi.waitFor(() => {
     expect(root.querySelector(".row")?.textContent).toContain("Sam");
   });
-  const date = root.querySelectorAll("input")[0];
-  date.value = "2020-03-01";
-  date.dispatchEvent(new Event("change"));
+  choose(card, "2020-03-01");
   await vi.waitFor(() => {
     expect(callWS).toHaveBeenCalledTimes(3);
   });
@@ -2459,4 +2468,228 @@ it.each([
   });
   await card.updateComplete;
   expect(card.renderRoot.querySelector(".summary")).toBeNull();
+});
+
+it("marks days with movement in the month picker and moves between months", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS } = setup();
+  callWS.mockImplementation((request) => {
+    if (request.type === "map_tiles/access_token") return Promise.resolve({ token: "demo" });
+    if (request.type !== "route_timeline/summary")
+      return Promise.resolve({ "person.example": [trip], "person.car": [trip] });
+    return Promise.resolve({
+      [String(request.start)]: { "person.example": { distance_m: 0, trips: 0, stays: 1 } },
+      "2025-03-04": {
+        "person.example": { distance_m: 12400, trips: 2, stays: 3 },
+        "person.car": { distance_m: 15000, trips: 2, stays: 2 },
+        "person.hidden": { distance_m: 90000, trips: 1, stays: 1 },
+      },
+      "2025-03-05": { "person.example": { distance_m: 700, trips: 1, stays: 1 } },
+    });
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const month = picker(card);
+  const trigger = month.renderRoot.querySelector<HTMLButtonElement>(".trigger");
+  expect(trigger?.textContent.trim()).toBe("Wed, Mar 12, 2025");
+  trigger?.click();
+  await vi.waitFor(() => {
+    expect(month.renderRoot.querySelectorAll(".moved")).toHaveLength(2);
+  });
+  const summaries = () => callWS.mock.calls.filter(([request]) => request.type === "route_timeline/summary");
+  expect(summaries()[0][0]).toEqual({ type: "route_timeline/summary", start: "2025-02-23", end: "2025-04-05" });
+  const cells = [...month.renderRoot.querySelectorAll<HTMLButtonElement>(".grid button")];
+  expect(month.renderRoot.querySelector("header span")?.textContent).toBe("March 2025");
+  expect([...month.renderRoot.querySelectorAll("abbr")].map((day) => day.textContent)).toEqual([
+    "S",
+    "M",
+    "T",
+    "W",
+    "T",
+    "F",
+    "S",
+  ]);
+  const fourth = cells.find((cell) => cell.getAttribute("aria-label")?.startsWith("Tue, Mar 4"));
+  expect(fourth?.getAttribute("aria-label")).toBe("Tue, Mar 4, 2025, 15 km");
+  expect(fourth?.querySelector("small")?.textContent).toBe("15");
+  expect(cells.find((cell) => cell.classList.contains("moved") && cell !== fourth)?.textContent).toContain("0.7");
+  expect(cells[0].classList.contains("outside")).toBe(true);
+  expect(cells.find((cell) => cell.getAttribute("aria-pressed") === "true")?.textContent).toContain("12");
+  expect(cells.at(-1)?.disabled).toBe(true);
+  const [previous, next] = month.renderRoot.querySelectorAll<HTMLButtonElement>("header button");
+  expect(next.disabled).toBe(true);
+  previous.click();
+  await vi.waitFor(() => {
+    expect(summaries()).toHaveLength(2);
+  });
+  expect(summaries()[1][0]).toMatchObject({ start: "2025-01-26", end: "2025-03-08" });
+  next.click();
+  await month.updateComplete;
+  expect(summaries()).toHaveLength(2);
+  month.renderRoot.querySelectorAll<HTMLButtonElement>(".grid button")[10].click();
+  await vi.waitFor(() => {
+    expect(picker(card).value).toBe("2025-03-05");
+  });
+  expect(month.renderRoot.querySelector('[role="dialog"]')).toBeNull();
+  card.renderRoot.querySelectorAll<HTMLButtonElement>("nav button")[1].click();
+  await card.updateComplete;
+  trigger?.click();
+  await vi.waitFor(() => {
+    expect(summaries()).toHaveLength(3);
+  });
+  await vi.waitFor(() => {
+    expect(month.renderRoot.querySelector(".moved")?.getAttribute("aria-label")).toBe("Tue, Mar 4, 2025, 12.4 km");
+  });
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+  month.renderRoot
+    .querySelector("header")
+    ?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+  await month.updateComplete;
+  expect(month.renderRoot.querySelector('[role="dialog"]')).not.toBeNull();
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  await month.updateComplete;
+  expect(month.renderRoot.querySelector('[role="dialog"]')).toBeNull();
+  trigger?.click();
+  await month.updateComplete;
+  expect(trigger?.getAttribute("aria-expanded")).toBe("true");
+  card.remove();
+  document.body.append(month);
+  await month.updateComplete;
+  expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+});
+
+it.each([
+  ["an older backend", { code: "unknown_command" }, 0],
+  ["a failed request", { code: "unknown_error", message: "Timeout" }, 0],
+])("shows the month without marks from %s", async (_, failure, marks) => {
+  const { card, callWS } = setup();
+  callWS.mockImplementation((request) =>
+    request.type === "route_timeline/summary"
+      ? Promise.reject(Object.assign(new Error("Failed"), failure))
+      : Promise.resolve(request.type === "map_tiles/access_token" ? { token: "demo" } : {}),
+  );
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("route-timeline-month")).not.toBeNull();
+  });
+  await card.updateComplete;
+  picker(card).renderRoot.querySelector<HTMLButtonElement>(".trigger")?.click();
+  await picker(card).updateComplete;
+  expect(picker(card).renderRoot.querySelectorAll(".grid button")).toHaveLength(42);
+  expect(picker(card).renderRoot.querySelectorAll(".moved")).toHaveLength(marks);
+});
+
+it("starts the week on the locale's first day", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = { ...hass, language: "de" };
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("route-timeline-month")).not.toBeNull();
+  });
+  await card.updateComplete;
+  picker(card).renderRoot.querySelector<HTMLButtonElement>(".trigger")?.click();
+  await picker(card).updateComplete;
+  expect(picker(card).renderRoot.querySelector("abbr")?.getAttribute("title")).toBe("Montag");
+});
+
+it.each([
+  ["7", "2025-03-12", 7],
+  ["30", "2025-03-12", 30],
+  ["custom", "2025-03-10", 2],
+])("jumps to the %s preset", async (value, end, count) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("route-timeline-month")).not.toBeNull();
+  });
+  choose(card, "2025-03-10");
+  await card.updateComplete;
+  preset(card, value);
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("section > details")).toHaveLength(count);
+  });
+  expect(card.renderRoot.querySelectorAll<HTMLInputElement>("input")[1].value).toBe(end);
+  expect(card.renderRoot.querySelector<HTMLSelectElement>("select")?.value).toBe(value);
+});
+
+it("moves a day with a sideways swipe on a single day only", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("section")).not.toBeNull();
+  });
+  const section = find(card.renderRoot, "section");
+  const swipe = (dx: number, dy: number) => {
+    section.dispatchEvent(Object.assign(new Event("touchstart"), { touches: [{ clientX: 200, clientY: 100 }] }));
+    section.dispatchEvent(
+      Object.assign(new Event("touchend"), { changedTouches: [{ clientX: 200 + dx, clientY: 100 + dy }] }),
+    );
+  };
+  const shown = () => picker(card).value;
+  section.dispatchEvent(Object.assign(new Event("touchend"), { changedTouches: [{ clientX: 0, clientY: 0 }] }));
+  swipe(-80, 0);
+  expect(shown()).toBe("2025-03-12");
+  swipe(80, 0);
+  await vi.waitFor(() => {
+    expect(shown()).toBe("2025-03-11");
+  });
+  swipe(80, 50);
+  swipe(30, 0);
+  await card.updateComplete;
+  expect(shown()).toBe("2025-03-11");
+  swipe(-80, 10);
+  await card.updateComplete;
+  expect(shown()).toBe("2025-03-12");
+  document.documentElement.dir = "rtl";
+  swipe(-80, 0);
+  await card.updateComplete;
+  expect(shown()).toBe("2025-03-11");
+  choose(card, "0002-01-01");
+  await card.updateComplete;
+  swipe(-80, 0);
+  await card.updateComplete;
+  expect(shown()).toBe("0002-01-01");
+  preset(card, "7");
+  await card.updateComplete;
+  swipe(80, 0);
+  expect(card.renderRoot.querySelectorAll<HTMLInputElement>("input")[1].value).toBe("2025-03-12");
+});
+
+it("starts the week on Monday and counts miles where the browser lacks week data", async () => {
+  const { card, callWS } = setup();
+  const locale = Intl.Locale.prototype as Intl.Locale & { getWeekInfo?: () => unknown };
+  vi.spyOn(locale as Required<typeof locale>, "getWeekInfo").mockReturnValue(undefined);
+  callWS.mockImplementation((request) =>
+    Promise.resolve(
+      request.type === "route_timeline/summary"
+        ? { [String(request.start)]: { "person.example": { distance_m: 16093.44, trips: 1, stays: 1 } } }
+        : request.type === "map_tiles/access_token"
+          ? { token: "demo" }
+          : { "person.example": [trip] },
+    ),
+  );
+  card.setConfig({ distance_unit: "imperial" });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const month = picker(card);
+  month.renderRoot.querySelector<HTMLButtonElement>(".trigger")?.click();
+  await vi.waitFor(() => {
+    expect(month.renderRoot.querySelector(".moved small")?.textContent).toBe("10");
+  });
+  expect(month.renderRoot.querySelector("abbr")?.getAttribute("title")).toBe("Monday");
+  const load = (month as unknown as { distances: Distances }).distances;
+  callWS.mockRejectedValueOnce(new TypeError("Broken"));
+  await expect(load("2025-01-01", "2025-01-02")).rejects.toThrow("Broken");
+  vi.restoreAllMocks();
 });

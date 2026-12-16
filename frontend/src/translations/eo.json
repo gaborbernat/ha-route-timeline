@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} entute · {average} averaĝe",
   "lastVisit": "laste {date}",
   "showAll": "Montri ĉiujn {count}",
-  "noData": "Neniuj datumoj"
+  "noData": "Neniuj datumoj",
+  "oneDay": "Unu tago",
+  "week": "Lastaj 7 tagoj",
+  "month": "Lastaj 30 tagoj",
+  "custom": "Propra periodo",
+  "previousMonth": "Antaŭa monato",
+  "nextMonth": "Sekva monato"
 }

@@ -64,5 +64,11 @@
   "placeStats": "{count}× · yhteensä {total} · keskimäärin {average}",
   "lastVisit": "viimeksi {date}",
   "showAll": "Näytä kaikki {count}",
-  "noData": "Ei tietoja"
+  "noData": "Ei tietoja",
+  "oneDay": "Yksi päivä",
+  "week": "Viimeiset 7 päivää",
+  "month": "Viimeiset 30 päivää",
+  "custom": "Mukautettu aikaväli",
+  "previousMonth": "Edellinen kuukausi",
+  "nextMonth": "Seuraava kuukausi"
 }

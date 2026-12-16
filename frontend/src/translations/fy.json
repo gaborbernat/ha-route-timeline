@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} totaal · {average} gemiddeld",
   "lastVisit": "lêst {date}",
   "showAll": "Alle {count} sjen litte",
-  "noData": "Gjin gegevens"
+  "noData": "Gjin gegevens",
+  "oneDay": "Ien dei",
+  "week": "Lêste 7 dagen",
+  "month": "Lêste 30 dagen",
+  "custom": "Eigen perioade",
+  "previousMonth": "Foarige moanne",
+  "nextMonth": "Folgjende moanne"
 }

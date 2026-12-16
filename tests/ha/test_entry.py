@@ -487,6 +487,7 @@ async def test_newer_entry_is_not_migrated(hass: HomeAssistant, integration: Con
     [
         pytest.param({"type": "route_timeline/day", "date": "2025-01-01"}, id="day"),
         pytest.param({"type": "route_timeline/days", "start": "2025-01-01", "end": "2025-01-02"}, id="days"),
+        pytest.param({"type": "route_timeline/summary", "start": "2025-01-01", "end": "2025-01-02"}, id="summary"),
         pytest.param({"type": "route_timeline/subscribe"}, id="subscribe"),
     ],
 )
@@ -603,12 +604,46 @@ async def test_restart_spans_saved_until_removal(
 
 
 @pytest.mark.parametrize(
-    ("start", "end"),
-    [pytest.param("2025-01-02", "2025-01-01", id="reversed"), pytest.param("2025-01-01", "2025-02-01", id="long")],
+    ("kind", "start", "end"),
+    [
+        pytest.param("days", "2025-01-02", "2025-01-01", id="reversed"),
+        pytest.param("days", "2025-01-01", "2025-02-01", id="long"),
+        pytest.param("summary", "2025-01-01", "2025-02-12", id="summary-long"),
+    ],
 )
-async def test_range_limits(client: MockHAClientWebSocket, start: str, end: str) -> None:
-    await client.send_json_auto_id({"type": "route_timeline/days", "start": start, "end": end})
+async def test_range_limits(client: MockHAClientWebSocket, kind: str, start: str, end: str) -> None:
+    await client.send_json_auto_id({"type": f"route_timeline/{kind}", "start": start, "end": end})
     assert (await client.receive_json())["error"]["code"] == "invalid_format"
+
+
+async def test_summary_totals_each_day(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    start = dt_util.start_of_local_day() - timedelta(days=2)
+    freezer.move_to(start + timedelta(hours=8))
+    for hour in range(0, 60, 3):
+        hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1 + (hour // 12) / 100})
+        freezer.tick(3 * 3600)
+    await hass.async_block_till_done()
+    selected = [(start + timedelta(days=offset)).date().isoformat() for offset in range(-30, 12)]
+    await client.send_json_auto_id({"type": "route_timeline/days", "start": selected[30], "end": selected[32]})
+    days = (await client.receive_json())["result"]
+    await client.send_json_auto_id({"type": "route_timeline/summary", "start": selected[0], "end": selected[-1]})
+    summary = (await client.receive_json())["result"]
+    assert list(summary) == selected
+    assert summary[selected[0]] == {
+        "person.demo": {"distance_m": 0, "trips": 0, "stays": 0},
+        "device_tracker.demo_van": {"distance_m": 0, "trips": 0, "stays": 0},
+    }
+    for when in selected[30:33]:
+        segments = days[when]["person.demo"]
+        routes = [segment for segment in segments if "path" in segment]
+        assert summary[when]["person.demo"] == {
+            "distance_m": pytest.approx(sum(route["distance_m"] for route in routes)),
+            "trips": len(routes),
+            "stays": len(segments) - len(routes),
+        }
+    assert sum(summary[when]["person.demo"]["trips"] for when in selected) > 0
 
 
 async def test_overnight_distance(
