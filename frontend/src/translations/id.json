@@ -40,5 +40,9 @@
   "firstVisit": "Satu-satunya kunjungan dalam periode ini",
   "visits": "{count} kunjungan, rata-rata {average}",
   "previousVisit": "sebelumnya {date}",
-  "sparse": "Sedikit titik GPS, beberapa perhentian mungkin hilang"
+  "sparse": "Sedikit titik GPS, beberapa perhentian mungkin hilang",
+  "driving": "Mengemudi",
+  "walking": "Berjalan",
+  "running": "Berlari",
+  "bike": "Sepeda"
 }

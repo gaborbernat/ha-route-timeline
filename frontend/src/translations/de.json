@@ -40,5 +40,9 @@
   "firstVisit": "Einziger Besuch in diesem Zeitraum",
   "visits": "{count} Besuche, im Schnitt {average}",
   "previousVisit": "zuletzt {date}",
-  "sparse": "Wenige GPS-Punkte, Stopps können fehlen"
+  "sparse": "Wenige GPS-Punkte, Stopps können fehlen",
+  "driving": "Fahren",
+  "walking": "Gehen",
+  "running": "Laufen",
+  "bike": "Fahrrad"
 }

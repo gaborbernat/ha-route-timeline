@@ -40,5 +40,9 @@
   "firstVisit": "Enigste besoek in hierdie tydperk",
   "visits": "{count} besoeke, gemiddeld {average}",
   "previousVisit": "vorige {date}",
-  "sparse": "Min GPS-punte, stilstande kan ontbreek"
+  "sparse": "Min GPS-punte, stilstande kan ontbreek",
+  "driving": "Bestuur",
+  "walking": "Stap",
+  "running": "Hardloop",
+  "bike": "Fiets"
 }

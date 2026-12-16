@@ -40,5 +40,9 @@
   "firstVisit": "Única visita en aquest període",
   "visits": "{count} visites, {average} de mitjana",
   "previousVisit": "anterior {date}",
-  "sparse": "Pocs punts GPS, poden faltar parades"
+  "sparse": "Pocs punts GPS, poden faltar parades",
+  "driving": "Conduint",
+  "walking": "Caminant",
+  "running": "Corrent",
+  "bike": "Bicicleta"
 }

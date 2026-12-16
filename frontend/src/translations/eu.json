@@ -40,5 +40,9 @@
   "firstVisit": "Aldi honetako bisita bakarra",
   "visits": "{count} bisita, batez beste {average}",
   "previousVisit": "aurrekoa {date}",
-  "sparse": "GPS puntu gutxi, geldialdiak falta daitezke"
+  "sparse": "GPS puntu gutxi, geldialdiak falta daitezke",
+  "driving": "Gidatzen",
+  "walking": "Oinez",
+  "running": "Korrika",
+  "bike": "Bizikleta"
 }

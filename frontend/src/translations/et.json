@@ -40,5 +40,9 @@
   "firstVisit": "Ainus külastus sel perioodil",
   "visits": "{count} külastust, keskmiselt {average}",
   "previousVisit": "eelmine {date}",
-  "sparse": "Vähe GPS-punkte, peatusi võib puududa"
+  "sparse": "Vähe GPS-punkte, peatusi võib puududa",
+  "driving": "Sõit",
+  "walking": "Kõnd",
+  "running": "Jooks",
+  "bike": "Jalgratas"
 }

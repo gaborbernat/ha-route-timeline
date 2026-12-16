@@ -40,5 +40,9 @@
   "firstVisit": "Singura vizită în această perioadă",
   "visits": "{count} vizite, în medie {average}",
   "previousVisit": "anterioara {date}",
-  "sparse": "Puține puncte GPS, pot lipsi opriri"
+  "sparse": "Puține puncte GPS, pot lipsi opriri",
+  "driving": "Condus",
+  "walking": "Mers pe jos",
+  "running": "Alergare",
+  "bike": "Bicicletă"
 }

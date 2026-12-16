@@ -40,5 +40,9 @@
   "firstVisit": "Vizita e vetme në këtë periudhë",
   "visits": "{count} vizita, mesatarisht {average}",
   "previousVisit": "e mëparshmja {date}",
-  "sparse": "Pak pika GPS, mund të mungojnë ndalesa"
+  "sparse": "Pak pika GPS, mund të mungojnë ndalesa",
+  "driving": "Duke vozitur",
+  "walking": "Duke ecur",
+  "running": "Vrapim",
+  "bike": "Biçikletë"
 }

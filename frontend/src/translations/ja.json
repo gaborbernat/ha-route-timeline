@@ -40,5 +40,9 @@
   "firstVisit": "この期間で唯一の訪問",
   "visits": "{count} 回訪問、平均 {average}",
   "previousVisit": "前回 {date}",
-  "sparse": "GPS の記録が少ないため、立ち寄りが抜けている可能性があります"
+  "sparse": "GPS の記録が少ないため、立ち寄りが抜けている可能性があります",
+  "driving": "車",
+  "walking": "徒歩",
+  "running": "ランニング",
+  "bike": "自転車"
 }

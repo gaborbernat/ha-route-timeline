@@ -40,5 +40,9 @@
   "firstVisit": "Eenzege Besuch an dësem Zäitraum",
   "visits": "{count} Besuch, am Duerchschnëtt {average}",
   "previousVisit": "lescht {date}",
-  "sparse": "Wéineg GPS-Punkten, Stoppe kënne feelen"
+  "sparse": "Wéineg GPS-Punkten, Stoppe kënne feelen",
+  "driving": "Fueren",
+  "walking": "Goen",
+  "running": "Lafen",
+  "bike": "Vëlo"
 }

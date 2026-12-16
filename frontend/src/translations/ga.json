@@ -40,5 +40,9 @@
   "firstVisit": "An t-aon chuairt sa tréimhse seo",
   "visits": "{count} cuairt, {average} ar an meán",
   "previousVisit": "roimhe sin {date}",
-  "sparse": "Beagán pointí GPS, d'fhéadfadh stadanna a bheith in easnamh"
+  "sparse": "Beagán pointí GPS, d'fhéadfadh stadanna a bheith in easnamh",
+  "driving": "Ag tiomáint",
+  "walking": "Ag siúl",
+  "running": "Ag rith",
+  "bike": "Rothar"
 }

@@ -40,5 +40,9 @@
   "firstVisit": "הביקור היחיד בתקופה זו",
   "visits": "{count} ביקורים, בממוצע {average}",
   "previousVisit": "הקודם {date}",
-  "sparse": "מעט נקודות GPS, ייתכן שחסרות עצירות"
+  "sparse": "מעט נקודות GPS, ייתכן שחסרות עצירות",
+  "driving": "נהיגה",
+  "walking": "הליכה",
+  "running": "ריצה",
+  "bike": "אופניים"
 }

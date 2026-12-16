@@ -40,5 +40,9 @@
   "firstVisit": "Sola vizito en ĉi tiu periodo",
   "visits": "{count} vizitoj, averaĝe {average}",
   "previousVisit": "antaŭa {date}",
-  "sparse": "Malmultaj GPS-punktoj, haltoj eble mankas"
+  "sparse": "Malmultaj GPS-punktoj, haltoj eble mankas",
+  "driving": "Veturado",
+  "walking": "Piedirado",
+  "running": "Kurado",
+  "bike": "Biciklo"
 }

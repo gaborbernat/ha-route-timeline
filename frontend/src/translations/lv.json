@@ -40,5 +40,9 @@
   "firstVisit": "Vienīgais apmeklējums šajā periodā",
   "visits": "Apmeklējumi: {count}, vidēji {average}",
   "previousVisit": "iepriekšējais {date}",
-  "sparse": "Maz GPS punktu, var trūkt pieturu"
+  "sparse": "Maz GPS punktu, var trūkt pieturu",
+  "driving": "Braukšana",
+  "walking": "Iešana",
+  "running": "Skriešana",
+  "bike": "Velosipēds"
 }

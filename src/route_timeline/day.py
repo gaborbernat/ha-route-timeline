@@ -9,6 +9,7 @@ __lazy_modules__ = [
     f"{__spec__.parent}.timeline",  # ty: ignore[missing-union-attribute]  # Imported packages have a spec.
 ]
 
+import re
 from bisect import bisect_right
 from dataclasses import dataclass
 from itertools import pairwise
@@ -25,6 +26,21 @@ if TYPE_CHECKING:
 _OFFLINE: Final[frozenset[str]] = frozenset({"", "unavailable"})
 _UNKNOWN: Final[frozenset[str]] = _OFFLINE | {"unknown"}
 _TRACKER: Final[frozenset[str]] = frozenset({"not_home", "away"})
+_CATEGORY: Final[re.Pattern[str]] = re.compile(
+    r"""
+    [a-z]+         # an OpenStreetMap tag value such as "supermarket"
+    (?:_[a-z]+)*   # or "fast_food"
+    """,
+    re.VERBOSE,
+)
+_HOUSE: Final[re.Pattern[str]] = re.compile(
+    r"""
+    \d+            # a house number
+    (?:[-/]\d+)*   # or a range such as 21943-21947
+    [A-Za-z]?      # with an optional unit letter, as in 12B
+    """,
+    re.VERBOSE,
+)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -96,20 +112,26 @@ def _place(places: Changes, stay: Stay) -> str | None:
 
 def _name(state: str) -> str | None:
     # The places integration joins its display options into one state, such as "not_home, Ralphs, supermarket, 20060,
-    # Ventura Boulevard". Keep the name a person would use: drop tracker states and lowercase OpenStreetMap categories,
-    # and join a house number to its street.
+    # Ventura Boulevard". Keep the name a person would use: drop the tracker state and the OpenStreetMap category that
+    # comes right before the address, and join a house number to its street.
     parts = [
-        part
-        for part in (piece.strip() for piece in state.split(","))
-        if part
-        and part.casefold() not in _UNKNOWN | _TRACKER
-        and not (part.islower() and not any(map(str.isdigit, part)))
+        part for piece in state.split(",") if (part := piece.strip()) and part.casefold() not in _UNKNOWN | _TRACKER
     ]
-    if not parts:
-        return None
-    if parts[0][0].isdigit() and len(parts) > 1:
-        return f"{parts[0]} {parts[1]}"
-    return parts[0]
+    names = [part for index, part in enumerate(parts) if not _category(parts, index)]
+    match names:
+        case []:
+            return None
+        case [number, street, *_] if _HOUSE.fullmatch(number) and not _HOUSE.fullmatch(street):
+            return f"{number} {street}"
+    return names[0]
+
+
+def _category(parts: list[str], index: int) -> bool:
+    # A lowercase name such as "work" stays; a category is followed by the street or a house number.
+    following = parts[index + 1 : index + 2]
+    return bool(
+        _CATEGORY.fullmatch(parts[index]) and following and (index == len(parts) - 2 or _HOUSE.fullmatch(following[0]))
+    )
 
 
 def _route(trip: Trip, start: float, end: float) -> Route:
@@ -141,7 +163,10 @@ def _route(trip: Trip, start: float, end: float) -> Route:
 
 
 def _flagged(route: Route, trip: Trip) -> Route:
-    if trip.sparse:
+    # A sparse tracker can drop whole stops inside a long silence, which the card warns about.
+    start, end = route["start"], route["end"]
+    sparse_gap_s = 900
+    if any(min(after.time, end) - max(before.time, start) >= sparse_gap_s for before, after in pairwise(trip.path)):
         route["sparse"] = True
     return route
 

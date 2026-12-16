@@ -40,5 +40,9 @@
   "firstVisit": "Egyetlen látogatás ebben az időszakban",
   "visits": "{count} látogatás, átlagosan {average}",
   "previousVisit": "előző {date}",
-  "sparse": "Kevés GPS-pont, megállók hiányozhatnak"
+  "sparse": "Kevés GPS-pont, megállók hiányozhatnak",
+  "driving": "Autózás",
+  "walking": "Gyaloglás",
+  "running": "Futás",
+  "bike": "Kerékpár"
 }

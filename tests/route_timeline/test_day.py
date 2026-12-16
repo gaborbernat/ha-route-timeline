@@ -13,7 +13,7 @@ def test_clip_trip_at_calendar_boundaries(settings: Settings) -> None:
         {
             "start": 15,
             "end": 25,
-            "activity": None,
+            "activity": "Driving",
             "distance_m": pytest.approx(1111.95, abs=0.1),
             "path": [(5, 0.015), (5, 0.02), (5, 0.025)],
         }
@@ -56,7 +56,7 @@ def test_whole_trip(settings: Settings) -> None:
         {
             "start": 0,
             "end": 10,
-            "activity": None,
+            "activity": "Driving",
             "distance_m": pytest.approx(1111.95, abs=0.1),
             "path": [(5, 0), (5, 0.01)],
         }
@@ -87,6 +87,14 @@ def test_offline_activity_keeps_the_last_one(settings: Settings) -> None:
         pytest.param("house, 6564 Platt Avenue", "6564 Platt Avenue", id="address"),
         pytest.param("path, Pressman Trail", "Pressman Trail", id="category-first"),
         pytest.param("not_home, 20060, Ventura Boulevard", "20060 Ventura Boulevard", id="house-number"),
+        pytest.param("not_home, house, 12B, Oak Street", "12B Oak Street", id="house-letter"),
+        pytest.param("not_home, 7-Eleven, convenience, 5135, Topanga", "7-Eleven", id="digit-brand"),
+        pytest.param("not_home, 76, fuel, 20001, Ventura Boulevard", "76", id="number-brand"),
+        pytest.param("not_home, 24 Hour Fitness, fitness_centre, 21841, Ventura", "24 Hour Fitness", id="number-word"),
+        pytest.param("work", "work", id="lowercase"),
+        pytest.param("work, office, 1, Main Street", "work", id="lowercase-before-category"),
+        pytest.param("dm-drogerie markt, chemist, 3, Hauptstraße", "dm-drogerie markt", id="lowercase-brand"),
+        pytest.param("Ralphs, supermarket", "Ralphs", id="trailing-category"),
         pytest.param(
             "not_home, house, 21943-21947, Ventura Boulevard", "21943-21947 Ventura Boulevard", id="number-range"
         ),
@@ -102,7 +110,18 @@ def test_readable_place_name(settings: Settings, state: str, name: str | None) -
     assert stop.get("place") == name
 
 
-def test_flag_sparse_route(settings: Settings) -> None:
+@pytest.mark.parametrize(
+    ("window", "sparse"),
+    [
+        pytest.param((0, 2000), [True], id="whole"),
+        pytest.param((0, 899), [False], id="before-gap-ends"),
+        pytest.param((0, 900), [True], id="gap-inside"),
+        pytest.param((1000, 2000), [False], id="after-gap"),
+        pytest.param((100, 1000), [True], id="clipped-gap"),
+        pytest.param((101, 1000), [False], id="clipped-short"),
+    ],
+)
+def test_flag_sparse_route(settings: Settings, window: tuple[float, float], sparse: list[bool]) -> None:
     fixes = [Fix(time=t, position=(5, t / 100000), accuracy=1) for t in (0, 1000, 1010)]
-    (route,) = day(Samples(fixes=fixes, activities=[], places=[]), settings, [], 0, 2000)
-    assert route.get("sparse") is True
+    rows = day(Samples(fixes=fixes, activities=[], places=[]), settings, [], *window)
+    assert [row.get("sparse", False) for row in rows] == sparse

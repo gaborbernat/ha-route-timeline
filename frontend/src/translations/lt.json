@@ -40,5 +40,9 @@
   "firstVisit": "Vienintelis apsilankymas šiuo laikotarpiu",
   "visits": "Apsilankymų: {count}, vidutiniškai {average}",
   "previousVisit": "ankstesnis {date}",
-  "sparse": "Mažai GPS taškų, gali trūkti sustojimų"
+  "sparse": "Mažai GPS taškų, gali trūkti sustojimų",
+  "driving": "Vairavimas",
+  "walking": "Ėjimas",
+  "running": "Bėgimas",
+  "bike": "Dviratis"
 }

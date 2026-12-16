@@ -40,5 +40,9 @@
   "firstVisit": "Einzige Bsuech i däm Zitruum",
   "visits": "{count} Bsüech, im Schnitt {average}",
   "previousVisit": "zletscht {date}",
-  "sparse": "Wenig GPS-Pünkt, Halt chönd fähle"
+  "sparse": "Wenig GPS-Pünkt, Halt chönd fähle",
+  "driving": "Fahre",
+  "walking": "Laufe",
+  "running": "Renne",
+  "bike": "Velo"
 }

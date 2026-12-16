@@ -30,6 +30,7 @@ import { type Hass, History, type Row, type Tracker } from "./history";
 import { icon } from "./icon";
 import { formatters, messages } from "./locale";
 import type { LocationMarker, RouteMap } from "./map";
+import { modeIcon, modeName } from "./modes";
 import { Places } from "./places";
 import { styles } from "./styles";
 
@@ -400,8 +401,10 @@ class RouteTimeline extends LitElement {
     const stay = "center" in segment;
     const title = stay
       ? (segment.zone ?? this.places?.name(segment.center) ?? segment.place ?? this.text.stop)
-      : (segment.activity ?? this.text.trip);
-    const custom = stay ? undefined : this.config?.activity_icon_map?.[title];
+      : segment.activity
+        ? modeName(segment.activity, this.text)
+        : this.text.trip;
+    const custom = stay ? undefined : modeIcon(this.config?.activity_icon_map, segment.activity ?? this.text.trip);
     const vehicle = stay ? undefined : segment.vehicle;
     const driving = !stay && vehicle && (!segment.activity || activityIcon(segment.activity) === mdiCar);
     const who = vehicle
@@ -426,7 +429,7 @@ class RouteTimeline extends LitElement {
           >${
             custom
               ? html`<ha-icon .icon=${custom}></ha-icon>`
-              : icon(stay ? mdiMapMarker : driving ? mdiCar : activityIcon(title))
+              : icon(stay ? mdiMapMarker : driving ? mdiCar : activityIcon(segment.activity ?? ""))
           }</i
         >
         <span

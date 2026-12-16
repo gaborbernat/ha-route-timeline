@@ -40,5 +40,9 @@
   "firstVisit": "Edini obisk v tem obdobju",
   "visits": "Obiski: {count}, povprečno {average}",
   "previousVisit": "prejšnji {date}",
-  "sparse": "Malo točk GPS, postanki morda manjkajo"
+  "sparse": "Malo točk GPS, postanki morda manjkajo",
+  "driving": "Vožnja",
+  "walking": "Hoja",
+  "running": "Tek",
+  "bike": "Kolo"
 }

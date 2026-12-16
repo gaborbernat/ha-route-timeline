@@ -40,5 +40,9 @@
   "firstVisit": "Enda besöket under perioden",
   "visits": "{count} besök, i snitt {average}",
   "previousVisit": "föregående {date}",
-  "sparse": "Få GPS-punkter, stopp kan saknas"
+  "sparse": "Få GPS-punkter, stopp kan saknas",
+  "driving": "Bilkörning",
+  "walking": "Promenad",
+  "running": "Löpning",
+  "bike": "Cykel"
 }

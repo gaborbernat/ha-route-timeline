@@ -40,5 +40,9 @@
   "firstVisit": "इस अवधि में एकमात्र यात्रा",
   "visits": "{count} यात्राएँ, औसतन {average}",
   "previousVisit": "पिछली {date}",
-  "sparse": "कम GPS बिंदु, कुछ ठहराव छूट सकते हैं"
+  "sparse": "कम GPS बिंदु, कुछ ठहराव छूट सकते हैं",
+  "driving": "ड्राइविंग",
+  "walking": "पैदल",
+  "running": "दौड़",
+  "bike": "साइकिल"
 }

@@ -40,5 +40,9 @@
   "firstVisit": "Ienige besite yn dizze perioade",
   "visits": "{count} besites, gemiddeld {average}",
   "previousVisit": "foarige {date}",
-  "sparse": "Min GPS-punten, stops kinne ûntbrekke"
+  "sparse": "Min GPS-punten, stops kinne ûntbrekke",
+  "driving": "Riden",
+  "walking": "Rinnen",
+  "running": "Hurdrinnen",
+  "bike": "Fyts"
 }
