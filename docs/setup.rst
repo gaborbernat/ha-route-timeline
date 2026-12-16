@@ -209,8 +209,8 @@ again from the same spot keeps one stop for the whole time.
 GPS noise can split one stop into two with a short hop between them. Route Timeline joins them when the hop is shorter
 than the minimum stop time or the stop radius and the two stops are close, or when the hop lasts under a minute.
 
-A trip with 15 minutes or more between two positions, while the phone saved power, is marked as sparse: stops during
-that time may be missing.
+A trip with 15 minutes or more between two positions, for example while the phone saved power, shows a dotted badge
+and a dashed line on the map. Stops during that time may be missing.
 
 After a manual recorder purge, the integration reads the affected period from the recorder on every request until
 you reload the integration. This prevents it from caching partial results while the recorder deletes batches.

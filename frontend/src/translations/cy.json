@@ -39,5 +39,6 @@
   "twoFingers": "Defnyddiwch ddau fys i symud y map",
   "firstVisit": "Yr unig ymweliad yn y cyfnod hwn",
   "visits": "{count} ymweliad, {average} ar gyfartaledd",
-  "previousVisit": "blaenorol {date}"
+  "previousVisit": "blaenorol {date}",
+  "sparse": "Ychydig o bwyntiau GPS, gall arosfannau fod ar goll"
 }

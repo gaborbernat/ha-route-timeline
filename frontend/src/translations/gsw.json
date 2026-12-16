@@ -39,5 +39,6 @@
   "twoFingers": "Bruuch zwei Finger zum d Charte verschiebe",
   "firstVisit": "Einzige Bsuech i däm Zitruum",
   "visits": "{count} Bsüech, im Schnitt {average}",
-  "previousVisit": "zletscht {date}"
+  "previousVisit": "zletscht {date}",
+  "sparse": "Wenig GPS-Pünkt, Halt chönd fähle"
 }

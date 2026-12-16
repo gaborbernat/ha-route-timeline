@@ -39,5 +39,6 @@
   "twoFingers": "Använd två fingrar för att flytta kartan",
   "firstVisit": "Enda besöket under perioden",
   "visits": "{count} besök, i snitt {average}",
-  "previousVisit": "föregående {date}"
+  "previousVisit": "föregående {date}",
+  "sparse": "Få GPS-punkter, stopp kan saknas"
 }

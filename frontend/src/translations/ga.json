@@ -39,5 +39,6 @@
   "twoFingers": "Úsáid dhá mhéar chun an léarscáil a bhogadh",
   "firstVisit": "An t-aon chuairt sa tréimhse seo",
   "visits": "{count} cuairt, {average} ar an meán",
-  "previousVisit": "roimhe sin {date}"
+  "previousVisit": "roimhe sin {date}",
+  "sparse": "Beagán pointí GPS, d'fhéadfadh stadanna a bheith in easnamh"
 }

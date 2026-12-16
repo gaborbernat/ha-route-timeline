@@ -39,5 +39,6 @@
   "twoFingers": "A térkép mozgatásához használjon két ujjat",
   "firstVisit": "Egyetlen látogatás ebben az időszakban",
   "visits": "{count} látogatás, átlagosan {average}",
-  "previousVisit": "előző {date}"
+  "previousVisit": "előző {date}",
+  "sparse": "Kevés GPS-pont, megállók hiányozhatnak"
 }

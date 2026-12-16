@@ -39,5 +39,6 @@
   "twoFingers": "Gunakan dua jari untuk mengalihkan peta",
   "firstVisit": "Satu-satunya lawatan dalam tempoh ini",
   "visits": "{count} lawatan, purata {average}",
-  "previousVisit": "sebelumnya {date}"
+  "previousVisit": "sebelumnya {date}",
+  "sparse": "Sedikit titik GPS, hentian mungkin tiada"
 }

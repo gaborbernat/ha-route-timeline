@@ -39,5 +39,6 @@
   "twoFingers": "Utilisez deux doigts pour déplacer la carte",
   "firstVisit": "Seule visite sur cette période",
   "visits": "{count} visites, {average} en moyenne",
-  "previousVisit": "précédente {date}"
+  "previousVisit": "précédente {date}",
+  "sparse": "Peu de points GPS, des arrêts peuvent manquer"
 }

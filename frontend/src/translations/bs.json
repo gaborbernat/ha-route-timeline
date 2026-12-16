@@ -39,5 +39,6 @@
   "twoFingers": "Koristite dva prsta za pomjeranje mape",
   "firstVisit": "Jedina posjeta u ovom periodu",
   "visits": "Posjeta: {count}, prosječno {average}",
-  "previousVisit": "prethodna {date}"
+  "previousVisit": "prethodna {date}",
+  "sparse": "Malo GPS tačaka, neka zaustavljanja mogu nedostajati"
 }

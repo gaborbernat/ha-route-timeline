@@ -39,5 +39,6 @@
   "twoFingers": "რუკის გადასაადგილებლად გამოიყენეთ ორი თითი",
   "firstVisit": "ერთადერთი ვიზიტი ამ პერიოდში",
   "visits": "{count} ვიზიტი, საშუალოდ {average}",
-  "previousVisit": "წინა {date}"
+  "previousVisit": "წინა {date}",
+  "sparse": "GPS წერტილები ცოტაა, გაჩერებები შეიძლება აკლდეს"
 }

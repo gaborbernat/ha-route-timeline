@@ -39,5 +39,6 @@
   "twoFingers": "Mapu posuniete dvoma prstami",
   "firstVisit": "Jediná návšteva v tomto období",
   "visits": "Návštevy: {count}, priemerne {average}",
-  "previousVisit": "predchádzajúca {date}"
+  "previousVisit": "predchádzajúca {date}",
+  "sparse": "Málo bodov GPS, niektoré zastávky môžu chýbať"
 }

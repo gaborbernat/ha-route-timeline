@@ -39,5 +39,6 @@
   "twoFingers": "Lai pārvietotu karti, izmantojiet divus pirkstus",
   "firstVisit": "Vienīgais apmeklējums šajā periodā",
   "visits": "Apmeklējumi: {count}, vidēji {average}",
-  "previousVisit": "iepriekšējais {date}"
+  "previousVisit": "iepriekšējais {date}",
+  "sparse": "Maz GPS punktu, var trūkt pieturu"
 }

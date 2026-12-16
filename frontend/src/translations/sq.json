@@ -39,5 +39,6 @@
   "twoFingers": "Përdorni dy gishta për të lëvizur hartën",
   "firstVisit": "Vizita e vetme në këtë periudhë",
   "visits": "{count} vizita, mesatarisht {average}",
-  "previousVisit": "e mëparshmja {date}"
+  "previousVisit": "e mëparshmja {date}",
+  "sparse": "Pak pika GPS, mund të mungojnë ndalesa"
 }

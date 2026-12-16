@@ -39,5 +39,6 @@
   "twoFingers": "Kaardi liigutamiseks kasuta kahte sõrme",
   "firstVisit": "Ainus külastus sel perioodil",
   "visits": "{count} külastust, keskmiselt {average}",
-  "previousVisit": "eelmine {date}"
+  "previousVisit": "eelmine {date}",
+  "sparse": "Vähe GPS-punkte, peatusi võib puududa"
 }

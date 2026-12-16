@@ -1,6 +1,7 @@
 import "./map";
 import "./editor";
 import "./visits";
+import "./sparse";
 
 import {
   mdiAccountMultiple,
