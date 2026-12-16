@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 Stored = dict[str, dict[str, list[float]]]
 pytestmark: Final[list[pytest.MarkDecorator]] = [
-    pytest.mark.usefixtures("recorder_mock", "enable_custom_integrations", "integration"),
+    pytest.mark.usefixtures("fixed_day", "recorder_mock", "enable_custom_integrations", "integration"),
     pytest.mark.filterwarnings("ignore:It is recommended to use web.*:aiohttp.web_exceptions.NotAppKeyWarning"),
 ]
 
@@ -386,7 +386,9 @@ async def test_duplicate_track(hass: HomeAssistant, integration: ConfigEntry) ->
     assert result["errors"] == {"base": "duplicate_track"}
 
 
-async def test_edit_track(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
+async def test_edit_track(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
     track = next(entry for entry in integration.subentries.values() if entry.unique_id == "person.demo")
     flow = await hass.config_entries.subentries.async_init(
         (integration.entry_id, "track"), context={"source": "reconfigure", "subentry_id": track.subentry_id}
@@ -401,6 +403,7 @@ async def test_edit_track(hass: HomeAssistant, client: MockHAClientWebSocket, in
     )
     hass.states.async_set("sensor.other", "Bike")
     hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(60)
     hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
@@ -413,7 +416,7 @@ async def test_ride_in_a_car_with_its_own_stop_rules(
     await edit_track(
         hass, integration, "device_tracker.demo_van", {"minimum_minutes": 30, "default_activity": "driving"}
     )
-    freezer.move_to(yesterday_noon())
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
     # Both ride together, stop for ten minutes, then ride on: too short a stop for the van's own minimum.
     for north in [0, 1, 2, 3, *[4] * 11, 5, 6, 7]:
         for entity in ("person.demo", "device_tracker.demo_van"):
@@ -441,12 +444,6 @@ async def edit_track(hass: HomeAssistant, integration: ConfigEntry, entity: str,
     await hass.config_entries.subentries.async_configure(flow["flow_id"], {"stops": stops})
     await hass.async_block_till_done()
     assert {key: integration.subentries[track.subentry_id].data[key] for key in stops} == stops
-
-
-def yesterday_noon() -> datetime:
-    # The frozen clock also drives the event loop. Jumping it hours ahead, as today's noon does before noon, fires the
-    # websocket heartbeat with no client reading the pong, and the server drops the connection.
-    return dt_util.start_of_local_day() - timedelta(hours=12)
 
 
 async def test_match_rides_on_a_copy_of_the_cached_day(
@@ -481,7 +478,7 @@ async def test_ride_to_the_car_keeps_the_tracker_default(
 ) -> None:
     await edit_track(hass, integration, "device_tracker.demo_van", {"default_activity": "driving"})
     await edit_track(hass, integration, "person.demo", {"default_activity": "walking"})
-    freezer.move_to(yesterday_noon())
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
     # A 15-minute dash at 20 km/h to the parked van, then a ten-minute ride in it, all in one trip of the person. Its
     # speed alone would call the dash a drive.
     parked = 1 + 15 * 330 / 111195
@@ -503,7 +500,7 @@ async def test_track_stay_radius(
     hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, freezer: FrozenDateTimeFactory
 ) -> None:
     await edit_track(hass, integration, "device_tracker.demo_van", {"radius_m": 20})
-    freezer.move_to(yesterday_noon())
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
     # Both trackers wobble 45 m back and forth: inside the integration's radius, outside the van's.
     for minute in range(20):
         for entity in ("person.demo", "device_tracker.demo_van"):
