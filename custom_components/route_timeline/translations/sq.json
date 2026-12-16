@@ -262,10 +262,6 @@
       "title": "Itinerari {track} përdor një sensor që mungon",
       "description": "Route Timeline nuk gjen {entity}, që lexon rruga {track}. Riktheni sensorin ose redaktoni rrugën për të zgjedhur një tjetër."
     },
-    "short_retention": {
-      "title": "Regjistruesi mban më pak ditë sesa tregon karta",
-      "description": "Karta kërkoi një ditë para {requested} ditësh, por regjistruesi mban {kept} ditë, prandaj ditët më të vjetra janë bosh. Rrit purge_keep_days të regjistruesit për të mbajtur më shumë histori."
-    },
     "disabled_entity": {
       "title": "Rruga {track} përdor një entitet të çaktivizuar",
       "description": "{entity}, që përdor rruga {track}, është e çaktivizuar, ndaj Route Timeline nuk mund ta lexojë. Aktivizojeni te cilësimet e entitetit ose redaktoni rrugën."

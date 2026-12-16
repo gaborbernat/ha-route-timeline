@@ -262,10 +262,6 @@
       "title": "O percorrido {track} usa un sensor que falta",
       "description": "Route Timeline non atopa {entity}, que le o percorrido {track}. Restaura o sensor ou edita o percorrido para escoller outro."
     },
-    "short_retention": {
-      "title": "O rexistrador garda menos días dos que amosa a tarxeta",
-      "description": "A tarxeta pediu un día de hai {requested} días, pero o rexistrador garda {kept} días, así que os días anteriores están baleiros. Aumenta purge_keep_days do rexistrador para gardar máis historial."
-    },
     "disabled_entity": {
       "title": "O percorrido {track} usa unha entidade desactivada",
       "description": "{entity}, que usa o percorrido {track}, está desactivada, así que Route Timeline non a pode ler. Actívaa na configuración da entidade ou edita o percorrido."

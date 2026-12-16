@@ -262,10 +262,6 @@
       "title": "Úsáideann an bealach {track} braiteoir atá ar iarraidh",
       "description": "Ní féidir le Route Timeline {entity} a aimsiú, a léann an bealach {track}. Athchóirigh an braiteoir, nó cuir an bealach in eagar chun ceann eile a roghnú."
     },
-    "short_retention": {
-      "title": "Coinníonn an taifeadán níos lú laethanta ná a thaispeánann an cárta",
-      "description": "D’iarr an cárta lá ó {requested} lá ó shin, ach coinníonn an taifeadán {kept} lá, mar sin tá laethanta níos sine folamh. Ardaigh purge_keep_days an taifeadáin chun níos mó staire a choinneáil."
-    },
     "disabled_entity": {
       "title": "Úsáideann an bealach {track} aonán díchumasaithe",
       "description": "Tá {entity}, a úsáideann an bealach {track}, díchumasaithe, mar sin ní féidir le Route Timeline é a léamh. Cumasaigh é i socruithe an aonáin, nó cuir an bealach in eagar."

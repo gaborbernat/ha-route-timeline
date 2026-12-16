@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from datetime import date, timedelta
 from functools import partial
 from typing import TYPE_CHECKING, Final
 
@@ -14,7 +13,6 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.start import async_at_started
-from homeassistant.util import dt as dt_util
 
 from .vehicle import SENSORS, detect
 
@@ -23,8 +21,6 @@ if TYPE_CHECKING:
 
     from homeassistant.config_entries import ConfigSubentry
     from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant
-
-    from .history import Days
 
 
 @callback
@@ -118,52 +114,15 @@ def watched(hass: HomeAssistant, tracks: Iterable[ConfigSubentry]) -> list[str]:
     return sorted({entity for track in tracks for entity in _entities(hass, track).values()})
 
 
-async def check_retention(hass: HomeAssistant, days: Days, selected: list[date]) -> None:
-    recorder = get_instance(hass)
-    today = dt_util.now().date()
-    older = {when for when in selected if (today - when).days >= recorder.keep_days}
-    # The card refetches today all day, so the issue keeps the oldest day it was raised for and clears only once the
-    # recorder keeps that long; otherwise it would come and go with every refetch.
-    issue = ir.async_get(hass).async_get_issue("route_timeline", "short_retention")
-    if issue is not None and issue.translation_placeholders:
-        older.add(today - timedelta(days=int(issue.translation_placeholders["requested"])))
-    # Only a request past the retention, or a raised issue, needs the database read.
-    if not older:
-        return
-    # A day before any history has nothing a longer retention would keep, such as the start of a month grid, and a day
-    # the archive kept shows in full whatever the recorder keeps.
-    earliest = await days.earliest()
-    archived = (await days.archive.get(sorted(older))).keys()
-    requested = max(
-        ((today - when).days for when in older if earliest is not None and when >= earliest and when not in archived),
-        default=0,
-    )
-    # The recorder keeps keep_days times 24 hours, so the day that many days back has already lost its morning.
-    if not recorder.auto_purge or requested < recorder.keep_days:
-        ir.async_delete_issue(hass, "route_timeline", "short_retention")
-        return
-    ir.async_create_issue(
-        hass,
-        "route_timeline",
-        "short_retention",
-        is_fixable=False,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key="short_retention",
-        translation_placeholders={"requested": str(requested), "kept": str(recorder.keep_days)},
-        learn_more_url="https://www.home-assistant.io/integrations/recorder/#purge_keep_days",
-    )
-
-
 @callback
 def clear_issues(hass: HomeAssistant) -> None:
-    for issue_id in [*_issue_ids(hass), "short_retention"]:
+    for issue_id in _issue_ids(hass):
         ir.async_delete_issue(hass, "route_timeline", issue_id)
 
 
 _LOGGER: Final[logging.Logger] = logging.getLogger(__name__)
 
 __all__ = [
-    "check_retention",
     "clear_issues",
     "watch_tracks",
     "watched",

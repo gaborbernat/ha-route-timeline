@@ -262,10 +262,6 @@
       "title": "Ruta {track} koristi senzor koji nedostaje",
       "description": "Route Timeline ne može da pronađe {entity}, koji ruta {track} čita. Vratite senzor ili uredite rutu i izaberite drugi."
     },
-    "short_retention": {
-      "title": "Snimač čuva manje dana nego što kartica prikazuje",
-      "description": "Kartica je tražila dan od pre {requested} dana, ali snimač čuva {kept} dana, pa su stariji dani prazni. Povećajte purge_keep_days snimača da biste čuvali više istorije."
-    },
     "disabled_entity": {
       "title": "Ruta {track} koristi onemogućen entitet",
       "description": "{entity}, koji ruta {track} koristi, je onemogućen, pa ga Route Timeline ne može čitati. Omogućite ga u podešavanjima entiteta ili uredite rutu."

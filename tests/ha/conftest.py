@@ -9,13 +9,11 @@ import pytest
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.storage import STORAGE_DIR, Store
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
     from freezegun.api import FrozenDateTimeFactory
-    from homeassistant.components.recorder import Recorder
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant_custom_component.typing import MockHAClientWebSocket, WebSocketGenerator
@@ -28,24 +26,6 @@ def fixed_day(freezer: FrozenDateTimeFactory) -> None:
     # frozen clock also drives the event loop, and a jump hours ahead fires the websocket heartbeat with no client
     # reading the pong, which closes the connection: starting in the evening keeps today's noon behind the clock.
     freezer.move_to("2026-06-10T18:00:00-07:00")
-
-
-@pytest.fixture
-async def old_history(
-    recorder_mock: Recorder,  # ruff: ignore[unused-function-parameter]  # Requested so the recorder starts before hass.
-    hass: HomeAssistant,
-    freezer: FrozenDateTimeFactory,
-    fixed_day: None,  # ruff: ignore[unused-function-parameter]  # Requested so today is fixed first.
-) -> None:
-    # A longer retention only helps days after the oldest recorded history, so record a tracker years back and drop
-    # its state again, leaving it missing as the demo trackers are.
-    now = dt_util.now()
-    freezer.move_to("2023-06-01T12:00:00-07:00")
-    hass.states.async_set("person.demo", "home")
-    await async_wait_recording_done(hass)
-    freezer.move_to(now)
-    hass.states.async_remove("person.demo")
-    await async_wait_recording_done(hass)
 
 
 @pytest.fixture

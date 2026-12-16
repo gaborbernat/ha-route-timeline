@@ -262,10 +262,6 @@
       "title": "{track} rotası eksik bir sensör kullanıyor",
       "description": "Route Timeline, {track} rotasının okuduğu {entity} sensörünü bulamıyor. Sensörü geri yükleyin veya başka birini seçmek için rotayı düzenleyin."
     },
-    "short_retention": {
-      "title": "Kaydedici, kartın gösterdiğinden daha az gün tutuyor",
-      "description": "Kart {requested} gün önceki bir günü istedi, ancak kaydedici {kept} gün tutuyor, bu yüzden daha eski günler boş. Daha fazla geçmiş tutmak için kaydedicinin purge_keep_days değerini artırın."
-    },
     "disabled_entity": {
       "title": "{track} rotası devre dışı bir varlık kullanıyor",
       "description": "{track} rotasının kullandığı {entity} devre dışı, bu yüzden Route Timeline onu okuyamıyor. Varlığın ayarlarından etkinleştirin veya rotayı düzenleyin."

@@ -20,7 +20,6 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import Context
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import Unauthorized
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
@@ -717,26 +716,6 @@ async def test_nightly_run_reads_only_its_days(
     assert integration.state is ConfigEntryState.LOADED
     # Each read spans its day and the padding on both sides.
     assert [(call.args[2] - call.args[1]) / timedelta(days=1) for call in reads.call_args_list] == pytest.approx([3, 3])
-
-
-@pytest.mark.usefixtures("old_history")
-@pytest.mark.parametrize(
-    ("imported", "issues"),
-    [
-        # The archive shows the old day in full, so a longer retention would add nothing.
-        pytest.param([_DAY], [], id="archived"),
-        pytest.param([], ["short_retention"], id="not-archived"),
-    ],
-)
-async def test_short_retention_skips_archived_days(
-    hass: HomeAssistant, import_track: Importer, client: MockHAClientWebSocket, imported: list[date], issues: list[str]
-) -> None:
-    for when in imported:
-        await import_track("person.demo", gpx(commute(when)))
-    await day(client, _DAY)
-    # The demo trackers have no states, so their missing-entity issues are left out.
-    raised = [issue_id for key in ir.async_get(hass).issues if (issue_id := key[1]) == "short_retention"]
-    assert raised == issues
 
 
 @pytest.mark.parametrize("query", ["_history", "_whole"])

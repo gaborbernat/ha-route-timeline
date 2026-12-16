@@ -262,10 +262,6 @@
       "title": "Itinero {track} uzas mankantan sensilon",
       "description": "Route Timeline ne trovas {entity}, kiun la itinero {track} legas. Restarigu la sensilon, aŭ redaktu la itineron por elekti alian."
     },
-    "short_retention": {
-      "title": "La registrilo konservas malpli da tagoj ol la karto montras",
-      "description": "La karto petis tagon antaŭ {requested} tagoj, sed la registrilo konservas {kept} tagojn, do pli malnovaj tagoj estas malplenaj. Plialtigu purge_keep_days de la registrilo por konservi pli da historio."
-    },
     "disabled_entity": {
       "title": "Itinero {track} uzas malŝaltitan enton",
       "description": "{entity}, kiun la itinero {track} uzas, estas malŝaltita, do Route Timeline ne povas legi ĝin. Ŝaltu ĝin en la agordoj de la ento, aŭ redaktu la itineron."

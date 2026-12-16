@@ -262,10 +262,6 @@
       "title": "A(z) {track} útvonal hiányzó érzékelőt használ",
       "description": "A Route Timeline nem találja a(z) {entity} érzékelőt, amelyet a(z) {track} útvonal olvas. Állítsd vissza az érzékelőt, vagy szerkeszd az útvonalat, és válassz másikat."
     },
-    "short_retention": {
-      "title": "A rögzítő kevesebb napot őriz meg, mint amennyit a kártya mutat",
-      "description": "A kártya egy {requested} nappal ezelőtti napot kért, de a rögzítő {kept} napot őriz meg, ezért a régebbi napok üresek. Növeld a rögzítő purge_keep_days értékét, hogy több előzményt őrizzen meg."
-    },
     "disabled_entity": {
       "title": "A(z) {track} útvonal letiltott entitást használ",
       "description": "A(z) {entity}, amelyet a(z) {track} útvonal használ, le van tiltva, így a Route Timeline nem tudja olvasni. Engedélyezd az entitás beállításaiban, vagy szerkeszd az útvonalat."

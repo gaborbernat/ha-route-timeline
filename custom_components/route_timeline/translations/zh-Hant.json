@@ -262,10 +262,6 @@
       "title": "軌跡 {track} 使用了遺失的感測器",
       "description": "Route Timeline 找不到路線 {track} 讀取的 {entity}。請恢復該感測器，或編輯路線以選擇其他感測器。"
     },
-    "short_retention": {
-      "title": "記錄器保留的天數少於卡片顯示的天數",
-      "description": "卡片要求了 {requested} 天前的某一天，但記錄器只保留 {kept} 天，因此更早的日期為空白。請提高記錄器的 purge_keep_days 以保留更多歷史。"
-    },
     "disabled_entity": {
       "title": "路線 {track} 使用了已停用的實體",
       "description": "路線 {track} 使用的 {entity} 已停用，因此 Route Timeline 無法讀取。請在實體設定中啟用它，或編輯該路線。"

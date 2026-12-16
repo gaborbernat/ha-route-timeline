@@ -262,10 +262,6 @@
       "title": "Track {track} uses a missing sensor",
       "description": "Route Timeline cannot find {entity}, which the {track} track reads. Restore the sensor, or edit the track to choose another one."
     },
-    "short_retention": {
-      "title": "Recorder keeps fewer days than the card shows",
-      "description": "The card asked for a day {requested} days ago, but the recorder keeps {kept} days, so older days are empty. Raise the recorder's purge_keep_days to keep more history."
-    },
     "disabled_entity": {
       "title": "Track {track} uses a disabled entity",
       "description": "{entity}, which the {track} track uses, is disabled, so Route Timeline cannot read it. Enable it in the entity's settings, or edit the track."

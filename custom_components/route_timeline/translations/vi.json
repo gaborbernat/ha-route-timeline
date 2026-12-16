@@ -262,10 +262,6 @@
       "title": "Lộ trình {track} dùng một cảm biến bị thiếu",
       "description": "Route Timeline không tìm thấy {entity}, mà lộ trình {track} đọc. Khôi phục cảm biến, hoặc chỉnh sửa lộ trình để chọn cái khác."
     },
-    "short_retention": {
-      "title": "Bộ ghi giữ ít ngày hơn số ngày thẻ hiển thị",
-      "description": "Thẻ đã yêu cầu một ngày cách đây {requested} ngày, nhưng bộ ghi chỉ giữ {kept} ngày, nên các ngày cũ hơn bị trống. Tăng purge_keep_days của bộ ghi để giữ nhiều lịch sử hơn."
-    },
     "disabled_entity": {
       "title": "Lộ trình {track} dùng một thực thể đã tắt",
       "description": "{entity}, mà lộ trình {track} dùng, đã bị tắt nên Route Timeline không đọc được. Bật nó trong cài đặt của thực thể, hoặc chỉnh sửa lộ trình."

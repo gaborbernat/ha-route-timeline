@@ -262,10 +262,6 @@
       "title": "Route {track} gebruikt een ontbrekende sensor",
       "description": "Route Timeline kan {entity} niet vinden, die de route {track} leest. Herstel de sensor, of bewerk de route om een andere te kiezen."
     },
-    "short_retention": {
-      "title": "De recorder bewaart minder dagen dan de kaart toont",
-      "description": "De kaart vroeg om een dag van {requested} dagen geleden, maar de recorder bewaart {kept} dagen, dus oudere dagen zijn leeg. Verhoog purge_keep_days van de recorder om meer geschiedenis te bewaren."
-    },
     "disabled_entity": {
       "title": "Route {track} gebruikt een uitgeschakelde entiteit",
       "description": "{entity}, die de route {track} gebruikt, is uitgeschakeld, dus Route Timeline kan hem niet lezen. Schakel hem in bij de instellingen van de entiteit, of bewerk de route."

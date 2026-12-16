@@ -262,10 +262,6 @@
       "title": "Le parcours {track} utilise un capteur manquant",
       "description": "Route Timeline ne trouve pas {entity}, que lit le parcours {track}. Restaurez le capteur ou modifiez le parcours pour en choisir un autre."
     },
-    "short_retention": {
-      "title": "L’enregistreur conserve moins de jours que la carte n’en affiche",
-      "description": "La carte a demandé un jour d’il y a {requested} jours, mais l’enregistreur conserve {kept} jours, les jours plus anciens sont donc vides. Augmentez purge_keep_days de l’enregistreur pour conserver plus d’historique."
-    },
     "disabled_entity": {
       "title": "Le parcours {track} utilise une entité désactivée",
       "description": "{entity}, que le parcours {track} utilise, est désactivée, donc Route Timeline ne peut pas la lire. Activez-la dans les paramètres de l’entité ou modifiez le parcours."

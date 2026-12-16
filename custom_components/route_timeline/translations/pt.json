@@ -262,10 +262,6 @@
       "title": "O percurso {track} usa um sensor em falta",
       "description": "O Route Timeline não encontra {entity}, que o percurso {track} lê. Restaure o sensor ou edite o percurso para escolher outro."
     },
-    "short_retention": {
-      "title": "O gravador guarda menos dias do que o cartão mostra",
-      "description": "O cartão pediu um dia de há {requested} dias, mas o gravador guarda {kept} dias, por isso os dias mais antigos estão vazios. Aumente o purge_keep_days do gravador para guardar mais histórico."
-    },
     "disabled_entity": {
       "title": "O percurso {track} usa uma entidade desativada",
       "description": "{entity}, que o percurso {track} usa, está desativada, por isso o Route Timeline não a consegue ler. Ative-a nas definições da entidade ou edite o percurso."

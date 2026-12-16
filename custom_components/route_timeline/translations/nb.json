@@ -262,10 +262,6 @@
       "title": "Ruten {track} bruker en manglende sensor",
       "description": "Route Timeline finner ikke {entity}, som ruten {track} leser. Gjenopprett sensoren, eller rediger ruten for å velge en annen."
     },
-    "short_retention": {
-      "title": "Opptakeren beholder færre dager enn kortet viser",
-      "description": "Kortet ba om en dag for {requested} dager siden, men opptakeren beholder {kept} dager, så eldre dager er tomme. Øk opptakerens purge_keep_days for å beholde mer historikk."
-    },
     "disabled_entity": {
       "title": "Ruten {track} bruker en deaktivert enhet",
       "description": "{entity}, som ruten {track} bruker, er deaktivert, så Route Timeline kan ikke lese den. Aktiver den i innstillingene for enheten, eller rediger ruten."

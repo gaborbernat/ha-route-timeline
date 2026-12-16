@@ -262,10 +262,6 @@
       "title": "Roete {track} gebruik 'n ontbrekende sensor",
       "description": "Route Timeline kan {entity} nie vind nie, wat die roete {track} lees. Herstel die sensor, of wysig die roete om 'n ander te kies."
     },
-    "short_retention": {
-      "title": "Die opnemer hou minder dae as wat die kaart wys",
-      "description": "Die kaart het 'n dag van {requested} dae gelede gevra, maar die opnemer hou {kept} dae, dus is ouer dae leeg. Verhoog die opnemer se purge_keep_days om meer geskiedenis te hou."
-    },
     "disabled_entity": {
       "title": "Roete {track} gebruik 'n gedeaktiveerde entiteit",
       "description": "{entity}, wat die roete {track} gebruik, is gedeaktiveer, dus kan Route Timeline dit nie lees nie. Aktiveer dit in die entiteit se instellings, of wysig die roete."

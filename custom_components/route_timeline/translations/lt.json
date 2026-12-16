@@ -262,10 +262,6 @@
       "title": "Maršrutas {track} naudoja trūkstamą jutiklį",
       "description": "Route Timeline neranda {entity}, kurį skaito maršrutas {track}. Atkurkite jutiklį arba redaguokite maršrutą ir pasirinkite kitą."
     },
-    "short_retention": {
-      "title": "Įrašymo įrankis saugo mažiau dienų, nei rodo kortelė",
-      "description": "Kortelė paprašė dienos prieš {requested} d., bet įrašymo įrankis saugo {kept} d., todėl senesnės dienos tuščios. Padidinkite įrašymo įrankio purge_keep_days, kad būtų saugoma daugiau istorijos."
-    },
     "disabled_entity": {
       "title": "Maršrutas {track} naudoja išjungtą objektą",
       "description": "{entity}, kurį naudoja maršrutas {track}, yra išjungtas, todėl Route Timeline negali jo skaityti. Įjunkite jį objekto nustatymuose arba redaguokite maršrutą."

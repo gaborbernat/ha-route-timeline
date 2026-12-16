@@ -262,10 +262,6 @@
       "title": "経路 {track} が見つからないセンサーを使っています",
       "description": "Route Timeline が、経路 {track} が読み取る {entity} を見つけられません。センサーを復元するか、経路を編集して別のセンサーを選んでください。"
     },
-    "short_retention": {
-      "title": "レコーダーの保存日数がカードの表示より短いです",
-      "description": "カードは {requested} 日前の日を要求しましたが、レコーダーは {kept} 日分しか保存しないため、それより古い日は空です。より多くの履歴を残すには、レコーダーの purge_keep_days を増やしてください。"
-    },
     "disabled_entity": {
       "title": "経路 {track} が無効なエンティティを使っています",
       "description": "経路 {track} が使う {entity} は無効になっているため、Route Timeline は読み取れません。エンティティの設定で有効にするか、経路を編集してください。"
