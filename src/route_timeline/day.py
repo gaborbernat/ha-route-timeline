@@ -133,18 +133,8 @@ def _category(parts: list[str], index: int) -> bool:
 
 
 def _route(trip: Trip, start: float, end: float) -> Route:
-    if start == trip.start and end == trip.end:
-        return _flagged(
-            Route(
-                start=start,
-                end=end,
-                path=[p.position for p in trip.path],
-                distance_m=trip.distance_m,
-                activity=trip.activity,
-            ),
-            trip,
-        )
-    path: list[Position] = []
+    # A trip's first and last fixes belong to the stays around it, so their times are clamped to the trip.
+    points: list[tuple[float, Position, float]] = []
     length = 0.0
     for before, after in pairwise(trip.path):
         left = max(trip.start, before.time)
@@ -153,11 +143,27 @@ def _route(trip: Trip, start: float, end: float) -> Route:
             continue
         low = (max(start, left) - left) / (right - left)
         high = (min(end, right) - left) / (right - left)
-        if not path:
-            path.append(interpolate(before.position, after.position, low))
-        path.append(interpolate(before.position, after.position, high))
+        # A point cut between two fixes is no better than the worse of them.
+        between = max(before.accuracy, after.accuracy)
+        if not points:
+            accuracy = before.accuracy if low == 0 else between
+            points.append((max(start, left), interpolate(before.position, after.position, low), accuracy))
+        accuracy = after.accuracy if high == 1 else between
+        points.append((min(end, right), interpolate(before.position, after.position, high), accuracy))
         length += distance(before.position, after.position) * (high - low)
-    return _flagged(Route(start=start, end=end, path=path, distance_m=length, activity=trip.activity), trip)
+    moments = [round(time - start) for time, _, _ in points]
+    return _flagged(
+        Route(
+            start=start,
+            end=end,
+            path=[(round(lon, 5), round(lat, 5)) for _, (lon, lat), _ in points],
+            times=[now - then for then, now in pairwise([0, *moments])],
+            accuracy=[round(accuracy) for _, _, accuracy in points],
+            distance_m=length,
+            activity=trip.activity,
+        ),
+        trip,
+    )
 
 
 def _flagged(route: Route, trip: Trip) -> Route:
@@ -173,6 +179,10 @@ class Route(TypedDict):
     start: float
     end: float
     path: list[Position]
+    # Path points are rounded to about a meter, times are whole seconds since the previous point (the first one since
+    # start), and accuracy is in whole meters: small numbers keep a 30-day payload small.
+    times: list[int]
+    accuracy: list[int]
     distance_m: float
     activity: str | None
     sparse: NotRequired[bool]

@@ -80,6 +80,8 @@ async def test_history(hass: HomeAssistant, client: MockHAClientWebSocket, freez
                 "end": dt_util.now().timestamp(),
                 "activity": "Bike",
                 "path": [[2, 1], [2, 1.01]],
+                "times": [0, 180],
+                "accuracy": [0, 0],
                 "distance_m": pytest.approx(1111.95, abs=0.1),
             }
         ],
