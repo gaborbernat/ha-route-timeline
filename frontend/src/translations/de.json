@@ -47,5 +47,9 @@
   "bike": "Fahrrad",
   "charging": "Hier geladen",
   "charged": "{energy} in {duration} geladen",
-  "used": "{energy} verbraucht"
+  "used": "{energy} verbraucht",
+  "photos": "Fotos: {count}",
+  "openPhoto": "In Immich öffnen",
+  "immich": "Immich-Fotos",
+  "immichUrl": "Immich-Adresse für Links"
 }

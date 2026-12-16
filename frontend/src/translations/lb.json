@@ -47,5 +47,9 @@
   "bike": "Vëlo",
   "charging": "Hei gelueden",
   "charged": "{energy} an {duration} gelueden",
-  "used": "{energy} verbraucht"
+  "used": "{energy} verbraucht",
+  "photos": "Fotoen: {count}",
+  "openPhoto": "An Immich opmaachen",
+  "immich": "Immich-Fotoen",
+  "immichUrl": "Immich-Adress fir Linken"
 }

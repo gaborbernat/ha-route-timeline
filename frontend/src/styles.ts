@@ -425,6 +425,29 @@ export const styles = css`
     margin-top: 2px;
     color: var(--subtle);
   }
+  .photos {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .photos a {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--divider-color, #e0e0e0);
+    color: var(--primary-text-color, #192f40);
+    text-decoration: none;
+  }
+  .photos img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .actions {
     display: flex;
     flex-wrap: wrap;

@@ -47,5 +47,9 @@
   "bike": "Bisiklet",
   "charging": "Burada şarj edildi",
   "charged": "{duration} içinde {energy} eklendi",
-  "used": "{energy} kullanıldı"
+  "used": "{energy} kullanıldı",
+  "photos": "Fotoğraflar: {count}",
+  "openPhoto": "Immich'te aç",
+  "immich": "Immich fotoğrafları",
+  "immichUrl": "Bağlantılar için Immich adresi"
 }

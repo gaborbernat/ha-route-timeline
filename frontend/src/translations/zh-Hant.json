@@ -47,5 +47,9 @@
   "bike": "騎車",
   "charging": "在此充電",
   "charged": "{duration}內充入 {energy}",
-  "used": "消耗 {energy}"
+  "used": "消耗 {energy}",
+  "photos": "照片：{count}",
+  "openPhoto": "在 Immich 中開啟",
+  "immich": "Immich 照片",
+  "immichUrl": "連結使用的 Immich 位址"
 }

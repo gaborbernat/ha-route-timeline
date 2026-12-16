@@ -47,5 +47,9 @@
   "bike": "Velo",
   "charging": "Do glade",
   "charged": "{energy} in {duration} glade",
-  "used": "{energy} verbrucht"
+  "used": "{energy} verbrucht",
+  "photos": "Fotis: {count}",
+  "openPhoto": "In Immich öffne",
+  "immich": "Immich-Fotis",
+  "immichUrl": "Immich-Adrässe für Links"
 }

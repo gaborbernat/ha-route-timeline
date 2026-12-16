@@ -47,5 +47,9 @@
   "bike": "自転車",
   "charging": "ここで充電",
   "charged": "{duration}で{energy}充電",
-  "used": "{energy}消費"
+  "used": "{energy}消費",
+  "photos": "写真: {count}",
+  "openPhoto": "Immichで開く",
+  "immich": "Immichの写真",
+  "immichUrl": "リンク用のImmichアドレス"
 }

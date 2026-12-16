@@ -47,5 +47,9 @@
   "bike": "Vélo",
   "charging": "Rechargé ici",
   "charged": "{energy} ajoutés en {duration}",
-  "used": "{energy} consommés"
+  "used": "{energy} consommés",
+  "photos": "Photos : {count}",
+  "openPhoto": "Ouvrir dans Immich",
+  "immich": "Photos Immich",
+  "immichUrl": "Adresse Immich pour les liens"
 }

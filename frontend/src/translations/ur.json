@@ -47,5 +47,9 @@
   "bike": "سائیکل",
   "charging": "یہاں چارج ہوا",
   "charged": "{duration} میں {energy} شامل ہوئی",
-  "used": "{energy} استعمال ہوئی"
+  "used": "{energy} استعمال ہوئی",
+  "photos": "تصاویر: {count}",
+  "openPhoto": "Immich میں کھولیں",
+  "immich": "Immich تصاویر",
+  "immichUrl": "لنکس کے لیے Immich پتہ"
 }

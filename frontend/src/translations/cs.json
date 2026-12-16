@@ -47,5 +47,9 @@
   "bike": "Kolo",
   "charging": "Nabíjeno zde",
   "charged": "Přidáno {energy} za {duration}",
-  "used": "Spotřebováno {energy}"
+  "used": "Spotřebováno {energy}",
+  "photos": "Fotky: {count}",
+  "openPhoto": "Otevřít v Immichi",
+  "immich": "Fotky z Immiche",
+  "immichUrl": "Adresa Immiche pro odkazy"
 }

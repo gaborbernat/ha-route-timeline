@@ -47,5 +47,9 @@
   "bike": "Biciklo",
   "charging": "Ŝargita ĉi tie",
   "charged": "{energy} aldonitaj en {duration}",
-  "used": "{energy} uzitaj"
+  "used": "{energy} uzitaj",
+  "photos": "Fotoj: {count}",
+  "openPhoto": "Malfermi en Immich",
+  "immich": "Immich-fotoj",
+  "immichUrl": "Immich-adreso por ligiloj"
 }

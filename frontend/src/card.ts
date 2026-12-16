@@ -3,6 +3,7 @@ import "./editor";
 import "./visits";
 import "./sparse";
 import "./energy";
+import "./immich";
 
 import {
   mdiAccountMultiple,
@@ -57,6 +58,9 @@ class RouteTimeline extends LitElement {
   private trackers = new Map<string, Tracker>();
   private places?: Places;
   private format!: ReturnType<typeof formatters>;
+  private readonly refresh = () => {
+    this.requestUpdate();
+  };
   private text = messages();
 
   set layout(value: string) {
@@ -241,6 +245,7 @@ class RouteTimeline extends LitElement {
       text,
       format: this.format,
       rows: this.history.range.flatMap((date) => this.visible(date)),
+      refresh: this.refresh,
     };
     const dimensions = {
       "--height": config.map_height_px ? String(config.map_height_px) + "px" : undefined,

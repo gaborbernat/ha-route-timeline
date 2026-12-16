@@ -47,5 +47,9 @@
   "bike": "Bicicleta",
   "charging": "Cargado aquí",
   "charged": "{energy} engadidos en {duration}",
-  "used": "{energy} consumidos"
+  "used": "{energy} consumidos",
+  "photos": "Fotos: {count}",
+  "openPhoto": "Abrir en Immich",
+  "immich": "Fotos de Immich",
+  "immichUrl": "Enderezo de Immich para as ligazóns"
 }

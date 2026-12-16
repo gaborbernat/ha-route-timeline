@@ -47,5 +47,9 @@
   "bike": "Kerékpár",
   "charging": "Itt töltve",
   "charged": "{energy} töltve {duration} alatt",
-  "used": "{energy} felhasználva"
+  "used": "{energy} felhasználva",
+  "photos": "Fotók: {count}",
+  "openPhoto": "Megnyitás az Immichben",
+  "immich": "Immich-fotók",
+  "immichUrl": "Immich-cím a hivatkozásokhoz"
 }

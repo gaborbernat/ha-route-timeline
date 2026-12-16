@@ -47,5 +47,9 @@
   "bike": "Հեծանիվ",
   "charging": "Լիցքավորվել է այստեղ",
   "charged": "Ավելացվել է {energy} {duration}-ում",
-  "used": "Ծախսվել է {energy}"
+  "used": "Ծախսվել է {energy}",
+  "photos": "Լուսանկարներ՝ {count}",
+  "openPhoto": "Բացել Immich-ում",
+  "immich": "Immich լուսանկարներ",
+  "immichUrl": "Immich-ի հասցե հղումների համար"
 }

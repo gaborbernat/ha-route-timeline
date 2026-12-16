@@ -47,5 +47,9 @@
   "bike": "دراجة",
   "charging": "تم الشحن هنا",
   "charged": "أُضيفت {energy} خلال {duration}",
-  "used": "استُهلكت {energy}"
+  "used": "استُهلكت {energy}",
+  "photos": "الصور: {count}",
+  "openPhoto": "فتح في Immich",
+  "immich": "صور Immich",
+  "immichUrl": "عنوان Immich للروابط"
 }

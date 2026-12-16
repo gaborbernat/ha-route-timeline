@@ -47,5 +47,9 @@
   "bike": "సైకిల్",
   "charging": "ఇక్కడ ఛార్జ్ అయింది",
   "charged": "{duration}లో {energy} జోడించబడింది",
-  "used": "{energy} వాడబడింది"
+  "used": "{energy} వాడబడింది",
+  "photos": "ఫోటోలు: {count}",
+  "openPhoto": "Immichలో తెరవండి",
+  "immich": "Immich ఫోటోలు",
+  "immichUrl": "లింక్‌ల కోసం Immich చిరునామా"
 }

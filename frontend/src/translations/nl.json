@@ -47,5 +47,9 @@
   "bike": "Fiets",
   "charging": "Hier opgeladen",
   "charged": "{energy} toegevoegd in {duration}",
-  "used": "{energy} verbruikt"
+  "used": "{energy} verbruikt",
+  "photos": "Foto's: {count}",
+  "openPhoto": "Openen in Immich",
+  "immich": "Immich-foto's",
+  "immichUrl": "Immich-adres voor links"
 }

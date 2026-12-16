@@ -12,7 +12,9 @@ results of the last 62 days in memory, and answers two websocket commands, `rout
 `route_timeline/day`. The dashboard card runs in the browser of a signed-in user, calls those commands, and draws the
 result on a map. Base map tiles come through Home Assistant's tile proxy. Two options, both off by default, reach
 further: **Google Places** names stops outside zones through an existing `google_places/nearby` service, and **Satellite
-tile URL** makes the browser fetch imagery straight from a provider.
+tile URL** makes the browser fetch imagery straight from a provider. When Home Assistant's Immich integration is set up,
+the admin-only `route_timeline/photos` command asks that Immich server for the photos taken in the shown days and
+returns thumbnail paths signed for Home Assistant's Immich view; a card option turns this off.
 
 ```mermaid
 flowchart LR
@@ -22,10 +24,11 @@ flowchart LR
     ha <-->|"websocket, admin only"| card["Dashboard card<br/>in the browser"]
     places[("google_places/nearby")] -->|"untrusted names"| card
     tiles[("Satellite tile provider")] -->|"untrusted images"| card
+    immich[("Immich server")] -->|"untrusted photo metadata"| ha
     classDef trusted fill:#cfe4ff,stroke:#1f6feb,color:#0b1f3a;
     classDef boundary fill:#ffe3a3,stroke:#d29200,color:#3a2c00;
     class admin,rec,ha trusted;
-    class trackers,places,tiles,card boundary;
+    class trackers,places,tiles,immich,card boundary;
 ```
 
 ## Compared with similar tools
@@ -57,6 +60,7 @@ An attacker who controls any of these already has what Route Timeline could give
 | Websocket requests                          | Any client that reaches Home Assistant           | Home Assistant authenticates the connection; dates are validated before any history is read. |
 | Tracker attributes, zone names, place names | Devices, integrations and users that name things | The card renders them as text through Lit templates; no HTML is built from them.             |
 | Vehicle sensor states                       | The car's integration, such as Teslemetry        | Read only as numbers in known units; anything else is dropped, never shown as text.          |
+| Immich search results                       | The Immich server the Immich integration uses    | Only ids, times and positions are kept; thumbnails load as images through Home Assistant.    |
 | Google Places results                       | Google, through the `google_places` integration  | Rendered as text; requested only while the option is on, and only for stops outside zones.   |
 | Satellite tiles                             | The provider in the configured URL               | Loaded as images only; requested only while a URL is configured.                             |
 
@@ -68,6 +72,8 @@ An attacker who controls any of these already has what Route Timeline could give
 | Tampering              | A zone named `<img onerror=…>` runs script in the card.                   | Lit escapes interpolated text; the card never assigns `innerHTML`.     |
 | Information disclosure | A cached day is served without authentication.                            | The cache is read only from inside the authenticated command handlers. |
 | Information disclosure | Stop coordinates leave the house while Google Places is off.              | The card creates no Places lookup unless the option is on.             |
+| Information disclosure | A non-admin user lists another person's photos through the card.          | `route_timeline/photos` is admin only, like the history commands.      |
+| Information disclosure | A copied thumbnail link keeps working.                                    | Thumbnail paths are signed for the requesting session and one day.     |
 | Denial of service      | A request for year 1 or year 9999 makes the recorder scan without bounds. | Dates are bounded by the schema; each request reads one day.           |
 
 ## Release chain

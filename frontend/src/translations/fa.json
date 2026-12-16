@@ -47,5 +47,9 @@
   "bike": "دوچرخه",
   "charging": "اینجا شارژ شد",
   "charged": "{energy} در {duration} افزوده شد",
-  "used": "{energy} مصرف شد"
+  "used": "{energy} مصرف شد",
+  "photos": "عکس‌ها: {count}",
+  "openPhoto": "باز کردن در Immich",
+  "immich": "عکس‌های Immich",
+  "immichUrl": "نشانی Immich برای پیوندها"
 }

@@ -47,5 +47,9 @@
   "bike": "Ποδήλατο",
   "charging": "Φόρτιση εδώ",
   "charged": "Προστέθηκαν {energy} σε {duration}",
-  "used": "Καταναλώθηκαν {energy}"
+  "used": "Καταναλώθηκαν {energy}",
+  "photos": "Φωτογραφίες: {count}",
+  "openPhoto": "Άνοιγμα στο Immich",
+  "immich": "Φωτογραφίες Immich",
+  "immichUrl": "Διεύθυνση Immich για συνδέσμους"
 }

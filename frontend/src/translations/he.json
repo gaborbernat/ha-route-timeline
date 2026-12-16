@@ -47,5 +47,9 @@
   "bike": "אופניים",
   "charging": "נטען כאן",
   "charged": "נוספו {energy} תוך {duration}",
-  "used": "נצרכו {energy}"
+  "used": "נצרכו {energy}",
+  "photos": "תמונות: {count}",
+  "openPhoto": "פתיחה ב-Immich",
+  "immich": "תמונות Immich",
+  "immichUrl": "כתובת Immich לקישורים"
 }

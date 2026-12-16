@@ -47,5 +47,9 @@
   "bike": "Sykkel",
   "charging": "Ladet her",
   "charged": "{energy} lagt til på {duration}",
-  "used": "{energy} brukt"
+  "used": "{energy} brukt",
+  "photos": "Bilder: {count}",
+  "openPhoto": "Åpne i Immich",
+  "immich": "Immich-bilder",
+  "immichUrl": "Immich-adresse for lenker"
 }
