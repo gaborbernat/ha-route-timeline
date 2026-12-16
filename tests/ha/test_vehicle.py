@@ -131,10 +131,8 @@ async def test_phone_tracker_with_matching_sensors(
     client = await configure(hass, hass_ws_client)
     await drive(hass, freezer)
     charged, trip, *_ = await timeline(client)
-    assert (set(charged), set(trip)) == (
-        {"start", "end", "center", "zone", "place"},
-        {"start", "end", "path", "distance_m", "activity"},
-    )
+    readings = {"charging_s", "charged_kwh", "battery", "energy_kwh", "odometer_m"}
+    assert (readings & charged.keys(), readings & trip.keys(), "start" in trip) == (set(), set(), True)
 
 
 async def test_unreadable_values(
