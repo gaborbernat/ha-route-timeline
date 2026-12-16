@@ -71,10 +71,29 @@ jobs:
     uses: $/.github/workflows/frontend.yaml
     permissions:
       contents: read
+  hassfest:
+    name: 🏠 hassfest
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: home-assistant/actions/hassfest@2026.11.0
+  hacs:
+    name: 🏪 HACS validation
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - uses: hacs/action@22.5.0
+        with:
+          category: integration
   gate:
     name: 🚦 ${{ github.event_name == 'pull_request' && 'Required checks pass' || 'Non-PR checks pass' }}
     if: ${{ !cancelled() }} # codespell:ignore cancelled
-    needs: [test, release, hooks, frontend]
+    needs: [test, release, hooks, frontend, hassfest, hacs]
     runs-on: ubuntu-26.04
     permissions: {}
     steps:

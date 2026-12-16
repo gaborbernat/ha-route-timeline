@@ -27,7 +27,7 @@ and how far they traveled.
 Select a stop to zoom in. The route colors match the timeline and tracker buttons.
 :ref:`Tune stop detection <tune-stop-detection>` or :ref:`customize the card <customize-the-card>` for your dashboard.
 
-.. grid:: 3
+.. grid:: 2
    :gutter: 3
 
    .. grid-item-card:: Set up Route Timeline
@@ -35,6 +35,12 @@ Select a stop to zoom in. The route colors match the timeline and tracker button
       :link-type: doc
 
       Install the integration and card together, choose trackers and control data sharing.
+
+   .. grid-item-card:: Fix common problems
+      :link: troubleshooting
+      :link-type: doc
+
+      Find out why a stop is missing, a name looks odd or the card stays empty.
 
    .. grid-item-card:: Build and test
       :link: contributing
@@ -52,6 +58,7 @@ Select a stop to zoom in. The route colors match the timeline and tracker button
    :hidden:
 
    setup
+   troubleshooting
    contributing
    changelog
    brand

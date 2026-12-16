@@ -18,8 +18,7 @@ in or compare several trackers over up to 30 days.
        src="frontend/e2e/card.spec.ts-snapshots/timeline-wide-light-linux.png">
 </picture>
 
-The first release is in development. One [HACS](https://www.hacs.xyz/) download will include the integration and the
-dashboard card.
+Install it with [HACS](https://www.hacs.xyz/): one download includes the integration and the dashboard card.
 
 [Setup and privacy](docs/setup.rst) · [Documentation](https://ha-route-timeline.readthedocs.io/en/latest/) ·
 [Contributing](CONTRIBUTING.md)

@@ -1,9 +1,6 @@
 Set up Route Timeline
 =====================
 
-The first release is in development. These steps apply once a
-`release <https://github.com/gaborbernat/ha-route-timeline/releases>`_ includes ``route_timeline.zip``.
-
 Install once
 ------------
 
