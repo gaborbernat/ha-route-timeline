@@ -14,17 +14,17 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.const import EVENT_CALL_SERVICE, Platform
 from homeassistant.core import callback
-from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
+from .action import register_actions
 from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
 from .history import CHANGED, Days, remove_reports
-from .live import Runtime, Today
+from .live import DAY, Runtime, Today, loaded
 from .photos import photos
 from .vehicle import SENSORS, detect
 
@@ -50,6 +50,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, _fetch_range)
     websocket_api.async_register_command(hass, photos)
     websocket_api.async_register_command(hass, _summarize)
+    register_actions(hass)
     return True
 
 
@@ -58,7 +59,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
 @callback
 def _subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, int]) -> None:
     request_id = msg["id"]
-    if _loaded(hass) is None:
+    if loaded(hass) is None:
         connection.send_error(request_id, "not_loaded", "Route Timeline is not configured")
         return
 
@@ -70,19 +71,14 @@ def _subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, 
     connection.send_result(request_id)
 
 
-def _loaded(hass: HomeAssistant) -> Days | None:
-    entries: list[RouteTimelineEntry] = hass.config_entries.async_loaded_entries("route_timeline")
-    return entries[0].runtime_data.days if entries else None
-
-
 @websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "route_timeline/day",
-    vol.Required("date"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
+    vol.Required("date"): DAY,
 })
 @websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
 async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _Request) -> None:
-    if (days := _loaded(hass)) is None:
+    if (days := loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return
     connection.send_result(msg["id"], (await days.read([msg["date"]]))[msg["date"]])
@@ -91,8 +87,8 @@ async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 @websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "route_timeline/days",
-    vol.Required("start"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
-    vol.Required("end"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
+    vol.Required("start"): DAY,
+    vol.Required("end"): DAY,
 })
 @websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
 async def _fetch_range(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest) -> None:
@@ -104,7 +100,7 @@ async def _fetch_range(hass: HomeAssistant, connection: websocket_api.ActiveConn
 async def _read_range(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest, longest: int
 ) -> dict[date, Snapshot] | None:
-    if (days := _loaded(hass)) is None:
+    if (days := loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
         return None
     count = (msg["end"] - msg["start"]).days + 1
@@ -117,8 +113,8 @@ async def _read_range(
 @websocket_api.require_admin
 @websocket_api.websocket_command({
     vol.Required("type"): "route_timeline/summary",
-    vol.Required("start"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
-    vol.Required("end"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
+    vol.Required("start"): DAY,
+    vol.Required("end"): DAY,
 })
 @websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
 async def _summarize(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest) -> None:

@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Ziitlinie hole",
+      "description": "Git d Halt und Fahrte vo de iigrichtete Route für ein oder mehreri Täg zrugg. Nur für Admins.",
+      "fields": {
+        "start": {
+          "name": "Startdatum",
+          "description": "Erschte Tag, wo zruggge wird."
+        },
+        "end": {
+          "name": "Änddatum",
+          "description": "Letschte Tag, wo zruggge wird, höchschtens 30 Täg nach em Start. Standard isch s Startdatum."
+        },
+        "entity_id": {
+          "name": "Route",
+          "description": "Persone oder Tracker, wo zruggge wärde. Standard sind alli iigrichtete Route."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline isch nöd iigrichtet."
+    },
+    "invalid_range": {
+      "message": "Wähl es Änddatum am oder nach em Startdatum, wo höchschtens {days} Täg umfasst."
+    },
+    "unknown_track": {
+      "message": "Kei Route vo Route Timeline: {entities}."
+    }
   }
 }

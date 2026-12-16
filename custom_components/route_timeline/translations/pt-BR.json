@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Obter linha do tempo",
+      "description": "Retorna as paradas e viagens dos percursos configurados para um ou mais dias. Somente administradores.",
+      "fields": {
+        "start": {
+          "name": "Data de início",
+          "description": "Primeiro dia retornado."
+        },
+        "end": {
+          "name": "Data de término",
+          "description": "Último dia retornado, no máximo 30 dias após o início. O padrão é a data de início."
+        },
+        "entity_id": {
+          "name": "Percursos",
+          "description": "Pessoas ou rastreadores a retornar. O padrão é todos os percursos configurados."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "O Route Timeline não está configurado."
+    },
+    "invalid_range": {
+      "message": "Escolha uma data de término igual ou posterior à de início, cobrindo no máximo {days} dias."
+    },
+    "unknown_track": {
+      "message": "Não é um percurso do Route Timeline: {entities}."
+    }
   }
 }

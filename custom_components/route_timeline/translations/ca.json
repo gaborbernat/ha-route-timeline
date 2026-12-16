@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Obtén la cronologia",
+      "description": "Retorna les aturades i els trajectes dels recorreguts configurats per a un o més dies. Només per a administradors.",
+      "fields": {
+        "start": {
+          "name": "Data d’inici",
+          "description": "Primer dia que es retorna."
+        },
+        "end": {
+          "name": "Data de finalització",
+          "description": "Últim dia que es retorna, com a màxim 30 dies després de l’inici. Per defecte, la data d’inici."
+        },
+        "entity_id": {
+          "name": "Recorreguts",
+          "description": "Persones o localitzadors que es retornen. Per defecte, tots els recorreguts configurats."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline no està configurat."
+    },
+    "invalid_range": {
+      "message": "Trieu una data de finalització igual o posterior a la d’inici que cobreixi com a màxim {days} dies."
+    },
+    "unknown_track": {
+      "message": "No és un recorregut de Route Timeline: {entities}."
+    }
   }
 }

@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Obtener cronología",
+      "description": "Devuelve las paradas y los viajes de los recorridos configurados para uno o más días. Solo administradores.",
+      "fields": {
+        "start": {
+          "name": "Fecha de inicio",
+          "description": "Primer día que se devuelve."
+        },
+        "end": {
+          "name": "Fecha de fin",
+          "description": "Último día que se devuelve, como máximo 30 días después del inicio. Por defecto, la fecha de inicio."
+        },
+        "entity_id": {
+          "name": "Recorridos",
+          "description": "Personas o rastreadores que se devuelven. Por defecto, todos los recorridos configurados."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline no está configurado."
+    },
+    "invalid_range": {
+      "message": "Elige una fecha de fin igual o posterior a la de inicio que abarque como máximo {days} días."
+    },
+    "unknown_track": {
+      "message": "No es un recorrido de Route Timeline: {entities}."
+    }
   }
 }

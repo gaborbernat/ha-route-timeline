@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Merr kronologjinë",
+      "description": "Kthen ndalesat dhe udhëtimet e itinerareve të konfiguruara për një ose më shumë ditë. Vetëm për administratorët.",
+      "fields": {
+        "start": {
+          "name": "Data e fillimit",
+          "description": "Dita e parë që kthehet."
+        },
+        "end": {
+          "name": "Data e mbarimit",
+          "description": "Dita e fundit që kthehet, jo më shumë se 30 ditë pas fillimit. Si parazgjedhje data e fillimit."
+        },
+        "entity_id": {
+          "name": "Itineraret",
+          "description": "Personat ose gjurmuesit që kthehen. Si parazgjedhje të gjitha itineraret e konfiguruara."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline nuk është konfiguruar."
+    },
+    "invalid_range": {
+      "message": "Zgjidh një datë mbarimi në ditën e fillimit ose më vonë, që mbulon jo më shumë se {days} ditë."
+    },
+    "unknown_track": {
+      "message": "Nuk është itinerar i Route Timeline: {entities}."
+    }
   }
 }

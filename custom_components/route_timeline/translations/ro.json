@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Obține cronologia",
+      "description": "Returnează opririle și călătoriile traseelor configurate pentru una sau mai multe zile. Doar pentru administratori.",
+      "fields": {
+        "start": {
+          "name": "Data de început",
+          "description": "Prima zi returnată."
+        },
+        "end": {
+          "name": "Data de sfârșit",
+          "description": "Ultima zi returnată, cel mult 30 de zile după început. Implicit, data de început."
+        },
+        "entity_id": {
+          "name": "Trasee",
+          "description": "Persoane sau dispozitive de urmărire returnate. Implicit, toate traseele configurate."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline nu este configurat."
+    },
+    "invalid_range": {
+      "message": "Alege o dată de sfârșit egală sau ulterioară celei de început, care acoperă cel mult {days} zile."
+    },
+    "unknown_track": {
+      "message": "Nu este un traseu Route Timeline: {entities}."
+    }
   }
 }

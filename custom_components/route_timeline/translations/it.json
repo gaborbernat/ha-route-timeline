@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Ottieni cronologia",
+      "description": "Restituisce soste e viaggi dei percorsi configurati per uno o più giorni. Solo amministratori.",
+      "fields": {
+        "start": {
+          "name": "Data di inizio",
+          "description": "Primo giorno restituito."
+        },
+        "end": {
+          "name": "Data di fine",
+          "description": "Ultimo giorno restituito, al massimo 30 giorni dopo l’inizio. Predefinita la data di inizio."
+        },
+        "entity_id": {
+          "name": "Percorsi",
+          "description": "Persone o localizzatori da restituire. Predefiniti tutti i percorsi configurati."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline non è configurato."
+    },
+    "invalid_range": {
+      "message": "Scegli una data di fine uguale o successiva a quella di inizio, che copra al massimo {days} giorni."
+    },
+    "unknown_track": {
+      "message": "Non è un percorso di Route Timeline: {entities}."
+    }
   }
 }

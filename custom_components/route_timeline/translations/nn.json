@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Hent tidslinje",
+      "description": "Returnerer opphald og turar for dei konfigurerte rutene for éin eller fleire dagar. Berre for administratorar.",
+      "fields": {
+        "start": {
+          "name": "Startdato",
+          "description": "Første dag som vert returnert."
+        },
+        "end": {
+          "name": "Sluttdato",
+          "description": "Siste dag som vert returnert, høgst 30 dagar etter start. Standard er startdatoen."
+        },
+        "entity_id": {
+          "name": "Ruter",
+          "description": "Personar eller sporarar som vert returnerte. Standard er alle konfigurerte ruter."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline er ikkje sett opp."
+    },
+    "invalid_range": {
+      "message": "Vel ein sluttdato på eller etter startdatoen som dekkjer høgst {days} dagar."
+    },
+    "unknown_track": {
+      "message": "Ikkje ei Route Timeline-rute: {entities}."
+    }
   }
 }

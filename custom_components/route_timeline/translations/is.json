@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Sækja tímalínu",
+      "description": "Skilar viðdvölum og ferðum uppsettra leiða fyrir einn eða fleiri daga. Aðeins fyrir stjórnendur.",
+      "fields": {
+        "start": {
+          "name": "Upphafsdagur",
+          "description": "Fyrsti dagur sem er skilað."
+        },
+        "end": {
+          "name": "Lokadagur",
+          "description": "Síðasti dagur sem er skilað, mest 30 dögum eftir upphaf. Sjálfgefið er upphafsdagurinn."
+        },
+        "entity_id": {
+          "name": "Leiðir",
+          "description": "Fólk eða feriltæki sem er skilað. Sjálfgefið eru allar uppsettar leiðir."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline hefur ekki verið sett upp."
+    },
+    "invalid_range": {
+      "message": "Veldu lokadag á eða eftir upphafsdegi sem nær yfir mest {days} daga."
+    },
+    "unknown_track": {
+      "message": "Ekki leið í Route Timeline: {entities}."
+    }
   }
 }

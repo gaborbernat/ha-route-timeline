@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Tijdlijn ophalen",
+      "description": "Geeft de verblijven en ritten van de ingestelde routes voor een of meer dagen terug. Alleen voor beheerders.",
+      "fields": {
+        "start": {
+          "name": "Begindatum",
+          "description": "Eerste dag die wordt teruggegeven."
+        },
+        "end": {
+          "name": "Einddatum",
+          "description": "Laatste dag die wordt teruggegeven, hooguit 30 dagen na het begin. Standaard de begindatum."
+        },
+        "entity_id": {
+          "name": "Routes",
+          "description": "Personen of trackers die worden teruggegeven. Standaard alle ingestelde routes."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline is niet ingesteld."
+    },
+    "invalid_range": {
+      "message": "Kies een einddatum op of na de begindatum die hooguit {days} dagen beslaat."
+    },
+    "unknown_track": {
+      "message": "Geen route van Route Timeline: {entities}."
+    }
   }
 }

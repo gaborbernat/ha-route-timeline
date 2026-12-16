@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "获取时间线",
+      "description": "返回已配置轨迹在一天或多天内的停留和行程。仅限管理员。",
+      "fields": {
+        "start": {
+          "name": "开始日期",
+          "description": "返回的第一天。"
+        },
+        "end": {
+          "name": "结束日期",
+          "description": "返回的最后一天，最多在开始后 30 天。默认为开始日期。"
+        },
+        "entity_id": {
+          "name": "轨迹",
+          "description": "要返回的人员或追踪器。默认为所有已配置的轨迹。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "尚未设置 Route Timeline。"
+    },
+    "invalid_range": {
+      "message": "请选择不早于开始日期、最多涵盖 {days} 天的结束日期。"
+    },
+    "unknown_track": {
+      "message": "不是 Route Timeline 轨迹：{entities}。"
+    }
   }
 }

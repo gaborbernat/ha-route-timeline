@@ -17,7 +17,10 @@ the browser fetch imagery straight from a provider. When Home Assistant's Immich
 `route_timeline/photos` command asks each Immich server for the photos taken in the shown days and returns thumbnail
 paths signed for Home Assistant's Immich view; a card option turns this off. A per-track option, also off by default,
 **Create sensors and events**, publishes that track's daily totals, current stay, last trip and trip and stay events as
-Home Assistant entities, which every user, automation and exposed voice assistant can read.
+Home Assistant entities, which every user, automation and exposed voice assistant can read. Administrators can also read
+stays and trips through the `route_timeline.get_timeline` action and, for trackers exposed to Assist, through two
+read-only Assist tools whose answers go to the configured conversation agent and to clients of Home Assistant's MCP
+server.
 
 ```mermaid
 flowchart LR
@@ -26,13 +29,14 @@ flowchart LR
     trackers[("Tracker, zone and<br/>place text")] -->|"untrusted text"| ha
     ha <-->|"websocket, admin only"| card["Dashboard card<br/>in the browser"]
     ha -->|"per-track opt-in"| states["Sensor and event<br/>entities"]
+    ha -->|"admin, exposed trackers"| agent["Conversation agent<br/>or MCP client<br/>(may be cloud)"]
     places[("google_places/nearby")] -->|"untrusted names"| card
     tiles[("Satellite tile provider")] -->|"untrusted images"| card
     immich[("Immich server")] -->|"untrusted photo metadata"| ha
     classDef trusted fill:#cfe4ff,stroke:#1f6feb,color:#0b1f3a;
     classDef boundary fill:#ffe3a3,stroke:#d29200,color:#3a2c00;
     class admin,rec,ha trusted;
-    class trackers,places,tiles,immich,card,states boundary;
+    class trackers,places,tiles,immich,card,states,agent boundary;
 ```
 
 ## Compared with similar tools
@@ -71,16 +75,19 @@ An attacker who controls any of these already has what Route Timeline could give
 
 ## Threats and controls
 
-| STRIDE                 | Threat                                                                    | Control                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Spoofing               | An unauthenticated client calls `route_timeline/day`.                     | Commands register on Home Assistant's authenticated websocket only.                       |
-| Tampering              | A zone named `<img onerror=…>` runs script in the card.                   | Lit escapes interpolated text; the card never assigns `innerHTML`.                        |
-| Information disclosure | A cached day is served without authentication.                            | The cache is read only from inside the authenticated command handlers.                    |
-| Information disclosure | Stop coordinates leave the house while Google Places is off.              | The card creates no Places lookup unless the option is on.                                |
-| Information disclosure | A non-admin user lists another person's photos through the card.          | `route_timeline/photos` is admin only, like the history commands.                         |
-| Information disclosure | A copied thumbnail link keeps working.                                    | Each signed path opens one thumbnail for one day, while the requesting login stays valid. |
-| Information disclosure | A non-administrator reads a track's movements from its entities.          | Entities exist only for tracks an administrator opted in; no coordinates.                 |
-| Denial of service      | A request for year 1 or year 9999 makes the recorder scan without bounds. | Dates are bounded by the schema; each request reads one day.                              |
+| STRIDE                 | Threat                                                                    | Control                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Spoofing               | An unauthenticated client calls `route_timeline/day`.                     | Commands register on Home Assistant's authenticated websocket only.                                       |
+| Tampering              | A zone named `<img onerror=…>` runs script in the card.                   | Lit escapes interpolated text; the card never assigns `innerHTML`.                                        |
+| Information disclosure | A cached day is served without authentication.                            | The cache is read only from inside the authenticated command handlers.                                    |
+| Information disclosure | Stop coordinates leave the house while Google Places is off.              | The card creates no Places lookup unless the option is on.                                                |
+| Tampering              | A zone or place name carries instructions for the conversation agent.     | Tools collapse whitespace and control characters, cut names to 64 characters, and only read.              |
+| Information disclosure | A non-admin user lists another person's photos through the card.          | `route_timeline/photos` is admin only, like the history commands.                                         |
+| Information disclosure | A copied thumbnail link keeps working.                                    | Each signed path opens one thumbnail for one day, while the requesting login stays valid.                 |
+| Information disclosure | A non-administrator reads history through the action or an Assist tool.   | The action is an admin service; tools check the caller is an administrator.                               |
+| Information disclosure | Assist answers about a tracker the user did not expose.                   | Tools are offered only for trackers exposed to Assist.                                                    |
+| Information disclosure | A non-administrator reads a track's movements from its entities.          | Entities exist only for tracks an administrator opted in; no coordinates.                                 |
+| Denial of service      | A request for year 1 or year 9999 makes the recorder scan without bounds. | Dates are bounded by the schema; the card reads one day per request, the action and the tools at most 31. |
 
 ## Release chain
 
@@ -115,6 +122,11 @@ third-party actions to a commit SHA.
 - A satellite tile provider learns the area in view; the setting is off by default and documented.
 - Google, through the `google_places` integration, learns the coordinates of stops outside zones while that option is
   on.
+- The conversation agent or MCP client, possibly a cloud service, learns zone and place names and times when an
+  administrator asks Assist about a tracker exposed to it. A name written to steer the agent still reaches it as text;
+  the tools only read, so the most it can do is mislead the answer.
+- Responses of the action land in script and automation traces. Only administrators can open traces, but backups include
+  them.
 - Every user, and any voice assistant the entities are exposed to, learns the zone and place names, stay times and daily
   distances of a track whose **Create sensors and events** option is on. The option is off by default, and the entities
   carry no coordinates. Their daily distance and driving time statistics stay after the option is turned off, until an

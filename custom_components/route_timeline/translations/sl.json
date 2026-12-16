@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Pridobi časovnico",
+      "description": "Vrne postanke in vožnje nastavljenih poti za enega ali več dni. Samo za skrbnike.",
+      "fields": {
+        "start": {
+          "name": "Začetni datum",
+          "description": "Prvi vrnjeni dan."
+        },
+        "end": {
+          "name": "Končni datum",
+          "description": "Zadnji vrnjeni dan, največ 30 dni po začetku. Privzeto začetni datum."
+        },
+        "entity_id": {
+          "name": "Poti",
+          "description": "Osebe ali sledilniki za vrnitev. Privzeto vse nastavljene poti."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline ni nastavljen."
+    },
+    "invalid_range": {
+      "message": "Izberite končni datum na začetni dan ali pozneje, ki zajema največ {days} dni."
+    },
+    "unknown_track": {
+      "message": "Ni pot Route Timeline: {entities}."
+    }
   }
 }

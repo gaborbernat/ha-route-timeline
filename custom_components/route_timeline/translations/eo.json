@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Akiri tempolinion",
+      "description": "Redonas la haltojn kaj vojaĝojn de la agorditaj itineroj por unu aŭ pli da tagoj. Nur por administrantoj.",
+      "fields": {
+        "start": {
+          "name": "Komenca dato",
+          "description": "Unua redonota tago."
+        },
+        "end": {
+          "name": "Fina dato",
+          "description": "Lasta redonota tago, maksimume 30 tagojn post la komenco. Defaŭlte la komenca dato."
+        },
+        "entity_id": {
+          "name": "Itineroj",
+          "description": "Redonotaj personoj aŭ spuriloj. Defaŭlte ĉiuj agorditaj itineroj."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline ne estas agordita."
+    },
+    "invalid_range": {
+      "message": "Elektu finan daton samtage aŭ post la komenca, kovrantan maksimume {days} tagojn."
+    },
+    "unknown_track": {
+      "message": "Ne itinero de Route Timeline: {entities}."
+    }
   }
 }

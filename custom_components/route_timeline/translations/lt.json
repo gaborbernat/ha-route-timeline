@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Gauti laiko juostą",
+      "description": "Grąžina sukonfigūruotų maršrutų sustojimus ir keliones vienai ar daugiau dienų. Tik administratoriams.",
+      "fields": {
+        "start": {
+          "name": "Pradžios data",
+          "description": "Pirmoji grąžinama diena."
+        },
+        "end": {
+          "name": "Pabaigos data",
+          "description": "Paskutinė grąžinama diena, ne vėliau kaip 30 dienų po pradžios. Numatytoji – pradžios data."
+        },
+        "entity_id": {
+          "name": "Maršrutai",
+          "description": "Grąžinami asmenys ar sekikliai. Numatytieji – visi sukonfigūruoti maršrutai."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline nesukonfigūruotas."
+    },
+    "invalid_range": {
+      "message": "Pasirinkite pabaigos datą pradžios dieną arba vėliau, apimančią ne daugiau kaip {days} d."
+    },
+    "unknown_track": {
+      "message": "Ne Route Timeline maršrutas: {entities}."
+    }
   }
 }

@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Lấy dòng thời gian",
+      "description": "Trả về các điểm dừng và chuyến đi của các lộ trình đã thiết lập trong một hoặc nhiều ngày. Chỉ dành cho quản trị viên.",
+      "fields": {
+        "start": {
+          "name": "Ngày bắt đầu",
+          "description": "Ngày đầu tiên được trả về."
+        },
+        "end": {
+          "name": "Ngày kết thúc",
+          "description": "Ngày cuối cùng được trả về, tối đa 30 ngày sau ngày bắt đầu. Mặc định là ngày bắt đầu."
+        },
+        "entity_id": {
+          "name": "Lộ trình",
+          "description": "Người hoặc thiết bị định vị cần trả về. Mặc định là mọi lộ trình đã thiết lập."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline chưa được thiết lập."
+    },
+    "invalid_range": {
+      "message": "Chọn ngày kết thúc từ ngày bắt đầu trở đi, tối đa {days} ngày."
+    },
+    "unknown_track": {
+      "message": "Không phải lộ trình của Route Timeline: {entities}."
+    }
   }
 }

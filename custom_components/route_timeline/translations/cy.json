@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Cael llinell amser",
+      "description": "Yn dychwelyd arosiadau a theithiau’r llwybrau sydd wedi’u gosod am un diwrnod neu fwy. Gweinyddwyr yn unig.",
+      "fields": {
+        "start": {
+          "name": "Dyddiad dechrau",
+          "description": "Y diwrnod cyntaf i’w ddychwelyd."
+        },
+        "end": {
+          "name": "Dyddiad gorffen",
+          "description": "Y diwrnod olaf i’w ddychwelyd, hyd at 30 diwrnod ar ôl y dechrau. Y dyddiad dechrau yw’r rhagosodiad."
+        },
+        "entity_id": {
+          "name": "Llwybrau",
+          "description": "Pobl neu dracwyr i’w dychwelyd. Pob llwybr sydd wedi’i osod yw’r rhagosodiad."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Nid yw Route Timeline wedi’i osod."
+    },
+    "invalid_range": {
+      "message": "Dewiswch ddyddiad gorffen ar y dyddiad dechrau neu wedyn, hyd at {days} diwrnod."
+    },
+    "unknown_track": {
+      "message": "Nid yw’n llwybr Route Timeline: {entities}."
+    }
   }
 }

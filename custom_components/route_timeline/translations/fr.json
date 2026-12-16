@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Obtenir la chronologie",
+      "description": "Renvoie les arrêts et trajets des parcours configurés pour un ou plusieurs jours. Réservé aux administrateurs.",
+      "fields": {
+        "start": {
+          "name": "Date de début",
+          "description": "Premier jour renvoyé."
+        },
+        "end": {
+          "name": "Date de fin",
+          "description": "Dernier jour renvoyé, au plus 30 jours après le début. Par défaut, la date de début."
+        },
+        "entity_id": {
+          "name": "Parcours",
+          "description": "Personnes ou traceurs à renvoyer. Par défaut, tous les parcours configurés."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline n’est pas configuré."
+    },
+    "invalid_range": {
+      "message": "Choisissez une date de fin égale ou postérieure à la date de début, couvrant au plus {days} jours."
+    },
+    "unknown_track": {
+      "message": "Ce n’est pas un parcours Route Timeline : {entities}."
+    }
   }
 }

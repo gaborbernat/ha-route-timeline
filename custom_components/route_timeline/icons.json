@@ -1,0 +1,7 @@
+{
+  "services": {
+    "get_timeline": {
+      "service": "mdi:map-clock-outline"
+    }
+  }
+}

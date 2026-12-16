@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Hae aikajana",
+      "description": "Palauttaa määritettyjen reittien pysähdykset ja matkat yhdeltä tai useammalta päivältä. Vain ylläpitäjille.",
+      "fields": {
+        "start": {
+          "name": "Alkupäivä",
+          "description": "Ensimmäinen palautettava päivä."
+        },
+        "end": {
+          "name": "Loppupäivä",
+          "description": "Viimeinen palautettava päivä, enintään 30 päivää alun jälkeen. Oletus on alkupäivä."
+        },
+        "entity_id": {
+          "name": "Reitit",
+          "description": "Palautettavat henkilöt tai paikantimet. Oletus on kaikki määritetyt reitit."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timelinea ei ole määritetty."
+    },
+    "invalid_range": {
+      "message": "Valitse loppupäivä, joka on alkupäivä tai sen jälkeen ja kattaa enintään {days} päivää."
+    },
+    "unknown_track": {
+      "message": "Ei Route Timelinen reitti: {entities}."
+    }
   }
 }

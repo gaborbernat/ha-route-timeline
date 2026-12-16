@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Zeitachse abrufen",
+      "description": "Gibt Aufenthalte und Fahrten der eingerichteten Routen für einen oder mehrere Tage zurück. Nur für Administratoren.",
+      "fields": {
+        "start": {
+          "name": "Startdatum",
+          "description": "Erster zurückgegebener Tag."
+        },
+        "end": {
+          "name": "Enddatum",
+          "description": "Letzter zurückgegebener Tag, höchstens 30 Tage nach dem Start. Standard ist das Startdatum."
+        },
+        "entity_id": {
+          "name": "Routen",
+          "description": "Zurückzugebende Personen oder Tracker. Standard sind alle eingerichteten Routen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline ist nicht eingerichtet."
+    },
+    "invalid_range": {
+      "message": "Wähle ein Enddatum am oder nach dem Startdatum, das höchstens {days} Tage umfasst."
+    },
+    "unknown_track": {
+      "message": "Keine Route von Route Timeline: {entities}."
+    }
   }
 }

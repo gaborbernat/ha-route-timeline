@@ -1,0 +1,17 @@
+get_timeline:
+  fields:
+    start:
+      required: true
+      selector:
+        date:
+    end:
+      selector:
+        date:
+    entity_id:
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain:
+                - person
+                - device_tracker

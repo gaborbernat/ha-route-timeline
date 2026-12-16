@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Pobierz oś czasu",
+      "description": "Zwraca postoje i podróże skonfigurowanych tras dla jednego lub więcej dni. Tylko dla administratorów.",
+      "fields": {
+        "start": {
+          "name": "Data początkowa",
+          "description": "Pierwszy zwracany dzień."
+        },
+        "end": {
+          "name": "Data końcowa",
+          "description": "Ostatni zwracany dzień, najwyżej 30 dni po początku. Domyślnie data początkowa."
+        },
+        "entity_id": {
+          "name": "Trasy",
+          "description": "Osoby lub lokalizatory do zwrócenia. Domyślnie wszystkie skonfigurowane trasy."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline nie jest skonfigurowany."
+    },
+    "invalid_range": {
+      "message": "Wybierz datę końcową w dniu początkowym lub później, obejmującą najwyżej {days} dni."
+    },
+    "unknown_track": {
+      "message": "To nie jest trasa Route Timeline: {entities}."
+    }
   }
 }

@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Ambil linimasa",
+      "description": "Mengembalikan persinggahan dan perjalanan dari rute yang dikonfigurasi untuk satu hari atau lebih. Khusus administrator.",
+      "fields": {
+        "start": {
+          "name": "Tanggal mulai",
+          "description": "Hari pertama yang dikembalikan."
+        },
+        "end": {
+          "name": "Tanggal selesai",
+          "description": "Hari terakhir yang dikembalikan, paling lama 30 hari setelah mulai. Bawaannya tanggal mulai."
+        },
+        "entity_id": {
+          "name": "Rute",
+          "description": "Orang atau pelacak yang dikembalikan. Bawaannya semua rute yang dikonfigurasi."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline belum disiapkan."
+    },
+    "invalid_range": {
+      "message": "Pilih tanggal selesai pada atau setelah tanggal mulai, paling banyak {days} hari."
+    },
+    "unknown_track": {
+      "message": "Bukan rute Route Timeline: {entities}."
+    }
   }
 }

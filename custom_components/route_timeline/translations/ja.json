@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "タイムラインを取得",
+      "description": "設定済みの経路の滞在と移動を 1 日以上の期間について返します。管理者専用です。",
+      "fields": {
+        "start": {
+          "name": "開始日",
+          "description": "返す最初の日。"
+        },
+        "end": {
+          "name": "終了日",
+          "description": "返す最後の日。開始日から最大 30 日後まで。既定は開始日です。"
+        },
+        "entity_id": {
+          "name": "経路",
+          "description": "返す人またはトラッカー。既定は設定済みのすべての経路です。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline が設定されていません。"
+    },
+    "invalid_range": {
+      "message": "開始日以降で、最大 {days} 日間となる終了日を選んでください。"
+    },
+    "unknown_track": {
+      "message": "Route Timeline の経路ではありません: {entities}。"
+    }
   }
 }

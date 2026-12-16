@@ -217,5 +217,36 @@
         }
       }
     }
+  },
+  "services": {
+    "get_timeline": {
+      "name": "Zaman çizelgesini al",
+      "description": "Yapılandırılmış rotaların duraklarını ve yolculuklarını bir veya daha fazla gün için döndürür. Yalnızca yöneticiler.",
+      "fields": {
+        "start": {
+          "name": "Başlangıç tarihi",
+          "description": "Döndürülecek ilk gün."
+        },
+        "end": {
+          "name": "Bitiş tarihi",
+          "description": "Döndürülecek son gün, başlangıçtan en fazla 30 gün sonra. Varsayılan başlangıç tarihidir."
+        },
+        "entity_id": {
+          "name": "Rotalar",
+          "description": "Döndürülecek kişiler veya takip cihazları. Varsayılan tüm yapılandırılmış rotalardır."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Route Timeline kurulmamış."
+    },
+    "invalid_range": {
+      "message": "Başlangıç tarihinde veya sonrasında, en fazla {days} günü kapsayan bir bitiş tarihi seçin."
+    },
+    "unknown_track": {
+      "message": "Route Timeline rotası değil: {entities}."
+    }
   }
 }

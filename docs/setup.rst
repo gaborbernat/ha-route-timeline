@@ -435,6 +435,39 @@ are not replayed. For example, to log every arrival at the office:
 Unlike the card, these entities are not limited to administrators. Every user can see them, and you can expose them
 to voice assistants. Turning the option off removes the device and its entities.
 
+Scripts and Assist
+------------------
+
+Administrators can call **Route Timeline: Get timeline** (``route_timeline.get_timeline``) from a script to read stays
+and trips without the card. It takes a ``start`` date, an optional ``end`` date up to 30 days later, and an optional
+list of tracks, and returns each day's stays (zone, place, center, start, end) and trips (distance, activity, start,
+end). Paths are left out to keep the response small. For example, to send yesterday's mileage:
+
+.. code-block:: yaml
+
+   sequence:
+     - action: route_timeline.get_timeline
+       data:
+         start: "{{ (now() - timedelta(days=1)).date() }}"
+         entity_id: person.sam
+       response_variable: timeline
+     - action: notify.mobile_app_sam
+       data:
+         message: >-
+           {{ timeline.days[0].tracks['person.sam'] | selectattr('type', 'eq', 'trip')
+              | map(attribute='distance_km') | sum | round(1) }} km yesterday
+
+The action checks the user who started the script. Automations run without a user and may call it, but a script that a
+non-administrator starts, for example from a dashboard button, fails with *Unauthorized*. The response is kept in the
+script's trace, which only administrators can open but which backups include.
+
+Assist gets two tools, **location at** and **summary**, for tracks whose person or tracker is exposed to Assist under
+**Settings → Voice assistants → Expose**, and for clients of the MCP server integration. Ask “Where was Sam at 15:00
+yesterday?” or “How far did Sam drive last week?” The summary gives distance and driving time per day and the ten
+places with the most time, not every stay. The tools answer only when the person asking is a signed-in administrator,
+so a voice satellite without a user gets a refusal. Answers hold zone and place names, not coordinates, and a cloud
+conversation agent receives them.
+
 Location privacy
 ----------------
 
@@ -447,6 +480,8 @@ Zones take precedence over recorded place names. Two optional settings can share
   area in view from the requested tiles. Use a URL template with ``{z}``, ``{x}`` and ``{y}`` and include attribution.
 - **Create sensors and events** on a track publishes its daily totals, current stay, zone and place names to every
   Home Assistant user. Coordinates stay out of these entities.
+- **Expose** a tracked person or tracker to Assist to let administrators ask about its stays and trips. The
+  conversation agent, which may run in the cloud, receives zone and place names and times.
 
 .. _Route Timeline in HACS: https://my.home-assistant.io/redirect/hacs_repository/
    ?owner=gaborbernat&repository=ha-route-timeline&category=integration
