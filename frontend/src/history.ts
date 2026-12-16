@@ -59,6 +59,7 @@ export interface Hass {
           longitude?: number;
           radius?: number;
           passive?: boolean;
+          source_type?: string;
         };
       }
     >

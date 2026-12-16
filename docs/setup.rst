@@ -14,7 +14,9 @@ Use Home Assistant 2026.10.4 or later. You need an administrator account to view
    in **Settings → Devices & services**. Pick a person or a GPS device tracker. Add an activity or place sensor
    for that tracker if you record one.
 #. Refresh the browser. Edit a dashboard, choose **Add card → Route Timeline** and save. The integration registers
-   the card automatically.
+   the card automatically. The picker shows a live preview, and picking a tracker the integration records under **By
+   entity** suggests the card for just that tracker. Until a card has shown your trackers in this browser, people and
+   GPS device trackers get the suggestion. In a sections view the card spans the full width of its section.
 
 The setup form and card use your Home Assistant profile language. Tracker names and activities other than the four
 modes below keep the text reported by their source.
