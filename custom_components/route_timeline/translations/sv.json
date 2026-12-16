@@ -58,6 +58,14 @@
           "name": "Kortaste stopp"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Bilkörning",
+        "walking": "Promenad",
+        "running": "Löpning",
+        "bike": "Cykel"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Laddningsstatus",
                 "charge_added": "Energi tillförd vid laddning"
               }
+            },
+            "stops": {
+              "name": "Regler för rutten (valfritt)",
+              "description": "Tomma fält använder integrationens inställningar.",
+              "data": {
+                "radius_m": "Stoppradie",
+                "minimum_minutes": "Kortaste stopp",
+                "default_activity": "Aktivitet utan sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Mätarställning",
                 "charging": "Laddningsstatus",
                 "charge_added": "Energi tillförd vid laddning"
+              }
+            },
+            "stops": {
+              "name": "Regler för rutten (valfritt)",
+              "description": "Tomma fält använder integrationens inställningar.",
+              "data": {
+                "radius_m": "Stoppradie",
+                "minimum_minutes": "Kortaste stopp",
+                "default_activity": "Aktivitet utan sensor"
               }
             }
           }

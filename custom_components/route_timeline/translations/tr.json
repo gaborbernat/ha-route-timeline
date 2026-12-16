@@ -58,6 +58,14 @@
           "name": "En kısa duraklama"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Araç",
+        "walking": "Yürüyüş",
+        "running": "Koşu",
+        "bike": "Bisiklet"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Şarj durumu",
                 "charge_added": "Şarjda eklenen enerji"
               }
+            },
+            "stops": {
+              "name": "Rota kuralları (isteğe bağlı)",
+              "description": "Boş alanlar entegrasyonun ayarlarını kullanır.",
+              "data": {
+                "radius_m": "Duraklama yarıçapı",
+                "minimum_minutes": "En kısa duraklama",
+                "default_activity": "Sensörsüz etkinlik"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometre sayacı",
                 "charging": "Şarj durumu",
                 "charge_added": "Şarjda eklenen enerji"
+              }
+            },
+            "stops": {
+              "name": "Rota kuralları (isteğe bağlı)",
+              "description": "Boş alanlar entegrasyonun ayarlarını kullanır.",
+              "data": {
+                "radius_m": "Duraklama yarıçapı",
+                "minimum_minutes": "En kısa duraklama",
+                "default_activity": "Sensörsüz etkinlik"
               }
             }
           }

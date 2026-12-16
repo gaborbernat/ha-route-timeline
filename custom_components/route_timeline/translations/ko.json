@@ -58,6 +58,14 @@
           "name": "최소 체류 시간"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "운전",
+        "walking": "걷기",
+        "running": "달리기",
+        "bike": "자전거"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "충전 상태",
                 "charge_added": "충전 중 추가된 에너지"
               }
+            },
+            "stops": {
+              "name": "경로 규칙 (선택)",
+              "description": "빈 항목은 통합 구성요소의 설정을 사용합니다.",
+              "data": {
+                "radius_m": "체류 반경",
+                "minimum_minutes": "최소 체류 시간",
+                "default_activity": "센서가 없을 때의 활동"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "주행 거리계",
                 "charging": "충전 상태",
                 "charge_added": "충전 중 추가된 에너지"
+              }
+            },
+            "stops": {
+              "name": "경로 규칙 (선택)",
+              "description": "빈 항목은 통합 구성요소의 설정을 사용합니다.",
+              "data": {
+                "radius_m": "체류 반경",
+                "minimum_minutes": "최소 체류 시간",
+                "default_activity": "센서가 없을 때의 활동"
               }
             }
           }

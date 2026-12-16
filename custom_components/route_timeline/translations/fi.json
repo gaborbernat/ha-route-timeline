@@ -58,6 +58,14 @@
           "name": "Lyhin pysähdys"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Ajo",
+        "walking": "Kävely",
+        "running": "Juoksu",
+        "bike": "Pyörä"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Lataustila",
                 "charge_added": "Latauksessa lisätty energia"
               }
+            },
+            "stops": {
+              "name": "Reitin säännöt (valinnainen)",
+              "description": "Tyhjät kentät käyttävät integraation asetuksia.",
+              "data": {
+                "radius_m": "Pysähdyksen säde",
+                "minimum_minutes": "Lyhin pysähdys",
+                "default_activity": "Toiminta ilman anturia"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Matkamittari",
                 "charging": "Lataustila",
                 "charge_added": "Latauksessa lisätty energia"
+              }
+            },
+            "stops": {
+              "name": "Reitin säännöt (valinnainen)",
+              "description": "Tyhjät kentät käyttävät integraation asetuksia.",
+              "data": {
+                "radius_m": "Pysähdyksen säde",
+                "minimum_minutes": "Lyhin pysähdys",
+                "default_activity": "Toiminta ilman anturia"
               }
             }
           }

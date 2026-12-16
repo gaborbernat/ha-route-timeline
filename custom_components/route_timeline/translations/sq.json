@@ -58,6 +58,14 @@
           "name": "Ndalesa minimale"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Duke vozitur",
+        "walking": "Duke ecur",
+        "running": "Vrapim",
+        "bike": "Biçikletë"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Gjendja e karikimit",
                 "charge_added": "Energjia e shtuar gjatë karikimit"
               }
+            },
+            "stops": {
+              "name": "Rregullat e itinerarit (opsionale)",
+              "description": "Fushat bosh përdorin cilësimet e integrimit.",
+              "data": {
+                "radius_m": "Rrezja e ndalesës",
+                "minimum_minutes": "Ndalesa minimale",
+                "default_activity": "Aktivitet pa sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometrazhi",
                 "charging": "Gjendja e karikimit",
                 "charge_added": "Energjia e shtuar gjatë karikimit"
+              }
+            },
+            "stops": {
+              "name": "Rregullat e itinerarit (opsionale)",
+              "description": "Fushat bosh përdorin cilësimet e integrimit.",
+              "data": {
+                "radius_m": "Rrezja e ndalesës",
+                "minimum_minutes": "Ndalesa minimale",
+                "default_activity": "Aktivitet pa sensor"
               }
             }
           }

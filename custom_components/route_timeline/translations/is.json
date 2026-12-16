@@ -58,6 +58,14 @@
           "name": "Stysta viðkoma"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Akstur",
+        "walking": "Ganga",
+        "running": "Hlaup",
+        "bike": "Hjól"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Hleðsluástand",
                 "charge_added": "Orka bætt við í hleðslu"
               }
+            },
+            "stops": {
+              "name": "Reglur leiðar (valfrjálst)",
+              "description": "Auðir reitir nota stillingar samþættingarinnar.",
+              "data": {
+                "radius_m": "Radíus viðkomu",
+                "minimum_minutes": "Stysta viðkoma",
+                "default_activity": "Virkni án skynjara"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kílómetramælir",
                 "charging": "Hleðsluástand",
                 "charge_added": "Orka bætt við í hleðslu"
+              }
+            },
+            "stops": {
+              "name": "Reglur leiðar (valfrjálst)",
+              "description": "Auðir reitir nota stillingar samþættingarinnar.",
+              "data": {
+                "radius_m": "Radíus viðkomu",
+                "minimum_minutes": "Stysta viðkoma",
+                "default_activity": "Virkni án skynjara"
               }
             }
           }

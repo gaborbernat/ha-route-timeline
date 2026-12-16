@@ -58,6 +58,14 @@
           "name": "Trumpiausias sustojimas"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Vairavimas",
+        "walking": "Ėjimas",
+        "running": "Bėgimas",
+        "bike": "Dviratis"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Įkrovimo būsena",
                 "charge_added": "Įkraunant pridėta energija"
               }
+            },
+            "stops": {
+              "name": "Maršruto taisyklės (nebūtina)",
+              "description": "Tušti laukai naudoja integracijos nustatymus.",
+              "data": {
+                "radius_m": "Sustojimo spindulys",
+                "minimum_minutes": "Trumpiausias sustojimas",
+                "default_activity": "Veikla be jutiklio"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odometras",
                 "charging": "Įkrovimo būsena",
                 "charge_added": "Įkraunant pridėta energija"
+              }
+            },
+            "stops": {
+              "name": "Maršruto taisyklės (nebūtina)",
+              "description": "Tušti laukai naudoja integracijos nustatymus.",
+              "data": {
+                "radius_m": "Sustojimo spindulys",
+                "minimum_minutes": "Trumpiausias sustojimas",
+                "default_activity": "Veikla be jutiklio"
               }
             }
           }

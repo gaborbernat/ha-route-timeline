@@ -70,5 +70,6 @@
   "month": "Posledných 30 dní",
   "custom": "Vlastný rozsah",
   "previousMonth": "Predchádzajúci mesiac",
-  "nextMonth": "Nasledujúci mesiac"
+  "nextMonth": "Nasledujúci mesiac",
+  "riders": "S: {names}"
 }

@@ -70,5 +70,6 @@
   "month": "Últims 30 dies",
   "custom": "Interval personalitzat",
   "previousMonth": "Mes anterior",
-  "nextMonth": "Mes següent"
+  "nextMonth": "Mes següent",
+  "riders": "Amb {names}"
 }

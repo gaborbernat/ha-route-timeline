@@ -70,5 +70,6 @@
   "month": "Paskutinės 30 dienų",
   "custom": "Pasirinktas laikotarpis",
   "previousMonth": "Ankstesnis mėnuo",
-  "nextMonth": "Kitas mėnuo"
+  "nextMonth": "Kitas mėnuo",
+  "riders": "Su {names}"
 }

@@ -70,5 +70,6 @@
   "month": "Pēdējās 30 dienas",
   "custom": "Pielāgots periods",
   "previousMonth": "Iepriekšējais mēnesis",
-  "nextMonth": "Nākamais mēnesis"
+  "nextMonth": "Nākamais mēnesis",
+  "riders": "Kopā ar {names}"
 }

@@ -70,5 +70,6 @@
   "month": "Azken 30 egunak",
   "custom": "Tarte pertsonalizatua",
   "previousMonth": "Aurreko hilabetea",
-  "nextMonth": "Hurrengo hilabetea"
+  "nextMonth": "Hurrengo hilabetea",
+  "riders": "Honekin: {names}"
 }

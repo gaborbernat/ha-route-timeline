@@ -58,6 +58,14 @@
           "name": "Chürzischte Halt"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Fahre",
+        "walking": "Laufe",
+        "running": "Renne",
+        "bike": "Velo"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Ladezuestand",
                 "charge_added": "Bim Lade dezuegfüegti Energie"
               }
+            },
+            "stops": {
+              "name": "Regle für d Route (optional)",
+              "description": "Leeri Fälder bruuchet d'Iistellige vo de Integration.",
+              "data": {
+                "radius_m": "Radius vom Halt",
+                "minimum_minutes": "Chürzischte Halt",
+                "default_activity": "Aktivität ohni Sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometerstand",
                 "charging": "Ladezuestand",
                 "charge_added": "Bim Lade dezuegfüegti Energie"
+              }
+            },
+            "stops": {
+              "name": "Regle für d Route (optional)",
+              "description": "Leeri Fälder bruuchet d'Iistellige vo de Integration.",
+              "data": {
+                "radius_m": "Radius vom Halt",
+                "minimum_minutes": "Chürzischte Halt",
+                "default_activity": "Aktivität ohni Sensor"
               }
             }
           }

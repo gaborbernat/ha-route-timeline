@@ -70,5 +70,6 @@
   "month": "Seneste 30 dage",
   "custom": "Tilpasset periode",
   "previousMonth": "Forrige måned",
-  "nextMonth": "Næste måned"
+  "nextMonth": "Næste måned",
+  "riders": "Med {names}"
 }

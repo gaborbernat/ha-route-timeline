@@ -70,5 +70,6 @@
   "month": "Y 30 diwrnod diwethaf",
   "custom": "Ystod bersonol",
   "previousMonth": "Mis blaenorol",
-  "nextMonth": "Mis nesaf"
+  "nextMonth": "Mis nesaf",
+  "riders": "Gyda {names}"
 }

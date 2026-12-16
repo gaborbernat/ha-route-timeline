@@ -70,5 +70,6 @@
   "month": "ბოლო 30 დღე",
   "custom": "მორგებული შუალედი",
   "previousMonth": "წინა თვე",
-  "nextMonth": "შემდეგი თვე"
+  "nextMonth": "შემდეგი თვე",
+  "riders": "თანამგზავრები: {names}"
 }

@@ -70,5 +70,6 @@
   "month": "۳۰ روز گذشته",
   "custom": "بازه دلخواه",
   "previousMonth": "ماه قبل",
-  "nextMonth": "ماه بعد"
+  "nextMonth": "ماه بعد",
+  "riders": "همراه {names}"
 }

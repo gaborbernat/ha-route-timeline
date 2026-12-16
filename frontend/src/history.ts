@@ -26,6 +26,7 @@ export type Trip = Interval & {
   accuracy?: number[];
   sparse?: boolean;
   vehicle?: string;
+  riders?: string[];
   energy_kwh?: number;
   battery?: [number, number];
   odometer_m?: number;

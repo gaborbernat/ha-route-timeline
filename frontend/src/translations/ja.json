@@ -70,5 +70,6 @@
   "month": "過去 30 日間",
   "custom": "期間を指定",
   "previousMonth": "前の月",
-  "nextMonth": "次の月"
+  "nextMonth": "次の月",
+  "riders": "同乗: {names}"
 }

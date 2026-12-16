@@ -58,6 +58,14 @@
           "name": "משך עצירה מזערי"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "נהיגה",
+        "walking": "הליכה",
+        "running": "ריצה",
+        "bike": "אופניים"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "מצב טעינה",
                 "charge_added": "אנרגיה שנוספה בטעינה"
               }
+            },
+            "stops": {
+              "name": "כללי המסלול (רשות)",
+              "description": "שדות ריקים משתמשים בהגדרות השילוב.",
+              "data": {
+                "radius_m": "רדיוס עצירה",
+                "minimum_minutes": "משך עצירה מזערי",
+                "default_activity": "פעילות ללא חיישן"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "מד מרחק",
                 "charging": "מצב טעינה",
                 "charge_added": "אנרגיה שנוספה בטעינה"
+              }
+            },
+            "stops": {
+              "name": "כללי המסלול (רשות)",
+              "description": "שדות ריקים משתמשים בהגדרות השילוב.",
+              "data": {
+                "radius_m": "רדיוס עצירה",
+                "minimum_minutes": "משך עצירה מזערי",
+                "default_activity": "פעילות ללא חיישן"
               }
             }
           }

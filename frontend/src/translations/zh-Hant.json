@@ -70,5 +70,6 @@
   "month": "過去 30 天",
   "custom": "自訂範圍",
   "previousMonth": "上個月",
-  "nextMonth": "下個月"
+  "nextMonth": "下個月",
+  "riders": "同行：{names}"
 }

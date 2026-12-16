@@ -70,5 +70,6 @@
   "month": "Laaste 30 dae",
   "custom": "Pasgemaakte tydperk",
   "previousMonth": "Vorige maand",
-  "nextMonth": "Volgende maand"
+  "nextMonth": "Volgende maand",
+  "riders": "Saam met {names}"
 }

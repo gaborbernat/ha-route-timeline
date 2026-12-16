@@ -58,6 +58,14 @@
           "name": "Minimuma halto"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Veturado",
+        "walking": "Piedirado",
+        "running": "Kurado",
+        "bike": "Biciklo"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Ŝarga stato",
                 "charge_added": "Energio aldonita dum ŝargado"
               }
+            },
+            "stops": {
+              "name": "Reguloj de la itinero (nedevige)",
+              "description": "Malplenaj kampoj uzas la agordojn de la integraĵo.",
+              "data": {
+                "radius_m": "Radiuso de halto",
+                "minimum_minutes": "Minimuma halto",
+                "default_activity": "Agado sen sensilo"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odometro",
                 "charging": "Ŝarga stato",
                 "charge_added": "Energio aldonita dum ŝargado"
+              }
+            },
+            "stops": {
+              "name": "Reguloj de la itinero (nedevige)",
+              "description": "Malplenaj kampoj uzas la agordojn de la integraĵo.",
+              "data": {
+                "radius_m": "Radiuso de halto",
+                "minimum_minutes": "Minimuma halto",
+                "default_activity": "Agado sen sensilo"
               }
             }
           }

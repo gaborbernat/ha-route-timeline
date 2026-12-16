@@ -70,5 +70,6 @@
   "month": "30 הימים האחרונים",
   "custom": "טווח מותאם אישית",
   "previousMonth": "החודש הקודם",
-  "nextMonth": "החודש הבא"
+  "nextMonth": "החודש הבא",
+  "riders": "עם {names}"
 }

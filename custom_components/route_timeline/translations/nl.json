@@ -58,6 +58,14 @@
           "name": "Minimale stoptijd"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Rijden",
+        "walking": "Lopen",
+        "running": "Hardlopen",
+        "bike": "Fiets"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Laadstatus",
                 "charge_added": "Energie toegevoegd tijdens het laden"
               }
+            },
+            "stops": {
+              "name": "Regels voor de route (optioneel)",
+              "description": "Lege velden gebruiken de instellingen van de integratie.",
+              "data": {
+                "radius_m": "Straal van een stop",
+                "minimum_minutes": "Minimale stoptijd",
+                "default_activity": "Activiteit zonder sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometerteller",
                 "charging": "Laadstatus",
                 "charge_added": "Energie toegevoegd tijdens het laden"
+              }
+            },
+            "stops": {
+              "name": "Regels voor de route (optioneel)",
+              "description": "Lege velden gebruiken de instellingen van de integratie.",
+              "data": {
+                "radius_m": "Straal van een stop",
+                "minimum_minutes": "Minimale stoptijd",
+                "default_activity": "Activiteit zonder sensor"
               }
             }
           }

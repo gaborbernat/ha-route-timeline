@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from math import cos, sin
 
 import pytest
@@ -249,7 +250,8 @@ def test_keep_real_outing(
     custom = Settings(
         radius_m=settings.radius_m,
         minimum_s=settings.minimum_s,
-        activity_minimum_s={"Bike": 60},
+        # Matched whatever its case, as typed in the settings.
+        activity_minimum_s={"bike": 60},
         accuracy_m=settings.accuracy_m,
         speed_kmh=settings.speed_kmh,
     )
@@ -469,3 +471,26 @@ def test_dense_drift_after_bike_ride() -> None:
     assert isinstance(trip, Trip)
     assert isinstance(stop, Stay)
     assert (trip.end, stop.start, stop.end) == (525, 525, 1200)
+
+
+@pytest.mark.parametrize(
+    "default",
+    [
+        pytest.param("driving", id="lowercase"),
+        pytest.param(" in_vehicle ", id="android-state"),
+    ],
+)
+def test_car_by_default_activity(settings: Settings, default: str) -> None:
+    assert replace(settings, default_activity=default).driving
+
+
+@pytest.mark.parametrize(
+    "default",
+    [
+        pytest.param("Car", id="custom"),
+        pytest.param("Walking", id="walking"),
+        pytest.param(None, id="none"),
+    ],
+)
+def test_not_a_car_by_default_activity(settings: Settings, default: str | None) -> None:
+    assert not replace(settings, default_activity=default).driving

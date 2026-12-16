@@ -58,6 +58,14 @@
           "name": "Najkrajši postanek"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Vožnja",
+        "walking": "Hoja",
+        "running": "Tek",
+        "bike": "Kolo"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Stanje polnjenja",
                 "charge_added": "Energija, dodana med polnjenjem"
               }
+            },
+            "stops": {
+              "name": "Pravila poti (neobvezno)",
+              "description": "Prazna polja uporabijo nastavitve integracije.",
+              "data": {
+                "radius_m": "Polmer postanka",
+                "minimum_minutes": "Najkrajši postanek",
+                "default_activity": "Dejavnost brez senzorja"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Števec kilometrov",
                 "charging": "Stanje polnjenja",
                 "charge_added": "Energija, dodana med polnjenjem"
+              }
+            },
+            "stops": {
+              "name": "Pravila poti (neobvezno)",
+              "description": "Prazna polja uporabijo nastavitve integracije.",
+              "data": {
+                "radius_m": "Polmer postanka",
+                "minimum_minutes": "Najkrajši postanek",
+                "default_activity": "Dejavnost brez senzorja"
               }
             }
           }

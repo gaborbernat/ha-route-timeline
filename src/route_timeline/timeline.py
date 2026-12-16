@@ -42,6 +42,16 @@ class Settings:
     activity_minimum_s: Mapping[str, float]
     accuracy_m: float
     speed_kmh: float
+    default_activity: str | None = None
+
+    @property
+    def driving(self) -> bool:
+        # A tracker whose trips default to driving is a car that people can ride in.
+        return mode(self.default_activity or "") == "Driving"
+
+
+def mode(activity: str) -> str | None:
+    return _MODES.get(activity.strip().casefold(), activity.strip())
 
 
 def timeline(fixes: Sequence[Fix], activities: Changes, settings: Settings) -> Iterator[Stay | Trip]:
@@ -72,7 +82,7 @@ def _quiet(before: Fix, after: Fix, activities: Changes, radius: float) -> bool:
         return False
     index = bisect_right(activities, before.time, key=itemgetter(0))
     changes = itertools.takewhile(lambda change: change[0] < after.time, activities[index:])
-    return all(_mode(state) is None for _, state in changes)
+    return all(mode(state) is None for _, state in changes)
 
 
 def distance(left: Position, right: Position) -> float:
@@ -83,10 +93,6 @@ def distance(left: Position, right: Position) -> float:
         + cos(radians(lat)) * cos(radians(other_lat)) * sin(radians(other_lon - lon) / 2) ** 2
     )
     return 12_742_000 * asin(min(1, sqrt(chord)))
-
-
-def _mode(activity: str) -> str | None:
-    return _MODES.get(activity.casefold(), activity)
 
 
 def _filter(valid: list[Fix], settings: Settings) -> list[Fix]:
@@ -143,7 +149,7 @@ class Trip:
 def _joined(first: Stay, hop: Trip, last: Stay, settings: Settings) -> Position | None:
     radius = settings.radius_m
     # A hop held long enough to count as its activity, such as a short bike ride, is a real trip.
-    if (minimum := settings.activity_minimum_s.get(hop.activity or "")) is not None and hop.end - hop.start >= minimum:
+    if (minimum := _minimum(settings, hop.activity or "")) is not None and hop.end - hop.start >= minimum:
         return None
     held = (first.end - first.start) + (last.end - last.start)
     center = interpolate(first.center, last.center, (last.end - last.start) / held if held else 0.5)
@@ -158,6 +164,16 @@ def _joined(first: Stay, hop: Trip, last: Stay, settings: Settings) -> Position 
     return center if len(hop.path) <= stray else None
 
 
+def _minimum(settings: Settings, activity: str) -> float | None:
+    # The settings and the sensor may spell an activity in different cases.
+    key = _key(activity)
+    return next((limit for name, limit in settings.activity_minimum_s.items() if _key(name) == key), None)
+
+
+def _key(activity: str) -> str:
+    return (mode(activity) or activity.strip()).casefold()
+
+
 def interpolate(center: Position, point: Position, fraction: float) -> Position:
     lon, lat = center
     lon += ((point[0] - lon + 180) % 360 - 180) * fraction
@@ -165,16 +181,18 @@ def interpolate(center: Position, point: Position, fraction: float) -> Position:
 
 
 def _continuous(points: list[Fix], activities: Changes, settings: Settings) -> Iterator[Stay | Trip]:
+    # A tracker that reports no activity, such as a car, can name its trips up front, whatever their speed.
+    default = mode(settings.default_activity) if settings.default_activity and not activities else None
     departure = points[0].time
     cursor = 0
     for stop in _merge(_stays(points, activities, settings), settings.radius_m):
-        yield from _trips(points[cursor : stop.first + 1], activities, departure, stop.stay.start)
+        yield from _trips(points[cursor : stop.first + 1], activities, departure, stop.stay.start, default)
         yield stop.stay
         cursor = stop.last
         departure = stop.stay.end
     # A track that never left its first fix's radius and was too short for a stay is neither a stay nor a trip.
     if cursor or any(distance(points[0].position, point.position) > settings.radius_m for point in points):
-        yield from _trips(points[cursor:], activities, departure, points[-1].time)
+        yield from _trips(points[cursor:], activities, departure, points[-1].time, default)
 
 
 def _merge(stops: Iterator[_Stop], radius: float) -> Iterator[_Stop]:
@@ -239,8 +257,8 @@ class _StayRules:
         self.points = points
         self.activities = activities
         self.settings = settings
-        observed = {activity for _, activity in activities}
-        minima = [duration for activity, duration in settings.activity_minimum_s.items() if activity in observed]
+        observed = {_key(activity) for _, activity in activities}
+        minima = [duration for activity, duration in settings.activity_minimum_s.items() if _key(activity) in observed]
         self.shortest = min((settings.minimum_s, *minima))
         self.travel: list[float] = []
         if minima:
@@ -291,7 +309,9 @@ class _StayRules:
             before = self.points[index]
             margin = self.settings.radius_m - distance(before.position, center)
             if margin < 0:
-                if (activity := _at(self.activities, before.time)) and activity in self.settings.activity_minimum_s:
+                if (activity := _at(self.activities, before.time)) and (
+                    limit := _minimum(self.settings, activity)
+                ) is not None:
                     after = self.points[last + 1].time
                     # A phone may report the resumed activity several minutes late.
                     start = bisect_right(self.activities, after, key=itemgetter(0))
@@ -299,7 +319,7 @@ class _StayRules:
                     if _at(self.activities, after) == activity or any(
                         name == activity for _, name in self.activities[start:end]
                     ):
-                        return self.settings.activity_minimum_s[activity]
+                        return limit
                 break
             # Earlier fixes within this much travel cannot be outside the stay.
             index = bisect_left(self.travel, self.travel[index] - margin, hi=index) - 1
@@ -336,7 +356,7 @@ def _speed(outside: Fix, inside: Fix, activities: Changes) -> float:
 
 
 def _driving(activity: str | None) -> bool:
-    return activity is not None and _mode(activity) == "Driving"
+    return activity is not None and mode(activity) == "Driving"
 
 
 def _at(changes: Changes, time: float) -> str | None:
@@ -363,7 +383,7 @@ def _travel(outside: Fix, inside: Fix, center: Position, activities: Changes) ->
     return distance(outside.position, center) / _speed(outside, inside, activities)
 
 
-def _trips(points: list[Fix], activities: Changes, start: float, end: float) -> Iterator[Trip]:
+def _trips(points: list[Fix], activities: Changes, start: float, end: float, default: str | None) -> Iterator[Trip]:
     if len(points) <= 1:
         return
     steps = [distance(before.position, after.position) for before, after in itertools.pairwise(points)]
@@ -372,11 +392,11 @@ def _trips(points: list[Fix], activities: Changes, start: float, end: float) -> 
         end=end,
         path=tuple(points),
         distance_m=sum(steps),
-        activity=_activity(points, steps, activities, start, end),
+        activity=default or activity(points, steps, activities, start, end),
     )
 
 
-def _activity(points: list[Fix], steps: list[float], activities: Changes, start: float, end: float) -> str | None:
+def activity(points: list[Fix], steps: list[float], activities: Changes, start: float, end: float) -> str | None:
     # One trip runs from stop to stop, so the mode held longest names it. Time without a mode, such as a walk to the car
     # reported as still, counts too, and leaves the speed to name the trip.
     held: dict[str | None, float] = {}
@@ -384,7 +404,7 @@ def _activity(points: list[Fix], steps: list[float], activities: Changes, start:
     current, since = (activities[index - 1][1] if index else None), start
     changes = itertools.takewhile(lambda change: change[0] < end, activities[index:])
     for time, state in itertools.chain(changes, [(end, None)]):
-        named = None if current is None else _mode(current)
+        named = None if current is None else mode(current)
         held[named] = held.get(named, 0) + time - since
         current, since = state, time
     dominant = max(held, key=held.__getitem__)
@@ -435,7 +455,9 @@ __all__ = [
     "Settings",
     "Stay",
     "Trip",
+    "activity",
     "distance",
     "interpolate",
+    "mode",
     "timeline",
 ]

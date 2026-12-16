@@ -70,5 +70,6 @@
   "month": "آخر 30 يومًا",
   "custom": "نطاق مخصص",
   "previousMonth": "الشهر السابق",
-  "nextMonth": "الشهر التالي"
+  "nextMonth": "الشهر التالي",
+  "riders": "مع {names}"
 }

@@ -65,6 +65,11 @@ Each track then appears as an entry under the integration. Use **Add track** on 
 another person or tracker, the track's edit button to change its activity or place sensor, and its menu to delete
 it. To follow a different tracker, add a track for it and delete the old one.
 
+The track's **Track rules (optional)** section overrides **Stay radius** and **Minimum stay** for that tracker alone, for
+example a tighter radius for a car that parks precisely, or a longer minimum for a phone that reports rarely. Empty
+fields use the integration's settings. **Activity without a sensor** names every trip of a tracker that reports no
+activity. Set a car to **Driving** and its trips show as drives at any speed, even in a traffic jam.
+
    .. image:: _static/setup/settings-light.png
       :class: only_light
       :width: 420px
@@ -125,7 +130,21 @@ every recorded position of a trip with a circle as wide as its reported accuracy
 alone. **Satellite** appears once the card has a satellite tile URL. The browser remembers these choices for each card.
 
 A dashed route has too few recorded positions to follow the roads. When a person rides in a car that has its own
-tracker, the trip names the car, and selecting it also highlights the car's route.
+tracker, the trip names the car, and selecting it also highlights the car's route. A car is a tracker with vehicle
+sensors, or one whose **Activity without a sensor** is **Driving**. A trip counts as a ride when, during the car's
+drives, three in four of the person's positions lie within 300 m of where the car was within 90 seconds. The first and
+last positions of the trip may lag the car by up to five minutes, since phones often notice a departure or arrival late.
+So another car, a bus or a cyclist a few minutes behind on the same road does not count, and a trip the phone names a
+run or a bike ride never does. A phone that reported at most once between the trip's own first and last positions must
+also end its trip within five minutes of the car's arrival, and with no such report must also start within five minutes
+of its departure. When two cars fit equally well, the trip links to neither.
+
+A phone often keeps one trip for a walk to the car and the drive. When the trip starts or ends more than five minutes
+from the car's own departure or arrival, the ride covers only the drive, widened by the time the car takes between two
+reports up to five minutes, and the rest of the trip becomes a separate trip. The activity sensor's readings over that
+part and its speed name it as they would any trip, since the phone's label for the whole trip often describes the ride,
+unless the tracker has an **Activity without a sensor**. The car's drives within one trip count together, so a phone
+that missed a stop still links. Selecting the car's drive names who rode along.
 
 Photos from Immich
 ~~~~~~~~~~~~~~~~~~

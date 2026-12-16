@@ -70,5 +70,6 @@
   "month": "Elmúlt 30 nap",
   "custom": "Egyéni időszak",
   "previousMonth": "Előző hónap",
-  "nextMonth": "Következő hónap"
+  "nextMonth": "Következő hónap",
+  "riders": "Velük: {names}"
 }

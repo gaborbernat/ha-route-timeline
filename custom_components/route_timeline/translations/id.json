@@ -58,6 +58,14 @@
           "name": "Durasi berhenti minimum"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Mengemudi",
+        "walking": "Berjalan",
+        "running": "Berlari",
+        "bike": "Sepeda"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Status pengisian",
                 "charge_added": "Energi yang ditambahkan saat mengisi"
               }
+            },
+            "stops": {
+              "name": "Aturan rute (opsional)",
+              "description": "Kolom kosong memakai pengaturan integrasi.",
+              "data": {
+                "radius_m": "Radius perhentian",
+                "minimum_minutes": "Durasi berhenti minimum",
+                "default_activity": "Aktivitas tanpa sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odometer",
                 "charging": "Status pengisian",
                 "charge_added": "Energi yang ditambahkan saat mengisi"
+              }
+            },
+            "stops": {
+              "name": "Aturan rute (opsional)",
+              "description": "Kolom kosong memakai pengaturan integrasi.",
+              "data": {
+                "radius_m": "Radius perhentian",
+                "minimum_minutes": "Durasi berhenti minimum",
+                "default_activity": "Aktivitas tanpa sensor"
               }
             }
           }

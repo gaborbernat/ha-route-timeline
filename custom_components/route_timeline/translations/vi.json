@@ -58,6 +58,14 @@
           "name": "Thời gian dừng tối thiểu"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Lái xe",
+        "walking": "Đi bộ",
+        "running": "Chạy bộ",
+        "bike": "Xe đạp"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Trạng thái sạc",
                 "charge_added": "Năng lượng nạp thêm khi sạc"
               }
+            },
+            "stops": {
+              "name": "Quy tắc lộ trình (tùy chọn)",
+              "description": "Ô để trống dùng cài đặt của tích hợp.",
+              "data": {
+                "radius_m": "Bán kính điểm dừng",
+                "minimum_minutes": "Thời gian dừng tối thiểu",
+                "default_activity": "Hoạt động khi không có cảm biến"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Đồng hồ công-tơ-mét",
                 "charging": "Trạng thái sạc",
                 "charge_added": "Năng lượng nạp thêm khi sạc"
+              }
+            },
+            "stops": {
+              "name": "Quy tắc lộ trình (tùy chọn)",
+              "description": "Ô để trống dùng cài đặt của tích hợp.",
+              "data": {
+                "radius_m": "Bán kính điểm dừng",
+                "minimum_minutes": "Thời gian dừng tối thiểu",
+                "default_activity": "Hoạt động khi không có cảm biến"
               }
             }
           }

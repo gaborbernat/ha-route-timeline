@@ -58,6 +58,14 @@
           "name": "Nejkratší zastávka"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Jízda autem",
+        "walking": "Chůze",
+        "running": "Běh",
+        "bike": "Kolo"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Stav nabíjení",
                 "charge_added": "Energie přidaná při nabíjení"
               }
+            },
+            "stops": {
+              "name": "Pravidla trasy (volitelné)",
+              "description": "Prázdná pole použijí nastavení integrace.",
+              "data": {
+                "radius_m": "Poloměr zastávky",
+                "minimum_minutes": "Nejkratší zastávka",
+                "default_activity": "Aktivita bez senzoru"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Počítadlo kilometrů",
                 "charging": "Stav nabíjení",
                 "charge_added": "Energie přidaná při nabíjení"
+              }
+            },
+            "stops": {
+              "name": "Pravidla trasy (volitelné)",
+              "description": "Prázdná pole použijí nastavení integrace.",
+              "data": {
+                "radius_m": "Poloměr zastávky",
+                "minimum_minutes": "Nejkratší zastávka",
+                "default_activity": "Aktivita bez senzoru"
               }
             }
           }

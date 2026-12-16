@@ -58,6 +58,14 @@
           "name": "Parada mínima"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Conducindo",
+        "walking": "Camiñando",
+        "running": "Correndo",
+        "bike": "Bicicleta"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Estado de carga",
                 "charge_added": "Enerxía engadida ao cargar"
               }
+            },
+            "stops": {
+              "name": "Regras do percorrido (opcional)",
+              "description": "Os campos baleiros usan a configuración da integración.",
+              "data": {
+                "radius_m": "Raio de parada",
+                "minimum_minutes": "Parada mínima",
+                "default_activity": "Actividade sen sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Contaquilómetros",
                 "charging": "Estado de carga",
                 "charge_added": "Enerxía engadida ao cargar"
+              }
+            },
+            "stops": {
+              "name": "Regras do percorrido (opcional)",
+              "description": "Os campos baleiros usan a configuración da integración.",
+              "data": {
+                "radius_m": "Raio de parada",
+                "minimum_minutes": "Parada mínima",
+                "default_activity": "Actividade sen sensor"
               }
             }
           }

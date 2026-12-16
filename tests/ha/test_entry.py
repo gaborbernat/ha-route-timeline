@@ -20,6 +20,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import asy
 from sqlalchemy import update
 
 from custom_components import route_timeline
+from custom_components.route_timeline import history as route_history
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
@@ -27,6 +28,8 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from pytest_homeassistant_custom_component.typing import MockHAClientWebSocket, WebSocketGenerator
     from pytest_mock import MockerFixture
+
+    from custom_components.route_timeline.history import Snapshot
 
 Stored = dict[str, dict[str, list[float]]]
 pytestmark: Final[list[pytest.MarkDecorator]] = [
@@ -404,6 +407,109 @@ async def test_edit_track(hass: HomeAssistant, client: MockHAClientWebSocket, in
     assert [row["activity"] for row in (await client.receive_json())["result"]["person.demo"]] == ["Bike"]
 
 
+async def test_ride_in_a_car_with_its_own_stop_rules(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    await edit_track(
+        hass, integration, "device_tracker.demo_van", {"minimum_minutes": 30, "default_activity": "driving"}
+    )
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    # Both ride together, stop for ten minutes, then ride on: too short a stop for the van's own minimum.
+    for north in [0, 1, 2, 3, *[4] * 11, 5, 6, 7]:
+        for entity in ("person.demo", "device_tracker.demo_van"):
+            hass.states.async_set(entity, "away", {"longitude": 2, "latitude": 1 + north / 100})
+        freezer.tick(60)
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    result = (await client.receive_json())["result"]
+    rows = {
+        entity: [(row.get("activity"), row.get("vehicle"), row.get("riders")) for row in result[entity]]
+        for entity in result
+    }
+    ride = ("Driving", "device_tracker.demo_van", None)
+    assert rows == {
+        "person.demo": [ride, (None, None, None), ride],
+        "device_tracker.demo_van": [("Driving", None, ["person.demo"])],
+    }
+
+
+async def edit_track(hass: HomeAssistant, integration: ConfigEntry, entity: str, stops: dict[str, str | float]) -> None:
+    track = next(entry for entry in integration.subentries.values() if entry.unique_id == entity)
+    flow = await hass.config_entries.subentries.async_init(
+        (integration.entry_id, "track"), context={"source": "reconfigure", "subentry_id": track.subentry_id}
+    )
+    await hass.config_entries.subentries.async_configure(flow["flow_id"], {"stops": stops})
+    await hass.async_block_till_done()
+    assert {key: integration.subentries[track.subentry_id].data[key] for key in stops} == stops
+
+
+async def test_match_rides_on_a_copy_of_the_cached_day(
+    hass: HomeAssistant,
+    client: MockHAClientWebSocket,
+    integration: ConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    mocker: MockerFixture,
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    await hass.async_block_till_done()
+    today = dt_util.now().date()
+    matched = route_history.link
+
+    def reported_while_matching(snapshot: Snapshot, vehicles: set[str], *, defaulted: set[str]) -> Snapshot:
+        # A tracker's report drops it from the day just cached on the event loop while the executor walks the day.
+        cached = integration.runtime_data.cache[today]
+        for entity in snapshot:
+            cached.pop(entity, None)
+        return matched(snapshot, vehicles, defaulted=defaulted)
+
+    mocker.patch.object(route_history, "link", reported_while_matching)
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": today.isoformat()})
+    result = await client.receive_json()
+    assert sorted(result["result"]) == ["device_tracker.demo_van", "person.demo"]
+    assert integration.runtime_data.cache[today] == {}
+
+
+async def test_ride_to_the_car_keeps_the_tracker_default(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    await edit_track(hass, integration, "device_tracker.demo_van", {"default_activity": "driving"})
+    await edit_track(hass, integration, "person.demo", {"default_activity": "walking"})
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    # A 15-minute dash at 20 km/h to the parked van, then a ten-minute ride in it, all in one trip of the person. Its
+    # speed alone would call the dash a drive.
+    parked = 1 + 15 * 330 / 111195
+    for minute in range(25):
+        north = min(minute, 15) * 330 / 111195 + max(0, minute - 15) * 1000 / 111195
+        hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1 + north})
+        hass.states.async_set("device_tracker.demo_van", "away", {"longitude": 2, "latitude": max(parked, 1 + north)})
+        freezer.tick(60)
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    result = (await client.receive_json())["result"]
+    assert [(row.get("activity"), row.get("vehicle")) for row in result["person.demo"]] == [
+        ("Walking", None),
+        ("Driving", "device_tracker.demo_van"),
+    ]
+
+
+async def test_track_stay_radius(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    await edit_track(hass, integration, "device_tracker.demo_van", {"radius_m": 20})
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
+    # Both trackers wobble 45 m back and forth: inside the integration's radius, outside the van's.
+    for minute in range(20):
+        for entity in ("person.demo", "device_tracker.demo_van"):
+            hass.states.async_set(entity, "away", {"longitude": 2, "latitude": 1 + minute % 2 * 0.0004})
+        freezer.tick(60)
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    result = (await client.receive_json())["result"]
+    assert [("path" in row) for row in result["person.demo"]] == [False]
+    assert any("path" in row for row in result["device_tracker.demo_van"])
+
+
 async def test_remove_track(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
     track = next(entry for entry in integration.subentries.values() if entry.unique_id == "device_tracker.demo_van")
     hass.config_entries.async_remove_subentry(integration, track.subentry_id)
@@ -745,6 +851,11 @@ async def test_translated_settings(hass: HomeAssistant) -> None:
         fields["component.route_timeline.selector.tracks.fields.activity.name"],
         fields["component.route_timeline.selector.activity_minutes.fields.minutes.name"],
     ) == ("Tevékenység", "Legrövidebb megállás")
+    assert fields["component.route_timeline.selector.default_activity.options.bike"] == "Kerékpár"
+    tracks = await async_get_translations(hass, "hu", "config_subentries", {"route_timeline"})
+    assert tracks["component.route_timeline.config_subentries.track.step.user.sections.stops.name"] == (
+        "Útvonal szabályai (nem kötelező)"
+    )
 
 
 async def test_overnight_departure(

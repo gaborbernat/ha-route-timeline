@@ -58,6 +58,14 @@
           "name": "Durée minimale d’arrêt"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "En voiture",
+        "walking": "À pied",
+        "running": "Course",
+        "bike": "Vélo"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "État de charge",
                 "charge_added": "Énergie ajoutée pendant la charge"
               }
+            },
+            "stops": {
+              "name": "Règles du parcours (facultatif)",
+              "description": "Les champs vides utilisent les réglages de l'intégration.",
+              "data": {
+                "radius_m": "Rayon d’arrêt",
+                "minimum_minutes": "Durée minimale d’arrêt",
+                "default_activity": "Activité sans capteur"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Compteur kilométrique",
                 "charging": "État de charge",
                 "charge_added": "Énergie ajoutée pendant la charge"
+              }
+            },
+            "stops": {
+              "name": "Règles du parcours (facultatif)",
+              "description": "Les champs vides utilisent les réglages de l'intégration.",
+              "data": {
+                "radius_m": "Rayon d’arrêt",
+                "minimum_minutes": "Durée minimale d’arrêt",
+                "default_activity": "Activité sans capteur"
               }
             }
           }

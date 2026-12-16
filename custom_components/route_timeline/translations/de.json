@@ -58,6 +58,14 @@
           "name": "Mindestaufenthalt"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Fahren",
+        "walking": "Gehen",
+        "running": "Laufen",
+        "bike": "Fahrrad"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Ladezustand",
                 "charge_added": "Beim Laden hinzugefügte Energie"
               }
+            },
+            "stops": {
+              "name": "Regeln der Route (optional)",
+              "description": "Leere Felder verwenden die Einstellungen der Integration.",
+              "data": {
+                "radius_m": "Aufenthaltsradius",
+                "minimum_minutes": "Mindestaufenthalt",
+                "default_activity": "Aktivität ohne Sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometerstand",
                 "charging": "Ladezustand",
                 "charge_added": "Beim Laden hinzugefügte Energie"
+              }
+            },
+            "stops": {
+              "name": "Regeln der Route (optional)",
+              "description": "Leere Felder verwenden die Einstellungen der Integration.",
+              "data": {
+                "radius_m": "Aufenthaltsradius",
+                "minimum_minutes": "Mindestaufenthalt",
+                "default_activity": "Aktivität ohne Sensor"
               }
             }
           }

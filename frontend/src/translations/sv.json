@@ -70,5 +70,6 @@
   "month": "Senaste 30 dagarna",
   "custom": "Anpassat intervall",
   "previousMonth": "Föregående månad",
-  "nextMonth": "Nästa månad"
+  "nextMonth": "Nästa månad",
+  "riders": "Med {names}"
 }

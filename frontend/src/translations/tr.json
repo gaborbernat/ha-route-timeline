@@ -70,5 +70,6 @@
   "month": "Son 30 gün",
   "custom": "Özel aralık",
   "previousMonth": "Önceki ay",
-  "nextMonth": "Sonraki ay"
+  "nextMonth": "Sonraki ay",
+  "riders": "Birlikte: {names}"
 }

@@ -70,5 +70,6 @@
   "month": "Letschti 30 Täg",
   "custom": "Eigete Zitruum",
   "previousMonth": "Vorherige Monet",
-  "nextMonth": "Nächste Monet"
+  "nextMonth": "Nächste Monet",
+  "riders": "Mit {names}"
 }

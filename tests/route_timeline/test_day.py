@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+from dataclasses import replace
+from itertools import pairwise, starmap
+from math import cos, radians
+from typing import Final, cast
+
 import pytest
 
-from route_timeline.day import Samples, Zone, day
-from route_timeline.timeline import Fix, Settings
+from route_timeline.day import Route, Samples, Visit, Zone, day, link
+from route_timeline.timeline import Fix, Settings, distance
 
 
 def test_clip_trip_at_calendar_boundaries(settings: Settings) -> None:
@@ -190,3 +195,297 @@ def test_flag_sparse_route(settings: Settings, window: tuple[float, float], spar
     fixes = [Fix(time=t, position=(5, t / 100000), accuracy=1) for t in (0, 1000, 1010)]
     rows = day(Samples(fixes=fixes, activities=[], places=[]), settings, [], *window)
     assert [row.get("sparse", False) for row in rows] == sparse
+
+
+def route(points: list[tuple[int, float, float]], activity: str | None = "Driving", latitude: float = 1) -> Route:
+    # Points are (seconds, meters east, meters north) from a fixed origin.
+    path = [(1 + east / 111195 / cos(radians(latitude)), latitude + north / 111195) for _, east, north in points]
+    times = [time for time, _, _ in points]
+    return Route(
+        start=times[0],
+        end=times[-1],
+        path=path,
+        times=[now - then for then, now in pairwise([times[0], *times])],
+        accuracy=[0] * len(points),
+        distance_m=sum(starmap(distance, pairwise(path))),
+        activity=activity,
+    )
+
+
+_CAR: Final[Route] = route([(time, 0, time * 10) for time in range(0, 1201, 60)])
+_STOP: Final[Visit] = Visit(start=-10, end=0, center=(1, 1), zone=None, place=None)
+
+
+@pytest.mark.parametrize(
+    "trip",
+    [
+        pytest.param(route([(time, 20, time * 10 - 300) for time in range(30, 1231, 120)], None), id="lagging"),
+        pytest.param(route([(-100, 0, -1000), (1300, 0, 13000)], None), id="no-fix-during-drive"),
+        pytest.param(route([(-250, 0, -500), (1450, 0, 12500)], None), id="no-fix-during-drive-lagging"),
+        pytest.param(
+            route([(time, 0, time * 10) for time in range(0, 1201, 5)], None), id="phone-reporting-every-few-seconds"
+        ),
+        pytest.param(
+            route([(300, 0, 0), (600, 0, 6000), (900, 0, 9000), (1200, 0, 12000)], None), id="phone-noticed-late"
+        ),
+        # Both stay fixes lag the car by minutes, and only one fix falls in between.
+        pytest.param(route([(200, 0, 0), (600, 0, 6000), (1400, 0, 12000)], None), id="phone-noticed-both-late"),
+        pytest.param(
+            route([(-250, 0, -100), *((time, 0, time * 10) for time in range(0, 1201, 120))], "Walking"),
+            id="short-walk-to-the-car",
+        ),
+        pytest.param(
+            route([*((time, 0, time * 10) for time in range(0, 1201, 120)), (1450, 0, 12100)], None),
+            id="short-walk-from-the-car",
+        ),
+    ],
+)
+def test_link_ride_to_vehicle(trip: Route) -> None:
+    snapshot: dict[str, list[Visit | Route]] = {"person.a": [_STOP, trip], "device_tracker.car": [_STOP, _CAR]}
+    linked = link(snapshot, ["device_tracker.car", "device_tracker.bike"])
+    assert linked == {
+        "person.a": [_STOP, {**trip, "vehicle": "device_tracker.car", "activity": "Driving"}],
+        "device_tracker.car": [_STOP, {**_CAR, "riders": ["person.a"]}],
+    }
+    assert "vehicle" not in trip
+    assert "riders" not in _CAR
+
+
+@pytest.mark.parametrize(
+    "trip",
+    [
+        pytest.param(route([(time, 2000, time * 10) for time in range(0, 1201, 120)]), id="other-road"),
+        pytest.param(route([(time, 450, time * 10) for time in range(0, 1201, 120)]), id="parallel-road"),
+        pytest.param(route([(1300, 0, 12000), (1500, 0, 14000)]), id="after"),
+        pytest.param(
+            route([(0, 0, 0), (450, 0, 600), (900, 0, 1200), (1350, 0, 600), (1800, 0, 0)], "Walking"),
+            id="loop-walk-from-the-same-start",
+        ),
+        pytest.param(
+            route([(time, 0, (time - 240) * 10) for time in range(240, 1441, 60)]), id="another-car-four-minutes-behind"
+        ),
+        pytest.param(route([(time, 15, time * 5) for time in range(0, 1201, 30)], "Cycling"), id="slower-on-its-road"),
+        pytest.param(
+            route([(0, 0, 0), (240, 0, 2400), (480, 0, 4800), (720, 0, 7200), (960, 1000, 9600), (1200, 1000, 12000)]),
+            id="apart-a-third-of-the-time",
+        ),
+        pytest.param(route([(-400, 0, -1000), (1300, 0, 13000)], "Walking"), id="no-fix-during-drive-set-off-earlier"),
+        pytest.param(route([(-100, 0, 0), (600, 0, 6000), (1600, 0, 12000)]), id="one-fix-during-drive-arrived-later"),
+        pytest.param(
+            route([(-1800, 2000, 12000), (1200, 0, 12000)], "Walking"), id="sparse-walk-home-as-the-car-arrives"
+        ),
+        pytest.param(route([(time, 0, time * 10) for time in range(0, 1201, 120)], "Bike"), id="phone-says-bike"),
+        pytest.param(route([(time, 0, time * 10) for time in range(0, 1201, 120)], "Running"), id="phone-says-running"),
+    ],
+)
+def test_keep_trip_apart_from_vehicle(trip: Route) -> None:
+    snapshot: dict[str, list[Visit | Route]] = {"person.a": [_STOP, trip], "device_tracker.car": [_STOP, _CAR]}
+    assert link(snapshot, ["device_tracker.car"]) == snapshot
+
+
+def test_link_ride_across_a_missed_stop() -> None:
+    # The car reported no activity on the way there, so the longer drive back names the ride.
+    there = route([(0, 0, 0), (300, 0, 3000), (600, 0, 6000)], None)
+    back = route([(1800, 0, 6000), (2100, 0, 3000), (2400, 0, 0), (2700, 0, 0)])
+    # The phone missed the stop between the drives, so one trip spans both.
+    trip = route([(0, 0, 0), (600, 0, 6000), (1200, 0, 6000), (2100, 0, 3000), (2400, 0, 0), (2700, 0, 0)], "Walking")
+    snapshot: dict[str, list[Visit | Route]] = {"device_tracker.car": [there, back], "person.a": [trip]}
+    linked = link(snapshot, {"device_tracker.car"})
+    assert list(linked) == ["device_tracker.car", "person.a"]
+    assert [(row.get("vehicle"), row.get("activity")) for row in linked["person.a"]] == [
+        ("device_tracker.car", "Driving")
+    ]
+    assert [drive.get("riders") for drive in linked["device_tracker.car"]] == [["person.a"], ["person.a"]]
+
+
+@pytest.mark.parametrize(
+    "vehicles",
+    [
+        pytest.param(["car.b", "car.c", "car.a"], id="shuffled"),
+        pytest.param(["car.a", "car.c", "car.b"], id="sorted-but-one"),
+    ],
+)
+def test_link_picks_the_car_driven_alongside(vehicles: list[str]) -> None:
+    trip = route([(time, 0, time * 10) for time in range(0, 1201, 120)], None)
+    # Car A drove 250 m off the trip and car B left five minutes later, so only car C drove it.
+    farther = route([(time, 250, time * 10) for time in range(0, 1201, 60)])
+    later = route([(time, 0, (time - 300) * 10) for time in range(300, 1501, 60)])
+    snapshot: dict[str, list[Visit | Route]] = {
+        "person.a": [trip],
+        "person.b": [trip],
+        "car.a": [farther],
+        "car.b": [later],
+        "car.c": [_CAR],
+    }
+    linked = link(snapshot, vehicles)
+    assert [row.get("vehicle") for row in linked["person.a"]] == ["car.c"]
+    assert [linked[car][0].get("riders") for car in ("car.a", "car.b", "car.c")] == [
+        None,
+        None,
+        ["person.a", "person.b"],
+    ]
+
+
+def test_link_follows_a_sparse_car_between_its_fixes() -> None:
+    car = route([(0, 0, 0), (1200, 0, 12000)])
+    trip = route([(time, 0, time * 10) for time in range(0, 1201, 120)], None)
+    linked = link({"person.a": [trip], "device_tracker.car": [car]}, ["device_tracker.car"])
+    assert linked["person.a"][0].get("vehicle") == "device_tracker.car"
+
+
+@pytest.mark.parametrize("default", ["driving", " Driving ", "Automotive"])
+def test_default_activity_names_every_slow_drive(settings: Settings, default: str) -> None:
+    # A car crawling through traffic at 4 km/h is still driving.
+    fixes = [Fix(time=t, position=(5, 1 + t * 1.1 / 111195), accuracy=1) for t in range(0, 1201, 30)]
+    car = replace(settings, default_activity=default)
+    assert [row.get("activity") for row in day(Samples(fixes=fixes, activities=[], places=[]), car, [], 0, 1200)] == [
+        "Driving"
+    ]
+
+
+def test_reported_activity_wins_over_the_default(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(5, 1 + t * 10 / 111195), accuracy=1) for t in range(0, 1201, 30)]
+    car = replace(settings, default_activity="Driving")
+    reported = Samples(fixes=fixes, activities=[(0, "Train")], places=[])
+    assert [row.get("activity") for row in day(reported, car, [], 0, 1200)] == ["Train"]
+
+
+def test_link_none_of_two_cars_that_drove_alike() -> None:
+    trip = route([(time, 0, time * 10) for time in range(0, 1201, 120)], None)
+    snapshot: dict[str, list[Visit | Route]] = {"person.a": [trip], "car.a": [_CAR], "car.b": [_CAR]}
+    assert link(snapshot, ["car.a", "car.b"]) == snapshot
+
+
+def test_keep_walk_that_ends_where_the_car_sets_off() -> None:
+    walk = route([(time, 0, time - 900) for time in range(0, 901, 10)], "Walking")
+    car = route([(time, 0, (time - 840) * 10) for time in range(840, 2041, 60)])
+    snapshot: dict[str, list[Visit | Route]] = {"person.a": [walk], "car.a": [car]}
+    assert link(snapshot, ["car.a"]) == snapshot
+
+
+@pytest.mark.parametrize(
+    ("car", "cut"),
+    [
+        pytest.param(_CAR, -60, id="car-reporting-every-minute"),
+        pytest.param(route([(0, 0, 0), (1200, 0, 12000)]), -300, id="car-reporting-rarely"),
+    ],
+)
+def test_split_walk_off_the_ride(car: Route, cut: int) -> None:
+    walk = [(time, 0, time) for time in range(-2400, 0, 240)]
+    ride = [(time, 0, time * 10) for time in range(0, 1201, 60)]
+    # The ride starts one car report before the car set off, at most five minutes. Both cuts fall between two walk
+    # fixes, and are as poor as the worse of them.
+    accuracy = [*([5] * (len(walk) - 2)), 30, 30, *([10] * len(ride))]
+    trip = Route(**{**route([*walk, *ride], "Walking"), "accuracy": accuracy})
+    first, second = cast("list[Route]", link({"person.a": [trip], "car.a": [car]}, ["car.a"])["person.a"])
+    assert [(row["start"], row["end"], row.get("vehicle"), row["activity"]) for row in (first, second)] == [
+        (-2400, cut, None, "Walking"),
+        (cut, 1200, "car.a", "Driving"),
+    ]
+    assert (first["path"][-1], first["accuracy"][-1]) == (second["path"][0], 30)
+    assert (sum(first["times"]), sum(second["times"])) == (cut + 2400, 1200 - cut)
+    assert first["distance_m"] + second["distance_m"] == pytest.approx(trip["distance_m"], abs=1e-6)
+    assert "sparse" not in first
+    assert "sparse" not in second
+
+
+def test_split_ride_of_a_sparse_walk() -> None:
+    # The phone reported once during the drive, then ended the trip with it: a walk to the car, then the ride.
+    # Point times are whole seconds from a start that is not, so the last point falls short of the trip's end.
+    shape = route([(-1500, 0, -1500), (-300, 0, -300), (500, 0, 5000), (1300, 0, 12000)], "Walking")
+    trip = Route(**{**shape, "start": -1500.4, "accuracy": [5, 5, 40, 10]})
+    walk, ride = cast("list[Route]", link({"person.a": [trip], "car.a": [_CAR]}, ["car.a"])["person.a"])
+    # Only the walk keeps part of the 20-minute gap between the first two fixes.
+    assert (walk["start"], walk.get("vehicle"), walk["accuracy"], walk.get("sparse")) == (
+        -1500.4,
+        None,
+        [5, 5, 40],
+        True,
+    )
+    assert (ride["start"], ride.get("vehicle"), ride["accuracy"], ride.get("sparse")) == (
+        -60,
+        "car.a",
+        [40, 40, 10],
+        None,
+    )
+
+
+def test_flag_a_part_that_keeps_a_sliver_of_a_gap() -> None:
+    # The phone fell silent for 1000 s until the car set off, so the ride keeps only the gap's last minute.
+    walk = [(time, 0, time + 1000) for time in range(-2000, -999, 100)]
+    trip = route([*walk, *((time, 0, time * 10) for time in range(0, 1201, 60))], "Walking")
+    first, second = cast("list[Route]", link({"person.a": [trip], "car.a": [_CAR]}, ["car.a"])["person.a"])
+    assert [(row["start"], row.get("sparse")) for row in (first, second)] == [(-2000, True), (-60, True)]
+
+
+def test_link_ride_far_north() -> None:
+    # At 60 degrees north a degree of longitude spans half the meters it does at the equator.
+    car = route([(time, 0, time * 10) for time in range(0, 1201, 60)], latitude=60)
+    trip = route([(time, 200, time * 10) for time in range(0, 1201, 120)], None, latitude=60)
+    linked = link({"person.a": [trip], "car.a": [car]}, ["car.a"])
+    assert [row.get("vehicle") for row in linked["person.a"]] == ["car.a"]
+
+
+@pytest.mark.parametrize(
+    ("defaulted", "reported", "activity"),
+    [
+        # The sensor said driving all along, even for the slow walk to the car.
+        pytest.param(set(), [], None, id="stale-label"),
+        pytest.param(set(), [(0, "walking"), (2340, "in_vehicle")], "Walking", id="sensor-said-walking"),
+        pytest.param({"person.a"}, [], "Driving", id="tracker-default"),
+    ],
+)
+def test_name_walk_off_the_ride_by_its_speed(
+    defaulted: set[str], reported: list[tuple[int, str]], activity: str | None
+) -> None:
+    walk = [(time, 0, time) for time in range(-2400, 0, 240)]
+    trip = Route(**route([*walk, *((time, 0, time * 10) for time in range(0, 1201, 60))]), reported=reported)
+    first, second = cast(
+        "list[Route]", link({"person.a": [trip], "car.a": [_CAR]}, ["car.a"], defaulted=defaulted)["person.a"]
+    )
+    assert [(row.get("vehicle"), row["activity"]) for row in (first, second)] == [
+        (None, activity),
+        ("car.a", "Driving"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("activities", "reported"),
+    [
+        pytest.param(
+            [(-60, "walking"), (300, "in_vehicle"), (2000, "still")],
+            [(0, "walking"), (300, "in_vehicle")],
+            id="changed",
+        ),
+        pytest.param([(-60, "in_vehicle")], None, id="one-mode"),
+    ],
+)
+def test_keep_the_modes_of_a_trip(
+    settings: Settings, activities: list[tuple[float, str]], reported: list[tuple[int, str]] | None
+) -> None:
+    fixes = [Fix(time=t, position=(5, 1 + t * 10 / 111195), accuracy=1) for t in range(0, 1201, 30)]
+    rows = day(Samples(fixes=fixes, activities=activities, places=[]), settings, [], 0, 1200)
+    assert [row.get("reported") for row in rows] == [reported]
+
+
+@pytest.mark.parametrize(
+    ("points", "spans"),
+    [
+        pytest.param(
+            [(-400, 0, -400), *((time, 0, time * 10) for time in range(0, 1201, 60))],
+            [(-400, -60, None), (-60, 1200, "car.a")],
+            id="walk-to-the-car",
+        ),
+        pytest.param(
+            [*((time, 0, time * 10) for time in range(0, 1201, 60)), (1600, 0, 12400)],
+            [(0, 1260, "car.a"), (1260, 1600, None)],
+            id="walk-from-the-car",
+        ),
+    ],
+)
+def test_split_a_walk_longer_than_the_lag(
+    points: list[tuple[int, float, float]], spans: list[tuple[int, int, str | None]]
+) -> None:
+    # Over five minutes from the car's own departure or arrival, the walk is a trip of its own.
+    parts = cast("list[Route]", link({"person.a": [route(points, "Walking")], "car.a": [_CAR]}, ["car.a"])["person.a"])
+    assert [(row["start"], row["end"], row.get("vehicle")) for row in parts] == spans

@@ -70,5 +70,6 @@
   "month": "Zadnjih 30 dni",
   "custom": "Obdobje po meri",
   "previousMonth": "Prejšnji mesec",
-  "nextMonth": "Naslednji mesec"
+  "nextMonth": "Naslednji mesec",
+  "riders": "Z: {names}"
 }

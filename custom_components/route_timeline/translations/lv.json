@@ -58,6 +58,14 @@
           "name": "Īsākā pietura"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Braukšana",
+        "walking": "Iešana",
+        "running": "Skriešana",
+        "bike": "Velosipēds"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Uzlādes stāvoklis",
                 "charge_added": "Uzlādē pievienotā enerģija"
               }
+            },
+            "stops": {
+              "name": "Maršruta noteikumi (neobligāti)",
+              "description": "Tukšie lauki izmanto integrācijas iestatījumus.",
+              "data": {
+                "radius_m": "Pieturas rādiuss",
+                "minimum_minutes": "Īsākā pietura",
+                "default_activity": "Aktivitāte bez sensora"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odometrs",
                 "charging": "Uzlādes stāvoklis",
                 "charge_added": "Uzlādē pievienotā enerģija"
+              }
+            },
+            "stops": {
+              "name": "Maršruta noteikumi (neobligāti)",
+              "description": "Tukšie lauki izmanto integrācijas iestatījumus.",
+              "data": {
+                "radius_m": "Pieturas rādiuss",
+                "minimum_minutes": "Īsākā pietura",
+                "default_activity": "Aktivitāte bez sensora"
               }
             }
           }

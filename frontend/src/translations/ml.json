@@ -70,5 +70,6 @@
   "month": "കഴിഞ്ഞ 30 ദിവസം",
   "custom": "ഇഷ്ടാനുസൃത കാലയളവ്",
   "previousMonth": "മുൻ മാസം",
-  "nextMonth": "അടുത്ത മാസം"
+  "nextMonth": "അടുത്ത മാസം",
+  "riders": "ഒപ്പം: {names}"
 }

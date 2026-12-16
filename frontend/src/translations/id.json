@@ -70,5 +70,6 @@
   "month": "30 hari terakhir",
   "custom": "Rentang khusus",
   "previousMonth": "Bulan sebelumnya",
-  "nextMonth": "Bulan berikutnya"
+  "nextMonth": "Bulan berikutnya",
+  "riders": "Bersama {names}"
 }

@@ -58,6 +58,14 @@
           "name": "Parada mínima"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Conduint",
+        "walking": "Caminant",
+        "running": "Corrent",
+        "bike": "Bicicleta"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Estat de càrrega",
                 "charge_added": "Energia afegida en carregar"
               }
+            },
+            "stops": {
+              "name": "Regles del recorregut (opcional)",
+              "description": "Els camps buits fan servir la configuració de la integració.",
+              "data": {
+                "radius_m": "Radi de parada",
+                "minimum_minutes": "Parada mínima",
+                "default_activity": "Activitat sense sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Comptaquilòmetres",
                 "charging": "Estat de càrrega",
                 "charge_added": "Energia afegida en carregar"
+              }
+            },
+            "stops": {
+              "name": "Regles del recorregut (opcional)",
+              "description": "Els camps buits fan servir la configuració de la integració.",
+              "data": {
+                "radius_m": "Radi de parada",
+                "minimum_minutes": "Parada mínima",
+                "default_activity": "Activitat sense sensor"
               }
             }
           }

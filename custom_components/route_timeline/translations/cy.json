@@ -58,6 +58,14 @@
           "name": "Isafswm amser aros"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Gyrru",
+        "walking": "Cerdded",
+        "running": "Rhedeg",
+        "bike": "Beic"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Cyflwr gwefru",
                 "charge_added": "Ynni a ychwanegwyd wrth wefru"
               }
+            },
+            "stops": {
+              "name": "Rheolau'r llwybr (dewisol)",
+              "description": "Mae meysydd gwag yn defnyddio gosodiadau'r integreiddiad.",
+              "data": {
+                "radius_m": "Radiws aros",
+                "minimum_minutes": "Isafswm amser aros",
+                "default_activity": "Gweithgaredd heb synhwydd"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odomedr",
                 "charging": "Cyflwr gwefru",
                 "charge_added": "Ynni a ychwanegwyd wrth wefru"
+              }
+            },
+            "stops": {
+              "name": "Rheolau'r llwybr (dewisol)",
+              "description": "Mae meysydd gwag yn defnyddio gosodiadau'r integreiddiad.",
+              "data": {
+                "radius_m": "Radiws aros",
+                "minimum_minutes": "Isafswm amser aros",
+                "default_activity": "Gweithgaredd heb synhwydd"
               }
             }
           }

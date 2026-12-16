@@ -58,6 +58,14 @@
           "name": "Korteste stopp"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Kjøring",
+        "walking": "Gåing",
+        "running": "Løping",
+        "bike": "Sykkel"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Ladestatus",
                 "charge_added": "Energi tilført under lading"
               }
+            },
+            "stops": {
+              "name": "Regler for ruten (valgfritt)",
+              "description": "Tomme felt bruker integrasjonens innstillinger.",
+              "data": {
+                "radius_m": "Stoppradius",
+                "minimum_minutes": "Korteste stopp",
+                "default_activity": "Aktivitet uten sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometerteller",
                 "charging": "Ladestatus",
                 "charge_added": "Energi tilført under lading"
+              }
+            },
+            "stops": {
+              "name": "Regler for ruten (valgfritt)",
+              "description": "Tomme felt bruker integrasjonens innstillinger.",
+              "data": {
+                "radius_m": "Stoppradius",
+                "minimum_minutes": "Korteste stopp",
+                "default_activity": "Aktivitet uten sensor"
               }
             }
           }

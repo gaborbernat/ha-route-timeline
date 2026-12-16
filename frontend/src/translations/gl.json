@@ -70,5 +70,6 @@
   "month": "Últimos 30 días",
   "custom": "Período personalizado",
   "previousMonth": "Mes anterior",
-  "nextMonth": "Mes seguinte"
+  "nextMonth": "Mes seguinte",
+  "riders": "Con {names}"
 }

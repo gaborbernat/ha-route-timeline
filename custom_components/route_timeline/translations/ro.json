@@ -58,6 +58,14 @@
           "name": "Oprire minimă"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Condus",
+        "walking": "Mers pe jos",
+        "running": "Alergare",
+        "bike": "Bicicletă"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Starea încărcării",
                 "charge_added": "Energie adăugată la încărcare"
               }
+            },
+            "stops": {
+              "name": "Reguli pentru traseu (opțional)",
+              "description": "Câmpurile goale folosesc setările integrării.",
+              "data": {
+                "radius_m": "Raza opririi",
+                "minimum_minutes": "Oprire minimă",
+                "default_activity": "Activitate fără senzor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odometru",
                 "charging": "Starea încărcării",
                 "charge_added": "Energie adăugată la încărcare"
+              }
+            },
+            "stops": {
+              "name": "Reguli pentru traseu (opțional)",
+              "description": "Câmpurile goale folosesc setările integrării.",
+              "data": {
+                "radius_m": "Raza opririi",
+                "minimum_minutes": "Oprire minimă",
+                "default_activity": "Activitate fără senzor"
               }
             }
           }
