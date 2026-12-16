@@ -94,11 +94,13 @@ You cannot select a future date, or a day before the earliest one the recorder o
 **Import older history…** under the month where your history starts, which opens the integration page to
 :ref:`import <import-history>` what came before.
 
-**Range** offers **Last 7 days** and **Last 30 days**, which end today, and **Custom range**, which shows a **Start
-date** and an **End date** and keeps the days already shown. In range mode the button shows how many days are shown.
-Pick the **End date** first, then the **Start date**. For example, choose March 1 and February 27 in a leap year to see
-four days, including February 29. The arrows move to the previous or next span of the same length, stopping at today
-and at the earliest day with history. Choose **One day** to keep just the end date.
+The calendar's footer offers **Last 7 days** and **Last 30 days**, which end today, and **Custom range**, which shows a
+**Start date** and an **End date** inside the calendar and keeps the days already shown; from one day it adds the day
+before, or the day after on the first day of history. In range mode the button shows the first and last day, and the
+calendar marks the days in between. Pick the **End date** first, then the **Start date**. For example, choose March 1
+and February 27 in a leap year to see four days, including February 29. The arrows move to the previous or next span of
+the same length, stopping at today and at the earliest day with history. Pick a day in the calendar to go back to one
+day.
 
 The card can show up to 30 days. To open in range mode every time, set **Calendar days** in the card editor.
 For example, set it to **7** to open on the past week, including today. Changing dates on the card leaves that
@@ -120,16 +122,18 @@ If you picked a past date, it stays selected.
 
 Select a trip or stop in the timeline, or tap it on the map, to zoom in. Where routes overlap, a tap picks the one
 closest to your finger, and tapping the same spot again steps to the next one; a tap also unfolds the timeline and opens
-the day it belongs to. A selected stop shows how often the tracker visited that place in the range, its average stay and
-the previous visit. Select it again or press **Fit map** to see the full route. Use the map button to read the timeline
+the day it belongs to. A selected stop visited more than once in the range shows how often, the average stay and the
+previous visit. Select it again or press **Fit map** to see the full route. Use the map button to read the timeline
 on its own. The chevron beside it folds the timeline to give the map more room.
 
 **Summary** above the timeline opens the totals for the shown range, per tracker: distance, trips, time at home and
 away, time without data when the tracker stopped reporting, distance and time per activity when there is more than one,
 and the three named places stopped at most, with visits, total and average stay, and the last visit. Select a place to
 select its last visit. A stay across midnight counts once. Set **Summary** in the card's appearance settings to start it
-open or to hide it. With several trackers in one list, each day shows each tracker's distance on its own, since a person
-and the car they ride in record the same drive; a narrow card shows only the farthest, as the calendar does.
+open or to hide it. With several trackers in one list, each tracker's distance shows on its own, since a person and the
+car they ride in record the same drive; a narrow card shows only the farthest, as the calendar does. One day shows these
+distances in the **Summary** row; a range gives each day a header with its date and distances, which stays in view
+while its rows scroll. With one tracker shown, rows leave out the tracker's name.
 
 The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent their time in the range: each position
 weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks
@@ -225,8 +229,10 @@ calendar.
 
 Each day is saved with the stop detection settings and the track's activity, place and vehicle sensors in effect at the
 time. Changing any of them later recalculates days the recorder still holds; a saved copy from older settings shows only
-where the recorder has nothing left, and selecting one of its stops or trips notes that it was computed with older
-settings. Saved stops match the zones you have now, so a renamed, moved or new zone shows up in old days too.
+where the recorder has nothing left, and such a day carries one line saying it was computed with older settings, under
+its header or, for one day, under the **Summary** row. For an administrator the line links to the integration's page,
+where **Configure** changes them. Saved stops match the zones you have now, so a renamed, moved or new zone shows up in
+old days too.
 
 Open **Settings → Devices & services → Route Timeline → Configure → Archive limits** to change how much is kept. The
 defaults keep five years and at most 200 MB of files. When the archive passes either limit, the oldest months go first.
@@ -253,14 +259,13 @@ Timeline → Configure → Import history**, pick the person or tracker the hist
   `Google Takeout <https://takeout.google.com/>`_ export of Location History.
 - A ``.gpx`` track with timestamps, from a GPS logger, a bike computer or a fitness app.
 
-The import runs the same stop detection as recorded history and saves the result into the archive. A selected stop or
-trip from an archived day saved under other stop settings, other sensors or an older version notes that it was computed
-with older settings. Imported days only show where the recorder has nothing for that tracker. An import never replaces a
-day the archive saved while the recorder held that whole day, so it cannot hide recorded positions; it does replace a
-day the recorder held only in part, such as the day you installed Home Assistant or a day it was down for the morning.
-For the same reason, the nightly save replaces an imported day only when the recorder held the whole day. Importing the
-same dates again replaces the earlier import for that tracker. Positions older than **Archive limits** keeps are left
-out.
+The import runs the same stop detection as recorded history and saves the result into the archive. An archived day saved
+under other stop settings, other sensors or an older version notes that it was computed with older settings. Imported
+days only show where the recorder has nothing for that tracker. An import never replaces a day the archive saved while
+the recorder held that whole day, so it cannot hide recorded positions; it does replace a day the recorder held only in
+part, such as the day you installed Home Assistant or a day it was down for the morning. For the same reason, the
+nightly save replaces an imported day only when the recorder held the whole day. Importing the same dates again replaces
+the earlier import for that tracker. Positions older than **Archive limits** keeps are left out.
 
 The result counts the days imported and the entries skipped. An entry is skipped when it cannot be read, or, in a Google
 Timeline export, when the import already holds a million positions, about 270 MB of memory. Records.json mixes the

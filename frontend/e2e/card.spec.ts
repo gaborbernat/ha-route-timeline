@@ -317,10 +317,17 @@ test("browse synthetic history", async ({ page }) => {
     await row.click();
   }
   await expect(page.locator(".details")).toHaveCount(0);
-  const range = page.getByRole("combobox", { name: "Range" });
-  await range.selectOption("custom");
-  await expect(page.getByLabel("Start date")).toHaveValue("2025-02-28");
-  await expect(page.getByLabel("End date")).toHaveValue("2025-03-01");
+  // The calendar's footer picks a range; Custom grows one day by the day before and shows the fields.
+  const dates = page.getByRole("button", { name: /^Date, / });
+  const presets = month.getByRole("group", { name: "Range" });
+  await dates.click();
+  await presets.getByRole("button", { name: "Custom range" }).click();
+  await expect(presets.getByRole("button", { name: "Custom range" })).toHaveAttribute("aria-pressed", "true");
+  await expect(month.getByLabel("Start date")).toHaveValue("2025-02-28");
+  await expect(month.getByLabel("End date")).toHaveValue("2025-03-01");
+  if (phone) await expect(card).toHaveScreenshot("custom.png");
+  await page.keyboard.press("Escape");
+  await expect(dates).toContainText("Feb 28 – Mar 1, 2025");
   await expect(page.getByText("City Library")).toBeVisible();
   expect(calls).toEqual(["2025-03-01", "2025-02-28"]);
   // Day headers stay in view, and a row scrolled into view lands below them.
@@ -402,24 +409,35 @@ test("browse synthetic history", async ({ page }) => {
   await page.getByLabel("Previous day").click();
   await expect(page.locator('time[datetime="2025-02-26"]')).toBeVisible();
   expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-28", "2025-02-27", "2025-02-26"]);
-  await page.getByLabel("Start date").fill("2025-02-24");
+  await dates.click();
+  await month.getByLabel("Start date").fill("2025-02-24");
+  await page.keyboard.press("Enter");
   await expect(page.locator("section details")).toHaveCount(4);
-  await page.getByLabel("End date").fill("2025-02-26");
+  await month.getByLabel("End date").fill("2025-02-26");
+  await page.keyboard.press("Enter");
   await expect(page.locator("section details")).toHaveCount(3);
-  await range.selectOption("1");
-  await expect(page.getByRole("button", { name: /^Date, / })).toContainText("Feb 26, 2025");
-  await expect(page.locator("section details")).toHaveCount(1);
+  // Picking a day in the grid goes back to one day, which has no day header.
+  await month.getByRole("button", { name: /^Wed, Feb 26, 2025/ }).click();
+  await expect(dates).toContainText("Feb 26, 2025");
+  await expect(page.locator("section details")).toHaveCount(0);
   const timeline = page.locator("section").first();
   await timeline.dispatchEvent("touchstart", { touches: [{ identifier: 0, clientX: 200, clientY: 300 }] });
   await timeline.dispatchEvent("touchend", { changedTouches: [{ identifier: 0, clientX: 100, clientY: 310 }] });
   await expect(page.getByRole("button", { name: /^Date, / })).toContainText("Feb 27, 2025");
-  for (const days of [7, 30]) {
-    await range.selectOption(String(days));
+  for (const [days, name, first] of [
+    [7, "Last 7 days", "Feb 23"],
+    [30, "Last 30 days", "Jan 31"],
+  ] as const) {
+    await dates.click();
+    await presets.getByRole("button", { name }).click();
+    await expect(month).toHaveCount(0);
     await expect(page.locator("section details")).toHaveCount(days);
-    await expect(page.getByLabel("End date")).toHaveValue("2025-03-01");
-    await expect(page.locator(".range span")).toHaveText(String(days) + " days");
+    await expect(dates).toContainText(first + " – Mar 1, 2025");
   }
-  await range.selectOption("1");
+  await dates.click();
+  await expect(presets.getByRole("button", { name: "Last 30 days" })).toHaveAttribute("aria-pressed", "true");
+  await month.getByRole("button", { name: /^Sat, Mar 1, 2025/ }).click();
+  await expect(page.locator("section details")).toHaveCount(0);
   await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
   await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
   await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();

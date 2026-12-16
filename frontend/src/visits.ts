@@ -44,7 +44,7 @@ extend({
         .map((row) => row.segment)
         .sort((left, right) => left.start - right.start),
     ).filter((visit) => samePlace(visit, segment));
-    if (visits.length < 2) return line(mdiHistory, text.firstVisit);
+    if (visits.length < 2) return null;
     const total = visits.reduce((sum, visit) => sum + visit.end - visit.start, 0);
     const summary = text.visits
       .replace("{count}", String(visits.length))

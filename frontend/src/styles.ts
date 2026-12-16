@@ -137,7 +137,6 @@ export const styles = css`
     }
   }
   button:focus-visible,
-  label:not(.name):focus-within,
   summary:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
@@ -220,78 +219,8 @@ export const styles = css`
     opacity: 0.35;
     background: transparent;
   }
-  .calendar button:not(.range):dir(rtl) {
+  .calendar button:dir(rtl) {
     transform: scaleX(-1);
-  }
-  .range {
-    flex: none;
-    gap: 5px;
-    white-space: nowrap;
-    padding-inline: 8px;
-    color: var(--subtle);
-    font-size: 13px;
-    font-weight: 600;
-    border-inline-start: 1px solid var(--border);
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-    align-self: stretch;
-  }
-  .calendar[range] .range {
-    color: var(--accent);
-  }
-  .calendar[range] label:not(.range) {
-    flex-direction: column;
-    font-variant-numeric: tabular-nums;
-    gap: 0;
-    padding-block: 4px;
-    font-size: 13px;
-  }
-  .calendar[range] label:not(.range) + label:not(.range) {
-    border-inline-start: 1px solid var(--border);
-  }
-  .calendar small {
-    font-weight: 500;
-    color: var(--subtle);
-  }
-  label {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    text-align: center;
-    position: relative;
-    justify-content: center;
-    gap: 8px;
-    font-weight: 600;
-    min-height: 36px;
-    flex: 1;
-  }
-  label svg {
-    width: 17px;
-    color: var(--subtle);
-  }
-  input,
-  select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-  }
-  input::-webkit-calendar-picker-indicator {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    cursor: pointer;
-  }
-  @container (max-width:320px) {
-    .range span {
-      display: none;
-    }
-    .calendar[range] label:not(.range) {
-      font-size: 12px;
-    }
   }
   nav {
     gap: 8px;
@@ -351,13 +280,38 @@ export const styles = css`
   summary::-webkit-details-marker {
     display: none;
   }
-  .count {
+  summary {
+    flex-wrap: wrap;
+  }
+  .distances {
+    margin-inline-start: auto;
+  }
+  .stale {
     display: flex;
     align-items: center;
-    gap: 4px;
+    flex-basis: 100%;
+    gap: 6px;
+    color: var(--subtle);
+    font-size: 12px;
+    font-weight: 400;
   }
-  summary span:last-of-type {
-    margin-inline-start: auto;
+  .stale svg {
+    width: 14px;
+    height: 14px;
+  }
+  .stale a {
+    color: inherit;
+  }
+  .figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin: 0;
+    padding: 6px 16px;
+    border-block-end: 1px solid var(--border);
+    color: var(--subtle);
+    font-weight: 600;
+    font-size: 13px;
   }
   summary svg {
     width: 17px;
@@ -385,8 +339,9 @@ export const styles = css`
   .summary > button svg {
     width: 17px;
   }
-  .summary > button svg:last-child {
-    margin-inline-start: auto;
+  .summary > button > span:first-of-type {
+    flex: 1;
+    text-align: start;
   }
   .totals {
     display: grid;
@@ -708,6 +663,8 @@ export const styles = css`
     margin-inline-start: 10px;
   }
   .zone .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
     flex: 1 1 10em;
     flex-direction: column;
     align-items: stretch;
@@ -719,12 +676,7 @@ export const styles = css`
     color: var(--subtle);
     font-size: 12px;
   }
-  /* The date pickers hide their native inputs; this one is a visible text field. */
   .zone input {
-    position: static;
-    width: auto;
-    height: auto;
-    opacity: 1;
     cursor: text;
     flex: 1 1 10em;
     min-width: 0;
@@ -751,14 +703,6 @@ export const styles = css`
   .saved {
     padding-inline: 10px;
     color: var(--subtle);
-  }
-  .spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .fit {
     position: absolute;
