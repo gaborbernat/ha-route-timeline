@@ -24,7 +24,7 @@
   "color": "Warna",
   "days": "Hari kalendar",
   "newest": "Terbaharu dahulu",
-  "zones": "Tunjukkan zon pada peta",
+  "zones": "Zon",
   "places": "Hantar hentian di luar zon ke Google Places",
   "tiles": "URL jubin peta satelit",
   "attribution": "Sumber imej satelit",
@@ -90,5 +90,17 @@
   "carDrive": "{name} memandu {distance}",
   "stops": "Hentian",
   "firstVisit": "Satu-satunya lawatan dalam tempoh ini",
-  "reportedAs": "Dilaporkan sebagai {activity}"
+  "reportedAs": "Dilaporkan sebagai {activity}",
+  "settings": "Tetapan…",
+  "settingsTitle": "Tetapan kad",
+  "list": "Senarai",
+  "trackers": "Penjejak",
+  "reset": "Tetapkan semula ke lalai papan pemuka",
+  "close": "Tutup",
+  "allHidden": "Semua penjejak disembunyikan.",
+  "energy": "Tenaga dan bateri",
+  "visitInfo": "Maklumat lawatan",
+  "rides": "Kereta dan penumpang",
+  "location": "Lokasi semasa",
+  "export": "Eksport"
 }

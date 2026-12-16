@@ -24,7 +24,7 @@
   "color": "Barva",
   "days": "Kalendářní dny",
   "newest": "Nejnovější první",
-  "zones": "Zobrazit zóny na mapě",
+  "zones": "Zóny",
   "places": "Odesílat zastávky mimo zóny do Google Places",
   "tiles": "URL satelitních dlaždic",
   "attribution": "Zdroj satelitních snímků",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: ujeto {distance}",
   "stops": "Zastávky",
   "firstVisit": "Jediná návštěva v tomto období",
-  "reportedAs": "Hlášeno jako {activity}"
+  "reportedAs": "Hlášeno jako {activity}",
+  "settings": "Nastavení…",
+  "settingsTitle": "Nastavení karty",
+  "list": "Seznam",
+  "trackers": "Sledovače",
+  "reset": "Obnovit výchozí nastavení panelu",
+  "close": "Zavřít",
+  "allHidden": "Všechny sledovače jsou skryté.",
+  "energy": "Energie a baterie",
+  "visitInfo": "Informace o návštěvách",
+  "rides": "Auto a spolujezdci",
+  "location": "Aktuální poloha",
+  "export": "Export"
 }

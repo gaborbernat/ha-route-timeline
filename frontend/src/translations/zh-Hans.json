@@ -24,7 +24,7 @@
   "color": "颜色",
   "days": "日历天数",
   "newest": "最新记录优先",
-  "zones": "在地图上显示区域",
+  "zones": "区域",
   "places": "将区域外的停留地点发送至 Google Places",
   "tiles": "卫星地图瓦片网址",
   "attribution": "卫星图像来源",
@@ -90,5 +90,17 @@
   "carDrive": "{name} 行驶 {distance}",
   "stops": "停留次数",
   "firstVisit": "此期间唯一一次到访",
-  "reportedAs": "记录为{activity}"
+  "reportedAs": "记录为{activity}",
+  "settings": "设置…",
+  "settingsTitle": "卡片设置",
+  "list": "列表",
+  "trackers": "追踪器",
+  "reset": "恢复为仪表盘默认值",
+  "close": "关闭",
+  "allHidden": "所有追踪器均已隐藏。",
+  "energy": "能耗与电池",
+  "visitInfo": "到访信息",
+  "rides": "车辆与乘客",
+  "location": "当前位置",
+  "export": "导出"
 }

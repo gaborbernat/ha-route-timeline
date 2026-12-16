@@ -24,7 +24,7 @@
   "color": "Litur",
   "days": "Almanaksdagar",
   "newest": "Nýjast fyrst",
-  "zones": "Sýna svæði á kortinu",
+  "zones": "Svæði",
   "places": "Senda viðkomur utan svæða til Google Places",
   "tiles": "Slóð á gervihnattakortaflísar",
   "attribution": "Heimild gervihnattamynda",
@@ -90,5 +90,17 @@
   "carDrive": "{name} ók {distance}",
   "stops": "Viðkomur",
   "firstVisit": "Eina heimsóknin á tímabilinu",
-  "reportedAs": "Skráð sem {activity}"
+  "reportedAs": "Skráð sem {activity}",
+  "settings": "Stillingar…",
+  "settingsTitle": "Stillingar spjalds",
+  "list": "Listi",
+  "trackers": "Rekjarar",
+  "reset": "Endurstilla á sjálfgildi mælaborðs",
+  "close": "Loka",
+  "allHidden": "Allir rekjarar eru faldir.",
+  "energy": "Orka og rafhlaða",
+  "visitInfo": "Upplýsingar um heimsóknir",
+  "rides": "Bíll og farþegar",
+  "location": "Núverandi staðsetning",
+  "export": "Flytja út"
 }

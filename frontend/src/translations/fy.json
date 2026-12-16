@@ -24,7 +24,7 @@
   "color": "Kleur",
   "days": "Kalinderdagen",
   "newest": "Nijste earst",
-  "zones": "Sônes op de kaart sjen litte",
+  "zones": "Sônes",
   "places": "Stjoer stops bûten sônes nei Google Places",
   "tiles": "URL fan satellyttegels",
   "attribution": "Boarne fan satellytbylden",
@@ -90,5 +90,17 @@
   "carDrive": "{name} ried {distance}",
   "stops": "Stops",
   "firstVisit": "Ienige besite yn dizze perioade",
-  "reportedAs": "Meld as {activity}"
+  "reportedAs": "Meld as {activity}",
+  "settings": "Ynstellingen…",
+  "settingsTitle": "Kaartynstellingen",
+  "list": "List",
+  "trackers": "Trackers",
+  "reset": "Weromsette nei dashboardstandert",
+  "close": "Slute",
+  "allHidden": "Alle trackers binne ferburgen.",
+  "energy": "Enerzjy en batterij",
+  "visitInfo": "Besite-ynformaasje",
+  "rides": "Auto en passazjiers",
+  "location": "Hjoeddeistige lokaasje",
+  "export": "Eksportearje"
 }

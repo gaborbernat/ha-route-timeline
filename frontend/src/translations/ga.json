@@ -24,7 +24,7 @@
   "color": "Dath",
   "days": "Laethanta féilire",
   "newest": "Is déanaí ar dtús",
-  "zones": "Taispeáin criosanna ar an léarscáil",
+  "zones": "Criosanna",
   "places": "Seol stadanna lasmuigh de chriosanna chuig Google Places",
   "tiles": "URL tíleanna satailíte",
   "attribution": "Foinse íomhánna satailíte",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: tiomáineadh {distance}",
   "stops": "Stadanna",
   "firstVisit": "An t-aon chuairt sa tréimhse seo",
-  "reportedAs": "Tuairiscithe mar {activity}"
+  "reportedAs": "Tuairiscithe mar {activity}",
+  "settings": "Socruithe…",
+  "settingsTitle": "Socruithe an chárta",
+  "list": "Liosta",
+  "trackers": "Rianairí",
+  "reset": "Athshocraigh go réamhshocruithe an phainéil",
+  "close": "Dún",
+  "allHidden": "Tá gach rianaire i bhfolach.",
+  "energy": "Fuinneamh agus ceallra",
+  "visitInfo": "Eolas cuairte",
+  "rides": "Carr agus paisinéirí",
+  "location": "Suíomh reatha",
+  "export": "Easpórtáil"
 }

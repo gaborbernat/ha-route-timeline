@@ -24,7 +24,7 @@
   "color": "Kleur",
   "days": "Kalenderdagen",
   "newest": "Nieuwste eerst",
-  "zones": "Zones op de kaart tonen",
+  "zones": "Zones",
   "places": "Stops buiten zones naar Google Places sturen",
   "tiles": "URL van satelliettegels",
   "attribution": "Bron van satellietbeelden",
@@ -90,5 +90,17 @@
   "carDrive": "{name} reed {distance}",
   "stops": "Stops",
   "firstVisit": "Enige bezoek in deze periode",
-  "reportedAs": "Gemeld als {activity}"
+  "reportedAs": "Gemeld als {activity}",
+  "settings": "Instellingen…",
+  "settingsTitle": "Kaartinstellingen",
+  "list": "Lijst",
+  "trackers": "Trackers",
+  "reset": "Terugzetten naar dashboardstandaard",
+  "close": "Sluiten",
+  "allHidden": "Alle trackers zijn verborgen.",
+  "energy": "Energie en accu",
+  "visitInfo": "Bezoekinfo",
+  "rides": "Auto en passagiers",
+  "location": "Huidige locatie",
+  "export": "Exporteren"
 }

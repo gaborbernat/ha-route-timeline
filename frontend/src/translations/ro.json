@@ -24,7 +24,7 @@
   "color": "Culoare",
   "days": "Zile calendaristice",
   "newest": "Cele mai noi întâi",
-  "zones": "Arată zonele pe hartă",
+  "zones": "Zone",
   "places": "Trimite opririle din afara zonelor la Google Places",
   "tiles": "URL pentru dalele de satelit",
   "attribution": "Sursa imaginilor din satelit",
@@ -90,5 +90,17 @@
   "carDrive": "{name} a parcurs {distance}",
   "stops": "Opriri",
   "firstVisit": "Singura vizită în această perioadă",
-  "reportedAs": "Raportat ca {activity}"
+  "reportedAs": "Raportat ca {activity}",
+  "settings": "Setări…",
+  "settingsTitle": "Setările cardului",
+  "list": "Listă",
+  "trackers": "Dispozitive de urmărire",
+  "reset": "Revino la valorile implicite ale panoului",
+  "close": "Închide",
+  "allHidden": "Toate dispozitivele de urmărire sunt ascunse.",
+  "energy": "Energie și baterie",
+  "visitInfo": "Informații despre vizite",
+  "rides": "Mașină și pasageri",
+  "location": "Locația curentă",
+  "export": "Exportă"
 }

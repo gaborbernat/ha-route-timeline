@@ -24,7 +24,7 @@
   "color": "Värv",
   "days": "Kalendripäevad",
   "newest": "Uuemad enne",
-  "zones": "Näita alasid kaardil",
+  "zones": "Tsoonid",
   "places": "Saada aladest väljaspool tehtud peatused Google Placesile",
   "tiles": "Satelliitkaardi paanide URL",
   "attribution": "Satelliidipiltide allikas",
@@ -90,5 +90,17 @@
   "carDrive": "{name} sõitis {distance}",
   "stops": "Peatused",
   "firstVisit": "Ainus külastus sel perioodil",
-  "reportedAs": "Teatatud kui {activity}"
+  "reportedAs": "Teatatud kui {activity}",
+  "settings": "Seaded…",
+  "settingsTitle": "Kaardi seaded",
+  "list": "Loend",
+  "trackers": "Jälgijad",
+  "reset": "Taasta juhtpaneeli vaikeväärtused",
+  "close": "Sulge",
+  "allHidden": "Kõik jälgijad on peidetud.",
+  "energy": "Energia ja aku",
+  "visitInfo": "Külastuste teave",
+  "rides": "Auto ja kaassõitjad",
+  "location": "Praegune asukoht",
+  "export": "Ekspordi"
 }

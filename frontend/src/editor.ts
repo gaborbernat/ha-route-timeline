@@ -29,6 +29,13 @@ export interface Config {
   days?: number;
   reverse_timeline_order?: boolean;
   show_zones?: boolean;
+  show_energy?: boolean;
+  show_visits?: boolean;
+  show_rides?: boolean;
+  show_save_zone?: boolean;
+  show_heatmap?: boolean;
+  show_points?: boolean;
+  show_export?: boolean;
   google_places?: boolean;
   immich?: boolean;
   immich_url?: string;
@@ -127,6 +134,11 @@ function fields(text: Messages, hass?: Hass) {
           },
         },
       },
+      { name: "group_by_tracker", label: groupBy ?? "Group by tracker", selector: { boolean: {} } },
+      { name: "hide_moving", label: label("common.hide", "Hide") + " · " + text.trip, selector: { boolean: {} } },
+    ]),
+    // Each viewer can switch these parts again for themselves from the card's menu, in the same groups.
+    group(text.list, "format-list-bulleted", [
       {
         name: "summary",
         label: text.summary,
@@ -141,8 +153,15 @@ function fields(text: Messages, hass?: Hass) {
           },
         },
       },
-      { name: "group_by_tracker", label: groupBy ?? "Group by tracker", selector: { boolean: {} } },
-      { name: "hide_moving", label: label("common.hide", "Hide") + " · " + text.trip, selector: { boolean: {} } },
+      ...(
+        [
+          ["show_visits", text.visitInfo],
+          ["show_rides", text.rides],
+          ["show_energy", text.energy],
+          ...(hass?.config.components.includes("immich") ? [["immich", text.immich] as const] : []),
+          ["show_save_zone", text.saveZone],
+        ] as const
+      ).map(([name, label]) => ({ name, label, selector: { boolean: {} } })),
     ]),
     group(text.map, "map-outline", [
       {
@@ -170,14 +189,17 @@ function fields(text: Messages, hass?: Hass) {
       { name: "show_direction", label: text.direction, selector: { boolean: {} } },
       { name: "scale_ruler", label: map("scale_ruler", "Scale ruler"), selector: { boolean: {} } },
       { name: "auto_fit", label: map("auto_fit", "Auto fit"), selector: { boolean: {} } },
+      { name: "fit_zones", label: map("fit_zones", "Fit zones"), selector: { boolean: {} } },
+      { name: "show_zones", label: text.zones, selector: { boolean: {} } },
       {
         name: "hide_current_location",
         label: label("common.hide", "Hide") + " · " + label("components.map.location", "Location"),
         selector: { boolean: {} },
       },
-      { name: "fit_zones", label: map("fit_zones", "Fit zones"), selector: { boolean: {} } },
-      { name: "show_zones", label: text.zones, selector: { boolean: {} } },
+      { name: "show_heatmap", label: text.heatmap, selector: { boolean: {} } },
+      { name: "show_points", label: text.points, selector: { boolean: {} } },
     ]),
+    { name: "show_export", label: text.export, selector: { boolean: {} } },
     group(text.satellite, "layers-outline", [
       { name: "satellite_tile_url", label: text.tiles, selector: { text: {} } },
       { name: "satellite_attribution", label: text.attribution, selector: { text: {} } },
@@ -186,13 +208,27 @@ function fields(text: Messages, hass?: Hass) {
     ...(hass?.config.components.includes("immich")
       ? [
           group(text.immich, "image-multiple-outline", [
-            { name: "immich", label: text.immich, selector: { boolean: {} } },
             { name: "immich_url", label: text.immichUrl, selector: { text: { type: "url" } } },
           ]),
         ]
       : []),
   ];
 }
+
+const shownByDefault = Object.fromEntries(
+  [
+    "auto_fit",
+    "show_direction",
+    "immich",
+    "show_energy",
+    "show_visits",
+    "show_rides",
+    "show_save_zone",
+    "show_heatmap",
+    "show_points",
+    "show_export",
+  ].map((name) => [name, true]),
+);
 
 class TimelineEditor extends LitElement {
   static properties = { hass: { attribute: false } };
@@ -208,7 +244,7 @@ class TimelineEditor extends LitElement {
     const text = messages(this.hass?.language);
     return html`<ha-form
       .hass=${this.hass}
-      .data=${{ auto_fit: true, show_direction: true, immich: true, ...this.config }}
+      .data=${{ ...shownByDefault, ...this.config }}
       .schema=${guard([text, this.hass?.localize, this.hass?.config.components], () => fields(text, this.hass))}
       .computeLabel=${(field: { label: string }) => field.label}
       @value-changed=${(event: CustomEvent<{ value: Config }>) => {

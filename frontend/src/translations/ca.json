@@ -24,7 +24,7 @@
   "color": "Color",
   "days": "Dies naturals",
   "newest": "Més recents primer",
-  "zones": "Mostra les zones al mapa",
+  "zones": "Zones",
   "places": "Envia les parades fora de zona a Google Places",
   "tiles": "URL de les tessel·les de satèl·lit",
   "attribution": "Crèdits de les imatges de satèl·lit",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} conduïts",
   "stops": "Parades",
   "firstVisit": "Única visita en aquest període",
-  "reportedAs": "Registrat com a {activity}"
+  "reportedAs": "Registrat com a {activity}",
+  "settings": "Configuració…",
+  "settingsTitle": "Configuració de la targeta",
+  "list": "Llista",
+  "trackers": "Rastrejadors",
+  "reset": "Restableix els valors del tauler",
+  "close": "Tanca",
+  "allHidden": "Tots els rastrejadors estan amagats.",
+  "energy": "Energia i bateria",
+  "visitInfo": "Informació de visites",
+  "rides": "Cotxe i passatgers",
+  "location": "Ubicació actual",
+  "export": "Exporta"
 }

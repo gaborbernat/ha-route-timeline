@@ -24,7 +24,7 @@
   "color": "Farb",
   "days": "Chaländertäg",
   "newest": "Neuschte zerscht",
-  "zones": "Zone uf de Charte zeige",
+  "zones": "Zone",
   "places": "Halt usserhalb vo Zone a Google Places schicke",
   "tiles": "URL vo de Satellitekachele",
   "attribution": "Quälle vo de Satellitäbilder",
@@ -90,5 +90,17 @@
   "carDrive": "{name} isch {distance} gfahre",
   "stops": "Halte",
   "firstVisit": "Einzige Bsuech i däm Zitruum",
-  "reportedAs": "Gmäldet als {activity}"
+  "reportedAs": "Gmäldet als {activity}",
+  "settings": "Iistellige…",
+  "settingsTitle": "Charte-Iistellige",
+  "list": "Liste",
+  "trackers": "Tracker",
+  "reset": "Uf Dashboard-Standard zruggsetze",
+  "close": "Zuemache",
+  "allHidden": "Alli Tracker sind usbländet.",
+  "energy": "Energie und Akku",
+  "visitInfo": "Bsuech-Infos",
+  "rides": "Auto und Mitfahrendi",
+  "location": "Aktuelle Standort",
+  "export": "Export"
 }

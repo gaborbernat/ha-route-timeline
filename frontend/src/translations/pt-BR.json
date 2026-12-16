@@ -24,7 +24,7 @@
   "color": "Cor",
   "days": "Dias corridos",
   "newest": "Mais recentes primeiro",
-  "zones": "Mostrar zonas no mapa",
+  "zones": "Zonas",
   "places": "Enviar paradas fora das zonas para o Google Places",
   "tiles": "URL dos mosaicos de satélite",
   "attribution": "Créditos das imagens de satélite",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} percorridos",
   "stops": "Paradas",
   "firstVisit": "Única visita neste período",
-  "reportedAs": "Registrado como {activity}"
+  "reportedAs": "Registrado como {activity}",
+  "settings": "Configurações…",
+  "settingsTitle": "Configurações do cartão",
+  "list": "Lista",
+  "trackers": "Rastreadores",
+  "reset": "Restaurar os padrões do painel",
+  "close": "Fechar",
+  "allHidden": "Todos os rastreadores estão ocultos.",
+  "energy": "Energia e bateria",
+  "visitInfo": "Informações de visitas",
+  "rides": "Carro e passageiros",
+  "location": "Localização atual",
+  "export": "Exportar"
 }

@@ -24,7 +24,7 @@
   "color": "Ngjyra",
   "days": "Ditë kalendarike",
   "newest": "Më të rejat në fillim",
-  "zones": "Shfaq zonat në hartë",
+  "zones": "Zonat",
   "places": "Dërgo ndalesat jashtë zonave te Google Places",
   "tiles": "URL e pllakave satelitore",
   "attribution": "Burimi i imazheve satelitore",
@@ -90,5 +90,17 @@
   "carDrive": "{name} përshkoi {distance}",
   "stops": "Ndalesa",
   "firstVisit": "Vizita e vetme në këtë periudhë",
-  "reportedAs": "Raportuar si {activity}"
+  "reportedAs": "Raportuar si {activity}",
+  "settings": "Cilësimet…",
+  "settingsTitle": "Cilësimet e kartës",
+  "list": "Lista",
+  "trackers": "Gjurmuesit",
+  "reset": "Rikthe parazgjedhjet e panelit",
+  "close": "Mbyll",
+  "allHidden": "Të gjithë gjurmuesit janë fshehur.",
+  "energy": "Energjia dhe bateria",
+  "visitInfo": "Të dhëna për vizitat",
+  "rides": "Makina dhe pasagjerët",
+  "location": "Vendndodhja aktuale",
+  "export": "Eksporto"
 }

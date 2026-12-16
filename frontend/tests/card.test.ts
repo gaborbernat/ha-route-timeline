@@ -561,6 +561,35 @@ it("validates the range and forwards visual editor updates", async () => {
   await editor.updateComplete;
   expect(fields()).toEqual(expect.arrayContaining(["immich", "immich_url"]));
   expect(form.data.immich).toBe(true);
+  // The dashboard sets what every viewer starts with, in the groups the card's own settings use, and everything starts
+  // on, so existing cards look the same.
+  const group = (title: string) =>
+    (
+      form.schema.find((item) => (item as { title?: string }).title === title) as {
+        schema: { name: string; label: string }[];
+      }
+    ).schema.map(({ name, label }) => [name, label, form.data[name as keyof Config]]);
+  expect(group("List")).toEqual([
+    ["summary", "Summary", undefined],
+    ["show_visits", "Visit info", true],
+    ["show_rides", "Car and riders", true],
+    ["show_energy", "Energy and battery", true],
+    ["immich", "Immich photos", true],
+    ["show_save_zone", "Save as zone", true],
+  ]);
+  expect(group("Map").slice(-4)).toEqual([
+    ["show_zones", "Zones", undefined],
+    ["hide_current_location", "Hide · Location", undefined],
+    ["show_heatmap", "Heatmap", true],
+    ["show_points", "GPS points", true],
+  ]);
+  // Moving a field into a group leaves no copy behind.
+  expect(new Set(fields()).size).toBe(fields().filter(Boolean).length + 1);
+  expect(form.schema.find((item) => item.name === "show_export")).toMatchObject({ label: "Export" });
+  expect(form.data.show_export).toBe(true);
+  editor.setConfig({ show_export: false });
+  await editor.updateComplete;
+  expect([form.data.show_export, form.data.show_points]).toEqual([false, true]);
 });
 
 it("drops queued days and ignores failures for a previous date", async () => {
@@ -4049,4 +4078,454 @@ it.each([
     await save()?.updateComplete;
   }
   expect([names, places.mock.calls.length]).toEqual([["", "Gym", "Gym", "Gym"], 3]);
+});
+
+const settingsKey = 'route-timeline-settings:["",null]';
+
+async function settings(card: ReturnType<typeof setup>["card"]) {
+  if (!card.renderRoot.querySelector("#options")) {
+    card.renderRoot.querySelector<HTMLButtonElement>(".options button")?.click();
+    await card.updateComplete;
+  }
+  const open = [...card.renderRoot.querySelectorAll<HTMLButtonElement>("#options button")].at(-1);
+  open?.dispatchEvent(new MouseEvent("click"));
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("dialog")?.open).toBe(true);
+  });
+  return find(card.renderRoot, "dialog") as HTMLDialogElement;
+}
+
+// The parts of the card come first, in their groups, and the trackers last.
+function boxes(dialog: HTMLDialogElement, index: 0 | 1) {
+  const sets = [...dialog.querySelectorAll("fieldset")];
+  return (index ? sets.slice(-1) : sets.slice(0, -1))
+    .flatMap((set) => [...set.querySelectorAll("label")])
+    .map((label) => {
+      const input = find(label, "input") as HTMLInputElement;
+      return { label: label.textContent.trim(), input };
+    });
+}
+
+async function flip(card: ReturnType<typeof setup>["card"], dialog: HTMLDialogElement, set: 0 | 1, label: string) {
+  const box = boxes(dialog, set).find((item) => item.label === label);
+  if (!box) throw new Error("Missing " + label);
+  box.input.click();
+  await card.updateComplete;
+}
+
+it("lets a viewer switch features off from the menu, over what the dashboard set", async () => {
+  localStorage.setItem(layersKey, JSON.stringify({ heatmap: true, points: true }));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig({ show_export: false });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  map.load();
+  expect(map.layout).toHaveBeenLastCalledWith("fixes", "visibility", "visible");
+  const dialog = await settings(card);
+  expect(dialog.getAttribute("aria-labelledby")).toBe(find(dialog, "h3").id);
+  // Grouped by where each part shows; Export stands alone, so it needs no heading of its own.
+  expect(
+    [...dialog.querySelectorAll("fieldset")].map((set) => [
+      set.querySelector("legend")?.textContent ?? null,
+      [...set.querySelectorAll("label")].map((label) => label.textContent.trim()),
+    ]),
+  ).toEqual([
+    ["List", ["Summary", "Visit info", "Car and riders", "Energy and battery", "Save as zone"]],
+    ["Map", ["Zones", "Current location", "Heatmap", "GPS points"]],
+    [null, ["Export"]],
+    ["Trackers", ["Sam"]],
+  ]);
+  // Immich is not loaded, so its photos are not on offer; the dashboard turned export off and left zones opt-in.
+  expect(boxes(dialog, 0).map(({ label, input }) => [label, input.checked])).toEqual([
+    ["Summary", true],
+    ["Visit info", true],
+    ["Car and riders", true],
+    ["Energy and battery", true],
+    ["Save as zone", true],
+    ["Zones", false],
+    ["Current location", true],
+    ["Heatmap", true],
+    ["GPS points", true],
+    ["Export", false],
+  ]);
+  await flip(card, dialog, 0, "Heatmap");
+  await flip(card, dialog, 0, "Export");
+  expect(map.layout).toHaveBeenCalledWith("heat", "visibility", "none");
+  expect(JSON.parse(localStorage.getItem(settingsKey) ?? "")).toEqual({
+    features: { show_heatmap: false, show_export: true },
+    hidden: [],
+  });
+  // Going back to what the dashboard says leaves the choice to the dashboard again.
+  await flip(card, dialog, 0, "Export");
+  expect(JSON.parse(localStorage.getItem(settingsKey) ?? "")).toEqual({
+    features: { show_heatmap: false },
+    hidden: [],
+  });
+  await flip(card, dialog, 0, "Export");
+  // The menu offers only what is on, and a layer kept on in the menu stays off while its feature is off.
+  find(dialog, "footer button:last-child").dispatchEvent(new MouseEvent("click"));
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("dialog")).toBeNull();
+  });
+  expect(card.shadowRoot?.activeElement).toBe(card.renderRoot.querySelectorAll(".options > button")[0]);
+  const items = await menu(card);
+  expect(items.map((item) => item.textContent.trim())).toEqual(["Map layers", "GPS points"]);
+  expect(card.renderRoot.querySelector("#export")?.textContent).toBe("Export day");
+  expect(JSON.parse(localStorage.getItem(layersKey) ?? "")).toEqual({ heatmap: true, points: true });
+  // Another visit on this device starts from the same choices.
+  const again = setup();
+  again.callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  again.card.setConfig({ show_export: false });
+  await vi.waitFor(() => {
+    expect(again.card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  expect((await menu(again.card)).map((item) => item.textContent.trim())).toEqual(["Map layers", "GPS points"]);
+});
+
+it("drops the layers group when no layer is on offer and puts the dashboard back on reset", async () => {
+  localStorage.setItem(layersKey, JSON.stringify({ points: true }));
+  localStorage.setItem(
+    settingsKey,
+    JSON.stringify({ features: { show_heatmap: false, show_points: false, show_export: false } }),
+  );
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  map.load();
+  expect([await menu(card), card.renderRoot.querySelector("#export")]).toEqual([[], null]);
+  expect(map.layout).not.toHaveBeenCalledWith("fixes", "visibility", "visible");
+  const dialog = await settings(card);
+  find(dialog, "footer button").dispatchEvent(new MouseEvent("click"));
+  await card.updateComplete;
+  expect(localStorage.getItem(settingsKey)).toBeNull();
+  expect(boxes(dialog, 0).find(({ label }) => label === "Heatmap")?.input.checked).toBe(true);
+  dialog.close();
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("dialog")).toBeNull();
+  });
+  expect((await menu(card)).map((item) => item.textContent.trim())).toEqual(["Map layers", "Heatmap", "GPS points"]);
+});
+
+it("switches the summary, current location, zones and photos for one viewer", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = {
+    ...immich(hass),
+    states: { ...hass.states, "person.example": { attributes: { longitude: 2, latitude: 3, friendly_name: "Sam" } } },
+  };
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(type === "route_timeline/photos" ? { photos: [] } : { "person.example": [trip, stop] }),
+  );
+  card.setConfig({ summary: "hidden", hide_current_location: true });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  map.load();
+  expect([card.renderRoot.querySelector(".summary > button"), map.marker.mock.calls.length]).toEqual([null, 0]);
+  const dialog = await settings(card);
+  expect(boxes(dialog, 0)[4].label).toBe("Immich photos");
+  await flip(card, dialog, 0, "Summary");
+  await flip(card, dialog, 0, "Current location");
+  expect(card.renderRoot.querySelector(".summary > button")?.getAttribute("aria-expanded")).toBe("false");
+  expect(map.marker).toHaveBeenCalled();
+  const sources = map.source.mock.calls.length;
+  const started = map.options.mock.calls.length;
+  await flip(card, dialog, 0, "Zones");
+  // Zones are drawn when the map starts, so switching them starts it again.
+  await vi.waitFor(() => {
+    expect(map.options.mock.calls.length).toBe(started + 1);
+  });
+  map.load();
+  expect(map.source.mock.calls.slice(sources).map(([id]: unknown[]) => id)).toContain("zones");
+  await flip(card, dialog, 0, "Immich photos");
+  callWS.mockClear();
+  card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[1].click();
+  await card.updateComplete;
+  expect(callWS.mock.calls.filter(([{ type }]) => type === "route_timeline/photos")).toEqual([]);
+  expect((JSON.parse(localStorage.getItem(settingsKey) ?? "") as { features: unknown }).features).toEqual({
+    summary: true,
+    location: true,
+    show_zones: true,
+    immich: false,
+  });
+});
+
+it("keeps an expanded summary expanded when a viewer has nothing to change", async () => {
+  localStorage.setItem(settingsKey, JSON.stringify({ features: { summary: true } }));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig({ summary: "expanded" });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector(".summary > button")?.getAttribute("aria-expanded")).toBe("true");
+  });
+});
+
+it.each([
+  ["broken JSON", "{broken"],
+  ["a bare value", "3"],
+  ["null", "null"],
+  [
+    "unknown and mistyped entries",
+    JSON.stringify({ features: { gone: false, summary: "no", show_export: false }, hidden: "x" }),
+  ],
+  ["a list of features", JSON.stringify({ features: null, hidden: [3, "person.example"] })],
+])("ignores %s among a viewer's stored settings", async (_name, stored) => {
+  localStorage.setItem(settingsKey, stored);
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("section")).not.toBeNull();
+  });
+  await card.updateComplete;
+  const dialog = await settings(card);
+  const shown = (label: string) => boxes(dialog, 0).find((item) => item.label === label)?.input.checked;
+  const hidden = stored.includes('"person.example"]');
+  expect([shown("Summary"), shown("Export"), boxes(dialog, 1)[0].input.checked]).toEqual([
+    true,
+    !stored.includes('"show_export":false'),
+    !hidden,
+  ]);
+  // The next change saves only what the card still knows.
+  await flip(card, dialog, 0, "Heatmap");
+  expect(JSON.parse(localStorage.getItem(settingsKey) ?? "")).toEqual({
+    features: { ...(stored.includes('"show_export":false') ? { show_export: false } : {}), show_heatmap: false },
+    hidden: hidden ? ["person.example"] : [],
+  });
+});
+
+it("hides a tracker the viewer switched off everywhere, and points to the settings when none is left", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-04-20T12:00:00Z"));
+  const { card, hass, callWS } = setup();
+  card.hass = {
+    ...hass,
+    states: {
+      ...hass.states,
+      "person.example": { attributes: { longitude: 2, latitude: 3, friendly_name: "Sam" } },
+      "device_tracker.car": { attributes: { longitude: 4, latitude: 5, friendly_name: "Car" } },
+    },
+  };
+  const drive = { ...trip, riders: ["person.example"], energy_kwh: 1.5 };
+  callWS.mockImplementation((request) => {
+    if (request.type === "map_tiles/access_token") return Promise.resolve({ token: "demo" });
+    if (request.type === "route_timeline/summary")
+      return Promise.resolve({
+        [String(request.start) < "2025-03-04" ? "2025-03-04" : "2025-04-01"]: {
+          "person.example": { distance_m: 12400, trips: 2, stays: 3 },
+          "device_tracker.car": { distance_m: 15000, trips: 2, stays: 2 },
+        },
+      });
+    return Promise.resolve({
+      "device_tracker.car": [drive, { ...stop, center: [3, 3] }],
+      "person.example": [{ ...trip, vehicle: "device_tracker.car" }, stop],
+    });
+  });
+  card.setConfig({
+    entities: [{ entity: "person.example" }, { entity: "device_tracker.car" }, { entity: "person.away" }],
+  });
+  const key = 'route-timeline-settings:["",["person.example","device_tracker.car","person.away"]]';
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  map.load();
+  const [[marker]] = map.marker.mock.calls;
+  const chips = () =>
+    [...card.renderRoot.querySelectorAll("nav button")].map((chip) => chip.getAttribute("aria-label"));
+  expect(chips()).toEqual(["All", "Sam", "Car"]);
+  const month = picker(card);
+  const marked = async (label: string) => {
+    month.renderRoot.querySelector<HTMLButtonElement>(".trigger")?.click();
+    await month.updateComplete;
+    // Only today's month is asked again on every opening, so an earlier one shows what was asked first.
+    month.renderRoot.querySelectorAll<HTMLButtonElement>("header button")[0].click();
+    await vi.waitFor(() => {
+      const fourth = [...month.renderRoot.querySelectorAll(".grid button")].find((cell) =>
+        cell.getAttribute("aria-label")?.startsWith("Tue, Mar 4"),
+      );
+      expect(fourth?.getAttribute("aria-label")).toBe("Tue, Mar 4, 2025, " + label);
+    });
+    month.renderRoot.querySelector<HTMLButtonElement>(".trigger")?.click();
+    await month.updateComplete;
+  };
+  await marked("15 km");
+  const dialog = await settings(card);
+  // A tracker the dashboard lists stays on offer on days it has nothing to show.
+  expect(boxes(dialog, 1).map(({ label, input }) => [label, input.checked])).toEqual([
+    ["Sam", true],
+    ["Car", true],
+    ["person.away", true],
+  ]);
+  map.marker.mockClear();
+  await flip(card, dialog, 1, "Car");
+  expect(JSON.parse(localStorage.getItem(key) ?? "")).toEqual({ features: {}, hidden: ["device_tracker.car"] });
+  expect(chips()).toEqual(["All", "Sam"]);
+  // The map keeps its first marker for the one tracker left rather than adding the car's again.
+  expect([map.marker.mock.calls.length, marker.textContent]).toEqual([0, "S"]);
+  const rows = [...card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")];
+  // The ride still names the car it took, while the hidden car's own drive and figures are gone.
+  expect(rows.map((row) => row.querySelector("strong + small")?.textContent ?? null)).toEqual(["Car", null]);
+  expect(rows[0].querySelector("strong")?.textContent).toBe("Driving");
+  rows[0].click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelectorAll(".details .line")).toHaveLength(0);
+  expect(card.renderRoot.querySelector(".details .actions")).toBeNull();
+  await marked("12.4 km");
+  card.renderRoot.querySelector<HTMLButtonElement>('nav [aria-label="Sam"]')?.click();
+  await card.updateComplete;
+  await flip(card, dialog, 1, "Sam");
+  expect(card.renderRoot.querySelectorAll(".row, .summary")).toHaveLength(0);
+  await flip(card, dialog, 1, "Sam");
+  // A tracker picked before it was hidden comes back unpicked.
+  expect([
+    card.renderRoot.querySelectorAll(".row").length,
+    chips(),
+    card.renderRoot.querySelector('nav [aria-pressed="true"]')?.getAttribute("aria-label"),
+  ]).toEqual([2, ["All", "Sam"], "All"]);
+  await flip(card, dialog, 1, "Sam");
+  // A tracker with nothing on these days still counts as shown, so the card is not yet empty for want of trackers.
+  expect(card.renderRoot.querySelector("section .notice")).toBeNull();
+  await flip(card, dialog, 1, "person.away");
+  const notice = find(card.renderRoot, "section .notice");
+  expect(notice.textContent).toContain("Every tracker is hidden.");
+  dialog.close();
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("dialog")).toBeNull();
+  });
+  const opener = find(notice, "button") as HTMLButtonElement;
+  opener.click();
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("dialog")?.open).toBe(true);
+  });
+  card.renderRoot.querySelector("dialog")?.close();
+  await vi.waitFor(() => {
+    expect(card.shadowRoot?.activeElement).toBe(opener);
+  });
+});
+
+it("never shows a tracker the dashboard leaves out, even if a viewer stored it", async () => {
+  localStorage.setItem(
+    'route-timeline-settings:["",["person.example"]]',
+    JSON.stringify({ features: {}, hidden: ["device_tracker.other"] }),
+  );
+  const { card, callWS } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValue({ "person.example": [trip], "device_tracker.other": [stop] });
+  card.setConfig({ entities: [{ entity: "person.example" }] });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const dialog = await settings(card);
+  expect(boxes(dialog, 1).map(({ label }) => label)).toEqual(["Sam"]);
+});
+
+it.each([
+  [
+    "on",
+    {},
+    [
+      ["device_tracker.car drove 1 km", "1.5 kWh used · 1,500 Wh/km", "button"],
+      ["Visit 1 of 2, 3 min on average", "route-timeline-save-zone"],
+      ["Charged here", "Only visit in this period", "10 min", "route-timeline-save-zone"],
+      ["Visit 2 of 2, 3 min on average · previous Jan 1, 00:00", "route-timeline-save-zone"],
+    ],
+  ],
+  ["off", { show_energy: false, show_visits: false, show_rides: false, show_save_zone: false }, [[], [], [], []]],
+] as const)("shows the details and actions of features the dashboard turned %s", async (_, config, expected) => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "device_tracker.car": [
+      { ...trip, riders: ["person.example"], energy_kwh: 1.5 },
+      { ...stop, center: [5, 5], start: 400, end: 500, charging_s: 600 },
+    ],
+    "person.example": [{ ...trip, vehicle: "device_tracker.car" }, stop, { ...stop, start: 600, end: 700 }],
+  });
+  card.setConfig(config);
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(4);
+  });
+  const seen: (string | null)[][] = [];
+  for (const row of card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")) {
+    const badges = [...row.querySelectorAll(".badge")].map((badge) => badge.getAttribute("aria-label"));
+    row.click();
+    await card.updateComplete;
+    const details = card.renderRoot.querySelectorAll(".details .line, .details .actions > *");
+    seen.push([
+      ...badges,
+      ...[...details].map((item) => (item.classList.contains("line") ? item.textContent.trim() : item.localName)),
+    ]);
+    row.click();
+    await card.updateComplete;
+  }
+  expect(seen).toEqual(expected);
+});
+
+it("drops an open settings panel when the card leaves the page", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const dialog = await settings(card);
+  const focus = vi.spyOn(HTMLElement.prototype, "focus");
+  card.remove();
+  // A browser closes a dialog that leaves the page.
+  dialog.dispatchEvent(new Event("close"));
+  document.body.append(card);
+  await card.updateComplete;
+  expect([card.renderRoot.querySelector("dialog"), focus.mock.calls.length]).toEqual([null, 0]);
+});
+
+it("keeps a photo with the hidden tracker it was taken beside rather than the nearest one shown", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = immich(hass);
+  localStorage.setItem(
+    'route-timeline-settings:["",["person.example","person.alex"]]',
+    JSON.stringify({ features: {}, hidden: ["person.example"] }),
+  );
+  const day = 86400 * 200;
+  const visit = { ...stop, start: day + 100, end: day + 3700 };
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(
+      type === "route_timeline/photos"
+        ? { photos: [photo("beside-sam", day + 200, [1, 2]), photo("beside-alex", day + 300, [1, 2.005])] }
+        : { "person.example": [visit], "person.alex": [{ ...visit, center: [1, 2.005] }] },
+    ),
+  );
+  card.setConfig({ entities: [{ entity: "person.example" }, { entity: "person.alex" }] });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector(".row .badge")?.textContent).toBe("1");
+  });
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+});
+
+it("lets go of a picked tracker as soon as the viewer hides it", async () => {
+  const { card, callWS } = setup();
+  const later = Promise.withResolvers<unknown>();
+  let answered = false;
+  callWS.mockImplementation(({ type }) => {
+    if (type !== "route_timeline/day") return Promise.resolve({ token: "demo" });
+    if (answered) return later.promise;
+    answered = true;
+    return Promise.resolve({ "person.example": [trip], "device_tracker.car": [{ ...stop, start: 30, end: 40 }] });
+  });
+  card.setConfig({ entities: [{ entity: "person.example" }, { entity: "device_tracker.car" }] });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("nav button")).toHaveLength(3);
+  });
+  card.renderRoot.querySelectorAll<HTMLButtonElement>("nav button")[2].click();
+  await card.updateComplete;
+  // The day before is still on its way, so the card cannot yet tell the car is gone from the whole range.
+  const today = new Date().toISOString().slice(0, 10);
+  picker(card).dispatchEvent(new CustomEvent("range", { detail: { end: today, count: 2 } }));
+  const dialog = await settings(card);
+  await flip(card, dialog, 1, "device_tracker.car");
+  expect(card.renderRoot.querySelector('nav [aria-pressed="true"]')?.getAttribute("aria-label")).toBe("All");
+  later.resolve({});
 });

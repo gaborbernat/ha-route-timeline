@@ -24,7 +24,7 @@
   "color": "Koloro",
   "days": "Kalendaraj tagoj",
   "newest": "Plej novaj unue",
-  "zones": "Montri zonojn sur la mapo",
+  "zones": "Zonoj",
   "places": "Sendi haltojn ekster zonoj al Google Places",
   "tiles": "URL de satelitaj kaheloj",
   "attribution": "Fonto de satelitaj bildoj",
@@ -90,5 +90,17 @@
   "carDrive": "{name} veturis {distance}",
   "stops": "Haltoj",
   "firstVisit": "Sola vizito en ĉi tiu periodo",
-  "reportedAs": "Raportita kiel {activity}"
+  "reportedAs": "Raportita kiel {activity}",
+  "settings": "Agordoj…",
+  "settingsTitle": "Kartaj agordoj",
+  "list": "Listo",
+  "trackers": "Spuriloj",
+  "reset": "Restarigi al panelaj aprioraĵoj",
+  "close": "Fermi",
+  "allHidden": "Ĉiuj spuriloj estas kaŝitaj.",
+  "energy": "Energio kaj baterio",
+  "visitInfo": "Vizitaj informoj",
+  "rides": "Aŭto kaj pasaĝeroj",
+  "location": "Nuna loko",
+  "export": "Eksporti"
 }

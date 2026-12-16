@@ -24,7 +24,7 @@
   "color": "Spalva",
   "days": "Kalendorinės dienos",
   "newest": "Pirma naujausi",
-  "zones": "Rodyti zonas žemėlapyje",
+  "zones": "Zonos",
   "places": "Siųsti sustojimus už zonų į Google Places",
   "tiles": "Palydovinio žemėlapio plytelių URL",
   "attribution": "Palydovinių vaizdų šaltinis",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: nuvažiuota {distance}",
   "stops": "Sustojimai",
   "firstVisit": "Vienintelis apsilankymas šiuo laikotarpiu",
-  "reportedAs": "Užfiksuota kaip {activity}"
+  "reportedAs": "Užfiksuota kaip {activity}",
+  "settings": "Nustatymai…",
+  "settingsTitle": "Kortelės nustatymai",
+  "list": "Sąrašas",
+  "trackers": "Sekikliai",
+  "reset": "Atkurti prietaisų skydelio numatytuosius",
+  "close": "Uždaryti",
+  "allHidden": "Visi sekikliai paslėpti.",
+  "energy": "Energija ir baterija",
+  "visitInfo": "Apsilankymų informacija",
+  "rides": "Automobilis ir keleiviai",
+  "location": "Dabartinė vieta",
+  "export": "Eksportuoti"
 }

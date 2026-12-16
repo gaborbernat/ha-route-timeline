@@ -6,7 +6,8 @@ import type { Row, Segment, Trip } from "./history";
 import { mode, modeName } from "./modes";
 
 extend({
-  details(row, { hass, all, text, format, ride }) {
+  details(row, { hass, all, text, format, ride, config }) {
+    if (config.show_rides === false) return null;
     const drives = ride(row);
     const segment = carried(row.segment, drives);
     if (!("path" in segment)) return null;
@@ -37,8 +38,8 @@ extend({
         : null;
     return car || riders || reported ? html`${car}${riders}${reported}` : null;
   },
-  actions(row, { ride, text, show }) {
-    const drive = ride(row).at(0);
+  actions(row, { ride, text, show, config }) {
+    const drive = config.show_rides === false ? undefined : ride(row).at(0);
     return drive
       ? [
           html`<button

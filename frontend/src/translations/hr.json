@@ -24,7 +24,7 @@
   "color": "Boja",
   "days": "Kalendarski dani",
   "newest": "Najnovije prvo",
-  "zones": "Prikaži zone na karti",
+  "zones": "Zone",
   "places": "Pošalji zaustavljanja izvan zona usluzi Google Places",
   "tiles": "URL satelitskih pločica",
   "attribution": "Izvor satelitskih snimki",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: vožnja {distance}",
   "stops": "Zaustavljanja",
   "firstVisit": "Jedini posjet u ovom razdoblju",
-  "reportedAs": "Prijavljeno kao {activity}"
+  "reportedAs": "Prijavljeno kao {activity}",
+  "settings": "Postavke…",
+  "settingsTitle": "Postavke kartice",
+  "list": "Popis",
+  "trackers": "Trackeri",
+  "reset": "Vrati na zadane postavke nadzorne ploče",
+  "close": "Zatvori",
+  "allHidden": "Svi trackeri su skriveni.",
+  "energy": "Energija i baterija",
+  "visitInfo": "Podaci o posjetima",
+  "rides": "Auto i putnici",
+  "location": "Trenutna lokacija",
+  "export": "Izvoz"
 }

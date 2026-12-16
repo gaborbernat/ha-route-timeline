@@ -24,7 +24,7 @@
   "color": "顏色",
   "days": "日曆天數",
   "newest": "最新紀錄優先",
-  "zones": "在地圖上顯示區域",
+  "zones": "區域",
   "places": "將區域外的停留地點傳送至 Google Places",
   "tiles": "衛星地圖圖磚網址",
   "attribution": "衛星影像來源",
@@ -90,5 +90,17 @@
   "carDrive": "{name} 行駛 {distance}",
   "stops": "停留次數",
   "firstVisit": "此期間唯一一次到訪",
-  "reportedAs": "記錄為{activity}"
+  "reportedAs": "記錄為{activity}",
+  "settings": "設定…",
+  "settingsTitle": "卡片設定",
+  "list": "列表",
+  "trackers": "追蹤器",
+  "reset": "還原為儀表板預設值",
+  "close": "關閉",
+  "allHidden": "所有追蹤器皆已隱藏。",
+  "energy": "能耗與電池",
+  "visitInfo": "到訪資訊",
+  "rides": "車輛與乘客",
+  "location": "目前位置",
+  "export": "匯出"
 }

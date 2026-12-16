@@ -24,7 +24,7 @@
   "color": "Väri",
   "days": "Kalenteripäivät",
   "newest": "Uusimmat ensin",
-  "zones": "Näytä alueet kartalla",
+  "zones": "Alueet",
   "places": "Lähetä alueiden ulkopuoliset pysähdykset Google Placesiin",
   "tiles": "Satelliittikarttatiilien URL",
   "attribution": "Satelliittikuvien lähde",
@@ -90,5 +90,17 @@
   "carDrive": "{name} ajoi {distance}",
   "stops": "Pysähdykset",
   "firstVisit": "Ainoa käynti tällä jaksolla",
-  "reportedAs": "Ilmoitettu: {activity}"
+  "reportedAs": "Ilmoitettu: {activity}",
+  "settings": "Asetukset…",
+  "settingsTitle": "Kortin asetukset",
+  "list": "Luettelo",
+  "trackers": "Seurantalaitteet",
+  "reset": "Palauta kojelaudan oletukset",
+  "close": "Sulje",
+  "allHidden": "Kaikki seurantalaitteet on piilotettu.",
+  "energy": "Energia ja akku",
+  "visitInfo": "Käyntitiedot",
+  "rides": "Auto ja matkustajat",
+  "location": "Nykyinen sijainti",
+  "export": "Vie"
 }

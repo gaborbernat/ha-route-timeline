@@ -24,7 +24,7 @@
   "color": "Krāsa",
   "days": "Kalendāra dienas",
   "newest": "Jaunākie vispirms",
-  "zones": "Rādīt zonas kartē",
+  "zones": "Zonas",
   "places": "Sūtīt pieturas ārpus zonām uz Google Places",
   "tiles": "Satelītkartes elementu URL",
   "attribution": "Satelītattēlu avots",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: nobraukti {distance}",
   "stops": "Pieturas",
   "firstVisit": "Vienīgais apmeklējums šajā periodā",
-  "reportedAs": "Reģistrēts kā {activity}"
+  "reportedAs": "Reģistrēts kā {activity}",
+  "settings": "Iestatījumi…",
+  "settingsTitle": "Kartītes iestatījumi",
+  "list": "Saraksts",
+  "trackers": "Izsekotāji",
+  "reset": "Atjaunot paneļa noklusējumus",
+  "close": "Aizvērt",
+  "allHidden": "Visi izsekotāji ir paslēpti.",
+  "energy": "Enerģija un akumulators",
+  "visitInfo": "Apmeklējumu informācija",
+  "rides": "Automašīna un pasažieri",
+  "location": "Pašreizējā atrašanās vieta",
+  "export": "Eksportēt"
 }

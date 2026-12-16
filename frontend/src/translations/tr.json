@@ -24,7 +24,7 @@
   "color": "Renk",
   "days": "Takvim günleri",
   "newest": "Önce en yeni",
-  "zones": "Bölgeleri haritada göster",
+  "zones": "Bölgeler",
   "places": "Bölge dışındaki duraklamaları Google Places’e gönder",
   "tiles": "Uydu haritası karo URL’si",
   "attribution": "Uydu görüntüsü kaynağı",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} sürüş",
   "stops": "Duraklamalar",
   "firstVisit": "Bu dönemdeki tek ziyaret",
-  "reportedAs": "{activity} olarak bildirildi"
+  "reportedAs": "{activity} olarak bildirildi",
+  "settings": "Ayarlar…",
+  "settingsTitle": "Kart ayarları",
+  "list": "Liste",
+  "trackers": "İzleyiciler",
+  "reset": "Pano varsayılanlarına sıfırla",
+  "close": "Kapat",
+  "allHidden": "Tüm izleyiciler gizli.",
+  "energy": "Enerji ve batarya",
+  "visitInfo": "Ziyaret bilgisi",
+  "rides": "Araç ve yolcular",
+  "location": "Geçerli konum",
+  "export": "Dışa aktar"
 }

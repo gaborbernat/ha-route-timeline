@@ -24,7 +24,7 @@
   "color": "Barva",
   "days": "Koledarski dnevi",
   "newest": "Najnovejše najprej",
-  "zones": "Prikaži območja na zemljevidu",
+  "zones": "Območja",
   "places": "Pošlji postanke zunaj območij v Google Places",
   "tiles": "URL satelitskih ploščic",
   "attribution": "Vir satelitskih slik",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: prevoženih {distance}",
   "stops": "Postanki",
   "firstVisit": "Edini obisk v tem obdobju",
-  "reportedAs": "Zabeleženo kot {activity}"
+  "reportedAs": "Zabeleženo kot {activity}",
+  "settings": "Nastavitve…",
+  "settingsTitle": "Nastavitve kartice",
+  "list": "Seznam",
+  "trackers": "Sledilniki",
+  "reset": "Ponastavi na privzete nastavitve nadzorne plošče",
+  "close": "Zapri",
+  "allHidden": "Vsi sledilniki so skriti.",
+  "energy": "Energija in baterija",
+  "visitInfo": "Podatki o obiskih",
+  "rides": "Avto in sopotniki",
+  "location": "Trenutna lokacija",
+  "export": "Izvozi"
 }

@@ -24,7 +24,7 @@
   "color": "Cor",
   "days": "Días naturais",
   "newest": "Máis recentes primeiro",
-  "zones": "Amosar zonas no mapa",
+  "zones": "Zonas",
   "places": "Enviar paradas fóra das zonas a Google Places",
   "tiles": "URL dos mosaicos de satélite",
   "attribution": "Créditos das imaxes de satélite",
@@ -90,5 +90,17 @@
   "carDrive": "{name}: {distance} conducidos",
   "stops": "Paradas",
   "firstVisit": "Única visita neste período",
-  "reportedAs": "Rexistrado como {activity}"
+  "reportedAs": "Rexistrado como {activity}",
+  "settings": "Axustes…",
+  "settingsTitle": "Axustes da tarxeta",
+  "list": "Lista",
+  "trackers": "Rastrexadores",
+  "reset": "Restablecer os valores do panel",
+  "close": "Pechar",
+  "allHidden": "Todos os rastrexadores están agochados.",
+  "energy": "Enerxía e batería",
+  "visitInfo": "Información de visitas",
+  "rides": "Coche e pasaxeiros",
+  "location": "Localización actual",
+  "export": "Exportar"
 }

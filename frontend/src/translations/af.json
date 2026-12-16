@@ -24,7 +24,7 @@
   "color": "Kleur",
   "days": "Kalenderdae",
   "newest": "Nuutste eerste",
-  "zones": "Wys sones op die kaart",
+  "zones": "Sones",
   "places": "Stuur stilhouplekke buite sones na Google Places",
   "tiles": "URL van satellietteëls",
   "attribution": "Bron van satellietbeelde",
@@ -90,5 +90,17 @@
   "carDrive": "{name} het {distance} gery",
   "stops": "Stilhouplekke",
   "firstVisit": "Enigste besoek in hierdie tydperk",
-  "reportedAs": "Aangemeld as {activity}"
+  "reportedAs": "Aangemeld as {activity}",
+  "settings": "Instellings…",
+  "settingsTitle": "Kaartinstellings",
+  "list": "Lys",
+  "trackers": "Spoorders",
+  "reset": "Stel terug na paneelverstekke",
+  "close": "Maak toe",
+  "allHidden": "Alle spoorders is versteek.",
+  "energy": "Energie en battery",
+  "visitInfo": "Besoekinligting",
+  "rides": "Motor en passasiers",
+  "location": "Huidige ligging",
+  "export": "Uitvoer"
 }

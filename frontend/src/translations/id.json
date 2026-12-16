@@ -24,7 +24,7 @@
   "color": "Warna",
   "days": "Hari kalender",
   "newest": "Terbaru dahulu",
-  "zones": "Tampilkan zona di peta",
+  "zones": "Zona",
   "places": "Kirim perhentian di luar zona ke Google Places",
   "tiles": "URL ubin peta satelit",
   "attribution": "Sumber citra satelit",
@@ -90,5 +90,17 @@
   "carDrive": "{name} menempuh {distance}",
   "stops": "Perhentian",
   "firstVisit": "Satu-satunya kunjungan dalam periode ini",
-  "reportedAs": "Dilaporkan sebagai {activity}"
+  "reportedAs": "Dilaporkan sebagai {activity}",
+  "settings": "Pengaturan…",
+  "settingsTitle": "Pengaturan kartu",
+  "list": "Daftar",
+  "trackers": "Pelacak",
+  "reset": "Atur ulang ke bawaan dasbor",
+  "close": "Tutup",
+  "allHidden": "Semua pelacak disembunyikan.",
+  "energy": "Energi dan baterai",
+  "visitInfo": "Info kunjungan",
+  "rides": "Mobil dan penumpang",
+  "location": "Lokasi saat ini",
+  "export": "Ekspor"
 }

@@ -130,11 +130,12 @@ map more room.
 **Summary** above the timeline opens the totals for the shown range, per tracker: distance, trips, time at home and
 away, stops, time without data when the tracker stopped reporting, distance and time per activity when there is more
 than one, and the three named places stopped at most, with visits, total and average stay, and the last visit. Select a
-place to select its last visit. A stay across midnight counts once. Set **Summary** in the card's appearance settings to
-start it open or to hide it. With several trackers in one list, each tracker's distance shows on its own, since a person
-and the car they ride in record the same drive; a narrow card shows only the farthest, as the calendar does. One day
-shows these distances in the **Summary** row; a range gives each day a header with its date, its stop count and
-distances, which stays in view while its rows scroll. With one tracker shown, rows leave out the tracker's name.
+place to select its last visit. A stay across midnight counts once. Set **Summary** in the card editor's **List**
+section to start it open or to hide it. With several trackers in one list, each tracker's distance shows on its own,
+since a person and the car they ride in record the same drive; a narrow card shows only the farthest, as the calendar
+does. One day shows these distances in the **Summary** row; a range gives each day a header with its date, its stop
+count and distances, which stays in view while its rows scroll. With one tracker shown, rows leave out the tracker's
+name.
 
 The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent their time in the range: each position
 weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks
@@ -144,6 +145,20 @@ Below the layers, **Export** downloads what the timeline shows as GPX or GeoJSON
 selected trip alone. Each trip keeps the time of every recorded position, and each stop becomes a waypoint with the
 name the timeline shows, its tracker as the description, and its arrival time; a stay across midnight stays one waypoint.
 The file is built in the browser; nothing leaves Home Assistant.
+
+**Settings…** at the bottom of the ⋮ menu opens the card's settings for you alone. Switch off the parts you don't use,
+grouped by where they show: under **List**, the **Summary**, visit info, car and riders, energy and battery, Immich
+photos and **Save as zone**; under **Map**, zones, the current location, the heatmap and GPS points; and **Export**.
+Under **Trackers**, hide one of the trackers the card shows: its chip, rows, routes and position leave the card, and the
+**Summary** and the calendar leave out its distances. A rider's trip still names the car it took, since the integration
+links them whatever the card shows. With every tracker hidden, the card says so and offers **Settings…** to bring one
+back. **Reset to dashboard defaults** drops your choices, and a box set back to what the dashboard says follows the
+dashboard again. The browser keeps them for each card on this device; changing the card's title or track list starts
+them over. You can hide only what the dashboard shows, never add to it, and hiding changes nothing for
+administrators-only actions such as saving a zone.
+
+In the card editor, the **List** and **Map** sections and **Export** set which of these parts every viewer starts with.
+Each starts as before, so existing cards look the same, and the track list sets which trackers the card can show.
 
 A selected stop outside every zone offers **Save as zone**. The **Zone name** field starts with the name the row shows, a
 note gives the zone's radius, and **Save** creates a Home Assistant zone there; another note warns when a zone already
@@ -431,7 +446,7 @@ on a phone and a month on a wall display.
 
    Try a **6 px** line with **Direction** enabled to follow a route across intersections. **Default zoom** limits
    how far the map zooms in when it fits a route. Turn off **Auto fit** to keep your view as new positions arrive.
-   Enable both **Show zones on map** and **Fit zones** to include distant zones in the overview.
+   Enable both **Zones** and **Fit zones** to include distant zones in the overview.
 
    **Theme mode** follows Home Assistant by default. Choose **Dark** for light street labels on a dark base map.
    This setting leaves route colors and satellite images unchanged.

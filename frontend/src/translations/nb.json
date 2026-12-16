@@ -24,7 +24,7 @@
   "color": "Farge",
   "days": "Kalenderdager",
   "newest": "Nyeste først",
-  "zones": "Vis soner på kartet",
+  "zones": "Soner",
   "places": "Send stopp utenfor soner til Google Places",
   "tiles": "URL til satellittkartfliser",
   "attribution": "Kilde for satellittbilder",
@@ -90,5 +90,17 @@
   "carDrive": "{name} kjørte {distance}",
   "stops": "Stopp",
   "firstVisit": "Eneste besøk i perioden",
-  "reportedAs": "Registrert som {activity}"
+  "reportedAs": "Registrert som {activity}",
+  "settings": "Innstillinger…",
+  "settingsTitle": "Kortinnstillinger",
+  "list": "Liste",
+  "trackers": "Sporere",
+  "reset": "Tilbakestill til dashbordets standarder",
+  "close": "Lukk",
+  "allHidden": "Alle sporere er skjult.",
+  "energy": "Energi og batteri",
+  "visitInfo": "Besøksinfo",
+  "rides": "Bil og passasjerer",
+  "location": "Nåværende posisjon",
+  "export": "Eksporter"
 }

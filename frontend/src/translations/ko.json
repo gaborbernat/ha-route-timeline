@@ -24,7 +24,7 @@
   "color": "색상",
   "days": "일수",
   "newest": "최신순",
-  "zones": "지도에 구역 표시",
+  "zones": "구역",
   "places": "구역 밖의 체류 지점을 Google Places로 전송",
   "tiles": "위성 지도 타일 URL",
   "attribution": "위성 이미지 출처",
@@ -90,5 +90,17 @@
   "carDrive": "{name} 주행 {distance}",
   "stops": "체류 수",
   "firstVisit": "이 기간의 유일한 방문",
-  "reportedAs": "{activity}(으)로 기록됨"
+  "reportedAs": "{activity}(으)로 기록됨",
+  "settings": "설정…",
+  "settingsTitle": "카드 설정",
+  "list": "목록",
+  "trackers": "추적기",
+  "reset": "대시보드 기본값으로 재설정",
+  "close": "닫기",
+  "allHidden": "모든 추적기가 숨겨져 있습니다.",
+  "energy": "에너지 및 배터리",
+  "visitInfo": "방문 정보",
+  "rides": "차량 및 동승자",
+  "location": "현재 위치",
+  "export": "내보내기"
 }

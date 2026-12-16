@@ -24,7 +24,7 @@
   "color": "Färg",
   "days": "Kalenderdagar",
   "newest": "Senaste först",
-  "zones": "Visa zoner på kartan",
+  "zones": "Zoner",
   "places": "Skicka stopp utanför zoner till Google Places",
   "tiles": "URL för satellitkartans rutor",
   "attribution": "Källa för satellitbilder",
@@ -90,5 +90,17 @@
   "carDrive": "{name} körde {distance}",
   "stops": "Stopp",
   "firstVisit": "Enda besöket under perioden",
-  "reportedAs": "Rapporterat som {activity}"
+  "reportedAs": "Rapporterat som {activity}",
+  "settings": "Inställningar…",
+  "settingsTitle": "Kortinställningar",
+  "list": "Lista",
+  "trackers": "Spårare",
+  "reset": "Återställ till instrumentpanelens standard",
+  "close": "Stäng",
+  "allHidden": "Alla spårare är dolda.",
+  "energy": "Energi och batteri",
+  "visitInfo": "Besöksinfo",
+  "rides": "Bil och passagerare",
+  "location": "Aktuell plats",
+  "export": "Exportera"
 }
