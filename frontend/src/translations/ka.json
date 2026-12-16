@@ -37,7 +37,6 @@
   "fit": "რუკის მორგება",
   "wheelZoom": "რუკის მასშტაბირებისთვის გამოიყენეთ Ctrl + გადახვევა",
   "twoFingers": "რუკის გადასაადგილებლად გამოიყენეთ ორი თითი",
-  "visits": "{count} ვიზიტი, საშუალოდ {average}",
   "previousVisit": "წინა {date}",
   "sparse": "GPS წერტილები ცოტაა, გაჩერებები შეიძლება აკლდეს",
   "driving": "მართვა",
@@ -85,5 +84,10 @@
   "levels": "{start}-დან {end}-მდე",
   "zoneArea": "{radius} ამ გაჩერების გარშემო",
   "retry": "ხელახლა ცდა",
-  "mapAttribution": "რუკის წყარო"
+  "mapAttribution": "რუკის წყარო",
+  "visitOf": "ვიზიტი {index} / {count}, საშუალოდ {average}",
+  "showCar": "მანქანის ჩვენება",
+  "carDrive": "{name}: გავლილია {distance}",
+  "stops": "გაჩერებები",
+  "firstVisit": "ერთადერთი ვიზიტი ამ პერიოდში"
 }

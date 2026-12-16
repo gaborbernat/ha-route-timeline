@@ -37,7 +37,6 @@
   "fit": "মানচিত্রে মানানসই করুন",
   "wheelZoom": "মানচিত্র জুম করতে Ctrl + স্ক্রল ব্যবহার করুন",
   "twoFingers": "মানচিত্র সরাতে দুই আঙুল ব্যবহার করুন",
-  "visits": "{count}টি ভ্রমণ, গড়ে {average}",
   "previousVisit": "আগেরটি {date}",
   "sparse": "জিপিএস পয়েন্ট কম, কিছু থামা বাদ পড়তে পারে",
   "driving": "গাড়ি চালানো",
@@ -85,5 +84,10 @@
   "levels": "{start} থেকে {end}",
   "zoneArea": "এই বিরতির চারপাশে {radius}",
   "retry": "আবার চেষ্টা করুন",
-  "mapAttribution": "মানচিত্রের উৎস"
+  "mapAttribution": "মানচিত্রের উৎস",
+  "visitOf": "{count}টির মধ্যে {index}তম ভ্রমণ, গড়ে {average}",
+  "showCar": "গাড়ি দেখান",
+  "carDrive": "{name} চলেছে {distance}",
+  "stops": "বিরতি",
+  "firstVisit": "এই সময়ে একমাত্র ভ্রমণ"
 }

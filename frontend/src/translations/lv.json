@@ -37,7 +37,6 @@
   "fit": "Pielāgot karti",
   "wheelZoom": "Lai tuvinātu karti, izmantojiet Ctrl + ritināšanu",
   "twoFingers": "Lai pārvietotu karti, izmantojiet divus pirkstus",
-  "visits": "Apmeklējumi: {count}, vidēji {average}",
   "previousVisit": "iepriekšējais {date}",
   "sparse": "Maz GPS punktu, var trūkt pieturu",
   "driving": "Braukšana",
@@ -85,5 +84,10 @@
   "levels": "no {start} līdz {end}",
   "zoneArea": "{radius} ap šo pieturu",
   "retry": "Mēģināt vēlreiz",
-  "mapAttribution": "Kartes avots"
+  "mapAttribution": "Kartes avots",
+  "visitOf": "Apmeklējums {index} no {count}, vidēji {average}",
+  "showCar": "Rādīt automašīnu",
+  "carDrive": "{name}: nobraukti {distance}",
+  "stops": "Pieturas",
+  "firstVisit": "Vienīgais apmeklējums šajā periodā"
 }

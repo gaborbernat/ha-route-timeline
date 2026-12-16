@@ -15,6 +15,8 @@ export interface RowContext {
   all: Row[];
   // The car's drives a person's trip rode along in, when the list shows the person's trip in their place.
   ride: (row: Row) => Row[];
+  // Picks a row's tracker and selects the row, for a row the list leaves out under every tracker.
+  show: (row: Row) => void;
   // Extensions that load data after the first render ask the card to draw again once it arrives.
   refresh: () => void;
   // The name the row shows for a stop, so a detail can start from the same words.

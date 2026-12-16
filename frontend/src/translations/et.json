@@ -37,7 +37,6 @@
   "fit": "Sobita kaart",
   "wheelZoom": "Kaardi suumimiseks kasuta Ctrl + kerimist",
   "twoFingers": "Kaardi liigutamiseks kasuta kahte sõrme",
-  "visits": "{count} külastust, keskmiselt {average}",
   "previousVisit": "eelmine {date}",
   "sparse": "Vähe GPS-punkte, peatusi võib puududa",
   "driving": "Sõit",
@@ -85,5 +84,10 @@
   "levels": "{start} kuni {end}",
   "zoneArea": "{radius} selle peatuse ümber",
   "retry": "Proovi uuesti",
-  "mapAttribution": "Kaardi allikas"
+  "mapAttribution": "Kaardi allikas",
+  "visitOf": "Külastus {index}/{count}, keskmiselt {average}",
+  "showCar": "Näita autot",
+  "carDrive": "{name} sõitis {distance}",
+  "stops": "Peatused",
+  "firstVisit": "Ainus külastus sel perioodil"
 }

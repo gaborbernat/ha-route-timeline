@@ -37,7 +37,6 @@
   "fit": "Laraskan peta",
   "wheelZoom": "Gunakan Ctrl + tatal untuk mengezum peta",
   "twoFingers": "Gunakan dua jari untuk mengalihkan peta",
-  "visits": "{count} lawatan, purata {average}",
   "previousVisit": "sebelumnya {date}",
   "sparse": "Sedikit titik GPS, hentian mungkin tiada",
   "driving": "Memandu",
@@ -85,5 +84,10 @@
   "levels": "dari {start} ke {end}",
   "zoneArea": "{radius} di sekitar hentian ini",
   "retry": "Cuba lagi",
-  "mapAttribution": "Sumber peta"
+  "mapAttribution": "Sumber peta",
+  "visitOf": "Lawatan {index} daripada {count}, purata {average}",
+  "showCar": "Tunjukkan kereta",
+  "carDrive": "{name} memandu {distance}",
+  "stops": "Hentian",
+  "firstVisit": "Satu-satunya lawatan dalam tempoh ini"
 }

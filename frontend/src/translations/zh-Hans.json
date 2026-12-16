@@ -37,7 +37,6 @@
   "fit": "适配地图",
   "wheelZoom": "使用 Ctrl + 滚动缩放地图",
   "twoFingers": "使用两根手指移动地图",
-  "visits": "到访 {count} 次，平均 {average}",
   "previousVisit": "上次 {date}",
   "sparse": "GPS 点较少，可能缺少停留点",
   "driving": "驾车",
@@ -85,5 +84,10 @@
   "levels": "从 {start} 到 {end}",
   "zoneArea": "此停留点周围 {radius}",
   "retry": "重试",
-  "mapAttribution": "地图来源"
+  "mapAttribution": "地图来源",
+  "visitOf": "第 {index} 次到访（共 {count} 次），平均 {average}",
+  "showCar": "显示车辆",
+  "carDrive": "{name} 行驶 {distance}",
+  "stops": "停留次数",
+  "firstVisit": "此期间唯一一次到访"
 }

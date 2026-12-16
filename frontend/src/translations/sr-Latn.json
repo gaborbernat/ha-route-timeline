@@ -37,7 +37,6 @@
   "fit": "Prilagodi mapu",
   "wheelZoom": "Koristite Ctrl + pomeranje za zumiranje mape",
   "twoFingers": "Koristite dva prsta za pomeranje mape",
-  "visits": "Poseta: {count}, prosečno {average}",
   "previousVisit": "prethodna {date}",
   "sparse": "Malo GPS tačaka, neka zaustavljanja mogu nedostajati",
   "driving": "Vožnja",
@@ -85,5 +84,10 @@
   "levels": "sa {start} na {end}",
   "zoneArea": "{radius} oko ovog zaustavljanja",
   "retry": "Pokušaj ponovo",
-  "mapAttribution": "Izvor karte"
+  "mapAttribution": "Izvor karte",
+  "visitOf": "Poseta {index} od {count}, prosečno {average}",
+  "showCar": "Prikaži automobil",
+  "carDrive": "{name}: pređeno {distance}",
+  "stops": "Zaustavljanja",
+  "firstVisit": "Jedina poseta u ovom periodu"
 }

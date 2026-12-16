@@ -37,7 +37,6 @@
   "fit": "Sesuaikan peta",
   "wheelZoom": "Gunakan Ctrl + gulir untuk memperbesar peta",
   "twoFingers": "Gunakan dua jari untuk menggeser peta",
-  "visits": "{count} kunjungan, rata-rata {average}",
   "previousVisit": "sebelumnya {date}",
   "sparse": "Sedikit titik GPS, beberapa perhentian mungkin hilang",
   "driving": "Mengemudi",
@@ -85,5 +84,10 @@
   "levels": "dari {start} ke {end}",
   "zoneArea": "{radius} di sekitar perhentian ini",
   "retry": "Coba lagi",
-  "mapAttribution": "Sumber peta"
+  "mapAttribution": "Sumber peta",
+  "visitOf": "Kunjungan {index} dari {count}, rata-rata {average}",
+  "showCar": "Tampilkan mobil",
+  "carDrive": "{name} menempuh {distance}",
+  "stops": "Perhentian",
+  "firstVisit": "Satu-satunya kunjungan dalam periode ini"
 }

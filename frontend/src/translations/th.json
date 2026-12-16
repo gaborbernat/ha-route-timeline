@@ -37,7 +37,6 @@
   "fit": "ปรับแผนที่ให้พอดี",
   "wheelZoom": "ใช้ Ctrl + เลื่อน เพื่อซูมแผนที่",
   "twoFingers": "ใช้สองนิ้วเพื่อเลื่อนแผนที่",
-  "visits": "มาเยือน {count} ครั้ง เฉลี่ย {average}",
   "previousVisit": "ครั้งก่อน {date}",
   "sparse": "จุด GPS น้อย อาจไม่มีจุดแวะบางจุด",
   "driving": "ขับรถ",
@@ -85,5 +84,10 @@
   "levels": "{start} ถึง {end}",
   "zoneArea": "{radius} รอบจุดหยุดนี้",
   "retry": "ลองอีกครั้ง",
-  "mapAttribution": "ที่มาของแผนที่"
+  "mapAttribution": "ที่มาของแผนที่",
+  "visitOf": "มาเยือนครั้งที่ {index} จาก {count} ครั้ง เฉลี่ย {average}",
+  "showCar": "แสดงรถ",
+  "carDrive": "{name} ขับ {distance}",
+  "stops": "จุดหยุด",
+  "firstVisit": "การมาเยือนครั้งเดียวในช่วงนี้"
 }

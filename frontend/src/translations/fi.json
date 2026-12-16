@@ -37,7 +37,6 @@
   "fit": "Sovita kartta",
   "wheelZoom": "Zoomaa karttaa painamalla Ctrl ja vierittämällä",
   "twoFingers": "Siirrä karttaa kahdella sormella",
-  "visits": "{count} käyntiä, keskimäärin {average}",
   "previousVisit": "edellinen {date}",
   "sparse": "Vähän GPS-pisteitä, pysähdyksiä voi puuttua",
   "driving": "Ajo",
@@ -85,5 +84,10 @@
   "levels": "{start}–{end}",
   "zoneArea": "{radius} tämän pysähdyksen ympärillä",
   "retry": "Yritä uudelleen",
-  "mapAttribution": "Kartan lähde"
+  "mapAttribution": "Kartan lähde",
+  "visitOf": "Käynti {index}/{count}, keskimäärin {average}",
+  "showCar": "Näytä auto",
+  "carDrive": "{name} ajoi {distance}",
+  "stops": "Pysähdykset",
+  "firstVisit": "Ainoa käynti tällä jaksolla"
 }

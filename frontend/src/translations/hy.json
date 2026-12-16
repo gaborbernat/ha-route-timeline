@@ -37,7 +37,6 @@
   "fit": "Հարմարեցնել քարտեզը",
   "wheelZoom": "Քարտեզը մեծացնելու համար օգտագործեք Ctrl + ոլորում",
   "twoFingers": "Քարտեզը տեղաշարժելու համար օգտագործեք երկու մատ",
-  "visits": "{count} այց, միջինը {average}",
   "previousVisit": "նախորդը {date}",
   "sparse": "GPS կետերը քիչ են, կանգառներ կարող են բացակայել",
   "driving": "Վարում",
@@ -85,5 +84,10 @@
   "levels": "{start}-ից {end}",
   "zoneArea": "{radius} այս կանգառի շուրջ",
   "retry": "Կրկին փորձել",
-  "mapAttribution": "Քարտեզի աղբյուր"
+  "mapAttribution": "Քարտեզի աղբյուր",
+  "visitOf": "Այց {index}՝ {count}-ից, միջինը {average}",
+  "showCar": "Ցույց տալ մեքենան",
+  "carDrive": "{name}՝ {distance} երթևեկություն",
+  "stops": "Կանգառներ",
+  "firstVisit": "Միակ այցը այս ժամանակահատվածում"
 }

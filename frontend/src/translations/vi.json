@@ -37,7 +37,6 @@
   "fit": "Điều chỉnh bản đồ",
   "wheelZoom": "Dùng Ctrl + cuộn để thu phóng bản đồ",
   "twoFingers": "Dùng hai ngón tay để di chuyển bản đồ",
-  "visits": "{count} lần ghé, trung bình {average}",
   "previousVisit": "lần trước {date}",
   "sparse": "Ít điểm GPS, có thể thiếu điểm dừng",
   "driving": "Lái xe",
@@ -85,5 +84,10 @@
   "levels": "{start} đến {end}",
   "zoneArea": "{radius} quanh điểm dừng này",
   "retry": "Thử lại",
-  "mapAttribution": "Nguồn bản đồ"
+  "mapAttribution": "Nguồn bản đồ",
+  "visitOf": "Lần ghé {index}/{count}, trung bình {average}",
+  "showCar": "Hiện xe",
+  "carDrive": "{name} đã chạy {distance}",
+  "stops": "Điểm dừng",
+  "firstVisit": "Lần ghé duy nhất trong khoảng này"
 }

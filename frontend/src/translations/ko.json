@@ -37,7 +37,6 @@
   "fit": "지도 맞춤",
   "wheelZoom": "지도를 확대/축소하려면 Ctrl + 스크롤을 사용하세요",
   "twoFingers": "지도를 이동하려면 두 손가락을 사용하세요",
-  "visits": "방문 {count}회, 평균 {average}",
   "previousVisit": "이전 {date}",
   "sparse": "GPS 지점이 적어 일부 정류 지점이 누락되었을 수 있습니다",
   "driving": "운전",
@@ -85,5 +84,10 @@
   "levels": "{start}에서 {end}로",
   "zoneArea": "이 체류 지점 주변 {radius}",
   "retry": "다시 시도",
-  "mapAttribution": "지도 출처"
+  "mapAttribution": "지도 출처",
+  "visitOf": "방문 {count}회 중 {index}번째, 평균 {average}",
+  "showCar": "차량 보기",
+  "carDrive": "{name} 주행 {distance}",
+  "stops": "체류 수",
+  "firstVisit": "이 기간의 유일한 방문"
 }

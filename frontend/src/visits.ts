@@ -44,9 +44,12 @@ extend({
         .map((row) => row.segment)
         .sort((left, right) => left.start - right.start),
     ).filter((visit) => samePlace(visit, segment));
-    if (visits.length < 2) return null;
+    if (visits.length < 2) return line(mdiHistory, text.firstVisit);
     const total = visits.reduce((sum, visit) => sum + visit.end - visit.start, 0);
-    const summary = text.visits
+    // A stay split at midnight is one visit, so either half finds the joined visit that holds it.
+    const index = visits.findIndex((visit) => visit.start <= segment.start && segment.end <= visit.end) + 1;
+    const summary = text.visitOf
+      .replace("{index}", String(index))
       .replace("{count}", String(visits.length))
       .replace("{average}", format.duration(total / visits.length));
     const previous = visits.filter((visit) => visit.end <= segment.start).at(-1);

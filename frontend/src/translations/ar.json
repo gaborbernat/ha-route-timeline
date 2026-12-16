@@ -37,7 +37,6 @@
   "fit": "ضبط الخريطة",
   "wheelZoom": "استخدم Ctrl + التمرير لتكبير الخريطة",
   "twoFingers": "استخدم إصبعين لتحريك الخريطة",
-  "visits": "{count} زيارات، بمتوسط {average}",
   "previousVisit": "السابقة {date}",
   "sparse": "نقاط GPS قليلة، قد تكون بعض التوقفات مفقودة",
   "driving": "قيادة",
@@ -85,5 +84,10 @@
   "levels": "من {start} إلى {end}",
   "zoneArea": "{radius} حول هذا التوقف",
   "retry": "إعادة المحاولة",
-  "mapAttribution": "مصدر الخريطة"
+  "mapAttribution": "مصدر الخريطة",
+  "visitOf": "الزيارة {index} من {count}، بمتوسط {average}",
+  "showCar": "إظهار السيارة",
+  "carDrive": "قطعت {name} مسافة {distance}",
+  "stops": "التوقفات",
+  "firstVisit": "الزيارة الوحيدة في هذه الفترة"
 }

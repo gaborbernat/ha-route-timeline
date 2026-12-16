@@ -37,7 +37,6 @@
   "fit": "Pritaikyti žemėlapį",
   "wheelZoom": "Norėdami keisti žemėlapio mastelį, naudokite Ctrl + slinkimą",
   "twoFingers": "Norėdami perkelti žemėlapį, naudokite du pirštus",
-  "visits": "Apsilankymų: {count}, vidutiniškai {average}",
   "previousVisit": "ankstesnis {date}",
   "sparse": "Mažai GPS taškų, gali trūkti sustojimų",
   "driving": "Vairavimas",
@@ -85,5 +84,10 @@
   "levels": "nuo {start} iki {end}",
   "zoneArea": "{radius} aplink šį sustojimą",
   "retry": "Bandyti dar kartą",
-  "mapAttribution": "Žemėlapio šaltinis"
+  "mapAttribution": "Žemėlapio šaltinis",
+  "visitOf": "Apsilankymas {index} iš {count}, vidutiniškai {average}",
+  "showCar": "Rodyti automobilį",
+  "carDrive": "{name}: nuvažiuota {distance}",
+  "stops": "Sustojimai",
+  "firstVisit": "Vienintelis apsilankymas šiuo laikotarpiu"
 }

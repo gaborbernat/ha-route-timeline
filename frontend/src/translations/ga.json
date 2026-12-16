@@ -37,7 +37,6 @@
   "fit": "Coigeartaigh an léarscáil",
   "wheelZoom": "Úsáid Ctrl + scrollú chun zúmáil ar an léarscáil",
   "twoFingers": "Úsáid dhá mhéar chun an léarscáil a bhogadh",
-  "visits": "{count} cuairt, {average} ar an meán",
   "previousVisit": "roimhe sin {date}",
   "sparse": "Beagán pointí GPS, d'fhéadfadh stadanna a bheith in easnamh",
   "driving": "Ag tiomáint",
@@ -85,5 +84,10 @@
   "levels": "{start} go {end}",
   "zoneArea": "{radius} timpeall an stad seo",
   "retry": "Bain triail eile as",
-  "mapAttribution": "Foinse na léarscáile"
+  "mapAttribution": "Foinse na léarscáile",
+  "visitOf": "Cuairt {index} as {count}, {average} ar an meán",
+  "showCar": "Taispeáin an carr",
+  "carDrive": "{name}: tiomáineadh {distance}",
+  "stops": "Stadanna",
+  "firstVisit": "An t-aon chuairt sa tréimhse seo"
 }

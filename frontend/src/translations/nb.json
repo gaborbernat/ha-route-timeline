@@ -37,7 +37,6 @@
   "fit": "Tilpass kart",
   "wheelZoom": "Bruk Ctrl + rulling for å zoome i kartet",
   "twoFingers": "Bruk to fingre for å flytte kartet",
-  "visits": "{count} besøk, i snitt {average}",
   "previousVisit": "forrige {date}",
   "sparse": "Få GPS-punkter, stopp kan mangle",
   "driving": "Kjøring",
@@ -85,5 +84,10 @@
   "levels": "{start} til {end}",
   "zoneArea": "{radius} rundt dette stoppet",
   "retry": "Prøv igjen",
-  "mapAttribution": "Kilde for kartet"
+  "mapAttribution": "Kilde for kartet",
+  "visitOf": "Besøk {index} av {count}, i snitt {average}",
+  "showCar": "Vis bil",
+  "carDrive": "{name} kjørte {distance}",
+  "stops": "Stopp",
+  "firstVisit": "Eneste besøk i perioden"
 }

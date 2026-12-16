@@ -1673,7 +1673,7 @@ it("selects what a tap on the map hits, preferring stops, and reveals its detail
   const revealed = () => (reveal.mock.contexts as Element[]).map((element) => element.className);
   // The details come into view first, then the row, so a tall details block cannot push the row out.
   expect([revealed(), reveal.mock.calls[0]]).toEqual([["details", "row"], [{ block: "nearest" }]]);
-  expect(card.renderRoot.querySelector(".details .line")?.textContent.trim()).toBe("2 visits, 7 min on average");
+  expect(card.renderRoot.querySelector(".details .line")?.textContent.trim()).toBe("Visit 1 of 2, 7 min on average");
   rows[3].dispatchEvent(new MouseEvent("click"));
   await card.updateComplete;
   await card.updateComplete;
@@ -1765,12 +1765,12 @@ it("ignores trips the timeline hides on the map", async () => {
 });
 
 it.each([
-  ["a shared place", { place_id: "cafe", center: [5, 5] }, "2 visits"],
-  ["another place", { place_id: "shop" }, null],
-  ["the same zone", { zone: "Gym" }, "2 visits"],
-  ["a nearby unnamed spot", { center: [1.0005, 2] }, "2 visits"],
-  ["a distant unnamed spot", { center: [1.01, 2] }, null],
-])("counts visits at %s", async (_, other, expected) => {
+  ["a shared place", { place_id: "cafe", center: [5, 5] }, 2],
+  ["another place", { place_id: "shop" }, 1],
+  ["the same zone", { zone: "Gym" }, 2],
+  ["a nearby unnamed spot", { center: [1.0005, 2] }, 2],
+  ["a distant unnamed spot", { center: [1.01, 2] }, 1],
+])("counts visits at %s", async (_, other, count) => {
   const { card, callWS } = setup();
   const first = { ...stop, place_id: "cafe", zone: "zone" in other ? "Gym" : null };
   const second = { ...stop, place_id: undefined, ...other, start: 400, end: 500 };
@@ -1780,11 +1780,17 @@ it.each([
   await vi.waitFor(() => {
     expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
   });
-  card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[0].click();
-  await card.updateComplete;
-  // A single visit says nothing a stop does not already show.
-  const visits = card.renderRoot.querySelector(".details .line")?.textContent.trim();
-  expect(visits ?? null).toEqual(expected === null ? null : expect.stringContaining(expected));
+  const visit = async (index: number) => {
+    card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[index].click();
+    await card.updateComplete;
+    return card.renderRoot.querySelector(".details .line")?.textContent.trim();
+  };
+  // Each visit says where it falls among the visits to that place, and a lone visit says so.
+  expect([await visit(0), await visit(1)]).toEqual(
+    count === 2
+      ? [expect.stringMatching(/^Visit 1 of 2, /), expect.stringMatching(/^Visit 2 of 2, .* · previous /)]
+      : ["Only visit in this period", "Only visit in this period"],
+  );
 });
 
 it.each([
@@ -1986,7 +1992,11 @@ it.each([
 it.each([
   ["a trip with only the battery level", { ...trip, battery: [70, 68] }, "70% to 68%"],
   ["a trip without a distance", { ...trip, distance_m: 0, energy_kwh: 2 }, "2 kWh used"],
-  ["a trip whose battery level held", { ...trip, distance_m: 0, energy_kwh: 2, battery: [70, 70.2] }, "2 kWh used"],
+  [
+    "a trip whose battery level held",
+    { ...trip, distance_m: 0, energy_kwh: 2, battery: [70, 70.2] },
+    "2 kWh used · 70%",
+  ],
   [
     "a charge with the energy added",
     { ...stop, charging_s: 3600, charged_kwh: 15, battery: [50, 70] },
@@ -2774,16 +2784,19 @@ it("lists a shared drive once, on the rider, with the car's riders and energy", 
   // The longer leg of the ride carries the car's drive; the walk to the car only names it.
   expect(await lines(rows()[0])).toEqual([]);
   const ride = await lines(rows()[1]);
-  expect(ride).toEqual(["With Lisa and person.gone", "1.5 kWh used · 1,500 Wh/km · 70% to 68%"]);
-  // On its own the rider's trip has nothing more to show, so it no longer expands.
-  expect(rows()[1].getAttribute("aria-expanded")).toBe("true");
+  // The car's drive stays out of the list, so the ride says how far the car went and leads to it.
+  expect(ride).toEqual(["Car drove 1 km", "With Lisa and person.gone", "1.5 kWh used · 1,500 Wh/km · 70% to 68%"]);
+  // Picking the rider alone keeps the car's drive on the ride.
   card.renderRoot.querySelector<HTMLButtonElement>('nav [aria-label="Sam B"]')?.click();
   await card.updateComplete;
-  expect(rows()[1].getAttribute("aria-expanded")).toBeNull();
-  card.renderRoot.querySelector<HTMLButtonElement>('nav [aria-label="Car"]')?.click();
+  expect(await lines(rows()[1])).toEqual(ride);
+  find(card.renderRoot, ".details .actions button").dispatchEvent(new MouseEvent("click"));
   await card.updateComplete;
-  expect(rows()).toHaveLength(3);
-  expect((await lines(rows()[0]))[0]).toBe("With Sam B, Lisa, and person.gone");
+  expect([
+    card.renderRoot.querySelector('nav [aria-pressed="true"]')?.getAttribute("aria-label"),
+    rows().map((row) => row.getAttribute("aria-pressed")),
+  ]).toEqual(["Car", ["true", "false", "false"]]);
+  expect(card.renderRoot.querySelector(".details .line")?.textContent.trim()).toBe("With Sam B, Lisa, and person.gone");
   expect(await lines(rows()[2])).toEqual([]);
 });
 
@@ -2833,6 +2846,10 @@ it("hands a shared drive's photos and parking stop to the rider", async () => {
   (find(car, ".places button") as HTMLButtonElement).click();
   await card.updateComplete;
   expect(card.renderRoot.querySelector('.row[aria-pressed="true"] strong')?.textContent).toBe("Shop");
+  // With no one else aboard, the ride still names the car's drive.
+  (rows[0] as HTMLButtonElement).click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details .line")?.textContent.trim()).toBe("Car drove 1 km");
 });
 
 it("totals a car's group with the drives its riders' trips stand for", async () => {
@@ -2962,6 +2979,7 @@ it("summarizes trips, time at home and places for the range, per tracker", async
   expect([...person.querySelectorAll("dl div")].map(text)).toEqual([
     "Distance 19.5 km",
     "Trips 2",
+    "Stops 4",
     "At home 2 hr",
     "Away 1 day 2 hr",
   ]);
@@ -2985,10 +3003,11 @@ it("summarizes trips, time at home and places for the range, per tracker", async
   const [, , , , , afterMidnight] = root.querySelectorAll<HTMLButtonElement>(".row");
   afterMidnight.click();
   await card.updateComplete;
-  expect(text(root.querySelector(".details .line"))).toBe("2 visits, 12 hr 53 min on average");
+  expect(text(root.querySelector(".details .line"))).toBe("Visit 1 of 2, 12 hr 53 min on average");
   expect([...car.querySelectorAll("dl div")].map(text)).toEqual([
     "Distance 10.1 km",
     "Trips 1",
+    "Stops 0",
     "At home 0 min",
     "Away 10 min",
   ]);
@@ -3011,13 +3030,13 @@ it("keeps another zone and the gaps without data apart from home and away", asyn
   });
   card.setConfig({ summary: "expanded" });
   await vi.waitFor(() => {
-    expect(card.renderRoot.querySelectorAll(".totals dl div")).toHaveLength(5);
+    expect(card.renderRoot.querySelectorAll(".totals dl div")).toHaveLength(6);
   });
   expect(
     [...card.renderRoot.querySelectorAll(".totals dl div")].map((figure) =>
       figure.textContent.replace(/\s+/g, " ").trim(),
     ),
-  ).toEqual(["Distance 0 km", "Trips 0", "At home 2 hr", "Away 1 hr", "No data 1 day"]);
+  ).toEqual(["Distance 0 km", "Trips 0", "Stops 3", "At home 2 hr", "Away 1 hr", "No data 1 day"]);
 });
 
 it("opens the summary as configured, lists the top named places first and leaves out home time without a home zone", async () => {
@@ -3043,6 +3062,7 @@ it("opens the summary as configured, lists the top named places first and leaves
   expect([...root.querySelectorAll(".totals dt")].map((term) => term.textContent)).toEqual([
     "Distance",
     "Trips",
+    "Stops",
     "No data",
   ]);
   expect(root.querySelector(".places strong")?.textContent).toBe("Place 6");
@@ -3833,7 +3853,13 @@ it.each([
         note.textContent.trim(),
       ]),
     ).toEqual([["p", days > 1 ? "day" : "summary row", tag, "Computed with older settings"]]);
-    expect(card.renderRoot.querySelector(".row .details")).toBeNull();
+    // An archived row also says so once selected; a current one does not.
+    const said = async (row: number) => {
+      card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[row].click();
+      await card.updateComplete;
+      return card.renderRoot.querySelector(".details")?.textContent.includes("Computed with older settings");
+    };
+    if (days === 1) expect([await said(0), await said(1)]).toEqual([true, false]);
     // Only one day carries its distances in the summary.
     expect(card.renderRoot.querySelector(".summary")?.textContent).toEqual(
       days === 1 ? expect.stringContaining("km") : expect.not.stringContaining("km"),

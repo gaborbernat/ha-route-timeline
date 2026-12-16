@@ -37,7 +37,6 @@
   "fit": "Karte einpassen",
   "wheelZoom": "Verwenden Sie Ctrl + Scrollen, um die Karte zu zoomen",
   "twoFingers": "Verwenden Sie zwei Finger, um die Karte zu verschieben",
-  "visits": "{count} Besuche, im Schnitt {average}",
   "previousVisit": "zuletzt {date}",
   "sparse": "Wenige GPS-Punkte, Stopps können fehlen",
   "driving": "Fahren",
@@ -85,5 +84,10 @@
   "levels": "von {start} auf {end}",
   "zoneArea": "{radius} um diesen Aufenthalt",
   "retry": "Erneut versuchen",
-  "mapAttribution": "Quellenangabe der Karte"
+  "mapAttribution": "Quellenangabe der Karte",
+  "visitOf": "Besuch {index} von {count}, im Schnitt {average}",
+  "showCar": "Auto zeigen",
+  "carDrive": "{name} fuhr {distance}",
+  "stops": "Aufenthalte",
+  "firstVisit": "Einziger Besuch in diesem Zeitraum"
 }

@@ -37,7 +37,6 @@
   "fit": "Kaart upassen",
   "wheelZoom": "Benotzt Ctrl + Scrollen fir op der Kaart ze zoomen",
   "twoFingers": "Benotzt zwee Fanger fir d'Kaart ze beweegen",
-  "visits": "{count} Besuch, am Duerchschnëtt {average}",
   "previousVisit": "lescht {date}",
   "sparse": "Wéineg GPS-Punkten, Stoppe kënne feelen",
   "driving": "Fueren",
@@ -85,5 +84,10 @@
   "levels": "vu {start} op {end}",
   "zoneArea": "{radius} ronderëm dësen Arrêt",
   "retry": "Nach eng Kéier probéieren",
-  "mapAttribution": "Quell vun der Kaart"
+  "mapAttribution": "Quell vun der Kaart",
+  "visitOf": "Besuch {index} vun {count}, am Duerchschnëtt {average}",
+  "showCar": "Auto weisen",
+  "carDrive": "{name} ass {distance} gefuer",
+  "stops": "Arrêten",
+  "firstVisit": "Eenzege Besuch an dësem Zäitraum"
 }

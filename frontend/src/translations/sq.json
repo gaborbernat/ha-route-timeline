@@ -37,7 +37,6 @@
   "fit": "Përshtat hartën",
   "wheelZoom": "Përdorni Ctrl + lëvizjen për të zmadhuar hartën",
   "twoFingers": "Përdorni dy gishta për të lëvizur hartën",
-  "visits": "{count} vizita, mesatarisht {average}",
   "previousVisit": "e mëparshmja {date}",
   "sparse": "Pak pika GPS, mund të mungojnë ndalesa",
   "driving": "Duke vozitur",
@@ -85,5 +84,10 @@
   "levels": "nga {start} në {end}",
   "zoneArea": "{radius} rreth kësaj ndalese",
   "retry": "Provo përsëri",
-  "mapAttribution": "Burimi i hartës"
+  "mapAttribution": "Burimi i hartës",
+  "visitOf": "Vizita {index} nga {count}, mesatarisht {average}",
+  "showCar": "Shfaq makinën",
+  "carDrive": "{name} përshkoi {distance}",
+  "stops": "Ndalesa",
+  "firstVisit": "Vizita e vetme në këtë periudhë"
 }

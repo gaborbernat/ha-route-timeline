@@ -37,7 +37,6 @@
   "fit": "Подогнать карту",
   "wheelZoom": "Чтобы изменить масштаб карты, используйте Ctrl + прокрутку",
   "twoFingers": "Чтобы переместить карту, используйте два пальца",
-  "visits": "Визитов: {count}, в среднем {average}",
   "previousVisit": "предыдущий {date}",
   "sparse": "Мало точек GPS, остановки могут отсутствовать",
   "driving": "За рулём",
@@ -85,5 +84,10 @@
   "levels": "с {start} до {end}",
   "zoneArea": "{radius} вокруг этой остановки",
   "retry": "Повторить",
-  "mapAttribution": "Источник карты"
+  "mapAttribution": "Источник карты",
+  "visitOf": "Визит {index} из {count}, в среднем {average}",
+  "showCar": "Показать машину",
+  "carDrive": "{name}: пробег {distance}",
+  "stops": "Остановки",
+  "firstVisit": "Единственный визит за период"
 }

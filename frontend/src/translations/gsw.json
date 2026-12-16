@@ -37,7 +37,6 @@
   "fit": "Charte aapasse",
   "wheelZoom": "Bruuch Ctrl + Scrolle zum d Charte zoome",
   "twoFingers": "Bruuch zwei Finger zum d Charte verschiebe",
-  "visits": "{count} Bsüech, im Schnitt {average}",
   "previousVisit": "zletscht {date}",
   "sparse": "Wenig GPS-Pünkt, Halt chönd fähle",
   "driving": "Fahre",
@@ -85,5 +84,10 @@
   "levels": "vo {start} uf {end}",
   "zoneArea": "{radius} um dä Halt",
   "retry": "Nomol probiere",
-  "mapAttribution": "Quälle vo dä Charte"
+  "mapAttribution": "Quälle vo dä Charte",
+  "visitOf": "Bsuech {index} vo {count}, im Schnitt {average}",
+  "showCar": "Auto zeige",
+  "carDrive": "{name} isch {distance} gfahre",
+  "stops": "Halte",
+  "firstVisit": "Einzige Bsuech i däm Zitruum"
 }

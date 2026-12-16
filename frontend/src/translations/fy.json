@@ -37,7 +37,6 @@
   "fit": "Kaart oanpasse",
   "wheelZoom": "Brûk Ctrl + skowe om op de kaart yn te zoomen",
   "twoFingers": "Brûk twa fingers om de kaart te ferpleatsen",
-  "visits": "{count} besites, gemiddeld {average}",
   "previousVisit": "foarige {date}",
   "sparse": "Min GPS-punten, stops kinne ûntbrekke",
   "driving": "Riden",
@@ -85,5 +84,10 @@
   "levels": "{start} oant {end}",
   "zoneArea": "{radius} om dizze stop hinne",
   "retry": "Opnij besykje",
-  "mapAttribution": "Boarne fan de kaart"
+  "mapAttribution": "Boarne fan de kaart",
+  "visitOf": "Besite {index} fan {count}, gemiddeld {average}",
+  "showCar": "Auto sjen litte",
+  "carDrive": "{name} ried {distance}",
+  "stops": "Stops",
+  "firstVisit": "Ienige besite yn dizze perioade"
 }

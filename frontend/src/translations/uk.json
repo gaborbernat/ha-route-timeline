@@ -37,7 +37,6 @@
   "fit": "Підігнати карту",
   "wheelZoom": "Щоб змінити масштаб карти, використовуйте Ctrl + прокручування",
   "twoFingers": "Щоб перемістити карту, використовуйте два пальці",
-  "visits": "Візитів: {count}, у середньому {average}",
   "previousVisit": "попередній {date}",
   "sparse": "Мало точок GPS, зупинки можуть бути пропущені",
   "driving": "За кермом",
@@ -85,5 +84,10 @@
   "levels": "з {start} до {end}",
   "zoneArea": "{radius} навколо цієї зупинки",
   "retry": "Повторити",
-  "mapAttribution": "Джерело карти"
+  "mapAttribution": "Джерело карти",
+  "visitOf": "Візит {index} з {count}, у середньому {average}",
+  "showCar": "Показати авто",
+  "carDrive": "{name}: пробіг {distance}",
+  "stops": "Зупинки",
+  "firstVisit": "Єдиний візит за період"
 }
