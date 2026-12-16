@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 test("browse synthetic history", async ({ page }) => {
   const errors: string[] = [];
@@ -447,8 +447,16 @@ test("browse synthetic history", async ({ page }) => {
   // The buttons stay in reach below the boxes, however short the screen.
   const size = page.viewportSize();
   await page.setViewportSize({ width: 360, height: 480 });
-  const close = await settings.getByRole("button", { name: "Close" }).boundingBox();
-  expect((close?.y ?? Infinity) + (close?.height ?? 0)).toBeLessThanOrEqual(480);
+  const bottom = async (element: Locator) => {
+    const box = await element.boundingBox();
+    return box ? box.y + box.height : Infinity;
+  };
+  expect(await bottom(settings.getByRole("button", { name: "Close" }))).toBeLessThanOrEqual(await bottom(settings));
+  // The last box scrolls clear of the buttons.
+  const last = settings.getByRole("checkbox", { name: "River" });
+  await last.scrollIntoViewIfNeeded();
+  const footer = await settings.locator("footer").boundingBox();
+  expect(await bottom(last)).toBeLessThanOrEqual(footer?.y ?? 0);
   if (size) await page.setViewportSize(size);
   if (!grouped) await expect(page).toHaveScreenshot("settings.png");
   await settings.getByRole("checkbox", { name: "River" }).focus();

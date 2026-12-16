@@ -577,11 +577,14 @@ it("validates the range and forwards visual editor updates", async () => {
     ["immich", "Immich photos", true],
     ["show_save_zone", "Save as zone", true],
   ]);
-  expect(group("Map").slice(-3)).toEqual([
+  expect(group("Map").slice(-4)).toEqual([
     ["show_zones", "Zones", undefined],
+    ["hide_current_location", "Hide · Location", undefined],
     ["show_heatmap", "Heatmap", true],
     ["show_points", "GPS points", true],
   ]);
+  // Moving a field into a group leaves no copy behind.
+  expect(new Set(fields()).size).toBe(fields().filter(Boolean).length + 1);
   expect(form.schema.find((item) => item.name === "show_export")).toMatchObject({ label: "Export" });
   expect(form.data.show_export).toBe(true);
   editor.setConfig({ show_export: false });
@@ -4135,17 +4138,17 @@ it("lets a viewer switch features off from the menu, over what the dashboard set
     ["Trackers", ["Sam"]],
   ]);
   // Immich is not loaded, so its photos are not on offer; the dashboard turned export off and left zones opt-in.
-  expect(boxes(dialog, 0).map(({ input }) => input.checked)).toEqual([
-    true,
-    true,
-    true,
-    true,
-    true,
-    false,
-    true,
-    true,
-    true,
-    false,
+  expect(boxes(dialog, 0).map(({ label, input }) => [label, input.checked])).toEqual([
+    ["Summary", true],
+    ["Visit info", true],
+    ["Car and riders", true],
+    ["Energy and battery", true],
+    ["Save as zone", true],
+    ["Zones", false],
+    ["Current location", true],
+    ["Heatmap", true],
+    ["GPS points", true],
+    ["Export", false],
   ]);
   await flip(card, dialog, 0, "Heatmap");
   await flip(card, dialog, 0, "Export");
