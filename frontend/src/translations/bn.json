@@ -71,5 +71,8 @@
   "custom": "কাস্টম পরিসর",
   "previousMonth": "আগের মাস",
   "nextMonth": "পরের মাস",
-  "riders": "{names}-এর সঙ্গে"
+  "riders": "{names}-এর সঙ্গে",
+  "exportTrip": "যাত্রা রপ্তানি",
+  "exportDay": "দিন রপ্তানি",
+  "exportDays": "{count} দিন রপ্তানি"
 }

@@ -71,5 +71,8 @@
   "custom": "กำหนดช่วงเอง",
   "previousMonth": "เดือนก่อนหน้า",
   "nextMonth": "เดือนถัดไป",
-  "riders": "ร่วมกับ {names}"
+  "riders": "ร่วมกับ {names}",
+  "exportTrip": "ส่งออกการเดินทาง",
+  "exportDay": "ส่งออกวัน",
+  "exportDays": "ส่งออก {count} วัน"
 }

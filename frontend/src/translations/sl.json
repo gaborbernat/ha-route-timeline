@@ -71,5 +71,8 @@
   "custom": "Obdobje po meri",
   "previousMonth": "Prejšnji mesec",
   "nextMonth": "Naslednji mesec",
-  "riders": "Z: {names}"
+  "riders": "Z: {names}",
+  "exportTrip": "Izvozi pot",
+  "exportDay": "Izvozi dan",
+  "exportDays": "Izvozi dni: {count}"
 }

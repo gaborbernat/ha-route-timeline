@@ -71,5 +71,8 @@
   "custom": "Tarte pertsonalizatua",
   "previousMonth": "Aurreko hilabetea",
   "nextMonth": "Hurrengo hilabetea",
-  "riders": "Honekin: {names}"
+  "riders": "Honekin: {names}",
+  "exportTrip": "Esportatu bidaia",
+  "exportDay": "Esportatu eguna",
+  "exportDays": "Esportatu {count} egun"
 }

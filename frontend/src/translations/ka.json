@@ -71,5 +71,8 @@
   "custom": "მორგებული შუალედი",
   "previousMonth": "წინა თვე",
   "nextMonth": "შემდეგი თვე",
-  "riders": "თანამგზავრები: {names}"
+  "riders": "თანამგზავრები: {names}",
+  "exportTrip": "მგზავრობის ექსპორტი",
+  "exportDay": "დღის ექსპორტი",
+  "exportDays": "{count} დღის ექსპორტი"
 }

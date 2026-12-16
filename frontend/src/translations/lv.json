@@ -71,5 +71,8 @@
   "custom": "Pielāgots periods",
   "previousMonth": "Iepriekšējais mēnesis",
   "nextMonth": "Nākamais mēnesis",
-  "riders": "Kopā ar {names}"
+  "riders": "Kopā ar {names}",
+  "exportTrip": "Eksportēt braucienu",
+  "exportDay": "Eksportēt dienu",
+  "exportDays": "Eksportēt dienas: {count}"
 }

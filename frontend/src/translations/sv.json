@@ -71,5 +71,8 @@
   "custom": "Anpassat intervall",
   "previousMonth": "Föregående månad",
   "nextMonth": "Nästa månad",
-  "riders": "Med {names}"
+  "riders": "Med {names}",
+  "exportTrip": "Exportera resa",
+  "exportDay": "Exportera dag",
+  "exportDays": "Exportera {count} dagar"
 }

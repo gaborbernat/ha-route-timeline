@@ -71,5 +71,8 @@
   "custom": "Khoảng tùy chỉnh",
   "previousMonth": "Tháng trước",
   "nextMonth": "Tháng sau",
-  "riders": "Cùng {names}"
+  "riders": "Cùng {names}",
+  "exportTrip": "Xuất chuyến đi",
+  "exportDay": "Xuất ngày",
+  "exportDays": "Xuất {count} ngày"
 }

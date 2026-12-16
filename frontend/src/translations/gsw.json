@@ -71,5 +71,8 @@
   "custom": "Eigete Zitruum",
   "previousMonth": "Vorherige Monet",
   "nextMonth": "Nächste Monet",
-  "riders": "Mit {names}"
+  "riders": "Mit {names}",
+  "exportTrip": "Fahrt exportiere",
+  "exportDay": "Tag exportiere",
+  "exportDays": "{count} Täg exportiere"
 }

@@ -16,6 +16,7 @@ import {
   mdiChevronUp,
   mdiCrosshairsGps,
   mdiDotsVertical,
+  mdiDownload,
   mdiMapMarker,
   mdiMapMarkerPath,
   mdiMapOutline,
@@ -29,8 +30,9 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import { dateControls, firstDay } from "./calendar";
 import type { Config } from "./editor";
+import { download, exportable } from "./export";
 import { actions, badges, details, type RowContext } from "./extensions";
-import { type Hass, History, type Row, shift, type Tracker, type Visit } from "./history";
+import { type Hass, History, type Row, type Segment, shift, type Tracker, type Visit } from "./history";
 import { icon } from "./icon";
 import { formatters, type Messages, messages } from "./locale";
 import type { Layers, LocationMarker, RouteMap } from "./map";
@@ -254,7 +256,7 @@ class RouteTimeline extends LitElement {
     this.requestUpdate();
   }
 
-  private options(config: Config, text: Messages) {
+  private options(config: Config, range: string[], text: Messages) {
     const toggle = (name: keyof Layers, label: string) =>
       html`<button
         aria-pressed=${this.layers[name]}
@@ -278,13 +280,61 @@ class RouteTimeline extends LitElement {
       </button>
       ${
         this.menu
-          ? html`<div id="options" role="group" aria-labelledby="layers" tabindex="-1">
-              <h4 id="layers">${text.layers}</h4>
-              ${config.satellite_tile_url ? toggle("satellite", text.satellite) : null}
-              ${toggle("heatmap", text.heatmap)} ${toggle("points", text.points)}
+          ? html`<div id="options" tabindex="-1">
+              <div role="group" aria-labelledby="layers">
+                <h4 id="layers">${text.layers}</h4>
+                ${config.satellite_tile_url ? toggle("satellite", text.satellite) : null}
+                ${toggle("heatmap", text.heatmap)} ${toggle("points", text.points)}
+              </div>
+              ${this.exports(range, text)}
             </div>`
           : null
       }
+    </div>`;
+  }
+
+  // A selected trip exports alone; otherwise the export holds what the timeline shows.
+  private exports(range: string[], text: Messages) {
+    const trip = this.highlight && "path" in this.highlight.segment ? this.highlight : undefined;
+    const rows = trip ? [trip] : range.flatMap((day) => this.visible(day));
+    if (!exportable(rows)) return null;
+    const stamp = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: this.instance?.config.time_zone,
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+    const [first, ...rest] = [...range].sort();
+    const file =
+      "route-timeline-" +
+      (trip
+        ? stamp
+            .format(trip.segment.start * 1000)
+            .replace(" ", "-")
+            .replace(":", "")
+        : [first, ...rest.slice(-1)].join("_"));
+    const heading = trip
+      ? text.exportTrip
+      : range.length === 1
+        ? text.exportDay
+        : text.exportDays.replace("{count}", String(range.length));
+    return html`<div role="group" aria-labelledby="export">
+      <h4 id="export">${heading}</h4>
+      ${(["gpx", "geojson"] as const).map(
+        (format) =>
+          html`<button
+            @click=${() => {
+              this.open(false);
+              void download(
+                rows,
+                { tracker: (row) => this.trackerName(row), title: (segment) => this.segmentName(segment) },
+                format,
+                file,
+              );
+            }}
+          >
+            ${icon(mdiDownload)}${format === "gpx" ? "GPX" : "GeoJSON"}
+          </button>`,
+      )}
     </div>`;
   }
 
@@ -439,7 +489,7 @@ class RouteTimeline extends LitElement {
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
           ${dateControls(this.history.range, this.today, this.format, text, this.navigate, this.distances(this.instance))}
           <div class="tools">
-            ${this.options(config, text)}
+            ${this.options(config, this.history.range, text)}
             <button
               aria-label=${text.map}
               title=${text.map}
@@ -707,14 +757,15 @@ class RouteTimeline extends LitElement {
     })}`;
   }
 
+  private segmentName(segment: Segment) {
+    if ("center" in segment) return this.placeName(segment) ?? this.text.stop;
+    return segment.activity ? modeName(segment.activity, this.text) : this.text.trip;
+  }
+
   private row(row: Row, context: RowContext) {
     const { segment, color } = row;
     const stay = "center" in segment;
-    const title = stay
-      ? (this.placeName(segment) ?? this.text.stop)
-      : segment.activity
-        ? modeName(segment.activity, this.text)
-        : this.text.trip;
+    const title = this.segmentName(segment);
     const custom = stay ? undefined : modeIcon(this.config?.activity_icon_map, segment.activity ?? this.text.trip);
     const vehicle = stay ? undefined : segment.vehicle;
     const driving = !stay && vehicle && (!segment.activity || activityIcon(segment.activity) === mdiCar);

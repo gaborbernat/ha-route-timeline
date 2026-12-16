@@ -71,5 +71,8 @@
   "custom": "Eigen perioade",
   "previousMonth": "Foarige moanne",
   "nextMonth": "Folgjende moanne",
-  "riders": "Mei {names}"
+  "riders": "Mei {names}",
+  "exportTrip": "Rit eksportearje",
+  "exportDay": "Dei eksportearje",
+  "exportDays": "{count} dagen eksportearje"
 }

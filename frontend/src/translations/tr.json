@@ -71,5 +71,8 @@
   "custom": "Özel aralık",
   "previousMonth": "Önceki ay",
   "nextMonth": "Sonraki ay",
-  "riders": "Birlikte: {names}"
+  "riders": "Birlikte: {names}",
+  "exportTrip": "Yolculuğu dışa aktar",
+  "exportDay": "Günü dışa aktar",
+  "exportDays": "{count} günü dışa aktar"
 }

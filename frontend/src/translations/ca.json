@@ -71,5 +71,8 @@
   "custom": "Interval personalitzat",
   "previousMonth": "Mes anterior",
   "nextMonth": "Mes següent",
-  "riders": "Amb {names}"
+  "riders": "Amb {names}",
+  "exportTrip": "Exporta el trajecte",
+  "exportDay": "Exporta el dia",
+  "exportDays": "Exporta {count} dies"
 }

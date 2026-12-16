@@ -71,5 +71,8 @@
   "custom": "Pasgemaakte tydperk",
   "previousMonth": "Vorige maand",
   "nextMonth": "Volgende maand",
-  "riders": "Saam met {names}"
+  "riders": "Saam met {names}",
+  "exportTrip": "Voer rit uit",
+  "exportDay": "Voer dag uit",
+  "exportDays": "Voer {count} dae uit"
 }

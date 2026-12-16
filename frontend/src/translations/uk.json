@@ -71,5 +71,8 @@
   "custom": "Власний період",
   "previousMonth": "Попередній місяць",
   "nextMonth": "Наступний місяць",
-  "riders": "Разом із: {names}"
+  "riders": "Разом із: {names}",
+  "exportTrip": "Експорт поїздки",
+  "exportDay": "Експорт дня",
+  "exportDays": "Експорт днів: {count}"
 }

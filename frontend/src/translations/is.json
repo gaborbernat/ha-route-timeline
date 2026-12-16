@@ -71,5 +71,8 @@
   "custom": "Sérsniðið tímabil",
   "previousMonth": "Fyrri mánuður",
   "nextMonth": "Næsti mánuður",
-  "riders": "Með {names}"
+  "riders": "Með {names}",
+  "exportTrip": "Flytja út ferð",
+  "exportDay": "Flytja út dag",
+  "exportDays": "Flytja út {count} daga"
 }

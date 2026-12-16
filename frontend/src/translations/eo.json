@@ -71,5 +71,8 @@
   "custom": "Propra periodo",
   "previousMonth": "Antaŭa monato",
   "nextMonth": "Sekva monato",
-  "riders": "Kun {names}"
+  "riders": "Kun {names}",
+  "exportTrip": "Eksporti vojaĝon",
+  "exportDay": "Eksporti tagon",
+  "exportDays": "Eksporti {count} tagojn"
 }

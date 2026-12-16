@@ -71,5 +71,8 @@
   "custom": "Julat tersuai",
   "previousMonth": "Bulan sebelumnya",
   "nextMonth": "Bulan seterusnya",
-  "riders": "Bersama {names}"
+  "riders": "Bersama {names}",
+  "exportTrip": "Eksport perjalanan",
+  "exportDay": "Eksport hari",
+  "exportDays": "Eksport {count} hari"
 }

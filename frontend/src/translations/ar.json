@@ -71,5 +71,8 @@
   "custom": "نطاق مخصص",
   "previousMonth": "الشهر السابق",
   "nextMonth": "الشهر التالي",
-  "riders": "مع {names}"
+  "riders": "مع {names}",
+  "exportTrip": "تصدير الرحلة",
+  "exportDay": "تصدير اليوم",
+  "exportDays": "تصدير الأيام: {count}"
 }

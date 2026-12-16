@@ -6,7 +6,7 @@ import type { FeatureCollection, Geometry } from "geojson";
 import { html } from "lit";
 import type * as MapLibre from "maplibre-gl";
 import type { MapOptions } from "maplibre-gl";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 
 import type { Config } from "../src/editor";
 import { badge, extend, line } from "../src/extensions";
@@ -40,6 +40,12 @@ const map = vi.hoisted(() => ({
   >(() => []),
   canvas: document.createElement("canvas"),
 }));
+const gpx = vi.hoisted(() =>
+  vi.fn<(data: FeatureCollection, options: unknown) => Document>(() =>
+    new DOMParser().parseFromString("<gpx/>", "application/xml"),
+  ),
+);
+vi.mock("@dwayneparton/geojson-to-gpx", () => ({ default: gpx }));
 vi.mock("maplibre-gl", async (original) => {
   const { LngLatBounds } = await original<typeof MapLibre>();
   return {
@@ -1996,7 +2002,7 @@ it("keeps rows plain when Immich does not answer", async () => {
 async function menu(card: ReturnType<typeof setup>["card"]) {
   card.renderRoot.querySelector<HTMLButtonElement>(".options button")?.click();
   await card.updateComplete;
-  return [...card.renderRoot.querySelectorAll<HTMLElement>("#options > *")];
+  return [...card.renderRoot.querySelectorAll<HTMLElement>('#options [aria-labelledby="layers"] > *')];
 }
 
 it("draws recorded positions as a heatmap and as accuracy circles of the selected trip", async () => {
@@ -2115,6 +2121,198 @@ it("leaves a ride in a tracked car to the car on the heatmap", async () => {
   expect(weights).toEqual([0, 0, 0, Math.log2(1 + 10 / 600)]);
 });
 
+it("exports the selected trip, the day or the range as GPX and GeoJSON", async () => {
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout"], shouldAdvanceTime: true });
+  vi.setSystemTime(new Date("1970-01-02T12:00:00Z"));
+  const blobs: Blob[] = [];
+  const revoke = vi.fn();
+  vi.stubGlobal(
+    "URL",
+    Object.assign(URL, { createObjectURL: (blob: Blob) => (blobs.push(blob), "blob:demo"), revokeObjectURL: revoke }),
+  );
+  const files = downloads();
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockImplementation(({ date }) =>
+    Promise.resolve({
+      "person.example":
+        date === "1970-01-01"
+          ? [
+              { ...trip, activity: "Walking" },
+              { ...stop, zone: "Park" },
+            ]
+          : [],
+    }),
+  );
+  card.setConfig({ days: 2 });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const exporting = async () => {
+    card.renderRoot.querySelector<HTMLButtonElement>(".options > button")?.click();
+    await card.updateComplete;
+    const group = card.renderRoot.querySelector('[aria-labelledby="export"]');
+    return group;
+  };
+  const range = await exporting();
+  expect(range?.querySelector("h4")?.textContent).toBe("Export 2 days");
+  range?.querySelectorAll<HTMLButtonElement>("button")[1].click();
+  await vi.waitFor(() => {
+    expect(files).toHaveLength(1);
+  });
+  expect(card.renderRoot.querySelector("#options")).toBeNull();
+  // Like Home Assistant's own downloads: a hidden link, clicked while on the page, its URL kept for the companion apps.
+  expect(files[0]).toEqual({ name: "route-timeline-1970-01-01_1970-01-02.geojson", hidden: true, attached: true });
+  expect([document.querySelector("a"), revoke.mock.calls.length]).toEqual([null, 0]);
+  vi.advanceTimersByTime(10_000);
+  expect(revoke).toHaveBeenCalledWith("blob:demo");
+  expect(JSON.parse(await blobs[0].text())).toEqual({
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: {
+          tracker: "Sam",
+          start: "1970-01-01T00:00:10.000Z",
+          end: "1970-01-01T00:00:20.000Z",
+          name: "Walking",
+          desc: "Sam",
+          activity: "Walking",
+          distance_m: 1000,
+          coordinateProperties: { times: ["1970-01-01T00:00:10.000Z", "1970-01-01T00:00:20.000Z"] },
+        },
+        geometry: { type: "LineString", coordinates: trip.path },
+      },
+      {
+        type: "Feature",
+        properties: {
+          tracker: "Sam",
+          start: "1970-01-01T00:00:20.000Z",
+          end: "1970-01-01T00:05:20.000Z",
+          name: "Park",
+          desc: "Sam",
+        },
+        geometry: { type: "Point", coordinates: [1, 2] },
+      },
+    ],
+  });
+  card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[1].click();
+  (await exporting())?.querySelectorAll<HTMLButtonElement>("button")[0].click();
+  await vi.waitFor(() => {
+    expect(files).toHaveLength(2);
+  });
+  // happy-dom cannot build the GPX document, so check what the writer receives; the browser test reads a real file.
+  expect(gpx.mock.calls[0][0].features.map(({ geometry }) => geometry)).toEqual([
+    {
+      type: "LineString",
+      coordinates: [
+        [1, 1, undefined, "1970-01-01T00:00:10.000Z"],
+        [1, 2, undefined, "1970-01-01T00:00:20.000Z"],
+      ],
+    },
+    { type: "Point", coordinates: [1, 2, undefined, "1970-01-01T00:00:20.000Z"] },
+  ]);
+  expect(gpx.mock.calls[0][1]).toEqual({
+    creator: "Route Timeline",
+    metadata: { name: "route-timeline-1970-01-01_1970-01-02" },
+  });
+  expect(await blobs[1].text()).toBe("<gpx/>");
+  card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[0].click();
+  await card.updateComplete;
+  expect((await exporting())?.querySelector("h4")?.textContent).toBe("Export trip");
+  card.renderRoot.querySelector<HTMLButtonElement>('[aria-labelledby="export"] button')?.click();
+  await vi.waitFor(() => {
+    expect(files).toHaveLength(3);
+  });
+  expect(blobs[2].type).toBe("application/gpx+xml");
+  card.renderRoot.querySelector<HTMLButtonElement>("header button[aria-label='Next day']")?.click();
+  card.setConfig({ days: 1 });
+  await card.updateComplete;
+  expect(files.map(({ name }) => name)).toEqual([
+    "route-timeline-1970-01-01_1970-01-02.geojson",
+    "route-timeline-1970-01-01_1970-01-02.gpx",
+    "route-timeline-1970-01-01-0000.gpx",
+  ]);
+});
+
+function downloads() {
+  const files: { name: string; hidden: boolean; attached: boolean }[] = [];
+  const record = ({ target }: Event) => {
+    if (target instanceof HTMLAnchorElement)
+      files.push({ name: target.download, hidden: target.style.display === "none", attached: target.isConnected });
+  };
+  document.addEventListener("click", record, { capture: true });
+  onTestFinished(() => {
+    document.removeEventListener("click", record, { capture: true });
+  });
+  return files;
+}
+
+it("names exported stops as the timeline does, in time order, with a stay across midnight whole", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("1970-01-02T12:00:00Z"));
+  const blobs: Blob[] = [];
+  vi.stubGlobal(
+    "URL",
+    Object.assign(URL, { createObjectURL: (blob: Blob) => (blobs.push(blob), "blob:demo"), revokeObjectURL: vi.fn() }),
+  );
+  downloads();
+  const { card, callWS } = setup();
+  const day = 86400;
+  callWS.mockImplementation(({ type, date, latitude }) => {
+    if (type === "map_tiles/access_token") return Promise.resolve({ token: "demo" });
+    if (type === "google_places/nearby") return Promise.resolve(latitude === 5 ? { name: "Gallery" } : null);
+    return Promise.resolve(
+      date === "1970-01-01"
+        ? {
+            "person.example": [
+              { ...stop, zone: "Gym", place: "Cafe", start: 0, end: 10 },
+              trip,
+              { ...stop, place: "Cafe", center: [5, 5], start: 20, end: 300 },
+              { ...trip, start: 300, end: 330, times: undefined },
+              { ...stop, place: "Cafe", start: 330, end: day },
+            ],
+            "device_tracker.car": [{ ...stop, place: null, center: [9, 9], start: 15, end: 25 }],
+          }
+        : { "person.example": [{ ...stop, place: "Cafe", start: day, end: day + 600 }] },
+    );
+  });
+  card.setConfig({ days: 2, google_places: true });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Gallery");
+  });
+  card.renderRoot.querySelector<HTMLButtonElement>(".options > button")?.click();
+  await card.updateComplete;
+  card.renderRoot.querySelectorAll<HTMLButtonElement>('[aria-labelledby="export"] button')[1].click();
+  await vi.waitFor(() => {
+    expect(blobs).toHaveLength(1);
+  });
+  const { features } = JSON.parse(await blobs[0].text()) as FeatureCollection;
+  // A zone names a stop before a looked-up place, which comes before the recorded name; a stop without any says so.
+  expect(features.map(({ properties }): unknown[] => [properties?.name, properties?.desc, properties?.start])).toEqual([
+    ["Gym", "Sam", "1970-01-01T00:00:00.000Z"],
+    ["Trip", "Sam", "1970-01-01T00:00:10.000Z"],
+    ["Stop", "device_tracker.car", "1970-01-01T00:00:15.000Z"],
+    ["Gallery", "Sam", "1970-01-01T00:00:20.000Z"],
+    ["Cafe", "Sam", "1970-01-01T00:05:30.000Z"],
+  ]);
+  expect(features.at(-1)?.properties?.end).toBe("1970-01-02T00:10:00.000Z");
+});
+
+it.each([
+  ["one day", { "person.example": [trip] }, "Export day"],
+  ["a backend without point times", { "person.example": [{ ...trip, times: undefined }] }, undefined],
+])("titles or hides the export for %s", async (_, tracks, heading) => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue(tracks);
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  card.renderRoot.querySelector<HTMLButtonElement>(".options > button")?.click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector('[aria-labelledby="export"] h4')?.textContent).toBe(heading);
+});
+
 it("restores the remembered layers", async () => {
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
@@ -2211,8 +2409,9 @@ it("announces the layers as a labeled disclosure of pressed toggles", async () =
   const [heading, heatmap] = await menu(card);
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   const panel = card.renderRoot.querySelectorAll("#options")[0];
-  expect([trigger.getAttribute("aria-controls"), panel.getAttribute("role")]).toEqual([panel.id, "group"]);
-  expect(panel.getAttribute("aria-labelledby")).toBe(heading.id);
+  const group = card.renderRoot.querySelectorAll("#options > div")[0];
+  expect([trigger.getAttribute("aria-controls"), group.getAttribute("role")]).toEqual([panel.id, "group"]);
+  expect(group.getAttribute("aria-labelledby")).toBe(heading.id);
   expect(heatmap.getAttribute("aria-pressed")).toBe("false");
   heatmap.click();
   await card.updateComplete;

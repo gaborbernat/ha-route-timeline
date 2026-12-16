@@ -71,5 +71,8 @@
   "custom": "Eigener Zeitraum",
   "previousMonth": "Vorheriger Monat",
   "nextMonth": "Nächster Monat",
-  "riders": "Mit {names}"
+  "riders": "Mit {names}",
+  "exportTrip": "Fahrt exportieren",
+  "exportDay": "Tag exportieren",
+  "exportDays": "{count} Tage exportieren"
 }

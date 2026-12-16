@@ -341,7 +341,37 @@ test("browse synthetic history", async ({ page }) => {
   if (phone) await expect(page.locator("route-timeline-map")).toHaveScreenshot("layers.png");
   await options.click();
   for (const name of ["Satellite", "Heatmap", "GPS points"]) await page.getByRole("button", { name }).click();
-  await page.keyboard.press("Escape");
+  await expect(page.getByRole("group", { name: "Export 2 days" })).toBeVisible();
+  const saving = page.waitForEvent("download");
+  await page.getByRole("button", { name: "GPX" }).click();
+  const saved = await saving;
+  expect(saved.suggestedFilename()).toBe("route-timeline-2025-02-28_2025-03-01.gpx");
+  const gpx = readFileSync(await saved.path(), "utf8");
+  const parsed = await page.evaluate((text) => {
+    const document = new DOMParser().parseFromString(text, "application/xml");
+    return {
+      error: document.querySelector("parsererror")?.textContent,
+      creator: document.documentElement.getAttribute("creator"),
+      tracks: document.getElementsByTagName("trk").length,
+      first: document.querySelector("trkpt > time")?.textContent,
+      ele: document.getElementsByTagName("ele").length,
+      stop: [...document.querySelectorAll("wpt")].map((point) => point.querySelector("desc")?.textContent)[0],
+    };
+  }, gpx);
+  expect(parsed).toMatchObject({ creator: "Route Timeline", tracks: 4, ele: 0, stop: "River" });
+  expect(parsed.error).toBeUndefined();
+  expect(parsed.first).toMatch(/^2025-0[23]-\d\dT\d\d:\d\d:00\.000Z$/);
+  await options.click();
+  const exporting = page.waitForEvent("download");
+  await page.getByRole("button", { name: "GeoJSON" }).click();
+  const geojson = await exporting;
+  expect(geojson.suggestedFilename()).toBe("route-timeline-2025-02-28_2025-03-01.geojson");
+  const { features } = JSON.parse(readFileSync(await geojson.path(), "utf8")) as {
+    features: { properties: { name: string; desc: string; start: string } }[];
+  };
+  const starts = features.map(({ properties }) => properties.start);
+  expect(starts).toEqual(starts.toSorted());
+  expect(features.every(({ properties }) => properties.name && properties.desc)).toBe(true);
   await page.evaluate(() => window.dispatchEvent(new Event("refresh")));
   await expect.poll(() => calls.length).toBe(4);
   await page.getByLabel("Previous day").click();

@@ -71,5 +71,8 @@
   "custom": "అనుకూల పరిధి",
   "previousMonth": "మునుపటి నెల",
   "nextMonth": "తదుపరి నెల",
-  "riders": "తోడు: {names}"
+  "riders": "తోడు: {names}",
+  "exportTrip": "ప్రయాణాన్ని ఎగుమతి చేయి",
+  "exportDay": "రోజును ఎగుమతి చేయి",
+  "exportDays": "{count} రోజులను ఎగుమతి చేయి"
 }

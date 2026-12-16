@@ -71,5 +71,8 @@
   "custom": "Aangepaste periode",
   "previousMonth": "Vorige maand",
   "nextMonth": "Volgende maand",
-  "riders": "Met {names}"
+  "riders": "Met {names}",
+  "exportTrip": "Rit exporteren",
+  "exportDay": "Dag exporteren",
+  "exportDays": "{count} dagen exporteren"
 }

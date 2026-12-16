@@ -71,5 +71,8 @@
   "custom": "कस्टम अवधि",
   "previousMonth": "पिछला महीना",
   "nextMonth": "अगला महीना",
-  "riders": "{names} के साथ"
+  "riders": "{names} के साथ",
+  "exportTrip": "यात्रा निर्यात करें",
+  "exportDay": "दिन निर्यात करें",
+  "exportDays": "{count} दिन निर्यात करें"
 }

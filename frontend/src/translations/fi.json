@@ -71,5 +71,8 @@
   "custom": "Mukautettu aikaväli",
   "previousMonth": "Edellinen kuukausi",
   "nextMonth": "Seuraava kuukausi",
-  "riders": "Mukana {names}"
+  "riders": "Mukana {names}",
+  "exportTrip": "Vie matka",
+  "exportDay": "Vie päivä",
+  "exportDays": "Vie {count} päivää"
 }

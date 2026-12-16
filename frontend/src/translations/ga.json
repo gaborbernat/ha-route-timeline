@@ -71,5 +71,8 @@
   "custom": "Raon saincheaptha",
   "previousMonth": "An mhí roimhe",
   "nextMonth": "An chéad mhí eile",
-  "riders": "Le {names}"
+  "riders": "Le {names}",
+  "exportTrip": "Easpórtáil an turas",
+  "exportDay": "Easpórtáil an lá",
+  "exportDays": "Easpórtáil {count} lá"
 }
