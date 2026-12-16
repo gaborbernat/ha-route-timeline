@@ -471,31 +471,31 @@ export class MonthPicker extends LitElement {
       this.dispatchEvent(new CustomEvent("range", { detail: { end: this.max, count: days } }));
     };
     return html`<div class="presets" role="group" aria-label=${text.range}>
-        <button
-          value="7"
-          aria-pressed=${preset === "7"}
-          @click=${() => {
-            span(7);
-          }}
-        >
-          ${text.week}
-        </button>
-        <button
-          value="30"
-          aria-pressed=${preset === "30"}
-          @click=${() => {
-            span(30);
-          }}
-        >
-          ${text.month}
-        </button>
+        ${(
+          [
+            [7, text.week],
+            [30, text.month],
+          ] as const
+        ).map(
+          ([days, name]) =>
+            html`<button
+              value=${days}
+              aria-pressed=${!this.custom && preset === String(days)}
+              @click=${() => {
+                span(days);
+              }}
+            >
+              ${name}
+            </button>`,
+        )}
         <button
           value="custom"
           aria-pressed=${custom}
           @click=${() => {
             this.custom = true;
-            // One day grows by the day before it; a range keeps its days.
-            if (count === 1) this.dispatchEvent(new CustomEvent("range", { detail: { end: this.value, count: 2 } }));
+            // One day grows by the day before it, or by the day after at the start of history; a range keeps its days.
+            const end = this.value === this.min && this.value < this.max ? shift(this.value, 1) : this.value;
+            if (count === 1) this.dispatchEvent(new CustomEvent("range", { detail: { end, count: 2 } }));
             this.requestUpdate();
           }}
         >
@@ -509,21 +509,27 @@ export class MonthPicker extends LitElement {
   private fields(count: number) {
     const { text, start, value: end, min, max } = this;
     const earliest = shift(end, -29);
-    const field = (label: string, day: string, low: string, high: string, select: (date: string) => void) =>
-      html`<label>
+    // A browser reports a change for each part of a typed date, so a field takes its date when left or on Enter.
+    const field = (label: string, day: string, low: string, high: string, select: (date: string) => void) => {
+      const commit = (event: Event) => {
+        const input = event.target as HTMLInputElement;
+        if (input.value.length !== 10 || input.value < low || input.value > high) input.value = day;
+        else select(input.value);
+      };
+      return html`<label>
         <small>${label}</small>
         <input
           type="date"
           min=${low}
           max=${high}
           .value=${day}
-          @change=${(event: Event) => {
-            const input = event.target as HTMLInputElement;
-            if (input.value.length !== 10 || input.value < low || input.value > high) input.value = day;
-            else select(input.value);
+          @blur=${commit}
+          @keydown=${(event: KeyboardEvent) => {
+            if (event.key === "Enter") commit(event);
           }}
         />
       </label>`;
+    };
     const range = (detail: { end: string; count: number }) => {
       this.dispatchEvent(new CustomEvent("range", { detail }));
     };

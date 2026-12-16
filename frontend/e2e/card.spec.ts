@@ -411,8 +411,10 @@ test("browse synthetic history", async ({ page }) => {
   expect(calls).toEqual(["2025-03-01", "2025-02-28", "2025-03-01", "2025-02-28", "2025-02-27", "2025-02-26"]);
   await dates.click();
   await month.getByLabel("Start date").fill("2025-02-24");
+  await page.keyboard.press("Enter");
   await expect(page.locator("section details")).toHaveCount(4);
   await month.getByLabel("End date").fill("2025-02-26");
+  await page.keyboard.press("Enter");
   await expect(page.locator("section details")).toHaveCount(3);
   // Picking a day in the grid goes back to one day, which has no day header.
   await month.getByRole("button", { name: /^Wed, Feb 26, 2025/ }).click();

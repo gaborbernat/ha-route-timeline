@@ -708,13 +708,15 @@ class RouteTimeline extends LitElement {
         )
       : html`<p>${this.text.empty}</p>`;
     if (this.history.range.length === 1) return body;
+    // The note sits below the day's header, since a link inside a disclosure's summary reads as part of its name.
+    const stale = this.stale(rows);
     return html`<details open>
       <summary>
         <time datetime=${day}>${this.format.day.format(new Date(day))}</time>${this.travelled(rows)}${icon(
           mdiChevronDown,
-        )}${this.stale(rows)}
+        )}
       </summary>
-      ${body}
+      ${stale ? html`<p class="figures">${stale}</p>` : null} ${body}
     </details>`;
   }
 

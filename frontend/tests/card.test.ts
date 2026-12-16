@@ -405,14 +405,14 @@ it("changes the range across leap day and reuses the days already loaded", async
   expect(start.max).toBe("2024-03-01");
   expect(end.max).toBe("2024-03-02");
   start.value = "2024-02-01";
-  start.dispatchEvent(new Event("change"));
+  start.dispatchEvent(new Event("blur"));
   expect(start.value).toBe("2024-03-01");
   start.value = "2024-02-28";
-  start.dispatchEvent(new Event("change"));
+  start.dispatchEvent(new Event("blur"));
   await vi.advanceTimersByTimeAsync(0);
   expect(root.querySelectorAll(".row")).toHaveLength(4);
   end.value = "2024-03-01";
-  end.dispatchEvent(new Event("change"));
+  end.dispatchEvent(new Event("blur"));
   await vi.advanceTimersByTimeAsync(0);
   expect([...root.querySelectorAll("time[datetime]")].map((item) => item.getAttribute("datetime"))).toEqual([
     "2024-02-28",
@@ -494,7 +494,7 @@ it("keeps range navigation inside the history API's supported years", async () =
   });
   const [start, end] = await fields(card);
   end.value = "0002-01-02";
-  end.dispatchEvent(new Event("change"));
+  end.dispatchEvent(new Event("blur"));
   await card.updateComplete;
   expect(start.min).toBe("0002-01-01");
   expect(start.value).toBe(start.min);
@@ -574,7 +574,7 @@ it("drops queued days and ignores failures for a previous date", async () => {
   subscribeMessage.mock.calls[0][0]("*");
   const date = (await fields(card))[1];
   date.value = "2020-02-15";
-  date.dispatchEvent(new Event("change"));
+  date.dispatchEvent(new Event("blur"));
   pending.reject(new Error("Offline"));
   await vi.waitFor(() => {
     expect(days(callWS).slice(2)).toEqual(["2020-02-15", "2020-02-14"]);
@@ -1399,7 +1399,7 @@ it("retries a failed refresh when navigating to an overlapping range", async () 
   // Ending the range on the failed day keeps it in view, one day further back.
   const end = (await fields(card))[1];
   end.value = String(previous.date);
-  end.dispatchEvent(new Event("change"));
+  end.dispatchEvent(new Event("blur"));
   await vi.waitFor(() => {
     expect(root.querySelectorAll(".row")).toHaveLength(2);
   });
@@ -3416,7 +3416,9 @@ it.each([
     expect(card.renderRoot.querySelectorAll("section > details")).toHaveLength(count);
   });
   const month = picker(card);
-  await fields(card);
+  if (!month.renderRoot.querySelector("[role=dialog]"))
+    find(month.renderRoot, ".trigger").dispatchEvent(new MouseEvent("click"));
+  await month.updateComplete;
   expect([
     month.value,
     find(month.renderRoot, ".presets [aria-pressed=true]").getAttribute("value"),
@@ -3463,13 +3465,65 @@ it("names a range a preset only while it ends today, and keeps its length as a c
   };
   expect(await state()).toEqual([["7"], 0, 7]);
   // Custom on a preset shows its fields only until the calendar closes.
-  expect(await state(true)).toEqual([["7", "custom"], 2, 7]);
+  expect(await state(true)).toEqual([["custom"], 2, 7]);
   expect(await state()).toEqual([["7"], 0, 7]);
   card.renderRoot.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.click();
   await card.updateComplete;
   expect(await state()).toEqual([["custom"], 2, 7]);
   const [start, end] = await fields(card);
   expect([start.value, end.value]).toEqual(["2025-02-27", "2025-03-05"]);
+});
+
+it("takes a typed date only when the field is left or on Enter", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValue({});
+  card.setConfig({ days: 7 });
+  await vi.waitFor(() => {
+    expect(picker(card).start).toBe("2025-03-06");
+  });
+  const [start] = await fields(card);
+  const read = () => callWS.mock.calls.length;
+  const before = read();
+  // A browser fires change for each typed part, which would read a range per keystroke.
+  start.value = "2025-03-02";
+  start.dispatchEvent(new Event("change"));
+  start.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+  await card.updateComplete;
+  expect([picker(card).start, read()]).toEqual(["2025-03-06", before]);
+  start.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+  await vi.waitFor(() => {
+    expect(picker(card).start).toBe("2025-03-02");
+  });
+  // Leaving a field that holds the shown date reads nothing again.
+  const after = read();
+  const [again] = await fields(card);
+  again.dispatchEvent(new Event("blur"));
+  await card.updateComplete;
+  expect(read()).toBe(after);
+});
+
+it.each([
+  ["forward on the first day of history", "2025-03-05", ["2025-03-05", "2025-03-06"]],
+  // Nothing lies after today, so history that begins today still grows back.
+  ["back when history begins today", "2025-03-12", ["2025-03-11", "2025-03-12"]],
+])("grows one day %s", async (_, earliest, span) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS, bounds } = setup();
+  bounds.mockResolvedValue({ earliest });
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(picker(card).min).toBe(earliest);
+  });
+  choose(card, earliest);
+  await card.updateComplete;
+  await preset(card, "custom");
+  await vi.waitFor(() => {
+    expect([picker(card).start, picker(card).value]).toEqual(span);
+  });
 });
 
 it("pages a range by its length without passing the start of history or today", async () => {
@@ -3684,7 +3738,7 @@ it.each([
   const field = (await fields(card))[1];
   expect(field.min).toBe(min);
   field.value = picked;
-  field.dispatchEvent(new Event("change"));
+  field.dispatchEvent(new Event("blur"));
   await card.updateComplete;
   expect([picker(card).start, picker(card).value]).toEqual([start, end]);
 });
@@ -3762,10 +3816,11 @@ it.each([
     expect(
       notes.map((note) => [
         note.closest("summary, .figures")?.localName,
+        note.closest("details") ? "day" : "summary row",
         note.querySelector("a") ? "a" : "span",
         note.textContent.trim(),
       ]),
-    ).toEqual([[days > 1 ? "summary" : "p", tag, "Computed with older settings"]]);
+    ).toEqual([["p", days > 1 ? "day" : "summary row", tag, "Computed with older settings"]]);
     expect(card.renderRoot.querySelector(".row .details")).toBeNull();
     // Only one day carries its distances in the summary.
     expect(card.renderRoot.querySelector(".summary")?.textContent).toEqual(

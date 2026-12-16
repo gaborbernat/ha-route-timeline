@@ -663,6 +663,8 @@ export const styles = css`
     margin-inline-start: 10px;
   }
   .zone .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
     flex: 1 1 10em;
     flex-direction: column;
     align-items: stretch;
