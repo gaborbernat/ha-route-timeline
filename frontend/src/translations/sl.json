@@ -17,6 +17,7 @@
   "waiting": "Čakanje na Home Assistant",
   "mapError": "Zemljevid ni na voljo",
   "subscribeError": "Naročanje ni uspelo. Preverite integracijo in skrbniške pravice.",
+  "placesNotice": "Google Places ni nastavljen, zato postanki zunaj območij nimajo imen krajev.",
   "loadError": "Ni mogoče naložiti",
   "invalidDays": "Izberite od 1 do 30 dni",
   "entities": "Poti (prazno za vse)",

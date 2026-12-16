@@ -17,6 +17,7 @@
   "waiting": "Wachtsje op Home Assistant",
   "mapError": "Kaart net beskikber",
   "subscribeError": "Abonnearjen mislearre. Kontrolearje de yntegraasje en beheardersrjochten.",
+  "placesNotice": "Google Places is net ynsteld, dus stops bûten sônes krije gjin plaknammen.",
   "loadError": "Laden mislearre foar",
   "invalidDays": "Kies 1 oant 30 dagen",
   "entities": "Rûtes (leech foar alle)",

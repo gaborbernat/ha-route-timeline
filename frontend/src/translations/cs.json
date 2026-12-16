@@ -17,6 +17,7 @@
   "waiting": "Čekání na Home Assistant",
   "mapError": "Mapa není dostupná",
   "subscribeError": "Odběr se nezdařil. Zkontrolujte integraci a práva správce.",
+  "placesNotice": "Google Places není nastaveno, takže zastávky mimo zóny nemají názvy míst.",
   "loadError": "Nelze načíst",
   "invalidDays": "Vyberte 1 až 30 dní",
   "entities": "Trasy (prázdné zobrazí vše)",

@@ -17,6 +17,7 @@
   "waiting": "Bíð eftir Home Assistant",
   "mapError": "Kort ekki tiltækt",
   "subscribeError": "Áskrift mistókst. Athugaðu samþættingu og stjórnandaréttindi.",
+  "placesNotice": "Google Places er ekki uppsett, svo stopp utan svæða fá engin staðaheiti.",
   "loadError": "Gat ekki sótt",
   "invalidDays": "Veldu 1 til 30 daga",
   "entities": "Leiðir (autt sýnir allar)",

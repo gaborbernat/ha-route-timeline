@@ -17,6 +17,7 @@
   "waiting": "Čekanje na Home Assistant",
   "mapError": "Mapa nije dostupna",
   "subscribeError": "Pretplata nije uspela. Proverite integraciju i administratorska prava.",
+  "placesNotice": "Google Places nije podešen, pa zaustavljanja izvan zona nemaju nazive mesta.",
   "loadError": "Nije moguće učitati",
   "invalidDays": "Izaberite od 1 do 30 dana",
   "entities": "Rute (prazno za sve)",

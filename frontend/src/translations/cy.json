@@ -17,6 +17,7 @@
   "waiting": "Yn aros am Home Assistant",
   "mapError": "Map ddim ar gael",
   "subscribeError": "Methwyd â thanysgrifio. Gwiriwch yr integreiddiad a hawliau gweinyddwr.",
+  "placesNotice": "Nid yw Google Places wedi'i osod, felly does gan arosfannau y tu allan i barthau ddim enwau lleoedd.",
   "loadError": "Methwyd â llwytho",
   "invalidDays": "Dewiswch 1 i 30 diwrnod",
   "entities": "Llwybrau (gwag i weld pob un)",

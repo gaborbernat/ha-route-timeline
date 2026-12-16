@@ -17,6 +17,7 @@
   "waiting": "Warten auf Home Assistant",
   "mapError": "Karte nicht verfügbar",
   "subscribeError": "Abonnement fehlgeschlagen. Prüfe die Integration und deine Administratorrechte.",
+  "placesNotice": "Google Places ist nicht eingerichtet, daher erhalten Aufenthalte außerhalb von Zonen keine Ortsnamen.",
   "loadError": "Laden fehlgeschlagen für",
   "invalidDays": "Wähle 1 bis 30 Tage",
   "entities": "Routen (leer für alle)",

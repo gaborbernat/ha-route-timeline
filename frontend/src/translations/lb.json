@@ -17,6 +17,7 @@
   "waiting": "Waarden op Home Assistant",
   "mapError": "Kaart net disponibel",
   "subscribeError": "Abonnement feelgeschloen. Kontrolléiert d’Integratioun an d’Administrateursrechter.",
+  "placesNotice": "Google Places ass net ageriicht, dofir kréien Halte baussent Zonen keng Uertsnimm.",
   "loadError": "Luede feelgeschloe fir",
   "invalidDays": "Wielt 1 bis 30 Deeg",
   "entities": "Strecken (eidel fir all)",

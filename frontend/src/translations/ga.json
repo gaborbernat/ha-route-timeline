@@ -17,6 +17,7 @@
   "waiting": "Ag fanacht le Home Assistant",
   "mapError": "Níl an léarscáil ar fáil",
   "subscribeError": "Theip ar an síntiús. Seiceáil an comhtháthú agus ceadanna riarthóra.",
+  "placesNotice": "Níl Google Places socraithe, mar sin ní fhaigheann stadanna lasmuigh de chriosanna ainmneacha áite.",
   "loadError": "Níorbh fhéidir lódáil",
   "invalidDays": "Roghnaigh idir 1 agus 30 lá",
   "entities": "Bealaí (fág folamh do chách)",

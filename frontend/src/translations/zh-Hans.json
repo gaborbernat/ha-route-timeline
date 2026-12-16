@@ -17,6 +17,7 @@
   "waiting": "正在等待 Home Assistant",
   "mapError": "地图不可用",
   "subscribeError": "无法订阅。请检查集成和管理员权限。",
+  "placesNotice": "未设置 Google Places，因此区域外的停留点没有地名。",
   "loadError": "无法加载",
   "invalidDays": "请选择 1 到 30 天",
   "entities": "轨迹（留空显示全部）",

@@ -298,6 +298,25 @@ it("looks stops up again once Google Places loads", async () => {
   expect(nearby).toHaveBeenCalledTimes(2);
 });
 
+it.each([
+  ["on", { google_places: true }, ["Google Places is not set up, so stops outside zones get no place names."]],
+  ["off", {}, []],
+])("notes a missing Google Places integration with the option %s", async (_, config, notices) => {
+  const { card, hass, callWS } = setup();
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(type === "map_tiles/access_token" ? { token: "demo" } : { "person.example": [stop] }),
+  );
+  card.setConfig(config);
+  await vi.waitFor(() => {
+    expect(card.renderRoot.textContent).toContain("Sam");
+  });
+  const shown = () => [...card.renderRoot.querySelectorAll(".notice")].map((notice) => notice.textContent);
+  const before = shown();
+  card.hass = { ...hass, config: { ...hass.config, components: ["route_timeline", "google_places"] } };
+  await card.updateComplete;
+  expect([before, shown()]).toEqual([notices, []]);
+});
+
 it("shows empty dates and errors", async () => {
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "example" }).mockResolvedValueOnce({}).mockRejectedValue(new Error("Offline"));

@@ -17,6 +17,7 @@
   "waiting": "Đang chờ Home Assistant",
   "mapError": "Không có bản đồ",
   "subscribeError": "Không thể đăng ký. Hãy kiểm tra tích hợp và quyền quản trị.",
+  "placesNotice": "Google Places chưa được thiết lập, nên các điểm dừng ngoài vùng không có tên địa điểm.",
   "loadError": "Không thể tải",
   "invalidDays": "Chọn từ 1 đến 30 ngày",
   "entities": "Lộ trình (để trống để xem tất cả)",

@@ -83,8 +83,11 @@ Google Places names don't appear
 
 The **Google Places** card option calls the ``google_places/nearby`` service from the
 `Google Places integration <https://github.com/gaborbernat/ha-google-places>`_. Install and configure that integration
-first, with an API key that has the Places API enabled. Without it the card keeps the zone or place sensor name. Only
-stops outside zones are looked up.
+first, with an API key that has the Places API enabled. Without it the card keeps the zone or place sensor name and shows a
+one-line notice under the header until the integration loads. Only stops outside zones are looked
+up.
+
+The card keeps names only while the page is open; the Google Places integration caches each answer for 30 days.
 
 A trip shows the wrong activity
 -------------------------------

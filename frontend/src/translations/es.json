@@ -17,6 +17,7 @@
   "waiting": "Esperando a Home Assistant",
   "mapError": "Mapa no disponible",
   "subscribeError": "No se pudo iniciar la suscripción. Comprueba la integración y los permisos de administrador.",
+  "placesNotice": "Google Places no está configurado, así que las paradas fuera de las zonas no tienen nombre de lugar.",
   "loadError": "No se pudo cargar",
   "invalidDays": "Elige entre 1 y 30 días",
   "entities": "Recorridos (vacío para ver todos)",

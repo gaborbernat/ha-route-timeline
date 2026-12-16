@@ -17,6 +17,7 @@
   "waiting": "Waiting for Home Assistant",
   "mapError": "Map unavailable",
   "subscribeError": "Cannot subscribe. Check the integration and administrator access.",
+  "placesNotice": "Google Places is not set up, so stops outside zones get no place names.",
   "loadError": "Unable to load",
   "invalidDays": "Choose 1 to 30 days",
   "entities": "Tracks (empty shows all)",

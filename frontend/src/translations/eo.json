@@ -17,6 +17,7 @@
   "waiting": "Atendante Home Assistant",
   "mapError": "Mapo nedisponebla",
   "subscribeError": "Abono malsukcesis. Kontrolu la integradon kaj administrajn rajtojn.",
+  "placesNotice": "Google Places ne estas agordita, do haltoj ekster zonoj ne ricevas lokonomojn.",
   "loadError": "Ne eblis ŝargi",
   "invalidDays": "Elektu 1 ĝis 30 tagojn",
   "entities": "Itineroj (malplena por ĉiuj)",

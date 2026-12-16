@@ -17,6 +17,7 @@
   "waiting": "Menunggu Home Assistant",
   "mapError": "Peta tidak tersedia",
   "subscribeError": "Langganan gagal. Semak integrasi dan kebenaran pentadbir.",
+  "placesNotice": "Google Places belum disediakan, jadi hentian di luar zon tidak mendapat nama tempat.",
   "loadError": "Gagal memuatkan",
   "invalidDays": "Pilih 1 hingga 30 hari",
   "entities": "Laluan (kosongkan untuk semua)",

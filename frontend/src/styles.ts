@@ -569,6 +569,12 @@ export const styles = css`
     margin: 16px;
     color: var(--subtle);
   }
+  .notice {
+    margin: 0;
+    padding: 6px 16px;
+    color: var(--subtle);
+    font-size: 12px;
+  }
   .badges {
     display: flex;
     justify-content: flex-end;

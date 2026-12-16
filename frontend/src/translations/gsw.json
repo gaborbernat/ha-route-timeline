@@ -17,6 +17,7 @@
   "waiting": "Warte uf Home Assistant",
   "mapError": "Charte nöd verfügbar",
   "subscribeError": "Abonniere hät nöd klappt. Prüef d Integration und d Adminrächt.",
+  "placesNotice": "Google Places isch nöd igrichtet, drum überchömed Halt usserhalb vo Zone kei Ortsnäme.",
   "loadError": "Lade hät nöd klappt für",
   "invalidDays": "Wähl 1 bis 30 Täg",
   "entities": "Route (läär für alli)",
