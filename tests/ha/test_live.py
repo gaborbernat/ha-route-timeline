@@ -116,6 +116,43 @@ def _stay(hass: HomeAssistant, freezer: FrozenDateTimeFactory, latitude: float) 
         freezer.tick(180)
 
 
+@pytest.mark.parametrize(
+    ("stops", "driving"),
+    [pytest.param({"default_activity": "driving"}, 10, id="driving"), pytest.param({}, 0, id="unlabelled")],
+)
+async def test_car_without_activity_sensor_drives_by_default(
+    hass: HomeAssistant, integration: ConfigEntry, freezer: FrozenDateTimeFactory, stops: dict[str, str], driving: int
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=8))
+    track = next(entry for entry in integration.subentries.values() if entry.unique_id == "device_tracker.demo_van")
+    flow = await hass.config_entries.subentries.async_init(
+        (integration.entry_id, "track"), context={"source": "reconfigure", "subentry_id": track.subentry_id}
+    )
+    await hass.config_entries.subentries.async_configure(flow["flow_id"], {"expose": True, "stops": stops})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    # Ten minutes at 10 km/h: too fast for a walk and too slow to name a drive, so only the default labels the trip.
+    for latitude in (*[1.0 + index % 2 / 100000 for index in range(15)], *[1 + step * 0.0015 for step in range(1, 11)]):
+        hass.states.async_set("device_tracker.demo_van", "away", {"latitude": latitude, "longitude": 2})
+        freezer.tick(60)
+    for index in range(10):
+        hass.states.async_set(
+            "device_tracker.demo_van", "away", {"latitude": 1.015 + index % 2 / 100000, "longitude": 2}
+        )
+        freezer.tick(60)
+    for _ in range(2):
+        freezer.tick(300)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    states = {state.entity_id: state.state for state in hass.states.async_all("sensor")}
+    assert [
+        float(states["sensor.device_tracker_demo_van_distance_today"]),
+        float(states["sensor.device_tracker_demo_van_driving_time_today"]),
+    ] == [
+        pytest.approx(1.67, abs=0.05),
+        pytest.approx(driving, abs=1),
+    ]
+
+
 async def test_backfill_statistics_once(
     hass: HomeAssistant, integration: ConfigEntry, freezer: FrozenDateTimeFactory, mocker: MockerFixture
 ) -> None:
