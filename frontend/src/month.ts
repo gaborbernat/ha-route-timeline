@@ -8,7 +8,17 @@ import type { formatters, Messages } from "./locale";
 // Meters traveled on each day of a range, or nothing when the request failed and is worth trying again.
 export type Distances = (start: string, end: string) => Promise<Record<string, number> | undefined>;
 
-const integration = "/config/integrations/integration/route_timeline";
+export const integration = "/config/integrations/integration/route_timeline";
+
+// Home Assistant's router follows this event, so the dashboard switches pages without a reload; a modified click opens
+// a tab as any link does.
+export function follow(event: MouseEvent) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return false;
+  event.preventDefault();
+  window.history.pushState(null, "", integration);
+  window.dispatchEvent(new CustomEvent("location-changed"));
+  return true;
+}
 
 // Fewer meters than this are GPS drift, not a trip worth marking.
 const moved = 50;
@@ -124,12 +134,58 @@ export class MonthPicker extends LitElement {
     .grid button.outside {
       color: var(--subtle);
     }
-    .grid button[aria-pressed="true"] {
+    .grid button[aria-pressed="true"]:not(.within) {
       background: var(--accent);
       color: var(--paper);
     }
-    .grid button[aria-pressed="true"] small {
+    .grid button[aria-pressed="true"]:not(.within) small {
       color: inherit;
+    }
+    .grid button.within {
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .presets button {
+      flex: 1 1 auto;
+      padding-inline: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--subtle);
+      white-space: nowrap;
+    }
+    .presets button[aria-pressed="true"] {
+      background: var(--tint, color-mix(in srgb, var(--accent) 12%, transparent));
+      color: var(--accent);
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .fields label {
+      display: grid;
+      gap: 2px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+    .fields input {
+      min-width: 0;
+      min-height: 36px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: none;
+      color: var(--primary-text-color, #192f40);
+      font: inherit;
+      font-size: 14px;
     }
     .import {
       display: flex;
@@ -155,6 +211,7 @@ export class MonthPicker extends LitElement {
   `;
   static properties = {
     value: { attribute: false },
+    start: { attribute: false },
     min: { attribute: false },
     max: { attribute: false },
     label: { attribute: false },
@@ -162,7 +219,9 @@ export class MonthPicker extends LitElement {
     format: { attribute: false },
     text: { attribute: false },
   };
+  // The shown span: its last day is the value and its first the start, the same day for one day.
   declare value: string;
+  declare start: string;
   declare min: string;
   declare max: string;
   declare label: string;
@@ -171,6 +230,8 @@ export class MonthPicker extends LitElement {
   declare text: Messages;
   private distances!: Distances;
   private open = false;
+  // Custom range shows its date fields even while the shown span matches a preset.
+  private custom = false;
   private month = "";
   private focused = "";
   private known = new Map<string, number>();
@@ -211,6 +272,7 @@ export class MonthPicker extends LitElement {
 
   private toggle(open: boolean, refocus = false) {
     this.open = open;
+    this.custom = false;
     for (const type of ["pointerdown", "keydown"]) {
       if (open) window.addEventListener(type, this.close);
       else window.removeEventListener(type, this.close);
@@ -297,7 +359,10 @@ export class MonthPicker extends LitElement {
   };
 
   protected render() {
-    const day = this.format.day.format(new Date(this.value));
+    const day =
+      this.start === this.value
+        ? this.format.day.format(new Date(this.value))
+        : this.format.period(this.start, this.value);
     return html`<button
         class="trigger"
         aria-label=${this.label + ", " + day}
@@ -360,8 +425,12 @@ export class MonthPicker extends LitElement {
           const meters = known < moved ? 0 : known;
           const name = this.format.day.format(new Date(day));
           return html`<button
-            class=${(day.startsWith(month) ? "" : "outside ") + (meters ? "moved" : "")}
-            aria-pressed=${day === this.value}
+            class=${[
+              day.startsWith(month) ? "" : "outside",
+              meters ? "moved" : "",
+              day >= this.start && day < this.value ? "within" : "",
+            ].join(" ")}
+            aria-pressed=${day >= this.start && day <= this.value}
             tabindex=${day === this.focused ? 0 : -1}
             aria-label=${meters ? name + ", " + this.format.distance(meters) : name}
             ?disabled=${day < this.min || day > this.max}
@@ -381,19 +450,97 @@ export class MonthPicker extends LitElement {
               class="import"
               href=${integration}
               @click=${(event: MouseEvent) => {
-                if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
-                event.preventDefault();
-                this.toggle(false);
-                // Home Assistant's router follows this event, so the dashboard switches pages without a reload.
-                window.history.pushState(null, "", integration);
-                window.dispatchEvent(new CustomEvent("location-changed"));
+                if (follow(event)) this.toggle(false);
               }}
               >${this.text.importOlder}</a
             >`
           : null
       }
+      ${this.presets()}
     </div>`;
   }
+
+  // The spans a calendar day can't pick: the last week or month, or any days between two dates.
+  private presets() {
+    const { text } = this;
+    const count = lengthInDays(this.start, this.value);
+    const preset = count > 1 && this.value === this.max && (count === 7 || count === 30) ? String(count) : "";
+    const custom = this.custom || (count > 1 && !preset);
+    const span = (days: number) => {
+      this.toggle(false, true);
+      this.dispatchEvent(new CustomEvent("range", { detail: { end: this.max, count: days } }));
+    };
+    return html`<div class="presets" role="group" aria-label=${text.range}>
+        <button
+          value="7"
+          aria-pressed=${preset === "7"}
+          @click=${() => {
+            span(7);
+          }}
+        >
+          ${text.week}
+        </button>
+        <button
+          value="30"
+          aria-pressed=${preset === "30"}
+          @click=${() => {
+            span(30);
+          }}
+        >
+          ${text.month}
+        </button>
+        <button
+          value="custom"
+          aria-pressed=${custom}
+          @click=${() => {
+            this.custom = true;
+            // One day grows by the day before it; a range keeps its days.
+            if (count === 1) this.dispatchEvent(new CustomEvent("range", { detail: { end: this.value, count: 2 } }));
+            this.requestUpdate();
+          }}
+        >
+          ${text.custom}
+        </button>
+      </div>
+      ${custom ? this.fields(count) : null}`;
+  }
+
+  // Both fields keep the span within 30 days, after the start of history and before today.
+  private fields(count: number) {
+    const { text, start, value: end, min, max } = this;
+    const earliest = shift(end, -29);
+    const field = (label: string, day: string, low: string, high: string, select: (date: string) => void) =>
+      html`<label>
+        <small>${label}</small>
+        <input
+          type="date"
+          min=${low}
+          max=${high}
+          .value=${day}
+          @change=${(event: Event) => {
+            const input = event.target as HTMLInputElement;
+            if (input.value.length !== 10 || input.value < low || input.value > high) input.value = day;
+            else select(input.value);
+          }}
+        />
+      </label>`;
+    const range = (detail: { end: string; count: number }) => {
+      this.dispatchEvent(new CustomEvent("range", { detail }));
+    };
+    return html`<div class="fields">
+      ${field(text.start, start, earliest < min ? min : earliest, shift(end, -1), (date) => {
+        range({ end, count: lengthInDays(date, end) });
+      })}
+      ${field(text.end, end, [shift(start, 1), shift(min, count - 1)].sort()[0], max, (date) => {
+        const days = lengthInDays(start, date);
+        range({ end: date, count: days >= 2 && days <= 30 ? days : count });
+      })}
+    </div>`;
+  }
+}
+
+function lengthInDays(start: string, end: string) {
+  return (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1;
 }
 customElements.define("route-timeline-month", MonthPicker);
 

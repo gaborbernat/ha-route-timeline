@@ -50,6 +50,7 @@ export interface Hass {
   localize?: (key: string, values?: Record<string, string>) => string;
   themes?: { darkMode: boolean };
   connected: boolean;
+  user?: { is_admin: boolean };
   config: { time_zone: string; unit_system: { length: string }; components: string[] };
   states: Partial<
     Record<

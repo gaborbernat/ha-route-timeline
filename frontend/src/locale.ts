@@ -34,6 +34,7 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
     year: "numeric",
     timeZone: "UTC",
   });
+  const brief = new Intl.DateTimeFormat(language, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   const hours = new Intl.NumberFormat(language, { style: "unit", unit: "hour" });
   const days = new Intl.NumberFormat(language, { style: "unit", unit: "day" });
   const length = new Intl.NumberFormat(language, {
@@ -47,7 +48,7 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
     clock,
     day,
     shortDay: new Intl.DateTimeFormat(language, { dateStyle: "short", timeZone: "UTC" }),
-    span: (count: number) => days.format(count),
+    period: (start: string, end: string) => brief.formatRange(new Date(start), new Date(end)),
     weekStart: firstWeekday(day.resolvedOptions().locale, locale?.first_weekday),
     duration(seconds: number) {
       const total = Math.round(seconds / 60);

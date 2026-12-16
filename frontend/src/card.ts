@@ -1,7 +1,6 @@
 import "./map";
 import "./editor";
 import "./sparse";
-import "./archive";
 import "./energy";
 import "./immich";
 
@@ -17,6 +16,7 @@ import {
   mdiCrosshairsGps,
   mdiDotsVertical,
   mdiDownload,
+  mdiHistory,
   mdiMapMarker,
   mdiMapMarkerPath,
   mdiMapOutline,
@@ -37,7 +37,7 @@ import { icon } from "./icon";
 import { formatters, type Messages, messages } from "./locale";
 import type { Layers, LocationMarker, RouteMap } from "./map";
 import { mode, modeIcon, modeName } from "./modes";
-import type { Distances } from "./month";
+import { type Distances, follow, integration } from "./month";
 import { Places } from "./places";
 import { shared } from "./rides";
 import { styles } from "./styles";
@@ -684,64 +684,77 @@ class RouteTimeline extends LitElement {
     </button>`;
   }
 
+  // One day needs no header: the summary row above carries its distances.
   private day(day: string, context: RowContext) {
     if (!this.history?.groups.has(day)) return null;
     const rows = this.visible(day);
     const listed = this.shown(day);
-    // A person and the car they ride in record the same drive, so each tracker's distance stays on its own.
+    const visible = this.config?.hide_moving ? listed.filter(({ segment }) => "center" in segment) : listed;
+    const groups = Map.groupBy(visible, (row) => (this.config?.group_by_tracker ? row.entity : ""));
+    const body = visible.length
+      ? [...groups].map(
+          ([entity, items]) =>
+            html`<div>
+              ${
+                entity
+                  ? this.groupHeading(
+                      items[0],
+                      rows.filter((row) => row.entity === entity),
+                    )
+                  : null
+              }
+              ${items.map((row) => this.row(row, context))}
+            </div>`,
+        )
+      : html`<p>${this.text.empty}</p>`;
+    if (this.history.range.length === 1) return body;
+    return html`<details open>
+      <summary>
+        <time datetime=${day}>${this.format.day.format(new Date(day))}</time>${this.travelled(rows)}${icon(
+          mdiChevronDown,
+        )}${this.stale(rows)}
+      </summary>
+      ${body}
+    </details>`;
+  }
+
+  // A person and the car they ride in record the same drive, so each tracker's distance stays on its own; a narrow card
+  // has room for the farthest alone.
+  private travelled(rows: Row[]) {
     const trackers = [...Map.groupBy(rows, ({ entity }) => entity).values()].flatMap((items) => {
       const meters = distance(items);
       return meters ? [{ row: items[0], meters }] : [];
     });
-    const visible = this.config?.hide_moving ? listed.filter(({ segment }) => "center" in segment) : listed;
-    const groups = Map.groupBy(visible, (row) => (this.config?.group_by_tracker ? row.entity : ""));
-    const stops = listed.filter(({ segment }) => "center" in segment).length;
-    const heading =
-      this.history.range.length === 1
-        ? html`<span class="count" aria-hidden="true">${icon(mdiMapMarker)}${stops}</span>`
-        : html`<time datetime=${day}>${this.format.day.format(new Date(day))}</time>`;
-    return html`<details open>
-      <summary>
-        ${heading}<span class="spoken">${this.text.stops.replace("{count}", String(stops))}</span>
-        <span class="distances"
-          >${
-            this.config?.group_by_tracker
-              ? null
-              : trackers.length > 1
-                ? html`${trackers.map(
-                      ({ row, meters }) =>
-                        html`<span
-                          class="tracker"
-                          style=${styleMap({ "--track": row.color })}
-                          title=${this.trackerName(row)}
-                          ><span>${this.format.distance(meters)}</span></span
-                        >`,
-                    )}<span class="largest"
-                      >${this.format.distance(Math.max(...trackers.map(({ meters }) => meters)))}</span
-                    >`
-                : trackers.map(({ meters }) => html`<span>${this.format.distance(meters)}</span>`)
-          }</span
-        >${icon(mdiChevronDown)}
-      </summary>
-      ${
-        visible.length
-          ? [...groups].map(
-              ([entity, items]) =>
-                html`<div>
-                  ${
-                    entity
-                      ? this.groupHeading(
-                          items[0],
-                          rows.filter((row) => row.entity === entity),
-                        )
-                      : null
-                  }
-                  ${items.map((row) => this.row(row, context))}
-                </div>`,
-            )
-          : html`<p>${this.text.empty}</p>`
-      }
-    </details>`;
+    return html`<span class="distances"
+      >${
+        this.config?.group_by_tracker
+          ? null
+          : trackers.length > 1
+            ? html`${trackers.map(
+                  ({ row, meters }) =>
+                    html`<span
+                      class="tracker"
+                      style=${styleMap({ "--track": row.color })}
+                      title=${this.trackerName(row)}
+                      ><span>${this.format.distance(meters)}</span></span
+                    >`,
+                )}<span class="largest"
+                  >${this.format.distance(Math.max(...trackers.map(({ meters }) => meters)))}</span
+                >`
+            : trackers.map(({ meters }) => html`<span>${this.format.distance(meters)}</span>`)
+      }</span
+    >`;
+  }
+
+  // A day archived under older settings says so once, and an administrator can open the integration to change them.
+  private stale(rows: Row[]) {
+    if (!rows.some(({ segment }) => segment.archived === "stale")) return null;
+    const { staleArchive } = this.text;
+    return html`<span class="stale"
+      >${icon(mdiHistory)}${
+        this.instance?.user?.is_admin ? html`<a href=${integration} @click=${follow}>${staleArchive}</a>` : staleArchive
+      }</span
+    >`;
   }
 
   private placeName(visit: Visit) {
@@ -755,9 +768,19 @@ class RouteTimeline extends LitElement {
     </h3>`;
   }
 
+  // On one day the summary row also carries the day's distances and its archive note.
   private summary(context: RowContext) {
-    if (this.config?.summary === "hidden" || !context.rows.length) return null;
+    if (!context.rows.length) return null;
     const { text } = context;
+    const single = this.history?.range.length === 1;
+    const figures = single ? this.travelled(context.rows) : null;
+    const stale = single ? this.stale(context.rows) : null;
+    // A hidden summary still leaves a line for what one day would otherwise lose with its header.
+    const moved = !this.config?.group_by_tracker && distance(context.rows) > 0;
+    if (this.config?.summary === "hidden")
+      return single && (moved || stale)
+        ? html`<div class="summary"><p class="figures">${figures}${stale}</p></div>`
+        : null;
     return html`<div class="summary">
       <button
         aria-expanded=${this.summaryOpen}
@@ -766,9 +789,9 @@ class RouteTimeline extends LitElement {
           this.requestUpdate();
         }}
       >
-        ${icon(mdiChartBar)}<span>${text.summary}</span>${icon(this.summaryOpen ? mdiChevronUp : mdiChevronDown)}
+        ${icon(mdiChartBar)}<span>${text.summary}</span>${figures}${icon(this.summaryOpen ? mdiChevronUp : mdiChevronDown)}
       </button>
-      ${this.summaryOpen ? this.totals(context) : null}
+      ${stale ? html`<p class="figures">${stale}</p>` : null} ${this.summaryOpen ? this.totals(context) : null}
     </div>`;
   }
 
@@ -903,7 +926,9 @@ class RouteTimeline extends LitElement {
     const custom = stay ? undefined : modeIcon(this.config?.activity_icon_map, activity ?? this.text.trip);
     const vehicle = stay ? undefined : segment.vehicle;
     const car = vehicle && (this.trackers.get(vehicle) ?? { entity: vehicle });
-    const who = car ? this.trackerName(row) + " · " + this.trackerName(car) : this.trackerName(row);
+    // With one tracker shown, its name under every row says nothing; the car it rode in still does.
+    const alone = this.filter !== "" || this.trackers.size === 1;
+    const who = [alone ? "" : this.trackerName(row), car ? this.trackerName(car) : ""].filter(Boolean).join(" · ");
     const marks = badges(row, context);
     const selected = this.highlight === row;
     let expandable = this.expandable.get(row);
@@ -936,7 +961,7 @@ class RouteTimeline extends LitElement {
         >
         <span
           ><strong>${title}</strong
-          >${this.config?.group_by_tracker && !vehicle ? null : html`<small>${who}</small>`}</span
+          >${!who || (this.config?.group_by_tracker && !vehicle) ? null : html`<small>${who}</small>`}</span
         >
         <span class="stats"
           >${this.format.duration(segment.end - segment.start)}
@@ -969,8 +994,9 @@ class RouteTimeline extends LitElement {
     await this.updateComplete;
     // Another selection or a new date can come first.
     if (this.highlight !== row) return;
-    this.renderRoot.querySelectorAll<HTMLDetailsElement>('details:has(.row[aria-pressed="true"])')[0].open = true;
     const selected = this.renderRoot.querySelectorAll('.row[aria-pressed="true"]')[0];
+    const day = selected.closest("details");
+    if (day) day.open = true;
     const next = selected.nextElementSibling;
     if (next?.matches(".details")) next.scrollIntoView({ block: "nearest" });
     selected.scrollIntoView({ block: "nearest" });

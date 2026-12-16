@@ -33,5 +33,9 @@ it.each(locales)("ships complete setup and dashboard translations for %s", (loca
   const { tracks, ...settings } = setup.config.step.user.data;
   expect([tracks, setup.config.step.reconfigure.data]).toEqual([expect.any(String), settings]);
   expect(shape(dashboard["../src/translations/" + locale + ".json"])).toEqual(shape(english));
-  expect(dashboard["../src/translations/" + locale + ".json"].stops).toContain("{count}");
+  const messages = dashboard["../src/translations/" + locale + ".json"];
+  // Each placeholder the card fills in survives translation.
+  for (const [key, text] of Object.entries(english))
+    for (const placeholder of text.match(/\{\w+\}/g) ?? [])
+      expect([key, messages[key as keyof typeof english]]).toEqual([key, expect.stringContaining(placeholder)]);
 });
