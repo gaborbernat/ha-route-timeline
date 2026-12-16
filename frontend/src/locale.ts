@@ -18,12 +18,13 @@ export function messages(language = document.documentElement.lang) {
 export function formatters({ language, config, locale }: Hass, unit?: Config["distance_unit"]) {
   const preference = locale?.time_format ?? "24";
   const hour12 = preference === "12" || preference === "24" ? preference === "12" : undefined;
-  const clock = new Intl.DateTimeFormat(preference === "system" ? undefined : language, {
-    timeZone: config.time_zone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12,
-  });
+  const locales = preference === "system" ? undefined : language;
+  const time = { timeZone: config.time_zone, minute: "2-digit", hour12 } as const;
+  // Pad hours on a 24-hour clock only, the way Home Assistant shows times: 09:05, but 9:05 AM.
+  const padded = new Intl.DateTimeFormat(locales, { ...time, hour: "2-digit" });
+  const hour = padded.resolvedOptions().hour12 ? "numeric" : "2-digit";
+  const clock = new Intl.DateTimeFormat(locales, { ...time, hour });
+  const moment = new Intl.DateTimeFormat(locales, { ...time, hour, month: "short", day: "numeric" });
   const minutes = new Intl.NumberFormat(language, { style: "unit", unit: "minute", maximumFractionDigits: 0 });
   const miles = imperial(config.unit_system.length, unit);
   const day = new Intl.DateTimeFormat(language, {
@@ -49,6 +50,7 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
       return hours.format(Math.floor(total / 60)) + (total % 60 ? " " + minutes.format(total % 60) : "");
     },
     distance: (meters: number) => length.format(meters / (miles ? 1609.344 : 1000)),
+    when: (seconds: number) => moment.format(seconds * 1000),
   };
 }
 

@@ -386,6 +386,56 @@ export const styles = css`
     margin: 16px;
     color: var(--subtle);
   }
+  .badges {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 3px;
+    color: var(--subtle);
+    font-size: 12px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .badge svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* Details of the selected row, indented to the title column so the row it belongs to stays obvious. */
+  .details {
+    display: grid;
+    gap: 6px;
+    padding: 2px 17px 12px calc(var(--time, 45px) + 63px);
+    background: color-mix(in srgb, var(--track) 10%, var(--paper));
+    box-shadow: inset 3px 0 var(--track);
+    font-size: 13px;
+  }
+  .details .line {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    color: var(--primary-text-color, #192f40);
+  }
+  .details .line svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    color: var(--subtle);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-inline-start: -10px;
+  }
+  .actions button {
+    padding-inline: 10px;
+    color: var(--accent);
+    font-weight: 600;
+  }
   .spoken {
     position: absolute;
     width: 1px;
@@ -519,6 +569,9 @@ export const styles = css`
     .row::before,
     .row::after {
       inset-inline-start: calc(var(--time, 45px) + 29px);
+    }
+    .details {
+      padding-inline: 8px;
     }
   }
 `;

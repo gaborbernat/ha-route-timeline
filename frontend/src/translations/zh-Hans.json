@@ -36,5 +36,8 @@
   "direction": "方向",
   "fit": "适配地图",
   "wheelZoom": "使用 Ctrl + 滚动缩放地图",
-  "twoFingers": "使用两根手指移动地图"
+  "twoFingers": "使用两根手指移动地图",
+  "firstVisit": "此期间唯一一次到访",
+  "visits": "到访 {count} 次，平均 {average}",
+  "previousVisit": "上次 {date}"
 }

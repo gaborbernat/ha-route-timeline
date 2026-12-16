@@ -36,5 +36,8 @@
   "direction": "Drejtimi",
   "fit": "Përshtat hartën",
   "wheelZoom": "Përdorni Ctrl + lëvizjen për të zmadhuar hartën",
-  "twoFingers": "Përdorni dy gishta për të lëvizur hartën"
+  "twoFingers": "Përdorni dy gishta për të lëvizur hartën",
+  "firstVisit": "Vizita e vetme në këtë periudhë",
+  "visits": "{count} vizita, mesatarisht {average}",
+  "previousVisit": "e mëparshmja {date}"
 }

@@ -1,5 +1,6 @@
 import "./map";
 import "./editor";
+import "./visits";
 
 import {
   mdiAccountMultiple,
@@ -23,6 +24,7 @@ import { styleMap } from "lit/directives/style-map.js";
 
 import { dateControls } from "./calendar";
 import type { Config } from "./editor";
+import { actions, badges, details, type RowContext } from "./extensions";
 import { type Hass, History, type Row, type Tracker } from "./history";
 import { icon } from "./icon";
 import { formatters, messages } from "./locale";
@@ -225,11 +227,18 @@ class RouteTimeline extends LitElement {
   }
   protected render() {
     const text = this.text;
-    if (!this.history || !this.config) return html`<article>${text.waiting}</article>`;
+    if (!this.history || !this.config || !this.instance) return html`<article>${text.waiting}</article>`;
     const error = this.history.error(text);
     const days = [...this.history.range];
     if (!this.config.reverse_timeline_order) days.reverse();
     const config = this.config;
+    const context: RowContext = {
+      hass: this.instance,
+      config,
+      text,
+      format: this.format,
+      rows: this.history.range.flatMap((date) => this.visible(date)),
+    };
     const dimensions = {
       "--height": config.map_height_px ? String(config.map_height_px) + "px" : undefined,
       "--width": config.timeline_width ? String(config.timeline_width) + "px" : undefined,
@@ -237,13 +246,19 @@ class RouteTimeline extends LitElement {
     return html`<article
       ?ampm=${this.format.clock.resolvedOptions().hour12}
       ?grouped=${config.group_by_tracker}
-      ?dark=${this.instance?.themes?.darkMode}
+      ?dark=${this.instance.themes?.darkMode}
       class=${config.layout ?? "auto"}
       ?folded=${this.folded}
       ?map-hidden=${this.mapHidden}
       style=${styleMap(dimensions)}
     >
-      <route-timeline-map .insets=${this.insets} .cooperative=${!this.hasAttribute("panel")}></route-timeline-map>
+      <route-timeline-map
+        .insets=${this.insets}
+        .cooperative=${!this.hasAttribute("panel")}
+        @select=${(event: CustomEvent<Row>) => {
+          void this.select(event.detail, true);
+        }}
+      ></route-timeline-map>
       <aside>
         <header>
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
@@ -302,7 +317,7 @@ class RouteTimeline extends LitElement {
           ${repeat(
             days,
             (day) => day,
-            (day) => this.day(day),
+            (day) => this.day(day, context),
           )}
           ${this.history.loading ? html`<p role="status">${text.loading}</p>` : null}
         </section>
@@ -346,7 +361,7 @@ class RouteTimeline extends LitElement {
     </button>`;
   }
 
-  private day(day: string) {
+  private day(day: string, context: RowContext) {
     if (!this.history?.groups.has(day)) return null;
     const rows = this.visible(day);
     const total = rows.reduce((sum, { segment }) => sum + ("distance_m" in segment ? segment.distance_m : 0), 0);
@@ -366,7 +381,9 @@ class RouteTimeline extends LitElement {
         visible.length
           ? [...groups].map(
               ([entity, items]) =>
-                html`<div>${entity ? this.groupHeading(items[0]) : null} ${items.map((row) => this.row(row))}</div>`,
+                html`<div>
+                  ${entity ? this.groupHeading(items[0]) : null} ${items.map((row) => this.row(row, context))}
+                </div>`,
             )
           : html`<p>${this.text.empty}</p>`
       }
@@ -377,39 +394,72 @@ class RouteTimeline extends LitElement {
     return html`<h3 style=${styleMap({ "--track": tracker.color })}>${this.trackerName(tracker)}</h3>`;
   }
 
-  private row(row: Row) {
+  private row(row: Row, context: RowContext) {
     const { segment, color } = row;
     const stay = "center" in segment;
     const title = stay
       ? (segment.zone ?? this.places?.name(segment.center) ?? segment.place ?? this.text.stop)
       : (segment.activity ?? this.text.trip);
     const custom = stay ? undefined : this.config?.activity_icon_map?.[title];
+    const vehicle = stay ? undefined : segment.vehicle;
+    const driving = !stay && vehicle && (!segment.activity || activityIcon(segment.activity) === mdiCar);
+    const who = vehicle
+      ? this.trackerName(row) + " · " + (this.instance?.states[vehicle]?.attributes.friendly_name ?? vehicle)
+      : this.trackerName(row);
+    const marks = badges(row, context);
+    const selected = this.highlight === row;
     return html`<button
-      class="row"
-      aria-pressed=${this.highlight === row}
-      style=${styleMap({ "--track": this.config?.timeline_use_entity_color === false ? undefined : color })}
-      @click=${() => {
-        this.highlight = this.highlight === row ? undefined : row;
-        this.draw(true);
-      }}
+        class="row"
+        aria-pressed=${this.highlight === row}
+        style=${styleMap({ "--track": this.config?.timeline_use_entity_color === false ? undefined : color })}
+        @click=${() => {
+          void this.select(this.highlight === row ? undefined : row, false);
+        }}
+      >
+        <time
+          >${this.format.clock.format(segment.start * 1000)}<small
+            >${this.format.clock.format(segment.end * 1000)}</small
+          ></time
+        >
+        <i class=${stay ? "stay" : "trip"}
+          >${
+            custom
+              ? html`<ha-icon .icon=${custom}></ha-icon>`
+              : icon(stay ? mdiMapMarker : driving ? mdiCar : activityIcon(title))
+          }</i
+        >
+        <span
+          ><strong>${title}</strong
+          >${this.config?.group_by_tracker && !vehicle ? null : html`<small>${who}</small>`}</span
+        >
+        <span class="stats"
+          >${this.format.duration(segment.end - segment.start)}
+          ${stay ? null : html`<small>${this.format.distance(segment.distance_m)}</small>`}
+          ${marks.length ? html`<span class="badges">${marks}</span>` : null}
+        </span>
+      </button>
+      ${selected ? this.details(row, context) : null}`;
+  }
+
+  private details(row: Row, context: RowContext) {
+    const lines = details(row, context);
+    const buttons = actions(row, context);
+    if (!lines.length && !buttons.length) return null;
+    return html`<div
+      class="details"
+      style=${styleMap({ "--track": this.config?.timeline_use_entity_color === false ? undefined : row.color })}
     >
-      <time
-        >${this.format.clock.format(segment.start * 1000)}<small
-          >${this.format.clock.format(segment.end * 1000)}</small
-        ></time
-      >
-      <i class=${stay ? "stay" : "trip"}
-        >${custom ? html`<ha-icon .icon=${custom}></ha-icon>` : icon(stay ? mdiMapMarker : activityIcon(title))}</i
-      >
-      <span
-        ><strong>${title}</strong
-        >${this.config?.group_by_tracker ? null : html`<small>${this.trackerName(row)}</small>`}</span
-      >
-      <span class="stats"
-        >${this.format.duration(segment.end - segment.start)}
-        ${stay ? null : html`<small>${this.format.distance(segment.distance_m)}</small>`}
-      </span>
-    </button>`;
+      ${lines}${buttons.length ? html`<div class="actions">${buttons}</div>` : null}
+    </div>`;
+  }
+
+  // A selection from the map scrolls its row into view; one from the list is already where the user looks.
+  private async select(row: Row | undefined, reveal: boolean) {
+    this.highlight = row;
+    this.draw(true);
+    if (!reveal || !row) return;
+    await this.updateComplete;
+    this.renderRoot.querySelector('.row[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
   }
 }
 

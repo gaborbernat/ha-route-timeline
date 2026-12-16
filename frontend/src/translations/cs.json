@@ -36,5 +36,8 @@
   "direction": "Směr",
   "fit": "Přizpůsobit mapu",
   "wheelZoom": "Mapu přiblížíte pomocí Ctrl + posouvání",
-  "twoFingers": "Mapu posunete dvěma prsty"
+  "twoFingers": "Mapu posunete dvěma prsty",
+  "firstVisit": "Jediná návštěva v tomto období",
+  "visits": "Návštěvy: {count}, průměrně {average}",
+  "previousVisit": "předchozí {date}"
 }

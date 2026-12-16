@@ -6,9 +6,21 @@ interface Interval {
   start: number;
   end: number;
 }
-type Visit = Interval & { center: Position; place: string | null; zone: string | null };
-type Trip = Interval & { path: Position[]; distance_m: number; activity: string | null };
-type Segment = Visit | Trip;
+export type Visit = Interval & {
+  center: Position;
+  place: string | null;
+  zone: string | null;
+  place_id?: string;
+  visits?: number;
+};
+export type Trip = Interval & {
+  path: Position[];
+  distance_m: number;
+  activity: string | null;
+  sparse?: boolean;
+  vehicle?: string;
+};
+export type Segment = Visit | Trip;
 type Tracks = Partial<Record<string, Segment[]>>;
 export interface Tracker {
   entity: string;

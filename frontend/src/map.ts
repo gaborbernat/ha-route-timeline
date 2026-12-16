@@ -210,6 +210,7 @@ export class RouteMap extends LitElement {
         if (current !== this.generation) return;
         this.background(map);
         this.paths(map);
+        this.pick(map);
         this.ready = true;
         this.toggleAttribute("ready", true);
         this.toggle(this.satellite);
@@ -258,9 +259,23 @@ export class RouteMap extends LitElement {
       id: "paths",
       source: "routes",
       type: "line",
-      filter: ["==", ["geometry-type"], "LineString"],
+      filter: ["all", ["==", ["geometry-type"], "LineString"], ["!", ["get", "sparse"]]],
       paint: { "line-color": ["get", "color"], "line-width": width, "line-opacity": ["get", "opacity"] },
       layout: { "line-join": "round", "line-cap": "round" },
+    });
+    // Few GPS points mean the drawn line guesses where the tracker went, so it is dashed.
+    map.addLayer({
+      id: "sparse",
+      source: "routes",
+      type: "line",
+      filter: ["all", ["==", ["geometry-type"], "LineString"], ["get", "sparse"]],
+      paint: {
+        "line-color": ["get", "color"],
+        "line-width": width,
+        "line-opacity": ["get", "opacity"],
+        "line-dasharray": [1, 1.5],
+      },
+      layout: { "line-join": "round" },
     });
     map.addLayer({
       id: "stops",
@@ -304,6 +319,29 @@ export class RouteMap extends LitElement {
         },
       });
     }
+  }
+
+  // Routes are a few pixels wide, so a tap anywhere near one selects it; stops win over the routes under them.
+  private pick(map: MapLibre) {
+    const layers = ["stops", "paths", "sparse"];
+    const near = ({ x, y }: { x: number; y: number }) =>
+      map.queryRenderedFeatures(
+        [
+          [x - 12, y - 12],
+          [x + 12, y + 12],
+        ],
+        { layers },
+      );
+    map.on("click", ({ point }) => {
+      const feature = near(point)
+        .sort((left, right) => layers.indexOf(left.layer.id) - layers.indexOf(right.layer.id))
+        .at(0);
+      const row = feature && this.selection.rows.at(feature.properties.index as number);
+      if (row) this.dispatchEvent(new CustomEvent<Row>("select", { detail: row }));
+    });
+    map.on("mousemove", ({ point }) => {
+      map.getCanvas().style.cursor = near(point).length ? "pointer" : "";
+    });
   }
 
   private status(current: number, failed: boolean) {
@@ -354,16 +392,25 @@ export class RouteMap extends LitElement {
       else this.markers.push(new maplibre.Marker({ element }).setLngLat(position).addTo(map));
     });
     const project = longitudeWindow();
+    const shown = (row: Row) => !highlight || row.segment === highlight.segment || linked(highlight, row);
     const data: FeatureCollection = {
       type: "FeatureCollection",
-      features: (highlight && this.config.hide_unselected_on_map ? [highlight] : rows).map(({ segment, color }) => ({
-        type: "Feature",
-        properties: { color, opacity: highlight && highlight.segment !== segment ? 0.22 : 1 },
-        geometry:
-          "center" in segment
-            ? { type: "Point", coordinates: project(segment.center) }
-            : { type: "LineString", coordinates: segment.path.map(project) },
-      })),
+      features: rows
+        .map((row, index) => ({ row, index }))
+        .filter(({ row }) => !highlight || !this.config.hide_unselected_on_map || shown(row))
+        .map(({ row, index }) => ({
+          type: "Feature",
+          properties: {
+            index,
+            color: row.color,
+            sparse: "path" in row.segment && row.segment.sparse === true,
+            opacity: shown(row) ? 1 : 0.22,
+          },
+          geometry:
+            "center" in row.segment
+              ? { type: "Point", coordinates: project(row.segment.center) }
+              : { type: "LineString", coordinates: row.segment.path.map(project) },
+        })),
     };
     void map.getSource<GeoJSONSource>("routes")?.setData(data);
     if (initial || force || this.config.auto_fit !== false) this.fit();
@@ -371,7 +418,9 @@ export class RouteMap extends LitElement {
 
   private fit() {
     const { highlight, markers } = this.selection;
-    const rows = highlight ? [highlight] : this.selection.rows;
+    const rows = highlight
+      ? this.selection.rows.filter((row) => row.segment === highlight.segment || linked(highlight, row))
+      : this.selection.rows;
     const bounds = new maplibre.LngLatBounds();
     const project = longitudeWindow();
     for (const marker of markers) bounds.extend(project(marker.position));
@@ -415,6 +464,13 @@ export class RouteMap extends LitElement {
   }
 }
 customElements.define("route-timeline-map", RouteMap);
+
+// A person's trip in a car is drawn with the car's denser track of the same drive.
+function linked(selected: Row, row: Row) {
+  const { segment } = selected;
+  if (!("path" in segment) || !("path" in row.segment) || row.entity !== segment.vehicle) return false;
+  return row.segment.start < segment.end && segment.start < row.segment.end;
+}
 
 // MapLibre skips fitBounds when the padding leaves no room, so shrink the padding instead of losing the fit.
 function room(near: number, far: number, size: number) {

@@ -36,5 +36,8 @@
   "direction": "Virziens",
   "fit": "Pielāgot karti",
   "wheelZoom": "Lai tuvinātu karti, izmantojiet Ctrl + ritināšanu",
-  "twoFingers": "Lai pārvietotu karti, izmantojiet divus pirkstus"
+  "twoFingers": "Lai pārvietotu karti, izmantojiet divus pirkstus",
+  "firstVisit": "Vienīgais apmeklējums šajā periodā",
+  "visits": "Apmeklējumi: {count}, vidēji {average}",
+  "previousVisit": "iepriekšējais {date}"
 }

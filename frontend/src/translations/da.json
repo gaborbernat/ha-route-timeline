@@ -36,5 +36,8 @@
   "direction": "Retning",
   "fit": "Tilpas kort",
   "wheelZoom": "Brug Ctrl + rul for at zoome på kortet",
-  "twoFingers": "Brug to fingre til at flytte kortet"
+  "twoFingers": "Brug to fingre til at flytte kortet",
+  "firstVisit": "Eneste besøg i perioden",
+  "visits": "{count} besøg, i gennemsnit {average}",
+  "previousVisit": "forrige {date}"
 }

@@ -36,5 +36,8 @@
   "direction": "Stefna",
   "fit": "Aðlaga kort",
   "wheelZoom": "Notaðu Ctrl + skrun til að þysja kortið",
-  "twoFingers": "Notaðu tvo fingur til að færa kortið"
+  "twoFingers": "Notaðu tvo fingur til að færa kortið",
+  "firstVisit": "Eina heimsóknin á tímabilinu",
+  "visits": "{count} heimsóknir, að meðaltali {average}",
+  "previousVisit": "síðast {date}"
 }

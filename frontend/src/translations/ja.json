@@ -36,5 +36,8 @@
   "direction": "方向",
   "fit": "地図全体を表示",
   "wheelZoom": "地図をズームするには Ctrl + スクロールを使用します",
-  "twoFingers": "地図を移動するには 2 本の指を使用します"
+  "twoFingers": "地図を移動するには 2 本の指を使用します",
+  "firstVisit": "この期間で唯一の訪問",
+  "visits": "{count} 回訪問、平均 {average}",
+  "previousVisit": "前回 {date}"
 }

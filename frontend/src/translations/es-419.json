@@ -36,5 +36,8 @@
   "direction": "Dirección",
   "fit": "Ajustar mapa",
   "wheelZoom": "Usa Ctrl + desplazamiento para hacer zoom en el mapa",
-  "twoFingers": "Usa dos dedos para mover el mapa"
+  "twoFingers": "Usa dos dedos para mover el mapa",
+  "firstVisit": "Única visita en este periodo",
+  "visits": "{count} visitas, {average} de media",
+  "previousVisit": "anterior {date}"
 }

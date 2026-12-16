@@ -36,5 +36,8 @@
   "direction": "Smer",
   "fit": "Prilagodi mapu",
   "wheelZoom": "Koristite Ctrl + pomeranje za zumiranje mape",
-  "twoFingers": "Koristite dva prsta za pomeranje mape"
+  "twoFingers": "Koristite dva prsta za pomeranje mape",
+  "firstVisit": "Jedina poseta u ovom periodu",
+  "visits": "Poseta: {count}, prosečno {average}",
+  "previousVisit": "prethodna {date}"
 }

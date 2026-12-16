@@ -1,0 +1,43 @@
+import { mdiHistory } from "@mdi/js";
+
+import { extend, line } from "./extensions";
+import type { Position, Visit } from "./history";
+
+// Stops of one tracker within this distance of each other count as the same place when nothing names them.
+const nearby = 150;
+
+export function samePlace(left: Visit, right: Visit) {
+  if (left.place_id && right.place_id) return left.place_id === right.place_id;
+  if (left.zone || right.zone) return left.zone === right.zone;
+  return meters(left.center, right.center) <= nearby;
+}
+
+export function meters([longitude, latitude]: Position, [otherLongitude, otherLatitude]: Position) {
+  const radians = Math.PI / 180;
+  const north = (otherLatitude - latitude) * radians;
+  const east = (otherLongitude - longitude) * radians;
+  const chord =
+    Math.sin(north / 2) ** 2 +
+    Math.cos(latitude * radians) * Math.cos(otherLatitude * radians) * Math.sin(east / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.sqrt(chord));
+}
+
+extend({
+  details({ entity, segment }, { rows, text, format }) {
+    if (!("center" in segment)) return null;
+    const visits = rows
+      .filter((row) => row.entity === entity && "center" in row.segment && samePlace(row.segment, segment))
+      .map((row) => row.segment)
+      .sort((left, right) => left.start - right.start);
+    if (visits.length < 2) return line(mdiHistory, text.firstVisit);
+    const total = visits.reduce((sum, visit) => sum + visit.end - visit.start, 0);
+    const summary = text.visits
+      .replace("{count}", String(visits.length))
+      .replace("{average}", format.duration(total / visits.length));
+    const previous = visits.filter((visit) => visit.start < segment.start).at(-1);
+    return line(
+      mdiHistory,
+      previous ? summary + " · " + text.previousVisit.replace("{date}", format.when(previous.start)) : summary,
+    );
+  },
+});

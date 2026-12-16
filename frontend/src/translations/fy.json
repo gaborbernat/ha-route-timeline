@@ -36,5 +36,8 @@
   "direction": "Rjochting",
   "fit": "Kaart oanpasse",
   "wheelZoom": "Brûk Ctrl + skowe om op de kaart yn te zoomen",
-  "twoFingers": "Brûk twa fingers om de kaart te ferpleatsen"
+  "twoFingers": "Brûk twa fingers om de kaart te ferpleatsen",
+  "firstVisit": "Ienige besite yn dizze perioade",
+  "visits": "{count} besites, gemiddeld {average}",
+  "previousVisit": "foarige {date}"
 }

@@ -36,5 +36,8 @@
   "direction": "Richtung",
   "fit": "Kaart upassen",
   "wheelZoom": "Benotzt Ctrl + Scrollen fir op der Kaart ze zoomen",
-  "twoFingers": "Benotzt zwee Fanger fir d'Kaart ze beweegen"
+  "twoFingers": "Benotzt zwee Fanger fir d'Kaart ze beweegen",
+  "firstVisit": "Eenzege Besuch an dësem Zäitraum",
+  "visits": "{count} Besuch, am Duerchschnëtt {average}",
+  "previousVisit": "lescht {date}"
 }

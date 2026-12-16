@@ -36,5 +36,8 @@
   "direction": "Cyfeiriad",
   "fit": "Addasu'r map",
   "wheelZoom": "Defnyddiwch Ctrl + sgrolio i chwyddo'r map",
-  "twoFingers": "Defnyddiwch ddau fys i symud y map"
+  "twoFingers": "Defnyddiwch ddau fys i symud y map",
+  "firstVisit": "Yr unig ymweliad yn y cyfnod hwn",
+  "visits": "{count} ymweliad, {average} ar gyfartaledd",
+  "previousVisit": "blaenorol {date}"
 }

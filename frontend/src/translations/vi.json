@@ -36,5 +36,8 @@
   "direction": "Hướng",
   "fit": "Điều chỉnh bản đồ",
   "wheelZoom": "Dùng Ctrl + cuộn để thu phóng bản đồ",
-  "twoFingers": "Dùng hai ngón tay để di chuyển bản đồ"
+  "twoFingers": "Dùng hai ngón tay để di chuyển bản đồ",
+  "firstVisit": "Lần ghé duy nhất trong khoảng này",
+  "visits": "{count} lần ghé, trung bình {average}",
+  "previousVisit": "lần trước {date}"
 }

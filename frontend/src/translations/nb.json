@@ -36,5 +36,8 @@
   "direction": "Retning",
   "fit": "Tilpass kart",
   "wheelZoom": "Bruk Ctrl + rulling for å zoome i kartet",
-  "twoFingers": "Bruk to fingre for å flytte kartet"
+  "twoFingers": "Bruk to fingre for å flytte kartet",
+  "firstVisit": "Eneste besøk i perioden",
+  "visits": "{count} besøk, i snitt {average}",
+  "previousVisit": "forrige {date}"
 }

@@ -36,5 +36,8 @@
   "direction": "Norabidea",
   "fit": "Egokitu mapa",
   "wheelZoom": "Erabili Ctrl + korritu mapa zoomatzeko",
-  "twoFingers": "Erabili bi hatz mapa mugitzeko"
+  "twoFingers": "Erabili bi hatz mapa mugitzeko",
+  "firstVisit": "Aldi honetako bisita bakarra",
+  "visits": "{count} bisita, batez beste {average}",
+  "previousVisit": "aurrekoa {date}"
 }
