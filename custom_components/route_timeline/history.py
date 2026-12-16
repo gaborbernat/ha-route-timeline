@@ -15,6 +15,7 @@ from homeassistant.components.recorder import get_instance, history
 from homeassistant.components.recorder.db_schema import RecorderRuns, States, StatesMeta
 from homeassistant.components.recorder.models import process_timestamp
 from homeassistant.components.recorder.services import SERVICE_PURGE_ENTITIES_SCHEMA, SERVICE_PURGE_SCHEMA
+from homeassistant.components.recorder.tasks import SynchronizeTask
 from homeassistant.components.recorder.util import session_scope
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, EventStateChangedData, EventStateReportedData, HomeAssistant, State, callback
@@ -245,7 +246,7 @@ class Days:
                 return cached
             versions = {when: (self.purges.count, self.day_revisions.get(when, 0)) for when in selected}
             recorder = get_instance(self.hass)
-            await recorder.async_block_till_done()
+            await drained(self.hass)
             # A purge batch that does not finish requeues itself behind the barrier, so an empty queue means it is done.
             if self.purges.pending is not None and not recorder.backlog:
                 self.purges.pending = None
@@ -509,6 +510,14 @@ def _recorded_through(spans: list[tuple[datetime, datetime]], start: datetime, e
     return False
 
 
+async def drained(hass: HomeAssistant) -> None:
+    # The recorder's own async_block_till_done returns at once while its thread still handles the last item it took off
+    # the queue, such as a state write or a purge batch. A task queued now runs only after that item.
+    done = hass.loop.create_future()
+    get_instance(hass).queue_task(SynchronizeTask(done))
+    await done
+
+
 def _history(
     hass: HomeAssistant,
     tracks: Tracks,
@@ -656,5 +665,6 @@ __all__ = [
     "Days",
     "ServiceCalled",
     "Snapshot",
+    "drained",
     "remove_reports",
 ]
