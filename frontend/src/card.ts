@@ -10,6 +10,7 @@ import {
   mdiBike,
   mdiBus,
   mdiCar,
+  mdiChartBar,
   mdiCheck,
   mdiChevronDown,
   mdiChevronUp,
@@ -36,6 +37,7 @@ import type { Layers, LocationMarker, RouteMap } from "./map";
 import { modeIcon, modeName } from "./modes";
 import { Places } from "./places";
 import { styles } from "./styles";
+import { totals } from "./summary";
 
 // Each card remembers its own layers, told apart by what it shows.
 function storageKey(config: Config) {
@@ -65,6 +67,8 @@ class RouteTimeline extends LitElement {
   private filter = "";
   private layers: Layers = { satellite: false, heatmap: false, points: false };
   private menu = false;
+  private allPlaces = new Set<string>();
+  private summaryOpen = false;
   private highlight?: Row;
   private folded = false;
   private mapHidden = false;
@@ -93,6 +97,7 @@ class RouteTimeline extends LitElement {
     this.filter = "";
     this.folded = config.collapsed === "timeline";
     this.mapHidden = config.collapsed === "map";
+    this.summaryOpen = config.summary === "expanded";
     this.restart();
   }
 
@@ -278,6 +283,7 @@ class RouteTimeline extends LitElement {
   private readonly navigate = (date: string, count: number) => {
     this.highlight = undefined;
     this.filter = "";
+    this.allPlaces.clear();
     this.history?.navigate(date, count);
   };
 
@@ -392,7 +398,7 @@ class RouteTimeline extends LitElement {
           ${[...this.trackers.values()].map((row) => this.chip(row.entity, this.trackerName(row), row.color))}
         </nav>
         <section>
-          ${error ? html`<p role="alert">${error}</p>` : null}
+          ${error ? html`<p role="alert">${error}</p>` : null} ${this.summary(context)}
           ${repeat(
             days,
             (day) => day,
@@ -443,7 +449,9 @@ class RouteTimeline extends LitElement {
   private day(day: string, context: RowContext) {
     if (!this.history?.groups.has(day)) return null;
     const rows = this.visible(day);
-    const total = rows.reduce((sum, { segment }) => sum + ("distance_m" in segment ? segment.distance_m : 0), 0);
+    // A person and the car they ride in record the same drive, so only a single tracker's distance adds up.
+    const single = new Set(rows.map(({ entity }) => entity)).size === 1;
+    const total = single ? distance(rows) : 0;
     const visible = this.config?.hide_moving ? rows.filter(({ segment }) => "center" in segment) : rows;
     const groups = Map.groupBy(visible, (row) => (this.config?.group_by_tracker ? row.entity : ""));
     const stops = rows.filter(({ segment }) => "center" in segment).length;
@@ -461,7 +469,7 @@ class RouteTimeline extends LitElement {
           ? [...groups].map(
               ([entity, items]) =>
                 html`<div>
-                  ${entity ? this.groupHeading(items[0]) : null} ${items.map((row) => this.row(row, context))}
+                  ${entity ? this.groupHeading(items[0], items) : null} ${items.map((row) => this.row(row, context))}
                 </div>`,
             )
           : html`<p>${this.text.empty}</p>`
@@ -469,8 +477,113 @@ class RouteTimeline extends LitElement {
     </details>`;
   }
 
-  private groupHeading(tracker: Tracker) {
-    return html`<h3 style=${styleMap({ "--track": tracker.color })}>${this.trackerName(tracker)}</h3>`;
+  private groupHeading(tracker: Tracker, rows: Row[]) {
+    const total = distance(rows);
+    return html`<h3 style=${styleMap({ "--track": tracker.color })}>
+      ${this.trackerName(tracker)}<small>${total ? this.format.distance(total) : null}</small>
+    </h3>`;
+  }
+
+  private summary(context: RowContext) {
+    if (this.config?.summary === "hidden" || !context.rows.length) return null;
+    const { text } = context;
+    return html`<div class="summary">
+      <button
+        aria-expanded=${this.summaryOpen}
+        @click=${() => {
+          this.summaryOpen = !this.summaryOpen;
+          this.requestUpdate();
+        }}
+      >
+        ${icon(mdiChartBar)}<span>${text.summary}</span>${icon(this.summaryOpen ? mdiChevronUp : mdiChevronDown)}
+      </button>
+      ${this.summaryOpen ? this.totals(context) : null}
+    </div>`;
+  }
+
+  private totals(context: RowContext) {
+    const { text, format } = context;
+    const home = this.instance?.states["zone.home"]?.attributes.friendly_name;
+    const groups = Map.groupBy(context.rows, ({ entity }) => entity);
+    return html`${[...groups.values()].map((rows) => {
+      const { distance, trips, home: atHome, away, activities, places } = totals(rows, home);
+      const shown = this.allPlaces.has(rows[0].entity) ? places : places.slice(0, 5);
+      const figures = [
+        [text.distance, format.distance(distance)],
+        [text.trips, String(trips)],
+        ...(home === undefined
+          ? []
+          : [
+              [text.atHome, format.duration(atHome)],
+              [text.away, format.duration(away)],
+            ]),
+      ];
+      return html`<div class="totals" style=${styleMap({ "--track": rows[0].color })}>
+        ${groups.size > 1 ? html`<h4>${this.trackerName(rows[0])}</h4>` : null}
+        <dl>
+          ${figures.map(
+            ([label, value]) =>
+              html`<div>
+                <dt>${label}</dt>
+                <dd>${value}</dd>
+              </div>`,
+          )}
+        </dl>
+        ${
+          distance
+            ? html`<p class="bar" aria-hidden="true">
+                  ${activities.map(
+                    (activity, index) =>
+                      html`<span
+                        style=${styleMap({ flex: String(activity.distance), "--share": shade(index) })}
+                      ></span>`,
+                  )}
+                </p>
+                <ul class="activities">
+                  ${activities.map(
+                    (activity, index) =>
+                      html`<li style=${styleMap({ "--share": shade(index) })}>
+                        ${icon(activityIcon(activity.name ?? ""))}<span>${activity.name ?? text.trip}</span>
+                        <span>${format.distance(activity.distance)} · ${format.duration(activity.time)}</span>
+                      </li>`,
+                  )}
+                </ul>`
+            : null
+        }
+        ${
+          places.length
+            ? html`<ol class="places">
+                ${shown.map(
+                  ({ visit, visits, total, last }) =>
+                    html`<li>
+                      <strong>${visit.zone ?? this.places?.name(visit.center) ?? visit.place ?? text.stop}</strong>
+                      <small
+                        >${text.placeStats
+                          .replace("{count}", String(visits))
+                          .replace("{total}", format.duration(total))
+                          .replace("{average}", format.duration(total / visits))}
+                        · ${text.lastVisit.replace("{date}", format.when(last))}</small
+                      >
+                    </li>`,
+                )}
+              </ol>`
+            : null
+        }
+        ${
+          shown.length < places.length
+            ? html`<button
+                class="more"
+                @click=${() => {
+                  this.allPlaces.add(rows[0].entity);
+                  this.requestUpdate();
+                }}
+              >
+                ${text.showAll.replace("{count}", String(places.length))}
+              </button>`
+            : null
+        }
+      </div>`;
+    })}`;
   }
 
   private row(row: Row, context: RowContext) {
@@ -542,6 +655,15 @@ class RouteTimeline extends LitElement {
     await this.updateComplete;
     this.renderRoot.querySelector('.row[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
   }
+}
+
+function distance(rows: Row[]) {
+  return rows.reduce((sum, { segment }) => sum + ("distance_m" in segment ? segment.distance_m : 0), 0);
+}
+
+// The largest share takes the tracker's color and each smaller one a lighter tint of it.
+function shade(index: number) {
+  return "color-mix(in srgb, var(--track) " + String(Math.max(100 - index * 22, 25)) + "%, var(--paper))";
 }
 
 function activityIcon(activity: string) {

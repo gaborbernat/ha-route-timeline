@@ -55,5 +55,13 @@
   "options": "Lagi pilihan",
   "layers": "Lapisan peta",
   "heatmap": "Peta haba",
-  "points": "Titik GPS"
+  "points": "Titik GPS",
+  "summary": "Ringkasan",
+  "distance": "Jarak",
+  "trips": "Perjalanan",
+  "atHome": "Di rumah",
+  "away": "Di luar",
+  "placeStats": "{count}× · jumlah {total} · purata {average}",
+  "lastVisit": "terakhir {date}",
+  "showAll": "Tunjukkan semua {count}"
 }

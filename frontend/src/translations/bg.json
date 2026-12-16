@@ -55,5 +55,13 @@
   "options": "Още опции",
   "layers": "Слоеве на картата",
   "heatmap": "Топлинна карта",
-  "points": "GPS точки"
+  "points": "GPS точки",
+  "summary": "Обобщение",
+  "distance": "Разстояние",
+  "trips": "Пътувания",
+  "atHome": "Вкъщи",
+  "away": "Навън",
+  "placeStats": "{count}× · общо {total} · средно {average}",
+  "lastVisit": "последно {date}",
+  "showAll": "Покажи всички {count}"
 }

@@ -55,5 +55,13 @@
   "options": "Më shumë opsione",
   "layers": "Shtresat e hartës",
   "heatmap": "Hartë nxehtësie",
-  "points": "Pikat GPS"
+  "points": "Pikat GPS",
+  "summary": "Përmbledhje",
+  "distance": "Distanca",
+  "trips": "Udhëtime",
+  "atHome": "Në shtëpi",
+  "away": "Jashtë",
+  "placeStats": "{count}× · gjithsej {total} · mesatarisht {average}",
+  "lastVisit": "e fundit {date}",
+  "showAll": "Shfaqi të gjitha ({count})"
 }

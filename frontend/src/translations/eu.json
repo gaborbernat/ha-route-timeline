@@ -55,5 +55,13 @@
   "options": "Aukera gehiago",
   "layers": "Maparen geruzak",
   "heatmap": "Bero-mapa",
-  "points": "GPS puntuak"
+  "points": "GPS puntuak",
+  "summary": "Laburpena",
+  "distance": "Distantzia",
+  "trips": "Bidaiak",
+  "atHome": "Etxean",
+  "away": "Kanpoan",
+  "placeStats": "{count}× · {total} guztira · batez beste {average}",
+  "lastVisit": "azkena {date}",
+  "showAll": "Erakutsi guztiak ({count})"
 }

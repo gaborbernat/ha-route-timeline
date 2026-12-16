@@ -55,5 +55,13 @@
   "options": "گزینه‌های بیشتر",
   "layers": "لایه‌های نقشه",
   "heatmap": "نقشه حرارتی",
-  "points": "نقاط GPS"
+  "points": "نقاط GPS",
+  "summary": "خلاصه",
+  "distance": "مسافت",
+  "trips": "سفرها",
+  "atHome": "در خانه",
+  "away": "بیرون",
+  "placeStats": "{count}× · مجموع {total} · میانگین {average}",
+  "lastVisit": "آخرین {date}",
+  "showAll": "نمایش همه ({count})"
 }

@@ -55,5 +55,13 @@
   "options": "אפשרויות נוספות",
   "layers": "שכבות מפה",
   "heatmap": "מפת חום",
-  "points": "נקודות GPS"
+  "points": "נקודות GPS",
+  "summary": "סיכום",
+  "distance": "מרחק",
+  "trips": "נסיעות",
+  "atHome": "בבית",
+  "away": "מחוץ לבית",
+  "placeStats": "{count}× · {total} בסך הכול · {average} בממוצע",
+  "lastVisit": "אחרון {date}",
+  "showAll": "הצגת כולם ({count})"
 }

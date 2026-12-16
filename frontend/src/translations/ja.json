@@ -55,5 +55,13 @@
   "options": "その他のオプション",
   "layers": "地図レイヤー",
   "heatmap": "ヒートマップ",
-  "points": "GPS ポイント"
+  "points": "GPS ポイント",
+  "summary": "概要",
+  "distance": "距離",
+  "trips": "移動",
+  "atHome": "自宅",
+  "away": "外出",
+  "placeStats": "{count}× · 合計 {total} · 平均 {average}",
+  "lastVisit": "最終 {date}",
+  "showAll": "すべて表示 ({count})"
 }

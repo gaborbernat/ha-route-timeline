@@ -7,6 +7,7 @@ import { type Messages, messages } from "./locale";
 export interface Config {
   title?: string;
   collapsed?: "none" | "timeline" | "map";
+  summary?: "collapsed" | "expanded" | "hidden";
   timeline_use_entity_color?: boolean;
   layout?: "auto" | "vertical" | "horizontal";
   map_height_px?: number;
@@ -122,6 +123,20 @@ function fields(text: Messages, hass?: Hass) {
               { value: "none", label: label("common.none", "None") },
               { value: "timeline", label: text.title },
               { value: "map", label: text.map },
+            ],
+          },
+        },
+      },
+      {
+        name: "summary",
+        label: text.summary,
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: [
+              { value: "collapsed", label: label("common.collapse", "Collapse") },
+              { value: "expanded", label: label("common.expand", "Expand") },
+              { value: "hidden", label: label("common.hide", "Hide") },
             ],
           },
         },

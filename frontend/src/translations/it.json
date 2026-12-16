@@ -55,5 +55,13 @@
   "options": "Altre opzioni",
   "layers": "Livelli della mappa",
   "heatmap": "Mappa di calore",
-  "points": "Punti GPS"
+  "points": "Punti GPS",
+  "summary": "Riepilogo",
+  "distance": "Distanza",
+  "trips": "Spostamenti",
+  "atHome": "A casa",
+  "away": "Fuori casa",
+  "placeStats": "{count}× · {total} in totale · {average} in media",
+  "lastVisit": "ultima {date}",
+  "showAll": "Mostra tutti ({count})"
 }

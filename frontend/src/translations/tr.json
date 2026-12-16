@@ -55,5 +55,13 @@
   "options": "Diğer seçenekler",
   "layers": "Harita katmanları",
   "heatmap": "Isı haritası",
-  "points": "GPS noktaları"
+  "points": "GPS noktaları",
+  "summary": "Özet",
+  "distance": "Mesafe",
+  "trips": "Yolculuklar",
+  "atHome": "Evde",
+  "away": "Dışarıda",
+  "placeStats": "{count}× · toplam {total} · ortalama {average}",
+  "lastVisit": "son {date}",
+  "showAll": "Tümünü göster ({count})"
 }

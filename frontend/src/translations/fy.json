@@ -55,5 +55,13 @@
   "options": "Mear opsjes",
   "layers": "Kaartlagen",
   "heatmap": "Waarmtekaart",
-  "points": "GPS-punten"
+  "points": "GPS-punten",
+  "summary": "Gearfetting",
+  "distance": "Ôfstân",
+  "trips": "Ritten",
+  "atHome": "Thús",
+  "away": "Fuort",
+  "placeStats": "{count}× · {total} totaal · {average} gemiddeld",
+  "lastVisit": "lêst {date}",
+  "showAll": "Alle {count} sjen litte"
 }

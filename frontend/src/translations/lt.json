@@ -55,5 +55,13 @@
   "options": "Daugiau parinkčių",
   "layers": "Žemėlapio sluoksniai",
   "heatmap": "Šilumos žemėlapis",
-  "points": "GPS taškai"
+  "points": "GPS taškai",
+  "summary": "Santrauka",
+  "distance": "Atstumas",
+  "trips": "Kelionės",
+  "atHome": "Namuose",
+  "away": "Ne namuose",
+  "placeStats": "Apsilankymų: {count} · iš viso {total} · vidutiniškai {average}",
+  "lastVisit": "paskutinį kartą {date}",
+  "showAll": "Rodyti visus ({count})"
 }

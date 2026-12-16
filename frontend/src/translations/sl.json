@@ -55,5 +55,13 @@
   "options": "Več možnosti",
   "layers": "Plasti zemljevida",
   "heatmap": "Toplotni zemljevid",
-  "points": "Točke GPS"
+  "points": "Točke GPS",
+  "summary": "Povzetek",
+  "distance": "Razdalja",
+  "trips": "Poti",
+  "atHome": "Doma",
+  "away": "Zdoma",
+  "placeStats": "Obiski: {count} · skupaj {total} · povprečno {average}",
+  "lastVisit": "nazadnje {date}",
+  "showAll": "Pokaži vse ({count})"
 }

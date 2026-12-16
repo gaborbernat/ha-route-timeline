@@ -55,5 +55,13 @@
   "options": "Meer opties",
   "layers": "Kaartlagen",
   "heatmap": "Heatmap",
-  "points": "GPS-punten"
+  "points": "GPS-punten",
+  "summary": "Samenvatting",
+  "distance": "Afstand",
+  "trips": "Ritten",
+  "atHome": "Thuis",
+  "away": "Weg",
+  "placeStats": "{count}× · {total} totaal · {average} gemiddeld",
+  "lastVisit": "laatst {date}",
+  "showAll": "Alle {count} tonen"
 }

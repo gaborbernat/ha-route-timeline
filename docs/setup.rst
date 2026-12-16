@@ -106,10 +106,15 @@ visited that place in the range, its average stay and the previous visit. Select
 the full route. Use the map button to read the timeline on its own. The chevron beside it folds the timeline to give
 the map more room.
 
+**Summary** above the timeline opens the totals for the shown range, per tracker: distance, trips, time at home and
+away, distance and time per activity, and the places stopped at most, with visits, total and average stay, and the
+last visit. A stay across midnight counts once. Set **Summary** in the card's appearance settings to start it open or
+to hide it.
+
 The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent their time in the range: each position
-weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks every recorded position of a trip with a circle as wide as its reported
-accuracy; select a trip to show its points alone. **Satellite** appears once the card has a satellite tile URL. The
-browser remembers these choices for each card.
+weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks
+every recorded position of a trip with a circle as wide as its reported accuracy; select a trip to show its points
+alone. **Satellite** appears once the card has a satellite tile URL. The browser remembers these choices for each card.
 
 A dashed route has too few recorded positions to follow the roads. When a person rides in a car that has its own
 tracker, the trip names the car, and selecting it also highlights the car's route.
@@ -318,7 +323,8 @@ on a phone and a month on a wall display.
 .. tab:: Phone
 
    Use **Collapse** to start with the timeline folded, or **Hide · Trip** to list only stops. The map still shows
-   the route, and the date heading includes the distance traveled.
+   the route. The date heading includes the distance traveled while one tracker is shown; grouped timelines show it
+   per tracker instead, since a person and the car they ride in record the same drive.
 
    .. image:: ../frontend/e2e/card.spec.ts-snapshots/timeline-phone-light-linux.png
       :class: only_light

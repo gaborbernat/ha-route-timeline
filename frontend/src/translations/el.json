@@ -55,5 +55,13 @@
   "options": "Περισσότερες επιλογές",
   "layers": "Επίπεδα χάρτη",
   "heatmap": "Θερμικός χάρτης",
-  "points": "Σημεία GPS"
+  "points": "Σημεία GPS",
+  "summary": "Σύνοψη",
+  "distance": "Απόσταση",
+  "trips": "Διαδρομές",
+  "atHome": "Στο σπίτι",
+  "away": "Εκτός σπιτιού",
+  "placeStats": "{count}× · {total} συνολικά · {average} κατά μέσο όρο",
+  "lastVisit": "τελευταία {date}",
+  "showAll": "Εμφάνιση όλων ({count})"
 }

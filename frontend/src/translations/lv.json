@@ -55,5 +55,13 @@
   "options": "Citas iespējas",
   "layers": "Kartes slāņi",
   "heatmap": "Siltuma karte",
-  "points": "GPS punkti"
+  "points": "GPS punkti",
+  "summary": "Kopsavilkums",
+  "distance": "Attālums",
+  "trips": "Braucieni",
+  "atHome": "Mājās",
+  "away": "Prom",
+  "placeStats": "Apmeklējumi: {count} · kopā {total} · vidēji {average}",
+  "lastVisit": "pēdējo reizi {date}",
+  "showAll": "Rādīt visus ({count})"
 }

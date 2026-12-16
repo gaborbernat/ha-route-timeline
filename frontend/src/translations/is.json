@@ -55,5 +55,13 @@
   "options": "Fleiri valkostir",
   "layers": "Kortalög",
   "heatmap": "Hitakort",
-  "points": "GPS-punktar"
+  "points": "GPS-punktar",
+  "summary": "Samantekt",
+  "distance": "Vegalengd",
+  "trips": "Ferðir",
+  "atHome": "Heima",
+  "away": "Að heiman",
+  "placeStats": "{count}× · {total} alls · {average} að meðaltali",
+  "lastVisit": "síðast {date}",
+  "showAll": "Sýna öll {count}"
 }

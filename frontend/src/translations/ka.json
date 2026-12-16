@@ -55,5 +55,13 @@
   "options": "მეტი პარამეტრი",
   "layers": "რუკის ფენები",
   "heatmap": "სითბური რუკა",
-  "points": "GPS წერტილები"
+  "points": "GPS წერტილები",
+  "summary": "შეჯამება",
+  "distance": "მანძილი",
+  "trips": "მგზავრობები",
+  "atHome": "სახლში",
+  "away": "გარეთ",
+  "placeStats": "{count}× · სულ {total} · საშუალოდ {average}",
+  "lastVisit": "ბოლო {date}",
+  "showAll": "ყველას ჩვენება ({count})"
 }

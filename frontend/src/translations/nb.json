@@ -55,5 +55,13 @@
   "options": "Flere valg",
   "layers": "Kartlag",
   "heatmap": "Varmekart",
-  "points": "GPS-punkter"
+  "points": "GPS-punkter",
+  "summary": "Sammendrag",
+  "distance": "Avstand",
+  "trips": "Turer",
+  "atHome": "Hjemme",
+  "away": "Borte",
+  "placeStats": "{count}× · {total} totalt · {average} i snitt",
+  "lastVisit": "sist {date}",
+  "showAll": "Vis alle {count}"
 }

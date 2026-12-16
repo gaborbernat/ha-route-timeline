@@ -55,5 +55,13 @@
   "options": "Tùy chọn khác",
   "layers": "Lớp bản đồ",
   "heatmap": "Bản đồ nhiệt",
-  "points": "Điểm GPS"
+  "points": "Điểm GPS",
+  "summary": "Tóm tắt",
+  "distance": "Quãng đường",
+  "trips": "Chuyến đi",
+  "atHome": "Ở nhà",
+  "away": "Vắng nhà",
+  "placeStats": "{count}× · tổng {total} · trung bình {average}",
+  "lastVisit": "lần cuối {date}",
+  "showAll": "Hiện tất cả ({count})"
 }

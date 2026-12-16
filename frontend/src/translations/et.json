@@ -55,5 +55,13 @@
   "options": "Rohkem valikuid",
   "layers": "Kaardikihid",
   "heatmap": "Soojuskaart",
-  "points": "GPS-punktid"
+  "points": "GPS-punktid",
+  "summary": "Kokkuvõte",
+  "distance": "Vahemaa",
+  "trips": "Sõidud",
+  "atHome": "Kodus",
+  "away": "Eemal",
+  "placeStats": "{count}× · kokku {total} · keskmiselt {average}",
+  "lastVisit": "viimati {date}",
+  "showAll": "Näita kõiki ({count})"
 }

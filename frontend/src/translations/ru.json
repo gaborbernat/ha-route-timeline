@@ -55,5 +55,13 @@
   "options": "Другие параметры",
   "layers": "Слои карты",
   "heatmap": "Тепловая карта",
-  "points": "Точки GPS"
+  "points": "Точки GPS",
+  "summary": "Сводка",
+  "distance": "Расстояние",
+  "trips": "Поездки",
+  "atHome": "Дома",
+  "away": "Вне дома",
+  "placeStats": "Визитов: {count} · всего {total} · в среднем {average}",
+  "lastVisit": "последний {date}",
+  "showAll": "Показать все ({count})"
 }

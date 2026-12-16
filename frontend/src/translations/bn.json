@@ -55,5 +55,13 @@
   "options": "আরও বিকল্প",
   "layers": "মানচিত্রের স্তর",
   "heatmap": "হিটম্যাপ",
-  "points": "জিপিএস পয়েন্ট"
+  "points": "জিপিএস পয়েন্ট",
+  "summary": "সারসংক্ষেপ",
+  "distance": "দূরত্ব",
+  "trips": "যাত্রা",
+  "atHome": "বাড়িতে",
+  "away": "বাইরে",
+  "placeStats": "{count}× · মোট {total} · গড়ে {average}",
+  "lastVisit": "শেষ {date}",
+  "showAll": "সব {count}টি দেখান"
 }

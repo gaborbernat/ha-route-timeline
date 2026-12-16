@@ -55,5 +55,13 @@
   "options": "További lehetőségek",
   "layers": "Térképrétegek",
   "heatmap": "Hőtérkép",
-  "points": "GPS-pontok"
+  "points": "GPS-pontok",
+  "summary": "Összegzés",
+  "distance": "Távolság",
+  "trips": "Utak",
+  "atHome": "Otthon",
+  "away": "Távol",
+  "placeStats": "{count}× · összesen {total} · átlagosan {average}",
+  "lastVisit": "legutóbb {date}",
+  "showAll": "Mind a(z) {count} megjelenítése"
 }

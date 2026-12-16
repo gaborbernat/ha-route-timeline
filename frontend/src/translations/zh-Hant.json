@@ -55,5 +55,13 @@
   "options": "更多選項",
   "layers": "地圖圖層",
   "heatmap": "熱度圖",
-  "points": "GPS 點"
+  "points": "GPS 點",
+  "summary": "摘要",
+  "distance": "距離",
+  "trips": "行程",
+  "atHome": "在家",
+  "away": "外出",
+  "placeStats": "{count}× · 共 {total} · 平均 {average}",
+  "lastVisit": "最近 {date}",
+  "showAll": "全部顯示（{count}）"
 }
