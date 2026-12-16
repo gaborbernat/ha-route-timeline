@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import math
+import threading
+import time
 from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timedelta
-from functools import partial
+from functools import partial, wraps
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, NamedTuple
+from typing import TYPE_CHECKING, Final, NamedTuple, ParamSpec, TypeVar
 
 import pytest
 from aiohttp import FormData
@@ -24,6 +26,8 @@ from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_purge_done
+
+from custom_components.route_timeline import history as days_module
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
@@ -696,3 +700,39 @@ async def test_short_retention_skips_archived_days(
     # The demo trackers have no states, so their missing-entity issues are left out.
     raised = [issue_id for key in ir.async_get(hass).issues if (issue_id := key[1]) == "short_retention"]
     assert raised == issues
+
+
+@pytest.mark.parametrize("query", ["_history", "_whole"])
+async def test_unload_waits_for_a_running_archive_query(
+    hass: HomeAssistant, integration: ConfigEntry, mocker: MockerFixture, query: str
+) -> None:
+    # Unloading cancels the nightly run, and Home Assistant's shutdown or a test's teardown must not close the recorder
+    # under its query.
+    reading = threading.Event()
+    finished: list[bool] = []
+    mocker.patch.object(
+        days_module, query, autospec=True, side_effect=slowed(getattr(days_module, query), reading, finished)
+    )
+    async_fire_time_changed(
+        hass, dt_util.start_of_local_day(_TODAY + timedelta(days=1)) + timedelta(hours=3, minutes=17)
+    )
+    await hass.async_add_executor_job(reading.wait)
+    assert await hass.config_entries.async_unload(integration.entry_id)
+    # The query ran to its end, and the run stopped before the next one.
+    assert finished == [True]
+
+
+def slowed(query: Callable[_P, _T], reading: threading.Event, finished: list[bool]) -> Callable[_P, _T]:
+    @wraps(query)
+    def slow(*args: _P.args, **kwargs: _P.kwargs) -> _T:
+        reading.set()
+        time.sleep(0.2)
+        result = query(*args, **kwargs)
+        finished.append(True)
+        return result
+
+    return slow
+
+
+_P = ParamSpec("_P")
+_T = TypeVar("_T")

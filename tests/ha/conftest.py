@@ -49,10 +49,14 @@ def disk(hass_config_dir: str, hass_storage: dict[str, dict[str, str | int]], mo
 
 
 @pytest.fixture
-async def integration(hass: HomeAssistant) -> ConfigEntry:
+async def nightly_ran(hass: HomeAssistant) -> None:
     # As after the nightly run, so setting up does not start a catch-up over the recorder's days; the catch-up tests
     # set their own last run.
     await Store(hass, 1, "route_timeline.archive_runs").async_save({"last": dt_util.now().date().isoformat()})
+
+
+@pytest.fixture
+async def integration(hass: HomeAssistant, nightly_ran: None) -> ConfigEntry:  # ruff: ignore[unused-function-parameter]  # Requested so setup finds the run.
     flow = await hass.config_entries.flow.async_init("route_timeline", context={"source": "user"})
     assert flow["type"] == FlowResultType.FORM
     result = await hass.config_entries.flow.async_configure(

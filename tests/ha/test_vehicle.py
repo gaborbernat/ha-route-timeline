@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     _Field = float | str | list[float] | list[list[float]] | None
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [
-    pytest.mark.usefixtures("fixed_day", "recorder_mock", "enable_custom_integrations"),
+    pytest.mark.usefixtures("fixed_day", "recorder_mock", "enable_custom_integrations", "nightly_ran"),
     pytest.mark.filterwarnings("ignore:It is recommended to use web.*:aiohttp.web_exceptions.NotAppKeyWarning"),
 ]
 _CAR: Final[str] = "device_tracker.car_location"
