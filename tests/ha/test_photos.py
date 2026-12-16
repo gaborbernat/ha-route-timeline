@@ -193,7 +193,7 @@ async def test_requires_admin(
 
 
 @pytest.fixture
-async def integration(hass: HomeAssistant) -> AsyncIterator[MockConfigEntry]:
+async def integration(hass: HomeAssistant, nightly_ran: None) -> AsyncIterator[MockConfigEntry]:  # ruff: ignore[unused-function-parameter]  # Requested so setup finds the run.
     immich = add_library(hass, "owner", "photos.test", ssl=True)
     flow = await hass.config_entries.flow.async_init("route_timeline", context={"source": "user"})
     result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"tracks": [{"entity": "person.demo"}]})

@@ -9,7 +9,7 @@ from datetime import UTC, date, timedelta
 from itertools import batched, groupby
 from math import ceil
 from operator import itemgetter
-from typing import TYPE_CHECKING, Final, NamedTuple, TypedDict
+from typing import TYPE_CHECKING, Final, NamedTuple, TypedDict, TypeVar
 
 from homeassistant.components.recorder import get_instance, history
 from homeassistant.components.recorder.db_schema import RecorderRuns, States, StatesMeta
@@ -219,7 +219,7 @@ class Days:
         for batch in _batches(finished):
             version = self.purges.count
             recorded = await self._recorded(batch, None, keep=False)
-            whole = await recorder.async_add_executor_job(_whole, self.hass, list(self.tracks), batch)
+            whole = await _finished(recorder.async_add_executor_job(_whole, self.hass, list(self.tracks), batch))
             # A purge since the read removed what it returned, and the archive must not bring it back.
             if self.purges.count == version:
                 await self.archive.put(recorded, "recorder", whole)
@@ -266,13 +266,15 @@ class Days:
                     for entity, state in live.items()
                 ),
             ]
-            recorded = await recorder.async_add_executor_job(
-                _history,
-                self.hass,
-                {entity: sensors | self.vehicles.get(entity, {}) for entity, sensors in wanted.items()},
-                live,
-                reports,
-                (min(start for start, _ in windows.values()), max(end for _, end in windows.values())),
+            recorded = await _finished(
+                recorder.async_add_executor_job(
+                    _history,
+                    self.hass,
+                    {entity: sensors | self.vehicles.get(entity, {}) for entity, sensors in wanted.items()},
+                    live,
+                    reports,
+                    (min(start for start, _ in windows.values()), max(end for _, end in windows.values())),
+                )
             )
             calculated = await self.hass.async_add_executor_job(self._calculate, recorded, zones, windows, missing)
             for when, result in calculated.items():
@@ -450,6 +452,16 @@ def _batches(days: list[date]) -> Iterator[list[date]]:
         yield from map(list, batched((when for _, when in run), 31))
 
 
+async def _finished(query: asyncio.Future[_T]) -> _T:
+    # Canceling a task leaves its query running on the recorder's thread. Waiting for it keeps unload and shutdown,
+    # which wait for the canceled task, from going on while the query still reads the database.
+    try:
+        return await asyncio.shield(query)
+    except asyncio.CancelledError:
+        await asyncio.wait([query])
+        raise
+
+
 def _whole(hass: HomeAssistant, entities: list[str], selected: list[date]) -> dict[date, set[str]]:
     # The recorder held a tracker all day when it kept a state from before the day and recorded the whole day. A
     # restart leaves a short gap between runs. A crash does not show as one: the next start closes the crashed run.
@@ -623,6 +635,9 @@ def _restored(entry: Archived, zones: tuple[Zone, ...], *, current: bool) -> lis
 
 def _linked(recorded: dict[date, Snapshot], cars: set[str], defaulted: set[str]) -> dict[date, Snapshot]:
     return {when: link(snapshot, cars, defaulted=defaulted) for when, snapshot in recorded.items()}
+
+
+_T = TypeVar("_T")
 
 
 async def remove_reports(hass: HomeAssistant) -> None:
