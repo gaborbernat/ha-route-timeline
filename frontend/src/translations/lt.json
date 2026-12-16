@@ -84,5 +84,9 @@
   "cancel": "Atšaukti",
   "zoneSaved": "Išsaugota kaip zona",
   "zoneFailed": "Nepavyko išsaugoti zonos",
-  "zoneExists": "Zona tokiu pavadinimu jau yra"
+  "zoneExists": "Zona tokiu pavadinimu jau yra",
+  "levels": "nuo {start} iki {end}",
+  "zoneArea": "{radius} aplink šį sustojimą",
+  "retry": "Bandyti dar kartą",
+  "mapAttribution": "Žemėlapio šaltinis"
 }

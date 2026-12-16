@@ -84,5 +84,9 @@
   "cancel": "Avbryt",
   "zoneSaved": "Sparad som zon",
   "zoneFailed": "Det gick inte att spara zonen",
-  "zoneExists": "Det finns redan en zon med det här namnet"
+  "zoneExists": "Det finns redan en zon med det här namnet",
+  "levels": "{start} till {end}",
+  "zoneArea": "{radius} runt detta stopp",
+  "retry": "Försök igen",
+  "mapAttribution": "Källa för kartan"
 }

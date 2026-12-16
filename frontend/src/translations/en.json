@@ -84,5 +84,9 @@
   "cancel": "Cancel",
   "zoneSaved": "Saved as a zone",
   "zoneFailed": "Couldn't save the zone",
-  "zoneExists": "A zone with this name already exists"
+  "zoneExists": "A zone with this name already exists",
+  "levels": "{start} to {end}",
+  "zoneArea": "{radius} around this stop",
+  "retry": "Retry",
+  "mapAttribution": "Map attribution"
 }

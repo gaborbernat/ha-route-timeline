@@ -84,5 +84,9 @@
   "cancel": "Annulla",
   "zoneSaved": "Salvato come zona",
   "zoneFailed": "Impossibile salvare la zona",
-  "zoneExists": "Esiste già una zona con questo nome"
+  "zoneExists": "Esiste già una zona con questo nome",
+  "levels": "da {start} a {end}",
+  "zoneArea": "{radius} intorno a questa sosta",
+  "retry": "Riprova",
+  "mapAttribution": "Crediti della mappa"
 }

@@ -53,12 +53,13 @@ export function dateControls(
     </label>`;
   }
 
+  // The arrows page by the shown span, stopping at the first day with history and at today.
   return html`<div class="calendar" ?range=${range}>
     <button
       aria-label=${text.previous}
       ?disabled=${start <= lowest}
       @click=${() => {
-        navigate(shift(end, -1), days.length);
+        navigate([shift(end, -days.length), shift(lowest, days.length - 1)].sort()[1], days.length);
       }}
     >
       ${icon(mdiChevronLeft)}
@@ -94,7 +95,7 @@ export function dateControls(
       aria-label=${text.next}
       ?disabled=${end === today}
       @click=${() => {
-        navigate(shift(end, 1), days.length);
+        navigate([shift(end, days.length), today].sort()[0], days.length);
       }}
     >
       ${icon(mdiChevronRight)}

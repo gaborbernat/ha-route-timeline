@@ -84,5 +84,9 @@
   "cancel": "Atcelt",
   "zoneSaved": "Saglabāts kā zona",
   "zoneFailed": "Neizdevās saglabāt zonu",
-  "zoneExists": "Zona ar šādu nosaukumu jau pastāv"
+  "zoneExists": "Zona ar šādu nosaukumu jau pastāv",
+  "levels": "no {start} līdz {end}",
+  "zoneArea": "{radius} ap šo pieturu",
+  "retry": "Mēģināt vēlreiz",
+  "mapAttribution": "Kartes avots"
 }

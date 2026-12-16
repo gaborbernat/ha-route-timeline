@@ -84,5 +84,9 @@
   "cancel": "Anulo",
   "zoneSaved": "U ruajt si zonë",
   "zoneFailed": "Zona nuk u ruajt dot",
-  "zoneExists": "Ekziston tashmë një zonë me këtë emër"
+  "zoneExists": "Ekziston tashmë një zonë me këtë emër",
+  "levels": "nga {start} në {end}",
+  "zoneArea": "{radius} rreth kësaj ndalese",
+  "retry": "Provo përsëri",
+  "mapAttribution": "Burimi i hartës"
 }

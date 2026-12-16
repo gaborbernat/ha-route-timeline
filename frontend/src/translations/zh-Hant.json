@@ -84,5 +84,9 @@
   "cancel": "取消",
   "zoneSaved": "已儲存為區域",
   "zoneFailed": "無法儲存區域",
-  "zoneExists": "已有同名區域"
+  "zoneExists": "已有同名區域",
+  "levels": "從 {start} 到 {end}",
+  "zoneArea": "此停留點周圍 {radius}",
+  "retry": "重試",
+  "mapAttribution": "地圖來源"
 }

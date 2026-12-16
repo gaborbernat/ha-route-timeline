@@ -84,5 +84,9 @@
   "cancel": "Annuler",
   "zoneSaved": "Enregistré comme zone",
   "zoneFailed": "Impossible d'enregistrer la zone",
-  "zoneExists": "Une zone porte déjà ce nom"
+  "zoneExists": "Une zone porte déjà ce nom",
+  "levels": "de {start} à {end}",
+  "zoneArea": "{radius} autour de cet arrêt",
+  "retry": "Réessayer",
+  "mapAttribution": "Source de la carte"
 }

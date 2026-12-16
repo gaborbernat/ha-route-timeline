@@ -1,4 +1,5 @@
 import type { Row, Segment, Visit } from "./history";
+import { mode } from "./modes";
 import { samePlace, stays } from "./visits";
 
 export interface Place {
@@ -31,10 +32,11 @@ export function totals(rows: Row[], home: string | undefined): Totals {
     if ("path" in segment) {
       // A trip split by midnight or by an activity change is still one trip.
       if (!previous || !("path" in previous) || previous.end !== segment.start) trips++;
-      const activity = activities.get(segment.activity) ?? { name: segment.activity, distance: 0, time: 0 };
+      const name = mode(segment);
+      const activity = activities.get(name) ?? { name, distance: 0, time: 0 };
       activity.distance += segment.distance_m;
       activity.time += segment.end - segment.start;
-      activities.set(segment.activity, activity);
+      activities.set(name, activity);
     }
     previous = segment;
   }

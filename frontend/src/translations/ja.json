@@ -84,5 +84,9 @@
   "cancel": "キャンセル",
   "zoneSaved": "ゾーンとして保存しました",
   "zoneFailed": "ゾーンを保存できませんでした",
-  "zoneExists": "この名前のゾーンはすでにあります"
+  "zoneExists": "この名前のゾーンはすでにあります",
+  "levels": "{start}から{end}",
+  "zoneArea": "この滞在の周囲 {radius}",
+  "retry": "再試行",
+  "mapAttribution": "地図の出典"
 }

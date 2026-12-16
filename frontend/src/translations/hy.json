@@ -84,5 +84,9 @@
   "cancel": "Չեղարկել",
   "zoneSaved": "Պահված է որպես գոտի",
   "zoneFailed": "Չհաջողվեց պահել գոտին",
-  "zoneExists": "Այս անունով գոտի արդեն կա"
+  "zoneExists": "Այս անունով գոտի արդեն կա",
+  "levels": "{start}-ից {end}",
+  "zoneArea": "{radius} այս կանգառի շուրջ",
+  "retry": "Կրկին փորձել",
+  "mapAttribution": "Քարտեզի աղբյուր"
 }

@@ -84,5 +84,9 @@
   "cancel": "ביטול",
   "zoneSaved": "נשמר כאזור",
   "zoneFailed": "לא ניתן לשמור את האזור",
-  "zoneExists": "כבר קיים אזור בשם הזה"
+  "zoneExists": "כבר קיים אזור בשם הזה",
+  "levels": "מ-{start} ל-{end}",
+  "zoneArea": "{radius} סביב העצירה הזו",
+  "retry": "נסה שוב",
+  "mapAttribution": "מקור המפה"
 }

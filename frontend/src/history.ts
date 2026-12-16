@@ -94,9 +94,20 @@ export class History {
   private readonly failures = new Set<string>();
   private subscriptionError = false;
 
-  error(text: Messages) {
+  error(text: Messages, day: (date: string) => string, language?: string) {
     if (this.subscriptionError) return text.subscribeError;
-    return this.failures.size ? text.loadError + " " + [...this.failures].join(", ") : "";
+    if (!this.failures.size) return "";
+    return text.loadError + " " + new Intl.ListFormat(language).format([...this.failures].sort().map(day));
+  }
+
+  // Asks again for the days that failed, or subscribes again when that failed.
+  retry() {
+    if (this.subscriptionError) {
+      this.reconnect();
+      return;
+    }
+    for (const date of this.failures) this.pending.add(date);
+    void this.read();
   }
   private readonly pending = new Set<string>();
   private inFlight?: Set<string>;

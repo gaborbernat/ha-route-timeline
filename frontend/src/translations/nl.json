@@ -84,5 +84,9 @@
   "cancel": "Annuleren",
   "zoneSaved": "Opgeslagen als zone",
   "zoneFailed": "Zone kon niet worden opgeslagen",
-  "zoneExists": "Er bestaat al een zone met deze naam"
+  "zoneExists": "Er bestaat al een zone met deze naam",
+  "levels": "van {start} naar {end}",
+  "zoneArea": "{radius} rond deze stop",
+  "retry": "Opnieuw proberen",
+  "mapAttribution": "Bron van de kaart"
 }

@@ -84,5 +84,9 @@
   "cancel": "Anuluj",
   "zoneSaved": "Zapisano jako strefę",
   "zoneFailed": "Nie udało się zapisać strefy",
-  "zoneExists": "Strefa o tej nazwie już istnieje"
+  "zoneExists": "Strefa o tej nazwie już istnieje",
+  "levels": "z {start} do {end}",
+  "zoneArea": "{radius} wokół tego postoju",
+  "retry": "Ponów",
+  "mapAttribution": "Źródło mapy"
 }

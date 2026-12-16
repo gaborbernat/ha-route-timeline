@@ -84,5 +84,9 @@
   "cancel": "Cancel·la",
   "zoneSaved": "Desat com a zona",
   "zoneFailed": "No s'ha pogut desar la zona",
-  "zoneExists": "Ja hi ha una zona amb aquest nom"
+  "zoneExists": "Ja hi ha una zona amb aquest nom",
+  "levels": "de {start} a {end}",
+  "zoneArea": "{radius} al voltant d'aquesta parada",
+  "retry": "Torna-ho a provar",
+  "mapAttribution": "Crèdits del mapa"
 }

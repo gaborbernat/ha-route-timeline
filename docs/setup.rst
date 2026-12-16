@@ -97,7 +97,8 @@ You cannot select a future date, or a day before the earliest one the recorder o
 **Range** offers **Last 7 days** and **Last 30 days**, which end today, and **Custom range**, which shows a **Start
 date** and an **End date** and keeps the days already shown. In range mode the button shows how many days are shown.
 Pick the **End date** first, then the **Start date**. For example, choose March 1 and February 27 in a leap year to see
-four days, including February 29. The arrows move both dates by one day. Choose **One day** to keep just the end date.
+four days, including February 29. The arrows move to the previous or next span of the same length, stopping at today
+and at the earliest day with history. Choose **One day** to keep just the end date.
 
 The card can show up to 30 days. To open in range mode every time, set **Calendar days** in the card editor.
 For example, set it to **7** to open on the past week, including today. Changing dates on the card leaves that
@@ -108,6 +109,7 @@ Days older than the `recorder <https://www.home-assistant.io/integrations/record
 recorder's exclusion settings if a tracker is missing.
 
 Leave the card's track list empty to show every configured track. Pick a subset to give each dashboard its own view.
+A tracker picked from the chips above the timeline stays picked when you change dates, until a day without it.
 Filtering a card does not change who can access the configured history. Enable **Group by Person or tracker**
 to give each tracker a separate timeline within each day. On wide screens the grouped view uses shorter rows
 and shows the tracker name once per group.
@@ -127,7 +129,7 @@ away, time without data when the tracker stopped reporting, distance and time pe
 and the three named places stopped at most, with visits, total and average stay, and the last visit. Select a place to
 select its last visit. A stay across midnight counts once. Set **Summary** in the card's appearance settings to start it
 open or to hide it. With several trackers in one list, each day shows each tracker's distance on its own, since a person
-and the car they ride in record the same drive; a narrow card leaves these to the summary.
+and the car they ride in record the same drive; a narrow card shows only the farthest, as the calendar does.
 
 The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent their time in the range: each position
 weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks
@@ -138,8 +140,9 @@ selected trip alone. Each trip keeps the time of every recorded position, and ea
 name the timeline shows, its tracker as the description, and its arrival time; a stay across midnight stays one waypoint.
 The file is built in the browser; nothing leaves Home Assistant.
 
-A selected stop outside every zone offers **Save as zone**. The field starts with the name the row shows, and **Save**
-creates a Home Assistant zone there; a note warns when a zone already has that name. When the stop belongs to a place
+A selected stop outside every zone offers **Save as zone**. The **Zone name** field starts with the name the row shows, a
+note gives the zone's radius, and **Save** creates a Home Assistant zone there; another note warns when a zone already
+has that name. When the stop belongs to a place
 visited on at least two outings in the last 90 days, the zone sits at that place's center with a radius that covers
 every visit, at least the stay radius and at most 1000 m. Stops inside a zone don't count, a place that overlaps a zone
 is left out so it can't take that zone's stays, and people who arrive together make one outing. The first tap after
@@ -162,16 +165,25 @@ from the car's own departure or arrival, the ride covers only the drive, widened
 reports up to five minutes, and the rest of the trip becomes a separate trip. The activity sensor's readings over that
 part and its speed name it as they would any trip, since the phone's label for the whole trip often describes the ride,
 unless the tracker has an **Activity without a sensor**. The car's drives within one trip count together, so a phone
-that missed a stop still links. Selecting the car's drive names who rode along.
+that missed a stop still links.
+
+A trip linked to a car shows as **Driving** with a car icon, whatever the phone reported, and so does a car's drive
+with riders or energy use. With every tracker shown, a shared drive appears once, on the person's trip: selecting it
+names who else rode along and shows the car's energy use, and the car's own drive and the stop where it parked
+afterwards stay out of the list and off the map. When the car logged a short stop that the phone did not, the person's
+trip carries both drives, and their energy use adds up. Pick the car's chip to see its drives and stops; selecting a drive
+there names who rode along.
 
 Photos from Immich
 ~~~~~~~~~~~~~~~~~~
 
 If Home Assistant's `Immich integration <https://www.home-assistant.io/integrations/immich>`_ is set up, a camera badge
 with a count marks the stops and trips where photos were taken. Select the row to see up to 20 thumbnails; tap one to
-open it in Immich. A geotagged photo counts only for a stop within 1 km of it, or a trip whose route passes within 1 km.
-A photo without a location counts for every stop or trip at that time, unless another tracker was somewhere else then;
-with two people out apart, the card cannot tell whose it is and leaves it out.
+open it in Immich. Each photo appears once, on the same row whichever tracker you pick. A geotagged photo goes to a stop
+within 1 km of it, or a trip whose route passes within 1 km, and a photo without a location to any stop or trip at that
+time. A person's row comes before a car's, then the row nearest to where the photo was taken, then the tracker listed
+first in the card. A photo that goes to a car's drive shows on the person's trip while that drive stays out of the
+list.
 
 Each Immich entry signs in with one user's API key and adds that user's own photos, so add an entry per person whose
 photos you want. Photos a partner shares into the timeline come from that partner's entry, not from yours. Archived

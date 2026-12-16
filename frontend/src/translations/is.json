@@ -84,5 +84,9 @@
   "cancel": "Hætta við",
   "zoneSaved": "Vistað sem svæði",
   "zoneFailed": "Ekki tókst að vista svæðið",
-  "zoneExists": "Svæði með þessu nafni er þegar til"
+  "zoneExists": "Svæði með þessu nafni er þegar til",
+  "levels": "{start} í {end}",
+  "zoneArea": "{radius} í kringum þessa viðkomu",
+  "retry": "Reyna aftur",
+  "mapAttribution": "Heimild korts"
 }

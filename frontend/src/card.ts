@@ -2,7 +2,6 @@ import "./map";
 import "./editor";
 import "./sparse";
 import "./archive";
-import "./rides";
 import "./energy";
 import "./immich";
 
@@ -25,7 +24,7 @@ import {
   mdiTrain,
   mdiWalk,
 } from "@mdi/js";
-import { html, LitElement } from "lit";
+import { html, LitElement, nothing } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 
@@ -37,9 +36,10 @@ import { type Hass, History, type Row, type Segment, shift, type Tracker, type V
 import { icon } from "./icon";
 import { formatters, type Messages, messages } from "./locale";
 import type { Layers, LocationMarker, RouteMap } from "./map";
-import { modeIcon, modeName } from "./modes";
+import { mode, modeIcon, modeName } from "./modes";
 import type { Distances } from "./month";
 import { Places } from "./places";
+import { shared } from "./rides";
 import { styles } from "./styles";
 import { totals } from "./summary";
 import { samePlace } from "./visits";
@@ -102,7 +102,14 @@ class RouteTimeline extends LitElement {
   private trackers = new Map<string, Tracker>();
   private places?: Places;
   private format!: ReturnType<typeof formatters>;
+  // What the rows show only changes on a draw or when an extension's data arrives, so each render reuses it.
+  private rows: Row[] = [];
+  private all: Row[] = [];
+  private left = new Set<Row>();
+  private rides = new Map<Row, Row[]>();
+  private expandable = new WeakMap<Row, boolean>();
   private readonly refresh = () => {
+    this.expandable = new WeakMap();
     this.requestUpdate();
   };
   private text = messages();
@@ -329,7 +336,7 @@ class RouteTimeline extends LitElement {
   // A selected trip exports alone; otherwise the export holds what the timeline shows.
   private exports(range: string[], text: Messages) {
     const trip = this.highlight && "path" in this.highlight.segment ? this.highlight : undefined;
-    const rows = trip ? [trip] : range.flatMap((day) => this.visible(day));
+    const rows = trip ? [trip] : range.flatMap((day) => this.shown(day));
     if (!exportable(rows)) return null;
     const stamp = new Intl.DateTimeFormat("sv-SE", {
       timeZone: this.instance?.config.time_zone,
@@ -464,7 +471,6 @@ class RouteTimeline extends LitElement {
 
   private readonly navigate = (date: string, count: number) => {
     this.highlight = undefined;
-    this.filter = "";
     this.allPlaces.clear();
     this.history?.navigate(date, count);
   };
@@ -475,8 +481,19 @@ class RouteTimeline extends LitElement {
     const known = knownTracks();
     const seen = [...this.trackers.keys()].filter((entity) => !known.includes(entity));
     if (seen.length) localStorage.setItem(tracksKey, JSON.stringify([...known, ...seen]));
-    if (this.filter && !this.trackers.has(this.filter)) this.filter = "";
-    const rows = this.history.range.flatMap((date) => this.visible(date));
+    // A picked tracker stays picked across dates; only days that have all arrived without it let it go.
+    const arrived = this.history.range.every((date) => this.history?.groups.has(date));
+    if (this.filter && arrived && !this.trackers.has(this.filter)) this.filter = "";
+    const { range, groups } = this.history;
+    this.rows = range.flatMap((date) => this.visible(date));
+    const order = [...this.trackers.keys()];
+    const all = range.flatMap((date) => groups.get(date)?.rows ?? []);
+    this.all = order.flatMap((entity) => all.filter((row) => row.entity === entity));
+    const shares = range.map((date) => shared(this.visible(date)));
+    this.left = new Set(shares.flatMap(({ hidden }) => [...hidden]));
+    this.rides = new Map(shares.flatMap(({ rides }) => [...rides]));
+    this.expandable = new WeakMap();
+    const rows = range.flatMap((date) => this.shown(date));
     this.highlight = rows.find(
       (row) => row.entity === this.highlight?.entity && row.segment.start === this.highlight.segment.start,
     );
@@ -502,17 +519,22 @@ class RouteTimeline extends LitElement {
     this.requestUpdate();
   }
 
-  private trackerName({ entity, name }: Tracker) {
+  private trackerName({ entity, name }: Pick<Tracker, "entity" | "name">) {
     return name ?? this.instance?.states[entity]?.attributes.friendly_name ?? entity;
   }
 
   private visible(date: string) {
     return (this.history?.groups.get(date)?.rows ?? []).filter((row) => !this.filter || row.entity === this.filter);
   }
+
+  // The list and the map leave out a car's drive that a rider's trip shown with it already stands for.
+  private shown(date: string) {
+    return this.visible(date).filter((row) => !this.left.has(row));
+  }
   protected render() {
     const text = this.text;
     if (!this.history || !this.config || !this.instance) return html`<article>${text.waiting}</article>`;
-    const error = this.history.error(text);
+    const error = this.history.error(text, (day) => this.format.day.format(new Date(day)), this.instance.language);
     const days = [...this.history.range];
     if (!this.config.reverse_timeline_order) days.reverse();
     const config = this.config;
@@ -521,7 +543,9 @@ class RouteTimeline extends LitElement {
       config,
       text,
       format: this.format,
-      rows: this.history.range.flatMap((date) => this.visible(date)),
+      rows: this.rows,
+      all: this.all,
+      ride: (row) => this.rides.get(row) ?? [],
       refresh: this.refresh,
       placeName: (visit) => this.placeName(visit),
     };
@@ -538,26 +562,9 @@ class RouteTimeline extends LitElement {
       ?map-hidden=${this.mapHidden}
       style=${styleMap(dimensions)}
     >
-      <route-timeline-map
-        .insets=${this.insets}
-        .cooperative=${!this.hasAttribute("panel")}
-        @select=${(event: CustomEvent<Row>) => {
-          this.folded = false;
-          void this.select(event.detail, true);
-        }}
-      ></route-timeline-map>
       <aside>
         <header>
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
-          ${dateControls(
-            this.history.range,
-            this.today,
-            this.format,
-            text,
-            this.navigate,
-            this.distances(this.instance),
-            this.first,
-          )}
           <div class="tools">
             ${this.options(config, this.history.range, text)}
             <button
@@ -587,13 +594,35 @@ class RouteTimeline extends LitElement {
               ${icon(this.folded ? mdiChevronDown : mdiChevronUp)}
             </button>
           </div>
+          ${dateControls(
+            this.history.range,
+            this.today,
+            this.format,
+            text,
+            this.navigate,
+            this.distances(this.instance),
+            this.first,
+          )}
         </header>
         <nav>
           ${this.chip("", text.all)}
           ${[...this.trackers.values()].map((row) => this.chip(row.entity, this.trackerName(row), row.color))}
         </nav>
         <section @touchstart=${this.touch} @touchend=${this.swipe} @touchcancel=${this.swipe}>
-          ${error ? html`<p role="alert">${error}</p>` : null}
+          ${
+            error
+              ? html`<p role="alert" class="failed">
+                  <span>${error}</span>
+                  <button
+                    @click=${() => {
+                      this.history?.retry();
+                    }}
+                  >
+                    ${text.retry}
+                  </button>
+                </p>`
+              : null
+          }
           ${
             config.google_places && !this.instance.config.components.includes("google_places")
               ? html`<p class="notice">${text.placesNotice}</p>`
@@ -608,6 +637,14 @@ class RouteTimeline extends LitElement {
           ${this.history.loading ? html`<p role="status">${text.loading}</p>` : null}
         </section>
       </aside>
+      <route-timeline-map
+        .insets=${this.insets}
+        .cooperative=${!this.hasAttribute("panel")}
+        @select=${(event: CustomEvent<Row>) => {
+          this.folded = false;
+          void this.select(event.detail);
+        }}
+      ></route-timeline-map>
       <button
         class="fit"
         aria-label=${text.fit}
@@ -650,14 +687,15 @@ class RouteTimeline extends LitElement {
   private day(day: string, context: RowContext) {
     if (!this.history?.groups.has(day)) return null;
     const rows = this.visible(day);
+    const listed = this.shown(day);
     // A person and the car they ride in record the same drive, so each tracker's distance stays on its own.
     const trackers = [...Map.groupBy(rows, ({ entity }) => entity).values()].flatMap((items) => {
       const meters = distance(items);
       return meters ? [{ row: items[0], meters }] : [];
     });
-    const visible = this.config?.hide_moving ? rows.filter(({ segment }) => "center" in segment) : rows;
+    const visible = this.config?.hide_moving ? listed.filter(({ segment }) => "center" in segment) : listed;
     const groups = Map.groupBy(visible, (row) => (this.config?.group_by_tracker ? row.entity : ""));
-    const stops = rows.filter(({ segment }) => "center" in segment).length;
+    const stops = listed.filter(({ segment }) => "center" in segment).length;
     const heading =
       this.history.range.length === 1
         ? html`<span class="count" aria-hidden="true">${icon(mdiMapMarker)}${stops}</span>`
@@ -669,16 +707,19 @@ class RouteTimeline extends LitElement {
           >${
             this.config?.group_by_tracker
               ? null
-              : trackers.map(({ row, meters }) =>
-                  trackers.length > 1
-                    ? html`<span
-                        class="tracker"
-                        style=${styleMap({ "--track": row.color })}
-                        title=${this.trackerName(row)}
-                        ><span>${this.format.distance(meters)}</span></span
-                      >`
-                    : html`<span>${this.format.distance(meters)}</span>`,
-                )
+              : trackers.length > 1
+                ? html`${trackers.map(
+                      ({ row, meters }) =>
+                        html`<span
+                          class="tracker"
+                          style=${styleMap({ "--track": row.color })}
+                          title=${this.trackerName(row)}
+                          ><span>${this.format.distance(meters)}</span></span
+                        >`,
+                    )}<span class="largest"
+                      >${this.format.distance(Math.max(...trackers.map(({ meters }) => meters)))}</span
+                    >`
+                : trackers.map(({ meters }) => html`<span>${this.format.distance(meters)}</span>`)
           }</span
         >${icon(mdiChevronDown)}
       </summary>
@@ -687,7 +728,15 @@ class RouteTimeline extends LitElement {
           ? [...groups].map(
               ([entity, items]) =>
                 html`<div>
-                  ${entity ? this.groupHeading(items[0], items) : null} ${items.map((row) => this.row(row, context))}
+                  ${
+                    entity
+                      ? this.groupHeading(
+                          items[0],
+                          rows.filter((row) => row.entity === entity),
+                        )
+                      : null
+                  }
+                  ${items.map((row) => this.row(row, context))}
                 </div>`,
             )
           : html`<p>${this.text.empty}</p>`
@@ -789,12 +838,19 @@ class RouteTimeline extends LitElement {
                       <button
                         @click=${() => {
                           // The place's latest stay begins at its last arrival, even when midnight splits it into rows.
+                          // A car's stop after a shared drive is left out of the list, so the rider's stop then stands in.
+                          const listed = this.rows.filter((row) => !this.left.has(row));
                           void this.select(
-                            rows.find(
-                              ({ segment }) =>
-                                "center" in segment && segment.start === last && samePlace(segment, visit),
-                            ),
-                            true,
+                            listed.find(
+                              ({ entity, segment }) =>
+                                entity === rows[0].entity &&
+                                "center" in segment &&
+                                segment.start === last &&
+                                samePlace(segment, visit),
+                            ) ??
+                              listed.find(
+                                ({ segment }) => "center" in segment && segment.start <= last && last < segment.end,
+                              ),
                           );
                         }}
                       >
@@ -835,27 +891,35 @@ class RouteTimeline extends LitElement {
 
   private segmentName(segment: Segment) {
     if ("center" in segment) return this.placeName(segment) ?? this.text.stop;
-    return segment.activity ? modeName(segment.activity, this.text) : this.text.trip;
+    const activity = mode(segment);
+    return activity ? modeName(activity, this.text) : this.text.trip;
   }
 
   private row(row: Row, context: RowContext) {
     const { segment, color } = row;
     const stay = "center" in segment;
     const title = this.segmentName(segment);
-    const custom = stay ? undefined : modeIcon(this.config?.activity_icon_map, segment.activity ?? this.text.trip);
+    const activity = stay ? null : mode(segment);
+    const custom = stay ? undefined : modeIcon(this.config?.activity_icon_map, activity ?? this.text.trip);
     const vehicle = stay ? undefined : segment.vehicle;
-    const driving = !stay && vehicle && (!segment.activity || activityIcon(segment.activity) === mdiCar);
-    const who = vehicle
-      ? this.trackerName(row) + " · " + (this.instance?.states[vehicle]?.attributes.friendly_name ?? vehicle)
-      : this.trackerName(row);
+    const car = vehicle && (this.trackers.get(vehicle) ?? { entity: vehicle });
+    const who = car ? this.trackerName(row) + " · " + this.trackerName(car) : this.trackerName(row);
     const marks = badges(row, context);
     const selected = this.highlight === row;
+    let expandable = this.expandable.get(row);
+    if (expandable === undefined) {
+      expandable = details(row, context).length > 0 || actions(row, context).length > 0;
+      this.expandable.set(row, expandable);
+    }
+    const id = "details-" + row.entity + "-" + String(segment.start);
     return html`<button
         class="row"
-        aria-pressed=${this.highlight === row}
+        aria-pressed=${selected}
+        aria-expanded=${expandable ? selected : nothing}
+        aria-controls=${expandable ? id : nothing}
         style=${styleMap({ "--track": this.config?.timeline_use_entity_color === false ? undefined : color })}
         @click=${() => {
-          void this.select(this.highlight === row ? undefined : row, false);
+          void this.select(this.highlight === row ? undefined : row);
         }}
       >
         <time
@@ -867,7 +931,7 @@ class RouteTimeline extends LitElement {
           >${
             custom
               ? html`<ha-icon .icon=${custom}></ha-icon>`
-              : icon(stay ? mdiMapMarker : driving ? mdiCar : activityIcon(segment.activity ?? ""))
+              : icon(stay ? mdiMapMarker : activityIcon(activity ?? ""))
           }</i
         >
         <span
@@ -880,29 +944,36 @@ class RouteTimeline extends LitElement {
           ${marks.length ? html`<span class="badges">${marks}</span>` : null}
         </span>
       </button>
-      ${selected ? this.details(row, context) : null}`;
+      ${selected ? this.details(row, context, id) : null}`;
   }
 
-  private details(row: Row, context: RowContext) {
+  private details(row: Row, context: RowContext, id: string) {
     const lines = details(row, context);
     const buttons = actions(row, context);
     if (!lines.length && !buttons.length) return null;
     return html`<div
       class="details"
+      id=${id}
       style=${styleMap({ "--track": this.config?.timeline_use_entity_color === false ? undefined : row.color })}
     >
       ${lines}${buttons.length ? html`<div class="actions">${buttons}</div>` : null}
     </div>`;
   }
 
-  // A selection from the map scrolls its row into view; one from the list is already where the user looks.
-  private async select(row: Row | undefined, reveal: boolean) {
+  // The details open below the row and can reach past the bottom of the list, wherever the selection came from; the
+  // row itself scrolls in last, so a tall details block never pushes it out of view.
+  private async select(row: Row | undefined) {
     this.highlight = row;
     this.draw(true);
-    if (!reveal || !row) return;
+    if (!row) return;
     await this.updateComplete;
+    // Another selection or a new date can come first.
+    if (this.highlight !== row) return;
     this.renderRoot.querySelectorAll<HTMLDetailsElement>('details:has(.row[aria-pressed="true"])')[0].open = true;
-    this.renderRoot.querySelectorAll('.row[aria-pressed="true"]')[0].scrollIntoView({ block: "nearest" });
+    const selected = this.renderRoot.querySelectorAll('.row[aria-pressed="true"]')[0];
+    const next = selected.nextElementSibling;
+    if (next?.matches(".details")) next.scrollIntoView({ block: "nearest" });
+    selected.scrollIntoView({ block: "nearest" });
   }
 }
 

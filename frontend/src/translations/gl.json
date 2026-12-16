@@ -84,5 +84,9 @@
   "cancel": "Cancelar",
   "zoneSaved": "Gardado como zona",
   "zoneFailed": "Non se puido gardar a zona",
-  "zoneExists": "Xa existe unha zona con este nome"
+  "zoneExists": "Xa existe unha zona con este nome",
+  "levels": "de {start} a {end}",
+  "zoneArea": "{radius} arredor desta parada",
+  "retry": "Tentar de novo",
+  "mapAttribution": "Créditos do mapa"
 }

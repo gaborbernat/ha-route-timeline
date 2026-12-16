@@ -84,5 +84,9 @@
   "cancel": "취소",
   "zoneSaved": "영역으로 저장됨",
   "zoneFailed": "영역을 저장하지 못했습니다",
-  "zoneExists": "이 이름의 구역이 이미 있습니다"
+  "zoneExists": "이 이름의 구역이 이미 있습니다",
+  "levels": "{start}에서 {end}로",
+  "zoneArea": "이 체류 지점 주변 {radius}",
+  "retry": "다시 시도",
+  "mapAttribution": "지도 출처"
 }

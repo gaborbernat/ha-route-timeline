@@ -84,5 +84,9 @@
   "cancel": "Canslo",
   "zoneSaved": "Wedi'i gadw fel parth",
   "zoneFailed": "Methu cadw'r parth",
-  "zoneExists": "Mae parth gyda'r enw hwn eisoes"
+  "zoneExists": "Mae parth gyda'r enw hwn eisoes",
+  "levels": "{start} i {end}",
+  "zoneArea": "{radius} o amgylch yr arhosiad hwn",
+  "retry": "Ceisio eto",
+  "mapAttribution": "Ffynhonnell y map"
 }

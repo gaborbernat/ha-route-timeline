@@ -84,5 +84,9 @@
   "cancel": "Ofbriechen",
   "zoneSaved": "Als Zon gespäichert",
   "zoneFailed": "D'Zon konnt net gespäichert ginn",
-  "zoneExists": "Et gëtt schonn eng Zon mat dësem Numm"
+  "zoneExists": "Et gëtt schonn eng Zon mat dësem Numm",
+  "levels": "vu {start} op {end}",
+  "zoneArea": "{radius} ronderëm dësen Arrêt",
+  "retry": "Nach eng Kéier probéieren",
+  "mapAttribution": "Quell vun der Kaart"
 }

@@ -84,5 +84,9 @@
   "cancel": "Kanselleer",
   "zoneSaved": "As sone gestoor",
   "zoneFailed": "Kon nie die sone stoor nie",
-  "zoneExists": "Daar is reeds 'n sone met hierdie naam"
+  "zoneExists": "Daar is reeds 'n sone met hierdie naam",
+  "levels": "{start} tot {end}",
+  "zoneArea": "{radius} rondom hierdie stilhouplek",
+  "retry": "Probeer weer",
+  "mapAttribution": "Bron van die kaart"
 }

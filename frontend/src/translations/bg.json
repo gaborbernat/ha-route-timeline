@@ -84,5 +84,9 @@
   "cancel": "Отказ",
   "zoneSaved": "Запазено като зона",
   "zoneFailed": "Зоната не можа да се запази",
-  "zoneExists": "Вече има зона с това име"
+  "zoneExists": "Вече има зона с това име",
+  "levels": "от {start} до {end}",
+  "zoneArea": "{radius} около този престой",
+  "retry": "Опитай отново",
+  "mapAttribution": "Източник на картата"
 }

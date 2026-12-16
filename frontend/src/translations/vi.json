@@ -84,5 +84,9 @@
   "cancel": "Hủy",
   "zoneSaved": "Đã lưu thành vùng",
   "zoneFailed": "Không thể lưu vùng",
-  "zoneExists": "Đã có một vùng với tên này"
+  "zoneExists": "Đã có một vùng với tên này",
+  "levels": "{start} đến {end}",
+  "zoneArea": "{radius} quanh điểm dừng này",
+  "retry": "Thử lại",
+  "mapAttribution": "Nguồn bản đồ"
 }

@@ -146,7 +146,7 @@ export class RouteMap extends LitElement {
           "Map.Title": this.text.title,
           "NavigationControl.ZoomIn": this.text.zoomIn,
           "NavigationControl.ZoomOut": this.text.zoomOut,
-          "AttributionControl.ToggleAttribution": this.text.attribution,
+          "AttributionControl.ToggleAttribution": this.text.mapAttribution,
           "CooperativeGesturesHandler.WindowsHelpText": this.text.wheelZoom,
           "CooperativeGesturesHandler.MacHelpText": this.text.wheelZoom.replace("Ctrl", "⌘"),
           "CooperativeGesturesHandler.MobileHelpText": this.text.twoFingers,

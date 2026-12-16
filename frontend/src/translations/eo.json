@@ -84,5 +84,9 @@
   "cancel": "Nuligi",
   "zoneSaved": "Konservita kiel zono",
   "zoneFailed": "Ne eblis konservi la zonon",
-  "zoneExists": "Zono kun ĉi tiu nomo jam ekzistas"
+  "zoneExists": "Zono kun ĉi tiu nomo jam ekzistas",
+  "levels": "{start} ĝis {end}",
+  "zoneArea": "{radius} ĉirkaŭ ĉi tiu halto",
+  "retry": "Reprovi",
+  "mapAttribution": "Fonto de la mapo"
 }

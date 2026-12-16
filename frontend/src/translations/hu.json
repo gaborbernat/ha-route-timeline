@@ -84,5 +84,9 @@
   "cancel": "Mégse",
   "zoneSaved": "Zónaként mentve",
   "zoneFailed": "A zónát nem sikerült menteni",
-  "zoneExists": "Már van ilyen nevű zóna"
+  "zoneExists": "Már van ilyen nevű zóna",
+  "levels": "{start}–{end}",
+  "zoneArea": "{radius} e megállás körül",
+  "retry": "Újra",
+  "mapAttribution": "A térkép forrása"
 }
