@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 Stored = dict[str, dict[str, list[float]]]
 pytestmark: Final[list[pytest.MarkDecorator]] = [
-    pytest.mark.usefixtures("recorder_mock", "enable_custom_integrations", "integration"),
+    pytest.mark.usefixtures("fixed_day", "recorder_mock", "enable_custom_integrations", "integration"),
     pytest.mark.filterwarnings("ignore:It is recommended to use web.*:aiohttp.web_exceptions.NotAppKeyWarning"),
 ]
 
@@ -386,7 +386,9 @@ async def test_duplicate_track(hass: HomeAssistant, integration: ConfigEntry) ->
     assert result["errors"] == {"base": "duplicate_track"}
 
 
-async def test_edit_track(hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry) -> None:
+async def test_edit_track(
+    hass: HomeAssistant, client: MockHAClientWebSocket, integration: ConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
     track = next(entry for entry in integration.subentries.values() if entry.unique_id == "person.demo")
     flow = await hass.config_entries.subentries.async_init(
         (integration.entry_id, "track"), context={"source": "reconfigure", "subentry_id": track.subentry_id}
@@ -401,6 +403,7 @@ async def test_edit_track(hass: HomeAssistant, client: MockHAClientWebSocket, in
     )
     hass.states.async_set("sensor.other", "Bike")
     hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1})
+    freezer.tick(60)
     hass.states.async_set("person.demo", "away", {"longitude": 2, "latitude": 1.01})
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})

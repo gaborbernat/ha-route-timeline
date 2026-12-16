@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     _Mock = dict[str, ClientError | dict[str, list[str]]]
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [
-    pytest.mark.usefixtures("recorder_mock", "enable_custom_integrations", "integration"),
+    pytest.mark.usefixtures("fixed_day", "recorder_mock", "enable_custom_integrations", "integration"),
     pytest.mark.filterwarnings("ignore:It is recommended to use web.*:aiohttp.web_exceptions.NotAppKeyWarning"),
 ]
 _SEARCH: Final[str] = "https://photos.test:2283/api/search/metadata"
