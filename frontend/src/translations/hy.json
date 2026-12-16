@@ -55,5 +55,14 @@
   "options": "Այլ ընտրանքներ",
   "layers": "Քարտեզի շերտեր",
   "heatmap": "Ջերմային քարտեզ",
-  "points": "GPS կետեր"
+  "points": "GPS կետեր",
+  "summary": "Ամփոփում",
+  "distance": "Հեռավորություն",
+  "trips": "Ուղևորություններ",
+  "atHome": "Տանը",
+  "away": "Տնից դուրս",
+  "placeStats": "{count}× · ընդհանուր {total} · միջինը {average}",
+  "lastVisit": "վերջինը {date}",
+  "showAll": "Ցույց տալ բոլորը ({count})",
+  "noData": "Տվյալներ չկան"
 }

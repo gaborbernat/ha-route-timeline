@@ -35,6 +35,7 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
     timeZone: "UTC",
   });
   const hours = new Intl.NumberFormat(language, { style: "unit", unit: "hour" });
+  const days = new Intl.NumberFormat(language, { style: "unit", unit: "day" });
   const length = new Intl.NumberFormat(language, {
     maximumFractionDigits: 2,
     style: "unit",
@@ -47,6 +48,11 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
     duration(seconds: number) {
       const total = Math.round(seconds / 60);
       if (total < 60) return minutes.format(total);
+      // Past a day the minutes no longer matter, so a long stay reads as days and hours.
+      if (total >= 1440) {
+        const rest = Math.floor((total % 1440) / 60);
+        return days.format(Math.floor(total / 1440)) + (rest ? " " + hours.format(rest) : "");
+      }
       return hours.format(Math.floor(total / 60)) + (total % 60 ? " " + minutes.format(total % 60) : "");
     },
     distance: (meters: number) => length.format(meters / (miles ? 1609.344 : 1000)),

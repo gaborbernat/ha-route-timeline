@@ -55,5 +55,14 @@
   "options": "Méi Optiounen",
   "layers": "Kaarteschichten",
   "heatmap": "Heatmap",
-  "points": "GPS-Punkten"
+  "points": "GPS-Punkten",
+  "summary": "Resumé",
+  "distance": "Distanz",
+  "trips": "Fahrten",
+  "atHome": "Doheem",
+  "away": "Ënnerwee",
+  "placeStats": "{count}× · {total} am Ganzen · {average} am Duerchschnëtt",
+  "lastVisit": "lescht {date}",
+  "showAll": "All {count} weisen",
+  "noData": "Keng Donnéeën"
 }

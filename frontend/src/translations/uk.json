@@ -55,5 +55,14 @@
   "options": "Інші параметри",
   "layers": "Шари карти",
   "heatmap": "Теплова карта",
-  "points": "Точки GPS"
+  "points": "Точки GPS",
+  "summary": "Підсумок",
+  "distance": "Відстань",
+  "trips": "Поїздки",
+  "atHome": "Удома",
+  "away": "Поза домом",
+  "placeStats": "Візитів: {count} · усього {total} · у середньому {average}",
+  "lastVisit": "останній {date}",
+  "showAll": "Показати всі ({count})",
+  "noData": "Немає даних"
 }

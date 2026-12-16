@@ -55,5 +55,14 @@
   "options": "Ďalšie možnosti",
   "layers": "Vrstvy mapy",
   "heatmap": "Tepelná mapa",
-  "points": "Body GPS"
+  "points": "Body GPS",
+  "summary": "Súhrn",
+  "distance": "Vzdialenosť",
+  "trips": "Cesty",
+  "atHome": "Doma",
+  "away": "Mimo domu",
+  "placeStats": "Návštevy: {count} · spolu {total} · priemerne {average}",
+  "lastVisit": "naposledy {date}",
+  "showAll": "Zobraziť všetky ({count})",
+  "noData": "Žiadne údaje"
 }

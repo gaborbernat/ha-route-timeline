@@ -55,5 +55,14 @@
   "options": "Meh Optione",
   "layers": "Chartene-Ebene",
   "heatmap": "Heatmap",
-  "points": "GPS-Pünkt"
+  "points": "GPS-Pünkt",
+  "summary": "Zämmefassig",
+  "distance": "Strecki",
+  "trips": "Fahrte",
+  "atHome": "Dehei",
+  "away": "Unterwägs",
+  "placeStats": "{count}× · {total} total · {average} im Schnitt",
+  "lastVisit": "zletscht {date}",
+  "showAll": "Alli {count} zeige",
+  "noData": "Kei Date"
 }

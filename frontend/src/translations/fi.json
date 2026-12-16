@@ -55,5 +55,14 @@
   "options": "Lisää vaihtoehtoja",
   "layers": "Karttatasot",
   "heatmap": "Lämpökartta",
-  "points": "GPS-pisteet"
+  "points": "GPS-pisteet",
+  "summary": "Yhteenveto",
+  "distance": "Matka",
+  "trips": "Matkat",
+  "atHome": "Kotona",
+  "away": "Poissa",
+  "placeStats": "{count}× · yhteensä {total} · keskimäärin {average}",
+  "lastVisit": "viimeksi {date}",
+  "showAll": "Näytä kaikki {count}",
+  "noData": "Ei tietoja"
 }

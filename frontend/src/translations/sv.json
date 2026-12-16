@@ -55,5 +55,14 @@
   "options": "Fler alternativ",
   "layers": "Kartlager",
   "heatmap": "Värmekarta",
-  "points": "GPS-punkter"
+  "points": "GPS-punkter",
+  "summary": "Sammanfattning",
+  "distance": "Sträcka",
+  "trips": "Resor",
+  "atHome": "Hemma",
+  "away": "Borta",
+  "placeStats": "{count}× · {total} totalt · {average} i snitt",
+  "lastVisit": "senast {date}",
+  "showAll": "Visa alla {count}",
+  "noData": "Ingen data"
 }

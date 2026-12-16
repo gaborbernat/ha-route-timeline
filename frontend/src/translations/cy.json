@@ -55,5 +55,14 @@
   "options": "Rhagor o ddewisiadau",
   "layers": "Haenau map",
   "heatmap": "Map gwres",
-  "points": "Pwyntiau GPS"
+  "points": "Pwyntiau GPS",
+  "summary": "Crynodeb",
+  "distance": "Pellter",
+  "trips": "Teithiau",
+  "atHome": "Gartref",
+  "away": "Oddi cartref",
+  "placeStats": "{count}× · {total} i gyd · {average} ar gyfartaledd",
+  "lastVisit": "olaf {date}",
+  "showAll": "Dangos y cyfan ({count})",
+  "noData": "Dim data"
 }

@@ -55,5 +55,14 @@
   "options": "Fleire val",
   "layers": "Kartlag",
   "heatmap": "Varmekart",
-  "points": "GPS-punkt"
+  "points": "GPS-punkt",
+  "summary": "Samandrag",
+  "distance": "Avstand",
+  "trips": "Turar",
+  "atHome": "Heime",
+  "away": "Borte",
+  "placeStats": "{count}× · {total} totalt · {average} i snitt",
+  "lastVisit": "sist {date}",
+  "showAll": "Vis alle {count}",
+  "noData": "Ingen data"
 }

@@ -55,5 +55,14 @@
   "options": "خيارات إضافية",
   "layers": "طبقات الخريطة",
   "heatmap": "خريطة حرارية",
-  "points": "نقاط GPS"
+  "points": "نقاط GPS",
+  "summary": "ملخص",
+  "distance": "المسافة",
+  "trips": "الرحلات",
+  "atHome": "في المنزل",
+  "away": "خارج المنزل",
+  "placeStats": "{count}× · {total} إجمالًا · {average} بالمتوسط",
+  "lastVisit": "الأخيرة {date}",
+  "showAll": "عرض الكل ({count})",
+  "noData": "لا بيانات"
 }

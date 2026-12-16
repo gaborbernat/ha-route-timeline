@@ -55,5 +55,14 @@
   "options": "Meer opsies",
   "layers": "Kaartlae",
   "heatmap": "Hittekaart",
-  "points": "GPS-punte"
+  "points": "GPS-punte",
+  "summary": "Opsomming",
+  "distance": "Afstand",
+  "trips": "Ritte",
+  "atHome": "Tuis",
+  "away": "Weg",
+  "placeStats": "{count}× · {total} altesaam · {average} gemiddeld",
+  "lastVisit": "laaste {date}",
+  "showAll": "Wys al {count}",
+  "noData": "Geen data"
 }

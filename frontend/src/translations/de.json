@@ -55,5 +55,14 @@
   "options": "Weitere Optionen",
   "layers": "Kartenebenen",
   "heatmap": "Heatmap",
-  "points": "GPS-Punkte"
+  "points": "GPS-Punkte",
+  "summary": "Zusammenfassung",
+  "distance": "Strecke",
+  "trips": "Fahrten",
+  "atHome": "Zu Hause",
+  "away": "Unterwegs",
+  "placeStats": "{count}× · {total} insgesamt · {average} im Schnitt",
+  "lastVisit": "zuletzt {date}",
+  "showAll": "Alle {count} anzeigen",
+  "noData": "Keine Daten"
 }

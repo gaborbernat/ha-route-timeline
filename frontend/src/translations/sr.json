@@ -55,5 +55,14 @@
   "options": "Више опција",
   "layers": "Слојеви мапе",
   "heatmap": "Топлотна мапа",
-  "points": "GPS тачке"
+  "points": "GPS тачке",
+  "summary": "Резиме",
+  "distance": "Растојање",
+  "trips": "Путовања",
+  "atHome": "Код куће",
+  "away": "Ван куће",
+  "placeStats": "Посета: {count} · укупно {total} · просечно {average}",
+  "lastVisit": "последња {date}",
+  "showAll": "Прикажи све ({count})",
+  "noData": "Нема података"
 }

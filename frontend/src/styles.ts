@@ -344,7 +344,135 @@ export const styles = css`
   details[open] summary svg {
     transform: rotate(180deg);
   }
-  [dark] :is(h3, nav button[aria-pressed="true"], .row i.trip) {
+  h3 small {
+    float: inline-end;
+    color: var(--subtle);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .summary > button {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 0;
+    border-block-end: 1px solid var(--border);
+    color: var(--subtle);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .summary > button svg {
+    width: 17px;
+  }
+  .summary > button svg:last-child {
+    margin-inline-start: auto;
+  }
+  .totals {
+    display: grid;
+    gap: 10px;
+    padding: 12px 16px 14px;
+    border-block-end: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .totals h4 {
+    margin: 0;
+    color: var(--track);
+    font-size: 14px;
+  }
+  .totals dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    margin: 0;
+  }
+  .totals dt {
+    color: var(--subtle);
+    font-size: 12px;
+  }
+  .totals dd {
+    margin: 2px 0 0;
+    font-weight: 650;
+    font-size: 15px;
+  }
+  .bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    margin: 0;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar span,
+  .activities svg {
+    background: var(--share);
+  }
+  .activities,
+  .places {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .activities li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .activities svg {
+    width: 18px;
+    height: 18px;
+    padding: 3px;
+    border-radius: 50%;
+    color: white;
+  }
+  .activities span:last-child {
+    margin-inline-start: auto;
+    color: var(--subtle);
+  }
+  .places button {
+    display: grid;
+    justify-content: start;
+    gap: 0;
+    width: calc(100% + 16px);
+    margin-inline-start: -8px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    text-align: start;
+  }
+  .places small {
+    color: var(--subtle);
+    font-weight: 400;
+  }
+  .distances {
+    display: flex;
+    gap: 10px;
+  }
+  .distances > span {
+    white-space: nowrap;
+  }
+  @container (max-width:480px) {
+    .distances .tracker {
+      display: none;
+    }
+  }
+  .distances .tracker::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 4px;
+    border-radius: 50%;
+    background: var(--track);
+  }
+  .more {
+    justify-self: start;
+    padding-inline: 8px;
+    margin-inline-start: -8px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  [dark] :is(h3, .totals h4, nav button[aria-pressed="true"], .row i.trip) {
     color: color-mix(in srgb, var(--track) 52%, white);
   }
   h3 {

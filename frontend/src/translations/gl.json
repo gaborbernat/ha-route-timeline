@@ -55,5 +55,14 @@
   "options": "Máis opcións",
   "layers": "Capas do mapa",
   "heatmap": "Mapa de calor",
-  "points": "Puntos GPS"
+  "points": "Puntos GPS",
+  "summary": "Resumo",
+  "distance": "Distancia",
+  "trips": "Traxectos",
+  "atHome": "Na casa",
+  "away": "Fóra",
+  "placeStats": "{count}× · {total} en total · {average} de media",
+  "lastVisit": "última {date}",
+  "showAll": "Amosar todos ({count})",
+  "noData": "Sen datos"
 }

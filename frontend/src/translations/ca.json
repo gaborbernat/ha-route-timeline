@@ -55,5 +55,14 @@
   "options": "Més opcions",
   "layers": "Capes del mapa",
   "heatmap": "Mapa de calor",
-  "points": "Punts GPS"
+  "points": "Punts GPS",
+  "summary": "Resum",
+  "distance": "Distància",
+  "trips": "Trajectes",
+  "atHome": "A casa",
+  "away": "Fora",
+  "placeStats": "{count}× · {total} en total · {average} de mitjana",
+  "lastVisit": "última {date}",
+  "showAll": "Mostra-les totes ({count})",
+  "noData": "Sense dades"
 }

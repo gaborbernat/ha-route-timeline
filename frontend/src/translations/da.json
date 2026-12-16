@@ -55,5 +55,14 @@
   "options": "Flere muligheder",
   "layers": "Kortlag",
   "heatmap": "Varmekort",
-  "points": "GPS-punkter"
+  "points": "GPS-punkter",
+  "summary": "Oversigt",
+  "distance": "Afstand",
+  "trips": "Ture",
+  "atHome": "Hjemme",
+  "away": "Ude",
+  "placeStats": "{count}× · {total} i alt · {average} i gennemsnit",
+  "lastVisit": "senest {date}",
+  "showAll": "Vis alle {count}",
+  "noData": "Ingen data"
 }

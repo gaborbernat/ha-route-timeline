@@ -55,5 +55,14 @@
   "options": "Więcej opcji",
   "layers": "Warstwy mapy",
   "heatmap": "Mapa cieplna",
-  "points": "Punkty GPS"
+  "points": "Punkty GPS",
+  "summary": "Podsumowanie",
+  "distance": "Dystans",
+  "trips": "Przejazdy",
+  "atHome": "W domu",
+  "away": "Poza domem",
+  "placeStats": "Wizyty: {count} · łącznie {total} · średnio {average}",
+  "lastVisit": "ostatnio {date}",
+  "showAll": "Pokaż wszystkie ({count})",
+  "noData": "Brak danych"
 }

@@ -55,5 +55,14 @@
   "options": "Tuilleadh roghanna",
   "layers": "Sraitheanna léarscáile",
   "heatmap": "Léarscáil teasa",
-  "points": "Pointí GPS"
+  "points": "Pointí GPS",
+  "summary": "Achoimre",
+  "distance": "Fad",
+  "trips": "Turais",
+  "atHome": "Sa bhaile",
+  "away": "As baile",
+  "placeStats": "{count}× · {total} san iomlán · {average} ar an meán",
+  "lastVisit": "is déanaí {date}",
+  "showAll": "Taispeáin iad uile ({count})",
+  "noData": "Gan sonraí"
 }

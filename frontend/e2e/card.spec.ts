@@ -297,6 +297,21 @@ test("browse synthetic history", async ({ page }) => {
   await expect(page.getByText("City Library")).toBeVisible();
   expect(calls).toEqual(["2025-03-01", "2025-02-28"]);
   if (!phone) await expect(card).toHaveScreenshot("timeline.png");
+  const summary = page.getByRole("button", { name: "Summary" });
+  await summary.click();
+  await expect(page.locator(".totals").first()).toBeVisible();
+  if (phone) await expect(card).toHaveScreenshot("summary.png");
+  await summary.click();
+  await page
+    .getByRole("button", { name: /Museum/ })
+    .first()
+    .click();
+  await expect(page.locator(".details").first()).toBeVisible();
+  if (phone) await expect(card).toHaveScreenshot("selected.png");
+  await page
+    .getByRole("button", { name: /Museum/ })
+    .first()
+    .click();
   await page.getByRole("button", { name: "Sam", exact: true }).click();
   await expect(page.getByText("Trip", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "All", exact: true }).click();

@@ -55,5 +55,14 @@
   "options": "More options",
   "layers": "Map layers",
   "heatmap": "Heatmap",
-  "points": "GPS points"
+  "points": "GPS points",
+  "summary": "Summary",
+  "distance": "Distance",
+  "trips": "Trips",
+  "atHome": "At home",
+  "away": "Away",
+  "placeStats": "{count}× · {total} total · {average} average",
+  "lastVisit": "last {date}",
+  "showAll": "Show all {count}",
+  "noData": "No data"
 }

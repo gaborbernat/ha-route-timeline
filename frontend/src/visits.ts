@@ -1,7 +1,7 @@
 import { mdiHistory } from "@mdi/js";
 
 import { extend, line } from "./extensions";
-import type { Position, Visit } from "./history";
+import type { Position, Segment, Visit } from "./history";
 
 // Stops of one tracker within this distance of each other count as the same place when nothing names them.
 const nearby = 150;
@@ -22,19 +22,34 @@ export function meters([longitude, latitude]: Position, [otherLongitude, otherLa
   return 2 * 6371000 * Math.asin(Math.sqrt(chord));
 }
 
+// Days are cut at midnight, so a stay over midnight arrives as two visits that touch; join them back into one.
+export function stays(segments: Segment[]) {
+  const result: Visit[] = [];
+  for (const segment of segments) {
+    if (!("center" in segment)) continue;
+    const previous = result.at(-1);
+    if (previous?.end === segment.start && samePlace(previous, segment))
+      result[result.length - 1] = { ...previous, end: segment.end };
+    else result.push(segment);
+  }
+  return result;
+}
+
 extend({
   details({ entity, segment }, { rows, text, format }) {
     if (!("center" in segment)) return null;
-    const visits = rows
-      .filter((row) => row.entity === entity && "center" in row.segment && samePlace(row.segment, segment))
-      .map((row) => row.segment)
-      .sort((left, right) => left.start - right.start);
+    const visits = stays(
+      rows
+        .filter((row) => row.entity === entity)
+        .map((row) => row.segment)
+        .sort((left, right) => left.start - right.start),
+    ).filter((visit) => samePlace(visit, segment));
     if (visits.length < 2) return line(mdiHistory, text.firstVisit);
     const total = visits.reduce((sum, visit) => sum + visit.end - visit.start, 0);
     const summary = text.visits
       .replace("{count}", String(visits.length))
       .replace("{average}", format.duration(total / visits.length));
-    const previous = visits.filter((visit) => visit.start < segment.start).at(-1);
+    const previous = visits.filter((visit) => visit.end <= segment.start).at(-1);
     return line(
       mdiHistory,
       previous ? summary + " · " + text.previousVisit.replace("{date}", format.when(previous.start)) : summary,

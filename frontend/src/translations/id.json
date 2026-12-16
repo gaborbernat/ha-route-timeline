@@ -55,5 +55,14 @@
   "options": "Opsi lainnya",
   "layers": "Lapisan peta",
   "heatmap": "Peta panas",
-  "points": "Titik GPS"
+  "points": "Titik GPS",
+  "summary": "Ringkasan",
+  "distance": "Jarak",
+  "trips": "Perjalanan",
+  "atHome": "Di rumah",
+  "away": "Di luar",
+  "placeStats": "{count}× · total {total} · rata-rata {average}",
+  "lastVisit": "terakhir {date}",
+  "showAll": "Tampilkan semua {count}",
+  "noData": "Tidak ada data"
 }

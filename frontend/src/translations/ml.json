@@ -55,5 +55,14 @@
   "options": "കൂടുതൽ ഓപ്ഷനുകൾ",
   "layers": "മാപ്പ് ലെയറുകൾ",
   "heatmap": "ഹീറ്റ്മാപ്പ്",
-  "points": "ജിപിഎസ് പോയിന്റുകൾ"
+  "points": "ജിപിഎസ് പോയിന്റുകൾ",
+  "summary": "സംഗ്രഹം",
+  "distance": "ദൂരം",
+  "trips": "യാത്രകൾ",
+  "atHome": "വീട്ടിൽ",
+  "away": "പുറത്ത്",
+  "placeStats": "{count}× · ആകെ {total} · ശരാശരി {average}",
+  "lastVisit": "അവസാനം {date}",
+  "showAll": "എല്ലാം കാണിക്കുക ({count})",
+  "noData": "ഡാറ്റയില്ല"
 }

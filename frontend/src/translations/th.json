@@ -55,5 +55,14 @@
   "options": "ตัวเลือกเพิ่มเติม",
   "layers": "ชั้นแผนที่",
   "heatmap": "แผนที่ความร้อน",
-  "points": "จุด GPS"
+  "points": "จุด GPS",
+  "summary": "สรุป",
+  "distance": "ระยะทาง",
+  "trips": "การเดินทาง",
+  "atHome": "อยู่บ้าน",
+  "away": "ไม่อยู่บ้าน",
+  "placeStats": "{count}× · รวม {total} · เฉลี่ย {average}",
+  "lastVisit": "ล่าสุด {date}",
+  "showAll": "แสดงทั้งหมด ({count})",
+  "noData": "ไม่มีข้อมูล"
 }

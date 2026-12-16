@@ -55,5 +55,14 @@
   "options": "మరిన్ని ఎంపికలు",
   "layers": "మ్యాప్ లేయర్‌లు",
   "heatmap": "హీట్‌మ్యాప్",
-  "points": "GPS పాయింట్లు"
+  "points": "GPS పాయింట్లు",
+  "summary": "సారాంశం",
+  "distance": "దూరం",
+  "trips": "ప్రయాణాలు",
+  "atHome": "ఇంట్లో",
+  "away": "బయట",
+  "placeStats": "{count}× · మొత్తం {total} · సగటున {average}",
+  "lastVisit": "చివరిది {date}",
+  "showAll": "అన్నీ చూపించు ({count})",
+  "noData": "డేటా లేదు"
 }

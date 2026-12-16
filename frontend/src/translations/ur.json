@@ -55,5 +55,14 @@
   "options": "مزید اختیارات",
   "layers": "نقشے کی تہیں",
   "heatmap": "ہیٹ میپ",
-  "points": "جی پی ایس پوائنٹس"
+  "points": "جی پی ایس پوائنٹس",
+  "summary": "خلاصہ",
+  "distance": "فاصلہ",
+  "trips": "سفر",
+  "atHome": "گھر پر",
+  "away": "باہر",
+  "placeStats": "{count}× · کل {total} · اوسطاً {average}",
+  "lastVisit": "آخری {date}",
+  "showAll": "سب دکھائیں ({count})",
+  "noData": "کوئی ڈیٹا نہیں"
 }

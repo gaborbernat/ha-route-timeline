@@ -55,5 +55,14 @@
   "options": "Pliaj opcioj",
   "layers": "Mapaj tavoloj",
   "heatmap": "Varmomapo",
-  "points": "GPS-punktoj"
+  "points": "GPS-punktoj",
+  "summary": "Resumo",
+  "distance": "Distanco",
+  "trips": "Vojaĝoj",
+  "atHome": "Hejme",
+  "away": "For",
+  "placeStats": "{count}× · {total} entute · {average} averaĝe",
+  "lastVisit": "laste {date}",
+  "showAll": "Montri ĉiujn {count}",
+  "noData": "Neniuj datumoj"
 }

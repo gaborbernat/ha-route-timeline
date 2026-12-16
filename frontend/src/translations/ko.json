@@ -55,5 +55,14 @@
   "options": "추가 옵션",
   "layers": "지도 레이어",
   "heatmap": "히트맵",
-  "points": "GPS 지점"
+  "points": "GPS 지점",
+  "summary": "요약",
+  "distance": "거리",
+  "trips": "이동",
+  "atHome": "집",
+  "away": "외출",
+  "placeStats": "{count}× · 총 {total} · 평균 {average}",
+  "lastVisit": "최근 {date}",
+  "showAll": "모두 보기 ({count})",
+  "noData": "데이터 없음"
 }

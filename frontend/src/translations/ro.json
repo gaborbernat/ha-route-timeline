@@ -55,5 +55,14 @@
   "options": "Mai multe opțiuni",
   "layers": "Straturi hartă",
   "heatmap": "Hartă termică",
-  "points": "Puncte GPS"
+  "points": "Puncte GPS",
+  "summary": "Rezumat",
+  "distance": "Distanță",
+  "trips": "Deplasări",
+  "atHome": "Acasă",
+  "away": "Plecat",
+  "placeStats": "{count}× · {total} în total · {average} în medie",
+  "lastVisit": "ultima {date}",
+  "showAll": "Afișează toate ({count})",
+  "noData": "Fără date"
 }
