@@ -174,6 +174,11 @@ test("browse synthetic history", async ({ page }) => {
             })),
           });
         }
+        if (type === "route_timeline/summary")
+          return Promise.resolve({
+            "2025-02-28": { "device_tracker.demo_van": { distance_m: 3200, trips: 1, stays: 1 } },
+            "2025-03-01": { "person.demo": { distance_m: 2990, trips: 2, stays: 2 } },
+          });
         if (type === "route_timeline/days") {
           const days: string[] = [];
           for (let day = new Date(end); day >= new Date(start); day.setUTCDate(day.getUTCDate() - 1))
@@ -274,7 +279,13 @@ test("browse synthetic history", async ({ page }) => {
   await expect.poll(() => tiles.some((path) => path.startsWith("/api/map_tiles/raster/1"))).toBeTruthy();
   expect(calls).toEqual(["2025-03-01"]);
   await expect(page.getByLabel("Next day")).toBeDisabled();
-  await expect(page.getByLabel("Date", { exact: true })).toHaveAttribute("max", "2025-03-01");
+  await page.getByRole("button", { name: "Date", exact: true }).click();
+  const month = page.getByRole("dialog", { name: "Date" });
+  await expect(month.getByRole("button", { name: "Fri, Feb 28, 2025, 3.2 km" })).toBeVisible();
+  await expect(month.getByRole("button", { name: "Sun, Mar 2, 2025" })).toHaveCount(0);
+  if (test.info().project.name.startsWith("phone-"))
+    await expect(page.locator("route-timeline-card")).toHaveScreenshot("month.png");
+  await page.keyboard.press("Escape");
   await page.evaluate(() => document.fonts.ready);
   const phone = test.info().project.name.startsWith("phone-");
   const card = page.locator("route-timeline-card");
@@ -290,8 +301,8 @@ test("browse synthetic history", async ({ page }) => {
     await row.click();
   }
   await expect(page.locator(".details")).toHaveCount(0);
-  const range = page.getByRole("button", { name: "Range" });
-  await range.click();
+  const range = page.getByRole("combobox", { name: "Range" });
+  await range.selectOption("custom");
   await expect(page.getByLabel("Start date")).toHaveValue("2025-02-28");
   await expect(page.getByLabel("End date")).toHaveValue("2025-03-01");
   await expect(page.getByText("City Library")).toBeVisible();
@@ -340,14 +351,25 @@ test("browse synthetic history", async ({ page }) => {
   await expect(page.locator("section details")).toHaveCount(4);
   await page.getByLabel("End date").fill("2025-02-27");
   await expect(page.locator("section details")).toHaveCount(3);
-  await range.click();
-  await expect(page.getByLabel("Date", { exact: true })).toHaveValue("2025-02-27");
+  await range.selectOption("1");
+  await expect(page.getByRole("button", { name: "Date", exact: true })).toContainText("Feb 27, 2025");
   await expect(page.locator("section details")).toHaveCount(1);
+  const timeline = page.locator("section").first();
+  await timeline.dispatchEvent("touchstart", { touches: [{ identifier: 0, clientX: 200, clientY: 300 }] });
+  await timeline.dispatchEvent("touchend", { changedTouches: [{ identifier: 0, clientX: 100, clientY: 310 }] });
+  await expect(page.getByRole("button", { name: "Date", exact: true })).toContainText("Feb 28, 2025");
+  for (const days of [7, 30]) {
+    await range.selectOption(String(days));
+    await expect(page.locator("section details")).toHaveCount(days);
+    await expect(page.getByLabel("End date")).toHaveValue("2025-03-01");
+    await expect(page.locator(".range span")).toHaveText(String(days) + " days");
+  }
+  await range.selectOption("1");
   await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
   await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
   await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();
   await expect(page.getByLabel("اليوم السابق")).toHaveCSS("direction", "rtl");
-  await expect(page.getByLabel("تاريخ", { exact: true })).toHaveValue("2025-02-27");
+  await expect(page.getByRole("button", { name: "تاريخ", exact: true })).toBeVisible();
   await page.locator("route-timeline-card").evaluate((card) => {
     card.remove();
   });

@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} san iomlán · {average} ar an meán",
   "lastVisit": "is déanaí {date}",
   "showAll": "Taispeáin iad uile ({count})",
-  "noData": "Gan sonraí"
+  "noData": "Gan sonraí",
+  "oneDay": "Lá amháin",
+  "week": "Na 7 lá deireanacha",
+  "month": "Na 30 lá deireanacha",
+  "custom": "Raon saincheaptha",
+  "previousMonth": "An mhí roimhe",
+  "nextMonth": "An chéad mhí eile"
 }

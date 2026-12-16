@@ -64,5 +64,11 @@
   "placeStats": "{count}× · სულ {total} · საშუალოდ {average}",
   "lastVisit": "ბოლო {date}",
   "showAll": "ყველას ჩვენება ({count})",
-  "noData": "მონაცემები არ არის"
+  "noData": "მონაცემები არ არის",
+  "oneDay": "ერთი დღე",
+  "week": "ბოლო 7 დღე",
+  "month": "ბოლო 30 დღე",
+  "custom": "მორგებული შუალედი",
+  "previousMonth": "წინა თვე",
+  "nextMonth": "შემდეგი თვე"
 }

@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} am Ganzen · {average} am Duerchschnëtt",
   "lastVisit": "lescht {date}",
   "showAll": "All {count} weisen",
-  "noData": "Keng Donnéeën"
+  "noData": "Keng Donnéeën",
+  "oneDay": "Een Dag",
+  "week": "Lescht 7 Deeg",
+  "month": "Lescht 30 Deeg",
+  "custom": "Eegene Zäitraum",
+  "previousMonth": "Viregte Mount",
+  "nextMonth": "Nächste Mount"
 }

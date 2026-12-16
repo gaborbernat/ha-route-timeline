@@ -64,5 +64,11 @@
   "placeStats": "{count}× · ընդհանուր {total} · միջինը {average}",
   "lastVisit": "վերջինը {date}",
   "showAll": "Ցույց տալ բոլորը ({count})",
-  "noData": "Տվյալներ չկան"
+  "noData": "Տվյալներ չկան",
+  "oneDay": "Մեկ օր",
+  "week": "Վերջին 7 օրը",
+  "month": "Վերջին 30 օրը",
+  "custom": "Հատուկ միջակայք",
+  "previousMonth": "Նախորդ ամիս",
+  "nextMonth": "Հաջորդ ամիս"
 }

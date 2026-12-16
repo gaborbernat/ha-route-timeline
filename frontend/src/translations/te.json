@@ -64,5 +64,11 @@
   "placeStats": "{count}× · మొత్తం {total} · సగటున {average}",
   "lastVisit": "చివరిది {date}",
   "showAll": "అన్నీ చూపించు ({count})",
-  "noData": "డేటా లేదు"
+  "noData": "డేటా లేదు",
+  "oneDay": "ఒక రోజు",
+  "week": "గత 7 రోజులు",
+  "month": "గత 30 రోజులు",
+  "custom": "అనుకూల పరిధి",
+  "previousMonth": "మునుపటి నెల",
+  "nextMonth": "తదుపరి నెల"
 }

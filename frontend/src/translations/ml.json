@@ -64,5 +64,11 @@
   "placeStats": "{count}× · ആകെ {total} · ശരാശരി {average}",
   "lastVisit": "അവസാനം {date}",
   "showAll": "എല്ലാം കാണിക്കുക ({count})",
-  "noData": "ഡാറ്റയില്ല"
+  "noData": "ഡാറ്റയില്ല",
+  "oneDay": "ഒരു ദിവസം",
+  "week": "കഴിഞ്ഞ 7 ദിവസം",
+  "month": "കഴിഞ്ഞ 30 ദിവസം",
+  "custom": "ഇഷ്ടാനുസൃത കാലയളവ്",
+  "previousMonth": "മുൻ മാസം",
+  "nextMonth": "അടുത്ത മാസം"
 }

@@ -8,13 +8,14 @@ disagree, SECURITY.md wins and we fix this file.
 
 The integration runs inside Home Assistant. It reads the recorder's position history for the trackers an administrator
 configured, groups it into trips and stops, adds a car's battery and charging readings to its trips and stops, keeps the
-results of the last 62 days in memory, and answers two websocket commands, `route_timeline/subscribe` and
-`route_timeline/day`. The dashboard card runs in the browser of a signed-in user, calls those commands, and draws the
-result on a map. Base map tiles come through Home Assistant's tile proxy. Two options, both off by default, reach
-further: **Google Places** names stops outside zones through an existing `google_places/nearby` service, and **Satellite
-tile URL** makes the browser fetch imagery straight from a provider. When Home Assistant's Immich integration is set up,
-the admin-only `route_timeline/photos` command asks each Immich server for the photos taken in the shown days and
-returns thumbnail paths signed for Home Assistant's Immich view; a card option turns this off.
+results of the last 62 days in memory, and answers admin-only websocket commands: `route_timeline/subscribe`,
+`route_timeline/day`, `route_timeline/days` and `route_timeline/summary`, which returns only distance and counts per
+day. The dashboard card runs in the browser of a signed-in user, calls those commands, and draws the result on a map.
+Base map tiles come through Home Assistant's tile proxy. Two options, both off by default, reach further: **Google
+Places** names stops outside zones through an existing `google_places/nearby` service, and **Satellite tile URL** makes
+the browser fetch imagery straight from a provider. When Home Assistant's Immich integration is set up, the admin-only
+`route_timeline/photos` command asks each Immich server for the photos taken in the shown days and returns thumbnail
+paths signed for Home Assistant's Immich view; a card option turns this off.
 
 ```mermaid
 flowchart LR

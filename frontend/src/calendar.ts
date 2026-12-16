@@ -1,11 +1,14 @@
-import { mdiCalendarMonthOutline, mdiCalendarRange, mdiChevronLeft, mdiChevronRight } from "@mdi/js";
+import "./month";
+
+import { mdiCalendarRange, mdiChevronLeft, mdiChevronRight } from "@mdi/js";
 import { html } from "lit";
 
 import { shift } from "./history";
 import { icon } from "./icon";
 import type { formatters, Messages } from "./locale";
+import type { Distances } from "./month";
 
-const firstDay = "0002-01-01";
+export const firstDay = "0002-01-01";
 
 export function dateControls(
   days: string[],
@@ -13,16 +16,23 @@ export function dateControls(
   format: ReturnType<typeof formatters>,
   text: Messages,
   navigate: (end: string, count: number) => void,
+  distances: Distances,
 ) {
   const end = days[0];
   const start = days[days.length - 1];
   const range = days.length > 1;
   const earliest = shift(end, -29);
+  const presets: Record<string, string> = { "1": text.oneDay, "7": text.week, "30": text.month, custom: text.custom };
+  const preset = !range
+    ? "1"
+    : end === today && (days.length === 7 || days.length === 30)
+      ? String(days.length)
+      : "custom";
 
   function field(label: string, day: string, min: string, max: string, select: (date: string) => void) {
     return html`<label>
-      ${range ? html`<small>${label}</small>` : icon(mdiCalendarMonthOutline)}
-      ${(range ? format.shortDay : format.day).format(new Date(day))}
+      <small>${label}</small>
+      ${format.shortDay.format(new Date(day))}
       <input
         type="date"
         aria-label=${label}
@@ -55,10 +65,25 @@ export function dateControls(
           })
         : null
     }
-    ${field(range ? text.end : text.date, end, shift(firstDay, days.length - 1), today, (date) => {
-      const count = lengthInDays(start, date);
-      navigate(date, range && count >= 2 && count <= 30 ? count : days.length);
-    })}
+    ${
+      range
+        ? field(text.end, end, shift(firstDay, days.length - 1), today, (date) => {
+            const count = lengthInDays(start, date);
+            navigate(date, count >= 2 && count <= 30 ? count : days.length);
+          })
+        : html`<route-timeline-month
+            .value=${end}
+            .min=${firstDay}
+            .max=${today}
+            .label=${text.date}
+            .format=${format}
+            .text=${text}
+            .loader=${distances}
+            @select=${(event: CustomEvent<string>) => {
+              navigate(event.detail, 1);
+            }}
+          ></route-timeline-month>`
+    }
     <button
       aria-label=${text.next}
       ?disabled=${end === today}
@@ -68,18 +93,25 @@ export function dateControls(
     >
       ${icon(mdiChevronRight)}
     </button>
-    <button
-      class="range"
-      ?disabled=${end === firstDay}
-      aria-label=${text.range}
-      title=${text.range}
-      aria-pressed=${range}
-      @click=${() => {
-        navigate(end, range ? 1 : 2);
-      }}
-    >
-      ${icon(mdiCalendarRange)}<span>${text.range}</span>
-    </button>
+    <label class="range">
+      ${icon(mdiCalendarRange)}<span>${range ? format.span(days.length) : text.range}</span>
+      <select
+        aria-label=${text.range}
+        title=${text.range}
+        @change=${(event: Event) => {
+          const choice = (event.target as HTMLSelectElement).value;
+          // One day keeps the shown end date and a custom range keeps the shown days, or adds the day before one;
+          // the presets end today.
+          if (choice === "1") navigate(end, 1);
+          else if (choice === "custom") navigate(end, range ? days.length : 2);
+          else navigate(today, Number(choice));
+        }}
+      >
+        ${Object.entries(presets).map(
+          ([value, label]) => html`<option value=${value} ?selected=${value === preset}>${label}</option>`,
+        )}
+      </select>
+    </label>
   </div>`;
 }
 

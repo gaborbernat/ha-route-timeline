@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} בסך הכול · {average} בממוצע",
   "lastVisit": "אחרון {date}",
   "showAll": "הצגת כולם ({count})",
-  "noData": "אין נתונים"
+  "noData": "אין נתונים",
+  "oneDay": "יום אחד",
+  "week": "7 הימים האחרונים",
+  "month": "30 הימים האחרונים",
+  "custom": "טווח מותאם אישית",
+  "previousMonth": "החודש הקודם",
+  "nextMonth": "החודש הבא"
 }

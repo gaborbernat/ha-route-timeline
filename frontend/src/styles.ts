@@ -194,6 +194,7 @@ export const styles = css`
     }
   }
   .calendar {
+    position: relative;
     container-type: inline-size;
     grid-column: 1/-1;
     justify-content: space-between;
@@ -209,7 +210,9 @@ export const styles = css`
     transform: scaleX(-1);
   }
   .range {
+    flex: none;
     gap: 5px;
+    white-space: nowrap;
     padding-inline: 8px;
     color: var(--subtle);
     font-size: 13px;
@@ -218,21 +221,18 @@ export const styles = css`
     border-start-start-radius: 0;
     border-end-start-radius: 0;
     align-self: stretch;
-    max-width: 32%;
-    overflow-wrap: anywhere;
   }
-  .range[aria-pressed="true"] {
-    background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  .calendar[range] .range {
     color: var(--accent);
   }
-  .calendar[range] label {
+  .calendar[range] label:not(.range) {
     flex-direction: column;
     font-variant-numeric: tabular-nums;
     gap: 0;
     padding-block: 4px;
     font-size: 13px;
   }
-  .calendar[range] label + label {
+  .calendar[range] label:not(.range) + label:not(.range) {
     border-inline-start: 1px solid var(--border);
   }
   .calendar small {
@@ -254,7 +254,8 @@ export const styles = css`
     width: 17px;
     color: var(--subtle);
   }
-  input {
+  input,
+  select {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -274,7 +275,7 @@ export const styles = css`
     .range span {
       display: none;
     }
-    .calendar[range] label {
+    .calendar[range] label:not(.range) {
       font-size: 12px;
     }
   }

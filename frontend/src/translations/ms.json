@@ -64,5 +64,11 @@
   "placeStats": "{count}× · jumlah {total} · purata {average}",
   "lastVisit": "terakhir {date}",
   "showAll": "Tunjukkan semua {count}",
-  "noData": "Tiada data"
+  "noData": "Tiada data",
+  "oneDay": "Satu hari",
+  "week": "7 hari lepas",
+  "month": "30 hari lepas",
+  "custom": "Julat tersuai",
+  "previousMonth": "Bulan sebelumnya",
+  "nextMonth": "Bulan seterusnya"
 }

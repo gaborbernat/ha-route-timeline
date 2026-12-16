@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} guztira · batez beste {average}",
   "lastVisit": "azkena {date}",
   "showAll": "Erakutsi guztiak ({count})",
-  "noData": "Daturik ez"
+  "noData": "Daturik ez",
+  "oneDay": "Egun bat",
+  "week": "Azken 7 egunak",
+  "month": "Azken 30 egunak",
+  "custom": "Tarte pertsonalizatua",
+  "previousMonth": "Aurreko hilabetea",
+  "nextMonth": "Hurrengo hilabetea"
 }

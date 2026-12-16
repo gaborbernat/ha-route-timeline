@@ -64,5 +64,11 @@
   "placeStats": "{count}× · kokku {total} · keskmiselt {average}",
   "lastVisit": "viimati {date}",
   "showAll": "Näita kõiki ({count})",
-  "noData": "Andmed puuduvad"
+  "noData": "Andmed puuduvad",
+  "oneDay": "Üks päev",
+  "week": "Viimased 7 päeva",
+  "month": "Viimased 30 päeva",
+  "custom": "Kohandatud vahemik",
+  "previousMonth": "Eelmine kuu",
+  "nextMonth": "Järgmine kuu"
 }

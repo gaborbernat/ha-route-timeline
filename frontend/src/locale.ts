@@ -41,10 +41,14 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
     style: "unit",
     unit: miles ? "mile" : "kilometer",
   });
+  const fine = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
+  const coarse = new Intl.NumberFormat(language, { maximumFractionDigits: 0 });
   return {
     clock,
     day,
     shortDay: new Intl.DateTimeFormat(language, { dateStyle: "short", timeZone: "UTC" }),
+    span: (count: number) => days.format(count),
+    weekStart: firstWeekday(day.resolvedOptions().locale, locale?.first_weekday),
     duration(seconds: number) {
       const total = Math.round(seconds / 60);
       if (total < 60) return minutes.format(total);
@@ -57,9 +61,25 @@ export function formatters({ language, config, locale }: Hass, unit?: Config["di
     },
     distance: (meters: number) => length.format(meters / (miles ? 1609.344 : 1000)),
     when: (seconds: number) => moment.format(seconds * 1000),
+    // A bare number for tight spaces such as a calendar cell, in the unit distance uses.
+    compact(meters: number) {
+      const value = meters / (miles ? 1609.344 : 1000);
+      return (value < 10 ? fine : coarse).format(value);
+    },
   };
 }
 
 export function imperial(length: string, unit: Config["distance_unit"]) {
   return unit === "imperial" || (unit !== "metric" && length === "mi");
+}
+
+const weekdays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+// Home Assistant's first weekday setting, where "language" takes the language's week, as its own frontend does:
+// browsers expose it as getWeekInfo() or, in older versions, weekInfo, and without either the week starts on Monday.
+function firstWeekday(language: string, setting = "language") {
+  if (weekdays.includes(setting)) return weekdays.indexOf(setting);
+  const locale: Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } } =
+    new Intl.Locale(language);
+  return ((locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1) % 7;
 }

@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} totalt · {average} i snitt",
   "lastVisit": "sist {date}",
   "showAll": "Vis alle {count}",
-  "noData": "Ingen data"
+  "noData": "Ingen data",
+  "oneDay": "Éin dag",
+  "week": "Siste 7 dagar",
+  "month": "Siste 30 dagar",
+  "custom": "Eigendefinert periode",
+  "previousMonth": "Førre månad",
+  "nextMonth": "Neste månad"
 }

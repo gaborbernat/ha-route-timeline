@@ -64,5 +64,11 @@
   "placeStats": "{count}× · মোট {total} · গড়ে {average}",
   "lastVisit": "শেষ {date}",
   "showAll": "সব {count}টি দেখান",
-  "noData": "কোনো তথ্য নেই"
+  "noData": "কোনো তথ্য নেই",
+  "oneDay": "এক দিন",
+  "week": "শেষ ৭ দিন",
+  "month": "শেষ ৩০ দিন",
+  "custom": "কাস্টম পরিসর",
+  "previousMonth": "আগের মাস",
+  "nextMonth": "পরের মাস"
 }

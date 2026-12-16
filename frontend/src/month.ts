@@ -1,0 +1,366 @@
+import { mdiCalendarMonthOutline, mdiChevronLeft, mdiChevronRight } from "@mdi/js";
+import { css, html, LitElement } from "lit";
+
+import { dates, shift } from "./history";
+import { icon } from "./icon";
+import type { formatters, Messages } from "./locale";
+
+// Meters traveled on each day of a range, or nothing when the request failed and is worth trying again.
+export type Distances = (start: string, end: string) => Promise<Record<string, number> | undefined>;
+
+// Fewer meters than this are GPS drift, not a trip worth marking.
+const moved = 50;
+
+export class MonthPicker extends LitElement {
+  static styles = css`
+    :host {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      border-radius: 10px;
+      min-height: 36px;
+      min-width: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.35;
+    }
+    svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      flex: none;
+    }
+    .trigger {
+      flex: 1;
+      min-width: 0;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .trigger svg {
+      width: 17px;
+      color: var(--subtle);
+    }
+    [role="dialog"] {
+      position: absolute;
+      z-index: 3;
+      top: calc(100% + 4px);
+      inset-inline: 0;
+      margin-inline: auto;
+      width: min(320px, 100%);
+      box-sizing: border-box;
+      padding: 8px;
+      background: var(--paper);
+      color: var(--primary-text-color, #192f40);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 6px 24px #0003;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 650;
+    }
+    header button:dir(rtl) {
+      transform: scaleX(-1);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+    .grid abbr {
+      padding: 6px 0 2px;
+      color: var(--subtle);
+      font-size: 11px;
+      text-decoration: none;
+    }
+    .grid button {
+      flex-direction: column;
+      gap: 1px;
+      min-height: 42px;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    .grid button small {
+      height: 12px;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .grid button.moved small::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-inline-end: 2px;
+      border-radius: 50%;
+      background: currentColor;
+      vertical-align: middle;
+    }
+    .grid button.outside {
+      color: var(--subtle);
+    }
+    .grid button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--paper);
+    }
+    .grid button[aria-pressed="true"] small {
+      color: inherit;
+    }
+    @media (pointer: coarse) {
+      button {
+        min-height: 44px;
+        min-width: 44px;
+      }
+    }
+    @media (hover: hover) {
+      button:not(:disabled, [aria-pressed="true"]):hover {
+        background: color-mix(in srgb, currentColor 6%, transparent);
+      }
+    }
+  `;
+  static properties = {
+    value: { attribute: false },
+    min: { attribute: false },
+    max: { attribute: false },
+    label: { attribute: false },
+    format: { attribute: false },
+    text: { attribute: false },
+  };
+  declare value: string;
+  declare min: string;
+  declare max: string;
+  declare label: string;
+  declare format: ReturnType<typeof formatters>;
+  declare text: Messages;
+  private distances!: Distances;
+  private open = false;
+  private month = "";
+  private focused = "";
+  private known = new Map<string, number>();
+  private loaded = new Set<string>();
+  private loading = new Set<string>();
+  // Counts the changes to the distances, so an answer that a change overtook is asked for again.
+  private version = 0;
+
+  // Another tracker filter shows other distances, so the card hands over a loader for it.
+  set loader(distances: Distances) {
+    if (distances === this.distances) return;
+    this.distances = distances;
+    this.known.clear();
+    this.loaded.clear();
+    this.version++;
+    if (this.open) void this.load();
+  }
+
+  // The integration rebuilt a day, or every day for "*", so the months showing it load again.
+  forget(day: string) {
+    if (day === "*") this.loaded.clear();
+    else
+      for (const month of [-1, 0, 1].map((count) => months(day.slice(0, 8) + "01", count))) this.loaded.delete(month);
+    this.version++;
+    if (this.open) void this.load();
+  }
+
+  private readonly close = (event: Event) => {
+    const inside = event.composedPath().includes(this);
+    if (event instanceof KeyboardEvent ? event.key !== "Escape" || !inside : inside) return;
+    this.toggle(false, event instanceof KeyboardEvent);
+  };
+
+  private toggle(open: boolean, refocus = false) {
+    this.open = open;
+    for (const type of ["pointerdown", "keydown"]) {
+      if (open) window.addEventListener(type, this.close);
+      else window.removeEventListener(type, this.close);
+    }
+    if (open) {
+      this.month = this.value.slice(0, 8) + "01";
+      this.focused = this.value;
+      void this.load();
+    }
+    this.requestUpdate();
+    if (open || refocus)
+      void this.updateComplete.then(() => {
+        this.renderRoot.querySelectorAll<HTMLElement>(open ? '.grid [tabindex="0"]' : ".trigger")[0].focus();
+      });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.toggle(false);
+  }
+
+  // The grid shows six weeks from the first weekday Home Assistant is set to, less the weeks still to come.
+  private get days() {
+    const first = new Date(this.month);
+    const start = shift(this.month, -((first.getUTCDay() - this.format.weekStart + 7) % 7));
+    const days = dates(shift(start, 41), 42).reverse();
+    let count = days.length;
+    while (days[count - 7] > this.max) count -= 7;
+    return days.slice(0, count);
+  }
+
+  private async load() {
+    const { month, days, version } = this;
+    // Trackers keep moving today, so the month holding it is never taken as loaded.
+    if ((this.loaded.has(month) && !days.includes(this.max)) || this.loading.has(month)) return;
+    this.loading.add(month);
+    const found = await this.distances(days[0], days[days.length - 1]);
+    this.loading.delete(month);
+    if (version !== this.version) {
+      if (this.open) void this.load();
+      return;
+    }
+    if (!found) return;
+    this.loaded.add(month);
+    for (const [day, meters] of Object.entries(found)) this.known.set(day, meters);
+    this.requestUpdate();
+  }
+
+  private show(day: string) {
+    this.focused = day < this.min ? this.min : day > this.max ? this.max : day;
+    const month = this.focused.slice(0, 8) + "01";
+    if (month !== this.month) {
+      this.month = month;
+      void this.load();
+    }
+    this.requestUpdate();
+  }
+
+  private move(count: number) {
+    this.show(months(this.focused, count));
+  }
+
+  // The keys of the ARIA date grid pattern; the arrows follow the reading direction.
+  private readonly keys = (event: KeyboardEvent) => {
+    const back = document.documentElement.dir === "rtl" ? 1 : -1;
+    const steps: Record<string, number> = { ArrowLeft: back, ArrowRight: -back, ArrowUp: -7, ArrowDown: 7 };
+    const pages = event.key === "PageUp" ? -1 : event.key === "PageDown" ? 1 : 0;
+    if (!(event.key in steps) && !pages) return;
+    event.preventDefault();
+    if (pages) this.move(pages * (event.shiftKey ? 12 : 1));
+    else this.show(shift(this.focused, steps[event.key]));
+    void this.updateComplete.then(() => {
+      this.renderRoot.querySelectorAll<HTMLElement>('.grid [tabindex="0"]')[0].focus();
+    });
+  };
+
+  protected render() {
+    return html`<button
+        class="trigger"
+        aria-label=${this.label}
+        aria-haspopup="dialog"
+        aria-expanded=${this.open}
+        @click=${() => {
+          this.toggle(!this.open);
+        }}
+      >
+        ${icon(mdiCalendarMonthOutline)}${this.format.day.format(new Date(this.value))}
+      </button>
+      ${this.open ? this.grid() : null}`;
+  }
+
+  private grid() {
+    const days = this.days;
+    const month = this.month.slice(0, 7);
+    const title = new Intl.DateTimeFormat(this.format.day.resolvedOptions().locale, {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    const weekday = new Intl.DateTimeFormat(this.format.day.resolvedOptions().locale, {
+      weekday: "narrow",
+      timeZone: "UTC",
+    });
+    const long = new Intl.DateTimeFormat(this.format.day.resolvedOptions().locale, {
+      weekday: "long",
+      timeZone: "UTC",
+    });
+    return html`<div role="dialog" aria-label=${this.label}>
+      <header>
+        <button
+          aria-label=${this.text.previousMonth}
+          ?disabled=${this.month <= this.min}
+          @click=${() => {
+            this.move(-1);
+          }}
+        >
+          ${icon(mdiChevronLeft)}
+        </button>
+        <span aria-live="polite">${title.format(new Date(this.month))}</span>
+        <button
+          aria-label=${this.text.nextMonth}
+          ?disabled=${this.month.slice(0, 7) >= this.max.slice(0, 7)}
+          @click=${() => {
+            this.move(1);
+          }}
+        >
+          ${icon(mdiChevronRight)}
+        </button>
+      </header>
+      <div class="grid" @keydown=${this.keys}>
+        ${days.slice(0, 7).map((day) => {
+          const date = new Date(day);
+          return html`<abbr title=${long.format(date)}>${weekday.format(date)}</abbr>`;
+        })}
+        ${days.map((day) => {
+          const known = this.known.get(day) ?? 0;
+          const meters = known < moved ? 0 : known;
+          const name = this.format.day.format(new Date(day));
+          return html`<button
+            class=${(day.startsWith(month) ? "" : "outside ") + (meters ? "moved" : "")}
+            aria-pressed=${day === this.value}
+            tabindex=${day === this.focused ? 0 : -1}
+            aria-label=${meters ? name + ", " + this.format.distance(meters) : name}
+            ?disabled=${day < this.min || day > this.max}
+            @click=${() => {
+              this.toggle(false, true);
+              this.dispatchEvent(new CustomEvent("select", { detail: day }));
+            }}
+          >
+            ${Number(day.slice(8))}<small>${meters ? this.format.compact(meters) : null}</small>
+          </button>`;
+        })}
+      </div>
+    </div>`;
+  }
+}
+customElements.define("route-timeline-month", MonthPicker);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "route-timeline-month": MonthPicker;
+  }
+}
+
+// The same day a number of months away, or the month's last day when it is shorter.
+function months(day: string, count: number) {
+  const [year, month, date] = day.split("-").map(Number);
+  // Date.UTC reads years below 100 as 19xx, so the year is set on its own.
+  const target = new Date(0);
+  target.setUTCFullYear(year, month - 1 + count, 1);
+  const last = new Date(target);
+  last.setUTCMonth(last.getUTCMonth() + 1, 0);
+  target.setUTCDate(Math.min(date, last.getUTCDate()));
+  return target.toISOString().slice(0, 10);
+}

@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} total · {average} average",
   "lastVisit": "last {date}",
   "showAll": "Show all {count}",
-  "noData": "No data"
+  "noData": "No data",
+  "oneDay": "One day",
+  "week": "Last 7 days",
+  "month": "Last 30 days",
+  "custom": "Custom range",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month"
 }

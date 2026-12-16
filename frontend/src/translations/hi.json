@@ -64,5 +64,11 @@
   "placeStats": "{count}× · कुल {total} · औसतन {average}",
   "lastVisit": "अंतिम {date}",
   "showAll": "सभी {count} दिखाएँ",
-  "noData": "कोई डेटा नहीं"
+  "noData": "कोई डेटा नहीं",
+  "oneDay": "एक दिन",
+  "week": "पिछले 7 दिन",
+  "month": "पिछले 30 दिन",
+  "custom": "कस्टम अवधि",
+  "previousMonth": "पिछला महीना",
+  "nextMonth": "अगला महीना"
 }

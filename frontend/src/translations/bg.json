@@ -64,5 +64,11 @@
   "placeStats": "{count}× · общо {total} · средно {average}",
   "lastVisit": "последно {date}",
   "showAll": "Покажи всички {count}",
-  "noData": "Няма данни"
+  "noData": "Няма данни",
+  "oneDay": "Един ден",
+  "week": "Последните 7 дни",
+  "month": "Последните 30 дни",
+  "custom": "Персонализиран период",
+  "previousMonth": "Предишен месец",
+  "nextMonth": "Следващ месец"
 }

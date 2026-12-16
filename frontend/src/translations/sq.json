@@ -64,5 +64,11 @@
   "placeStats": "{count}× · gjithsej {total} · mesatarisht {average}",
   "lastVisit": "e fundit {date}",
   "showAll": "Shfaqi të gjitha ({count})",
-  "noData": "Pa të dhëna"
+  "noData": "Pa të dhëna",
+  "oneDay": "Një ditë",
+  "week": "7 ditët e fundit",
+  "month": "30 ditët e fundit",
+  "custom": "Periudhë e personalizuar",
+  "previousMonth": "Muaji i mëparshëm",
+  "nextMonth": "Muaji tjetër"
 }

@@ -64,5 +64,11 @@
   "placeStats": "{count}× · 총 {total} · 평균 {average}",
   "lastVisit": "최근 {date}",
   "showAll": "모두 보기 ({count})",
-  "noData": "데이터 없음"
+  "noData": "데이터 없음",
+  "oneDay": "하루",
+  "week": "최근 7일",
+  "month": "최근 30일",
+  "custom": "사용자 지정 기간",
+  "previousMonth": "이전 달",
+  "nextMonth": "다음 달"
 }

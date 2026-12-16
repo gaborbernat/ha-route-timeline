@@ -64,5 +64,11 @@
   "placeStats": "{count}× · 合計 {total} · 平均 {average}",
   "lastVisit": "最終 {date}",
   "showAll": "すべて表示 ({count})",
-  "noData": "データなし"
+  "noData": "データなし",
+  "oneDay": "1 日",
+  "week": "過去 7 日間",
+  "month": "過去 30 日間",
+  "custom": "期間を指定",
+  "previousMonth": "前の月",
+  "nextMonth": "次の月"
 }

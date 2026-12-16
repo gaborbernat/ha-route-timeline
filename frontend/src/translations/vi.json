@@ -64,5 +64,11 @@
   "placeStats": "{count}× · tổng {total} · trung bình {average}",
   "lastVisit": "lần cuối {date}",
   "showAll": "Hiện tất cả ({count})",
-  "noData": "Không có dữ liệu"
+  "noData": "Không có dữ liệu",
+  "oneDay": "Một ngày",
+  "week": "7 ngày qua",
+  "month": "30 ngày qua",
+  "custom": "Khoảng tùy chỉnh",
+  "previousMonth": "Tháng trước",
+  "nextMonth": "Tháng sau"
 }

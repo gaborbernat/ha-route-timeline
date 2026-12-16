@@ -17,6 +17,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
+from homeassistant.util import dt as dt_util
 
 from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
@@ -27,6 +28,9 @@ from .vehicle import SENSORS, detect
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.typing import ConfigType
+
+    from .engine.day import Route, Visit
+    from .history import Snapshot
 
 RouteTimelineEntry = ConfigEntry[Days]
 
@@ -42,6 +46,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, _fetch)
     websocket_api.async_register_command(hass, _fetch_range)
     websocket_api.async_register_command(hass, photos)
+    websocket_api.async_register_command(hass, _summarize)
     return True
 
 
@@ -88,17 +93,62 @@ async def _fetch(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 })
 @websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
 async def _fetch_range(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest) -> None:
+    # The card shows at most 30 days, and each day holds every tracker's history.
+    if (snapshots := await _read_range(hass, connection, msg, 31)) is not None:
+        connection.send_result(msg["id"], {day.isoformat(): snapshot for day, snapshot in snapshots.items()})
+
+
+async def _read_range(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest, longest: int
+) -> dict[date, Snapshot] | None:
     if (days := _loaded(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Route Timeline is not configured")
-        return
+        return None
     count = (msg["end"] - msg["start"]).days + 1
-    # The card shows at most 30 days, and each day holds every tracker's history.
-    longest = 31
     if not 1 <= count <= longest:
         connection.send_error(msg["id"], "invalid_format", f"A range spans 1 to {longest} days")
+        return None
+    return await days.read([msg["start"] + timedelta(days=offset) for offset in range(count)])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): "route_timeline/summary",
+    vol.Required("start"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
+    vol.Required("end"): vol.All(cv.date, vol.Range(min=date(2, 1, 1), max=date(9998, 12, 31))),
+})
+@websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
+async def _summarize(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest) -> None:
+    # A month view spans six weeks; it needs each day's totals, not its paths, and none for days still to come.
+    if msg["start"] > (today := dt_util.now().date()):
+        connection.send_result(msg["id"], {})
         return
-    snapshots = await days.read([msg["start"] + timedelta(days=offset) for offset in range(count)])
-    connection.send_result(msg["id"], {day.isoformat(): snapshot for day, snapshot in snapshots.items()})
+    msg["end"] = min(msg["end"], today)
+    if (snapshots := await _read_range(hass, connection, msg, 42)) is not None:
+        connection.send_result(
+            msg["id"],
+            {
+                day.isoformat(): {entity: _totals(segments) for entity, segments in snapshot.items()}
+                for day, snapshot in snapshots.items()
+            },
+        )
+
+
+def _totals(segments: list[Visit | Route]) -> _Totals:
+    totals = _Totals(distance_m=0, trips=0, stays=0)
+    for segment in segments:
+        if "center" in segment:
+            totals["stays"] += 1
+        else:
+            totals["trips"] += 1
+            totals["distance_m"] += segment["distance_m"]
+    return totals
+
+
+class _Totals(TypedDict):
+    distance_m: float
+    trips: int
+    stays: int
 
 
 class _Request(TypedDict):

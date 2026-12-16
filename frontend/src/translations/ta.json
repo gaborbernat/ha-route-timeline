@@ -64,5 +64,11 @@
   "placeStats": "{count}× · மொத்தம் {total} · சராசரி {average}",
   "lastVisit": "கடைசி {date}",
   "showAll": "அனைத்தையும் காட்டு ({count})",
-  "noData": "தரவு இல்லை"
+  "noData": "தரவு இல்லை",
+  "oneDay": "ஒரு நாள்",
+  "week": "கடந்த 7 நாட்கள்",
+  "month": "கடந்த 30 நாட்கள்",
+  "custom": "தனிப்பயன் வரம்பு",
+  "previousMonth": "முந்தைய மாதம்",
+  "nextMonth": "அடுத்த மாதம்"
 }

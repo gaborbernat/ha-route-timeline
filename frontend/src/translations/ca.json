@@ -64,5 +64,11 @@
   "placeStats": "{count}× · {total} en total · {average} de mitjana",
   "lastVisit": "última {date}",
   "showAll": "Mostra-les totes ({count})",
-  "noData": "Sense dades"
+  "noData": "Sense dades",
+  "oneDay": "Un dia",
+  "week": "Últims 7 dies",
+  "month": "Últims 30 dies",
+  "custom": "Interval personalitzat",
+  "previousMonth": "Mes anterior",
+  "nextMonth": "Mes següent"
 }

@@ -64,5 +64,11 @@
   "placeStats": "Apsilankymų: {count} · iš viso {total} · vidutiniškai {average}",
   "lastVisit": "paskutinį kartą {date}",
   "showAll": "Rodyti visus ({count})",
-  "noData": "Nėra duomenų"
+  "noData": "Nėra duomenų",
+  "oneDay": "Viena diena",
+  "week": "Paskutinės 7 dienos",
+  "month": "Paskutinės 30 dienų",
+  "custom": "Pasirinktas laikotarpis",
+  "previousMonth": "Ankstesnis mėnuo",
+  "nextMonth": "Kitas mėnuo"
 }

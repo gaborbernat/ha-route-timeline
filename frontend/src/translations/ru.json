@@ -64,5 +64,11 @@
   "placeStats": "Визитов: {count} · всего {total} · в среднем {average}",
   "lastVisit": "последний {date}",
   "showAll": "Показать все ({count})",
-  "noData": "Нет данных"
+  "noData": "Нет данных",
+  "oneDay": "Один день",
+  "week": "Последние 7 дней",
+  "month": "Последние 30 дней",
+  "custom": "Свой период",
+  "previousMonth": "Предыдущий месяц",
+  "nextMonth": "Следующий месяц"
 }

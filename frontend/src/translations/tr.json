@@ -64,5 +64,11 @@
   "placeStats": "{count}× · toplam {total} · ortalama {average}",
   "lastVisit": "son {date}",
   "showAll": "Tümünü göster ({count})",
-  "noData": "Veri yok"
+  "noData": "Veri yok",
+  "oneDay": "Bir gün",
+  "week": "Son 7 gün",
+  "month": "Son 30 gün",
+  "custom": "Özel aralık",
+  "previousMonth": "Önceki ay",
+  "nextMonth": "Sonraki ay"
 }

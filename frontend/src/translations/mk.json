@@ -64,5 +64,11 @@
   "placeStats": "{count}× · вкупно {total} · во просек {average}",
   "lastVisit": "последна {date}",
   "showAll": "Прикажи ги сите ({count})",
-  "noData": "Нема податоци"
+  "noData": "Нема податоци",
+  "oneDay": "Еден ден",
+  "week": "Последните 7 дена",
+  "month": "Последните 30 дена",
+  "custom": "Прилагоден период",
+  "previousMonth": "Претходен месец",
+  "nextMonth": "Следен месец"
 }
