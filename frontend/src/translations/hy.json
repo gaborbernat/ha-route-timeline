@@ -39,5 +39,10 @@
   "twoFingers": "Քարտեզը տեղաշարժելու համար օգտագործեք երկու մատ",
   "firstVisit": "Միակ այցը այս ժամանակահատվածում",
   "visits": "{count} այց, միջինը {average}",
-  "previousVisit": "նախորդը {date}"
+  "previousVisit": "նախորդը {date}",
+  "sparse": "GPS կետերը քիչ են, կանգառներ կարող են բացակայել",
+  "driving": "Վարում",
+  "walking": "Քայլք",
+  "running": "Վազք",
+  "bike": "Հեծանիվ"
 }

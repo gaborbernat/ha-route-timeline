@@ -1505,6 +1505,56 @@ it("shows car rides with the car icon unless the activity says otherwise", async
   expect(rows[1].querySelector("i path")?.getAttribute("d")).toBe(mdiWalk);
 });
 
+it("names modes in the dashboard language and keeps icons keyed on reported states", async () => {
+  const { card, callWS, hass } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      { ...trip, activity: "Driving" },
+      { ...trip, start: 30, end: 40, activity: "Bike" },
+      { ...trip, start: 50, end: 60, activity: "Sailing" },
+      { ...trip, start: 70, end: 80 },
+    ],
+  });
+  card.hass = { ...hass, language: "de" };
+  card.setConfig({ activity_icon_map: { automotive: "mdi:car-sports", Fahrt: "mdi:help" } });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(4);
+  });
+  const rows = [...card.renderRoot.querySelectorAll(".row")];
+  expect(rows.map((row) => row.querySelector("strong")?.textContent.trim())).toEqual([
+    "Fahren",
+    "Fahrrad",
+    "Sailing",
+    "Fahrt",
+  ]);
+  expect(rows.map((row) => row.querySelector<HTMLElement & { icon: string }>("ha-icon")?.icon ?? null)).toEqual([
+    "mdi:car-sports",
+    null,
+    null,
+    "mdi:help",
+  ]);
+});
+
+it("flags sparse trips in the row and its details", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      { ...trip, sparse: true },
+      { ...trip, start: 30, end: 40 },
+    ],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const rows = card.renderRoot.querySelectorAll<HTMLButtonElement>(".row");
+  expect(rows[0].querySelector(".badge")?.getAttribute("aria-label")).toBe("Few GPS points, stops may be missing");
+  expect(rows[1].querySelector(".badges")).toBeNull();
+  rows[0].click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details .line")?.textContent).toBe("Few GPS points, stops may be missing");
+});
+
 it("plugs extra badges, details and actions into rows", async () => {
   const { card, callWS } = setup();
   const act = vi.fn();

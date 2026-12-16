@@ -39,5 +39,10 @@
   "twoFingers": "মানচিত্র সরাতে দুই আঙুল ব্যবহার করুন",
   "firstVisit": "এই সময়ে একমাত্র ভ্রমণ",
   "visits": "{count}টি ভ্রমণ, গড়ে {average}",
-  "previousVisit": "আগেরটি {date}"
+  "previousVisit": "আগেরটি {date}",
+  "sparse": "জিপিএস পয়েন্ট কম, কিছু থামা বাদ পড়তে পারে",
+  "driving": "গাড়ি চালানো",
+  "walking": "হাঁটা",
+  "running": "দৌড়",
+  "bike": "সাইকেল"
 }

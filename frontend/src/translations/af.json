@@ -39,5 +39,10 @@
   "twoFingers": "Gebruik twee vingers om die kaart te skuif",
   "firstVisit": "Enigste besoek in hierdie tydperk",
   "visits": "{count} besoeke, gemiddeld {average}",
-  "previousVisit": "vorige {date}"
+  "previousVisit": "vorige {date}",
+  "sparse": "Min GPS-punte, stilstande kan ontbreek",
+  "driving": "Bestuur",
+  "walking": "Stap",
+  "running": "Hardloop",
+  "bike": "Fiets"
 }

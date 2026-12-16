@@ -39,5 +39,10 @@
   "twoFingers": "Dùng hai ngón tay để di chuyển bản đồ",
   "firstVisit": "Lần ghé duy nhất trong khoảng này",
   "visits": "{count} lần ghé, trung bình {average}",
-  "previousVisit": "lần trước {date}"
+  "previousVisit": "lần trước {date}",
+  "sparse": "Ít điểm GPS, có thể thiếu điểm dừng",
+  "driving": "Lái xe",
+  "walking": "Đi bộ",
+  "running": "Chạy bộ",
+  "bike": "Xe đạp"
 }

@@ -9,11 +9,12 @@ __lazy_modules__ = [
     f"{__spec__.parent}.timeline",  # ty: ignore[missing-union-attribute]  # Imported packages have a spec.
 ]
 
+import re
 from bisect import bisect_right
 from dataclasses import dataclass
 from itertools import pairwise
 from operator import itemgetter
-from typing import TYPE_CHECKING, Final, TypedDict
+from typing import TYPE_CHECKING, Final, NotRequired, TypedDict
 
 from .timeline import Changes, Fix, Position, Settings, Stay, Trip, distance, interpolate, timeline
 
@@ -24,6 +25,22 @@ if TYPE_CHECKING:
 # tell the activity, but it names no place.
 _OFFLINE: Final[frozenset[str]] = frozenset({"", "unavailable"})
 _UNKNOWN: Final[frozenset[str]] = _OFFLINE | {"unknown"}
+_TRACKER: Final[frozenset[str]] = frozenset({"not_home", "away"})
+_CATEGORY: Final[re.Pattern[str]] = re.compile(
+    r"""
+    [a-z]+         # an OpenStreetMap tag value such as "supermarket"
+    (?:_[a-z]+)*   # or "fast_food"
+    """,
+    re.VERBOSE,
+)
+_HOUSE: Final[re.Pattern[str]] = re.compile(
+    r"""
+    \d+            # a house number
+    (?:[-/]\d+)*   # or a range such as 21943-21947
+    [A-Za-z]?      # with an optional unit letter, as in 12B
+    """,
+    re.VERBOSE,
+)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -84,23 +101,48 @@ def _place(places: Changes, stay: Stay) -> str | None:
     index = bisect_right(places, stay.start, key=itemgetter(0))
     duration: dict[str, float] = {}
     for offset in range(max(0, index - 1), len(places)):
-        time, name = places[offset]
+        time, state = places[offset]
         if time >= stay.end:
             break
         until = places[offset + 1][0] if offset + 1 < len(places) else stay.end
-        if name.casefold() not in _UNKNOWN:
+        if name := _name(state):
             duration[name] = duration.get(name, 0) + min(until, stay.end) - max(time, stay.start)
     return max(duration, key=duration.__getitem__, default=None)
 
 
+def _name(state: str) -> str | None:
+    # The places integration joins its display options into one state, such as "not_home, Ralphs, supermarket, 20060,
+    # Ventura Boulevard". Keep the name a person would use: drop the tracker state and the OpenStreetMap category that
+    # comes right before the address, and join a house number to its street.
+    parts = [
+        part for piece in state.split(",") if (part := piece.strip()) and part.casefold() not in _UNKNOWN | _TRACKER
+    ]
+    names = [part for index, part in enumerate(parts) if not _category(parts, index)]
+    match names:
+        case []:
+            return None
+        case [number, street, *_] if _HOUSE.fullmatch(number) and not _HOUSE.fullmatch(street):
+            return f"{number} {street}"
+    return names[0]
+
+
+def _category(parts: list[str], index: int) -> bool:
+    # Places puts the category before the address, so a lowercase field followed by anything is one. A lone lowercase
+    # state such as "work" is a name.
+    return bool(_CATEGORY.fullmatch(parts[index])) and index + 1 < len(parts)
+
+
 def _route(trip: Trip, start: float, end: float) -> Route:
     if start == trip.start and end == trip.end:
-        return Route(
-            start=start,
-            end=end,
-            path=[p.position for p in trip.path],
-            distance_m=trip.distance_m,
-            activity=trip.activity,
+        return _flagged(
+            Route(
+                start=start,
+                end=end,
+                path=[p.position for p in trip.path],
+                distance_m=trip.distance_m,
+                activity=trip.activity,
+            ),
+            trip,
         )
     path: list[Position] = []
     length = 0.0
@@ -115,7 +157,16 @@ def _route(trip: Trip, start: float, end: float) -> Route:
             path.append(interpolate(before.position, after.position, low))
         path.append(interpolate(before.position, after.position, high))
         length += distance(before.position, after.position) * (high - low)
-    return Route(start=start, end=end, path=path, distance_m=length, activity=trip.activity)
+    return _flagged(Route(start=start, end=end, path=path, distance_m=length, activity=trip.activity), trip)
+
+
+def _flagged(route: Route, trip: Trip) -> Route:
+    # A sparse tracker can drop whole stops inside a long silence, which the card warns about.
+    start, end = route["start"], route["end"]
+    sparse_gap_s = 900
+    if any(min(after.time, end) - max(before.time, start) >= sparse_gap_s for before, after in pairwise(trip.path)):
+        route["sparse"] = True
+    return route
 
 
 class Route(TypedDict):
@@ -124,6 +175,7 @@ class Route(TypedDict):
     path: list[Position]
     distance_m: float
     activity: str | None
+    sparse: NotRequired[bool]
 
 
 __all__ = [

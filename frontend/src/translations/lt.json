@@ -39,5 +39,10 @@
   "twoFingers": "Norėdami perkelti žemėlapį, naudokite du pirštus",
   "firstVisit": "Vienintelis apsilankymas šiuo laikotarpiu",
   "visits": "Apsilankymų: {count}, vidutiniškai {average}",
-  "previousVisit": "ankstesnis {date}"
+  "previousVisit": "ankstesnis {date}",
+  "sparse": "Mažai GPS taškų, gali trūkti sustojimų",
+  "driving": "Vairavimas",
+  "walking": "Ėjimas",
+  "running": "Bėgimas",
+  "bike": "Dviratis"
 }

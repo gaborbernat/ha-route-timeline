@@ -39,5 +39,10 @@
   "twoFingers": "Bruk to fingrar for å flytte kartet",
   "firstVisit": "Einaste besøk i perioden",
   "visits": "{count} besøk, i snitt {average}",
-  "previousVisit": "førre {date}"
+  "previousVisit": "førre {date}",
+  "sparse": "Få GPS-punkt, stopp kan mangle",
+  "driving": "Køyring",
+  "walking": "Gåing",
+  "running": "Springing",
+  "bike": "Sykkel"
 }

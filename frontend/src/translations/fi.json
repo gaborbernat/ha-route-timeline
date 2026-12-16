@@ -39,5 +39,10 @@
   "twoFingers": "Siirrä karttaa kahdella sormella",
   "firstVisit": "Ainoa käynti tällä jaksolla",
   "visits": "{count} käyntiä, keskimäärin {average}",
-  "previousVisit": "edellinen {date}"
+  "previousVisit": "edellinen {date}",
+  "sparse": "Vähän GPS-pisteitä, pysähdyksiä voi puuttua",
+  "driving": "Ajo",
+  "walking": "Kävely",
+  "running": "Juoksu",
+  "bike": "Pyörä"
 }

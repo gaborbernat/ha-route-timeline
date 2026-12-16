@@ -39,5 +39,10 @@
   "twoFingers": "Haritayı taşımak için iki parmağınızı kullanın",
   "firstVisit": "Bu dönemdeki tek ziyaret",
   "visits": "{count} ziyaret, ortalama {average}",
-  "previousVisit": "önceki {date}"
+  "previousVisit": "önceki {date}",
+  "sparse": "Az GPS noktası, duraklar eksik olabilir",
+  "driving": "Araç",
+  "walking": "Yürüyüş",
+  "running": "Koşu",
+  "bike": "Bisiklet"
 }

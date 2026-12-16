@@ -39,5 +39,10 @@
   "twoFingers": "برای جابه‌جایی نقشه از دو انگشت استفاده کنید",
   "firstVisit": "تنها بازدید در این بازه",
   "visits": "{count} بازدید، به‌طور میانگین {average}",
-  "previousVisit": "قبلی {date}"
+  "previousVisit": "قبلی {date}",
+  "sparse": "نقاط GPS کم است، ممکن است توقف‌ها جا افتاده باشند",
+  "driving": "رانندگی",
+  "walking": "پیاده‌روی",
+  "running": "دویدن",
+  "bike": "دوچرخه"
 }

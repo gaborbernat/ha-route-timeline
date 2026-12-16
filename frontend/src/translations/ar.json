@@ -39,5 +39,10 @@
   "twoFingers": "استخدم إصبعين لتحريك الخريطة",
   "firstVisit": "الزيارة الوحيدة في هذه الفترة",
   "visits": "{count} زيارات، بمتوسط {average}",
-  "previousVisit": "السابقة {date}"
+  "previousVisit": "السابقة {date}",
+  "sparse": "نقاط GPS قليلة، قد تكون بعض التوقفات مفقودة",
+  "driving": "قيادة",
+  "walking": "مشي",
+  "running": "جري",
+  "bike": "دراجة"
 }

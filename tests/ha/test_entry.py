@@ -157,19 +157,9 @@ async def test_stay_outliving_the_purged_history(
     assert [(row["start"], row["end"], row["place"]) for row in rows] == [(start, end, "Home")]
 
 
-@pytest.mark.parametrize(
-    ("offline", "expected"),
-    [
-        pytest.param("unavailable", ["Automotive"], id="unavailable"),
-        pytest.param("unknown", ["Automotive", "Driving", "Automotive"], id="unknown"),
-    ],
-)
+@pytest.mark.parametrize("offline", ["unavailable", "unknown"])
 async def test_offline_activity_keeps_one_trip(
-    hass: HomeAssistant,
-    client: MockHAClientWebSocket,
-    freezer: FrozenDateTimeFactory,
-    offline: str,
-    expected: list[str],
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory, offline: str
 ) -> None:
     freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=12))
     for mode, minutes in (("Automotive", range(4)), (offline, range(4, 6)), ("Automotive", range(6, 10))):
@@ -180,7 +170,7 @@ async def test_offline_activity_keeps_one_trip(
     await hass.async_block_till_done()
     await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
     rows = (await client.receive_json())["result"]["person.demo"]
-    assert [row["activity"] for row in rows] == expected
+    assert [row["activity"] for row in rows] == ["Driving"]
 
 
 async def test_unknown_place_counts_as_unnamed_time(

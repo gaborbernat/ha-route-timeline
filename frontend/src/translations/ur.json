@@ -39,5 +39,10 @@
   "twoFingers": "نقشہ ہلانے کے لیے دو انگلیاں استعمال کریں",
   "firstVisit": "اس مدت میں واحد دورہ",
   "visits": "{count} دورے، اوسطاً {average}",
-  "previousVisit": "پچھلا {date}"
+  "previousVisit": "پچھلا {date}",
+  "sparse": "GPS پوائنٹس کم ہیں، کچھ رکنے کی جگہیں غائب ہو سکتی ہیں",
+  "driving": "ڈرائیونگ",
+  "walking": "پیدل",
+  "running": "دوڑ",
+  "bike": "سائیکل"
 }

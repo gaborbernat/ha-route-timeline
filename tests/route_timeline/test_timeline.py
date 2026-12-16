@@ -23,7 +23,7 @@ def test_remove_only_isolated_jump_and_bad_fixes(settings: Settings) -> None:
         60,
         (fixes[0], fixes[4], fixes[5]),
         pytest.approx(2223.56, abs=0.1),
-        None,
+        "Driving",
     )
 
 
@@ -79,32 +79,220 @@ def test_sparse_drive(settings: Settings, driving: str) -> None:
         pytest.param("on_foot", "in_vehicle", id="android"),
     ],
 )
-def test_check_trip_speed_by_vocabulary(settings: Settings, walking: str, driving: str) -> None:
+def test_name_trip_by_longest_mode(settings: Settings, walking: str, driving: str) -> None:
     fixes = [
         Fix(time=time, position=(1, lat), accuracy=1) for time, lat in [(0, 1), (30, 1.01), (330, 1.012), (390, 1.02)]
     ]
     trips = timeline(fixes, [(0, walking), (30, driving), (330, "Train")], settings)
-    assert [(trip.activity, trip.start, trip.end) for trip in trips if isinstance(trip, Trip)] == [
-        ("Driving", 0, 30),
-        (None, 30, 330),
-        ("Train", 330, 390),
-    ]
+    assert [(trip.activity, trip.start, trip.end) for trip in trips if isinstance(trip, Trip)] == [("Driving", 0, 390)]
 
 
 @pytest.mark.parametrize(
-    "activity",
-    [pytest.param("Bike", id="bike"), pytest.param("Sailing", id="sailing"), pytest.param("Train", id="train")],
+    ("state", "expected"),
+    [
+        pytest.param("Bike", "Bike", id="bike"),
+        pytest.param("cycling", "Bike", id="ios-cycling"),
+        pytest.param("on_bicycle", "Bike", id="android-cycling"),
+        pytest.param("Sailing", "Sailing", id="sailing"),
+        pytest.param("Train", "Train", id="train"),
+    ],
 )
-def test_check_trip_speed(settings: Settings, activity: str) -> None:
+def test_keep_named_mode_at_any_speed(settings: Settings, state: str, expected: str) -> None:
+    fixes = [Fix(time=time, position=(1, lat), accuracy=1) for time, lat in [(0, 1), (30, 1.01), (390, 1.02)]]
+    (trip,) = timeline(fixes, [(0, state)], settings)
+    assert isinstance(trip, Trip)
+    assert trip.activity == expected
+
+
+@pytest.mark.parametrize(
+    ("north", "expected"),
+    [
+        pytest.param([0, 50, 100, 150, 200, 250, 300, 350, 400], "Walking", id="walking-pace"),
+        pytest.param([0, 50, 100, 600, 1100, 1150, 1200, 1250, 1300], "Driving", id="fast-stretch"),
+        pytest.param([0, 50, 100, 600, 650, 700, 750, 800, 850], "Walking", id="one-long-step"),
+        pytest.param([0, 120, 240, 360, 480, 600, 720, 840, 960], None, id="between"),
+    ],
+)
+def test_infer_mode_of_still_trip(settings: Settings, north: list[int], expected: str | None) -> None:
+    fixes = [Fix(time=index * 60, position=(1, 1 + meters / 111195), accuracy=1) for index, meters in enumerate(north)]
+    (trip,) = timeline(fixes, [(0, "Still")], settings)
+    assert isinstance(trip, Trip)
+    assert trip.activity == expected
+
+
+@pytest.mark.parametrize(
+    ("activities", "expected"),
+    [
+        pytest.param([(0, "Driving")], None, id="driving-only"),
+        pytest.param([(0, "Walking"), (40, "Driving")], "Walking", id="walked-too"),
+    ],
+)
+def test_slow_driving(settings: Settings, activities: list[tuple[float, str]], expected: str | None) -> None:
+    fixes = [Fix(time=index * 20, position=(1, 1 + index * 20 / 111195), accuracy=1) for index in range(10)]
+    (trip,) = timeline(fixes, activities, settings)
+    assert isinstance(trip, Trip)
+    assert trip.activity == expected
+
+
+@pytest.mark.parametrize(
+    ("north", "expected"),
+    [
+        pytest.param([0, 150, 300, 450, 600, 750, 900, 1050, 1200], "Driving", id="fast-average"),
+        pytest.param([0, 40, 80, 120, 160, 400, 640, 680, 720], "Driving", id="fast-stretch"),
+        pytest.param([0, 40, 80, 120, 160, 200, 240, 280, 320], "Walking", id="walking-pace"),
+        pytest.param([0, 60, 120, 180, 240, 300, 360, 420, 480], "Walking", id="brisk-walk"),
+    ],
+)
+def test_check_walking_speed(settings: Settings, north: list[int], expected: str) -> None:
+    fixes = [Fix(time=index * 30, position=(1, 1 + meters / 111195), accuracy=1) for index, meters in enumerate(north)]
+    (trip,) = timeline(fixes, [(0, "Walking")], settings)
+    assert isinstance(trip, Trip)
+    assert trip.activity == expected
+
+
+def test_sparse_hike_ending_in_a_long_step_stays_walking(settings: Settings) -> None:
+    # Shaped on a real hike: fixes minutes apart, and a last 1.5 km step in under 3 minutes.
+    north = [(0, 0), (440, 270), (1100, 570), (2940, 1130), (3960, 1690), (4290, 2210), (4650, 2720), (4770, 3240)]
+    fixes = [Fix(time=time, position=(1, 1 + meters / 111195), accuracy=1) for time, meters in [*north, (4944, 4756)]]
+    (trip,) = timeline(fixes, [(0, "Walking")], settings)
+    assert isinstance(trip, Trip)
+    assert trip.activity == "Walking"
+
+
+def test_walk_to_the_car_names_the_drive(settings: Settings) -> None:
+    fixes = [Fix(time=index * 60, position=(1, 1 + index * 500 / 111195), accuracy=1) for index in range(11)]
+    (trip,) = timeline(fixes, [(0, "Walking"), (60, "Still")], settings)
+    assert isinstance(trip, Trip)
+    assert trip.activity == "Driving"
+
+
+def test_keep_departure_in_one_trip(settings: Settings) -> None:
     fixes = [
-        Fix(time=time, position=(1, lat), accuracy=1) for time, lat in [(0, 1), (30, 1.01), (330, 1.012), (390, 1.02)]
+        Fix(time=time, position=(1, 1 + meters / 111195), accuracy=5)
+        for time, meters in [(0, 0), (60, 230), (120, 900), (180, 1600), (240, 2300)]
     ]
-    trips = timeline(fixes, [(0, "Walking"), (30, "Driving"), (330, activity)], settings)
-    assert [(trip.activity, trip.start, trip.end) for trip in trips if isinstance(trip, Trip)] == [
-        ("Driving", 0, 30),
-        (None, 30, 330),
-        (activity, 330, 390),
+    trips = list(timeline(fixes, [(0, "Still"), (100, "Driving")], settings))
+    assert [(trip.activity, trip.start, trip.end) for trip in trips if isinstance(trip, Trip)] == [("Driving", 0, 240)]
+
+
+@pytest.mark.parametrize(
+    ("north", "end", "center"),
+    [
+        pytest.param(
+            [*((t, 0) for t in range(0, 1200, 60)), (1200, 325), (1224, 30), *((t, 30) for t in range(1300, 2500, 60))],
+            2440,
+            30 * 1216 / 2356,
+            id="stray-fix",
+        ),
+        pytest.param(
+            [*((t, 0) for t in range(0, 1800, 60)), *((t, 300) for t in range(1770, 2370, 60))],
+            2310,
+            300 * 540 / 2280,
+            id="jump",
+        ),
+    ],
+)
+def test_join_stop_split_by_jitter(settings: Settings, north: list[tuple[int, int]], end: float, center: float) -> None:
+    fixes = [Fix(time=time, position=(1, 1 + meters / 111195), accuracy=5) for time, meters in north]
+    (joined,) = timeline(fixes, [], settings)
+    assert isinstance(joined, Stay)
+    assert (joined.start, joined.end) == (0, end)
+    assert joined.center[1] == pytest.approx(1 + center / 111195, abs=1e-7)
+
+
+@pytest.mark.parametrize(
+    ("north", "activities"),
+    [
+        pytest.param(
+            [*((t, 0) for t in range(0, 1200, 60)), (1260, 150), *((t, 300) for t in range(1320, 2520, 60))],
+            [],
+            id="next-door",
+        ),
+        pytest.param(
+            [
+                *((t, 0) for t in range(0, 1200, 60)),
+                *((t, 100 + 50 * step) for step, t in enumerate(range(1230, 1350, 30))),
+                *((t, 20) for t in range(1380, 2580, 60)),
+            ],
+            [],
+            id="loop-around-the-block",
+        ),
+        pytest.param(
+            [*((t, 0) for t in range(0, 1200, 60)), (1200, 325), (1290, 30), *((t, 30) for t in range(1300, 2500, 60))],
+            [(1150, "Bike"), (1295, "Still")],
+            id="bike-ride",
+        ),
+        pytest.param(
+            [*((t, 0) for t in range(0, 1200, 60)), (1200, 325), (1440, 30), *((t, 30) for t in range(1500, 2700, 60))],
+            [],
+            id="long-hop",
+        ),
+        pytest.param(
+            [*((t, 0) for t in range(0, 1200, 60)), *((t, 400) for t in range(1170, 2370, 60))], [], id="far-jump"
+        ),
+        pytest.param(
+            [
+                *((t, 0) for t in range(0, 1200, 60)),
+                (1200, 400),
+                (1224, 180),
+                *((t, 180) for t in range(1300, 2500, 60)),
+            ],
+            [],
+            id="brief-hop-to-neighbour",
+        ),
+    ],
+)
+def test_keep_real_outing(
+    settings: Settings, north: list[tuple[int, int]], activities: list[tuple[float, str]]
+) -> None:
+    fixes = [Fix(time=time, position=(1, 1 + meters / 111195), accuracy=5) for time, meters in north]
+    custom = Settings(
+        radius_m=settings.radius_m,
+        minimum_s=settings.minimum_s,
+        activity_minimum_s={"Bike": 60},
+        accuracy_m=settings.accuracy_m,
+        speed_kmh=settings.speed_kmh,
+    )
+    assert [type(segment) for segment in timeline(fixes, activities, custom)] == [Stay, Trip, Stay]
+
+
+def test_keep_evening_walk_from_home(settings: Settings) -> None:
+    # Shaped on a real evening: home, a 3-minute walk, 20 minutes 280 m away drifting back toward home, a short walk
+    # back. Chained joins used to fold all of it into one stay at home.
+    north = [
+        *((t, 0) for t in range(0, 3600, 300)),
+        (3780, 220),
+        *((t, 280) for t in range(3840, 4800, 120)),
+        *((t, 180) for t in range(4800, 5040, 120)),
+        (5100, 80),
+        *((t, 0) for t in range(5220, 8820, 300)),
     ]
+    fixes = [Fix(time=time, position=(1, 1 + meters / 111195), accuracy=5) for time, meters in north]
+    segments = timeline(fixes, [], settings)
+    assert [type(segment) for segment in segments] == [Stay, Trip, Stay, Trip, Stay]
+
+
+def test_join_only_once(settings: Settings) -> None:
+    north = [
+        *((t, 0) for t in range(0, 1200, 60)),
+        (1200, 300),
+        (1224, 60),
+        *((t, 60) for t in range(1300, 2500, 60)),
+        (2500, 400),
+        (2524, 120),
+        *((t, 120) for t in range(2600, 3800, 60)),
+    ]
+    fixes = [Fix(time=time, position=(1, 1 + meters / 111195), accuracy=5) for time, meters in north]
+    assert [(type(segment), segment.start) for segment in timeline(fixes, [], settings)] == [
+        (Stay, 0),
+        (Trip, 2440),
+        (Stay, 2524),
+    ]
+
+
+def test_activity_during_silence_splits_the_stay(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(1, 1), accuracy=1) for t in (0, MAX_GAP_S * 2)]
+    assert list(timeline(fixes, [(10, "Driving"), (20, "Still")], settings)) == []
 
 
 def test_distant_stays_keep_connecting_trip(settings: Settings) -> None:
@@ -138,13 +326,9 @@ def test_short_recording_preserves_every_fix(settings: Settings) -> None:
 
 def test_activity_between_fixes(settings: Settings) -> None:
     fixes = [Fix(time=time, position=(2, 1 + time / 60000), accuracy=2) for time in (0, 120, 240)]
-    trips = list(timeline(fixes, [(0, "Walking"), (60, "Bike"), (90, "Walking")], settings))
-    assert [(item.activity, item.start, item.end) for item in trips if isinstance(item, Trip)] == [
-        ("Walking", 0, 60),
-        ("Bike", 60, 90),
-        ("Walking", 90, 240),
-    ]
-    assert sum(item.distance_m for item in trips if isinstance(item, Trip)) == pytest.approx(444.78, abs=0.1)
+    (trip,) = timeline(fixes, [(0, "Walking"), (60, "Bike"), (90, "Walking")], settings)
+    assert isinstance(trip, Trip)
+    assert (trip.activity, trip.start, trip.end, trip.distance_m) == ("Walking", 0, 240, pytest.approx(444.78, abs=0.1))
 
 
 def test_short_pause_without_movement(settings: Settings) -> None:
@@ -152,8 +336,13 @@ def test_short_pause_without_movement(settings: Settings) -> None:
     assert list(timeline(fixes, [], settings)) == []
 
 
-def test_offline_gap(settings: Settings) -> None:
-    fixes = [Fix(time=t, position=(1, 1), accuracy=1) for t in (0, MAX_GAP_S)]
+def test_quiet_tracker_stays_put(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(1, 1), accuracy=1) for t in (0, MAX_GAP_S * 2)]
+    assert list(timeline(fixes, [], settings)) == [Stay(start=0, end=MAX_GAP_S * 2, center=(1, 1))]
+
+
+def test_offline_gap_after_moving(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(1, lat), accuracy=1) for t, lat in [(0, 1), (MAX_GAP_S, 1.01)]]
     assert list(timeline(fixes, [], settings)) == []
 
 
@@ -202,9 +391,9 @@ def test_speed_check_stops_at_offline_gap(settings: Settings) -> None:
         Fix(time=18000, position=(30, 1), accuracy=1),
         Fix(time=18000 + MAX_GAP_S, position=(30, 1), accuracy=1),
     ]
-    (flight,) = timeline(fixes, [], settings)
+    flight, landed = timeline(fixes, [], settings)
     assert isinstance(flight, Trip)
-    assert flight.path == tuple(fixes[:2])
+    assert (flight.path, landed) == (tuple(fixes[:2]), Stay(start=18000, end=18000 + MAX_GAP_S, center=(30, 1)))
 
 
 @pytest.mark.parametrize(
@@ -258,7 +447,7 @@ def test_dense_pause_during_walk() -> None:
     fixes.extend(Fix(time=100 + step / 8, position=(1, 1.001 + step % 5 / 1e6), accuracy=1) for step in range(5761))
     fixes.append(Fix(time=900, position=(1, 1.002), accuracy=1))
     segments = timeline(fixes, [(0, "Walking"), (100, "Still"), (900, "Walking")], settings)
-    assert [type(segment) for segment in segments] == [Trip, Trip]
+    assert [type(segment) for segment in segments] == [Trip]
 
 
 def test_shorter_approach_extends_departure_estimate() -> None:

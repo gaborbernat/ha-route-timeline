@@ -39,5 +39,10 @@
   "twoFingers": "Notaðu tvo fingur til að færa kortið",
   "firstVisit": "Eina heimsóknin á tímabilinu",
   "visits": "{count} heimsóknir, að meðaltali {average}",
-  "previousVisit": "síðast {date}"
+  "previousVisit": "síðast {date}",
+  "sparse": "Fáir GPS-punktar, stopp gætu vantað",
+  "driving": "Akstur",
+  "walking": "Ganga",
+  "running": "Hlaup",
+  "bike": "Hjól"
 }

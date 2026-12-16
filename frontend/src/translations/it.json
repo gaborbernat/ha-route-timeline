@@ -39,5 +39,10 @@
   "twoFingers": "Usa due dita per spostare la mappa",
   "firstVisit": "Unica visita in questo periodo",
   "visits": "{count} visite, in media {average}",
-  "previousVisit": "precedente {date}"
+  "previousVisit": "precedente {date}",
+  "sparse": "Pochi punti GPS, potrebbero mancare delle soste",
+  "driving": "In auto",
+  "walking": "A piedi",
+  "running": "Corsa",
+  "bike": "Bici"
 }

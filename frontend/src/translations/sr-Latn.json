@@ -39,5 +39,10 @@
   "twoFingers": "Koristite dva prsta za pomeranje mape",
   "firstVisit": "Jedina poseta u ovom periodu",
   "visits": "Poseta: {count}, prosečno {average}",
-  "previousVisit": "prethodna {date}"
+  "previousVisit": "prethodna {date}",
+  "sparse": "Malo GPS tačaka, neka zaustavljanja mogu nedostajati",
+  "driving": "Vožnja",
+  "walking": "Hodanje",
+  "running": "Trčanje",
+  "bike": "Bicikl"
 }

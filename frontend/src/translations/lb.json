@@ -39,5 +39,10 @@
   "twoFingers": "Benotzt zwee Fanger fir d'Kaart ze beweegen",
   "firstVisit": "Eenzege Besuch an dësem Zäitraum",
   "visits": "{count} Besuch, am Duerchschnëtt {average}",
-  "previousVisit": "lescht {date}"
+  "previousVisit": "lescht {date}",
+  "sparse": "Wéineg GPS-Punkten, Stoppe kënne feelen",
+  "driving": "Fueren",
+  "walking": "Goen",
+  "running": "Lafen",
+  "bike": "Vëlo"
 }

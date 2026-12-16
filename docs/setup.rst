@@ -16,13 +16,31 @@ Use Home Assistant 2026.10.4 or later. You need an administrator account to view
 #. Refresh the browser. Edit a dashboard, choose **Add card → Route Timeline** and save. The integration registers
    the card automatically.
 
-The setup form and card use your Home Assistant profile language. Tracker names, places and activity values keep the
-text reported by their source.
+The setup form and card use your Home Assistant profile language. Tracker names and activities other than the four
+modes below keep the text reported by their source.
 
-The activity sensor can report the companion app states directly. Route Timeline estimates travel at driving speed for
-``Driving``, ``Automotive`` (iOS) and ``in_vehicle`` (Android). A trip that moves faster than 15 km/h while the sensor
-reports ``Walking``, ``on_foot``, ``Still``, ``Stationary``, ``tilting`` or ``Unknown`` shows as ``Driving``. Matching
-ignores case. Other states, such as ``Cycling`` or ``Bike``, keep their name.
+The activity sensor can report the companion app states directly, in any case. Each trip shows one activity: the one the
+sensor reported for longest between two stops. Time the sensor spent on ``Still`` counts too, so a short walk to the car
+does not name the drive.
+
+- ``Driving``, ``Automotive`` (iOS) and ``in_vehicle`` (Android) show as **Driving**.
+- ``Walking`` and ``on_foot`` show as **Walking**, ``Running`` as **Running**, and ``Cycling``, ``on_bicycle`` and
+  ``Bike`` as **Bike**. The card shows these four in your language.
+- ``Still``, ``Stationary``, ``tilting`` and ``Unknown`` name no activity. When they cover most of a trip, or the
+  tracker has no activity sensor, the speed names it: **Driving** above 15 km/h on average or when a minute of it
+  spanning at least three positions passes 25 km/h, **Walking** up to 7 km/h, and no activity in between.
+- A **Walking** trip shows as **Driving** when it is that fast by the same measure.
+- A **Driving** trip slower than 6 km/h shows as **Walking** if the sensor also reported walking, and with no activity
+  otherwise.
+- Other states, such as ``Train`` or ``Sailing``, keep their name.
+
+``activity_icon_map`` keys may use either the mode name or any state the sensor reports for it, so ``Automotive:
+mdi:car-sports`` still changes the icon of **Driving** trips.
+
+A place sensor from the `Places <https://github.com/custom-components/places>`_ integration joins several fields into
+one state, such as ``not_home, Ralphs, supermarket, 20060, Ventura Boulevard``. The card shows the name, ``Ralphs``,
+skipping the tracker state and lowercase map categories followed by other fields. An address without a name shows as house number
+and street, such as ``20060 Ventura Boulevard``.
 
 .. tab:: Choose tracks
 
@@ -191,7 +209,22 @@ Gaps in the route
 ~~~~~~~~~~~~~~~~~
 
 Set either GPS filter to **0** to disable it. Sparse updates can shift arrival and departure times.
-A gap of 12 hours or more starts a new track. The map leaves that interval blank.
+A gap of 12 hours or more starts a new track, and the map leaves that interval blank. A tracker that goes quiet for
+longer, such as a parked car or a phone left at home, keeps one stop for the whole time if it reports again from within
+the stop radius and its activity sensor reported no movement in between.
+
+GPS noise can split one stop into two with a short hop between them. Route Timeline joins them once, never chaining
+joins, when:
+
+- the hop lasts under a minute and the two stops are within three stop radii, or
+- the hop is shorter than the minimum stop time, the stops are within one stop radius, and the hop is a single stray
+  position.
+
+A hop that the activity sensor reports for at least that activity's minimum time, such as a short bike ride, is never
+joined.
+
+A trip with 15 minutes or more between two positions, for example while the phone saved power, shows a dotted badge
+and a dashed line on the map. Stops during that time may be missing.
 
 After a manual recorder purge, the integration reads the affected period from the recorder on every request until
 you reload the integration. This prevents it from caching partial results while the recorder deletes batches.

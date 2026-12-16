@@ -39,5 +39,10 @@
   "twoFingers": "ใช้สองนิ้วเพื่อเลื่อนแผนที่",
   "firstVisit": "การมาเยือนครั้งเดียวในช่วงนี้",
   "visits": "มาเยือน {count} ครั้ง เฉลี่ย {average}",
-  "previousVisit": "ครั้งก่อน {date}"
+  "previousVisit": "ครั้งก่อน {date}",
+  "sparse": "จุด GPS น้อย อาจไม่มีจุดแวะบางจุด",
+  "driving": "ขับรถ",
+  "walking": "เดิน",
+  "running": "วิ่ง",
+  "bike": "จักรยาน"
 }

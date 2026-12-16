@@ -39,5 +39,10 @@
   "twoFingers": "Gebruik twee vingers om de kaart te verplaatsen",
   "firstVisit": "Enige bezoek in deze periode",
   "visits": "{count} bezoeken, gemiddeld {average}",
-  "previousVisit": "vorige {date}"
+  "previousVisit": "vorige {date}",
+  "sparse": "Weinig GPS-punten, stops kunnen ontbreken",
+  "driving": "Rijden",
+  "walking": "Lopen",
+  "running": "Hardlopen",
+  "bike": "Fiets"
 }

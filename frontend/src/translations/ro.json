@@ -39,5 +39,10 @@
   "twoFingers": "Folosiți două degete pentru a muta harta",
   "firstVisit": "Singura vizită în această perioadă",
   "visits": "{count} vizite, în medie {average}",
-  "previousVisit": "anterioara {date}"
+  "previousVisit": "anterioara {date}",
+  "sparse": "Puține puncte GPS, pot lipsi opriri",
+  "driving": "Condus",
+  "walking": "Mers pe jos",
+  "running": "Alergare",
+  "bike": "Bicicletă"
 }
