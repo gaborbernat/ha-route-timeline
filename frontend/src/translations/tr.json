@@ -75,5 +75,7 @@
   "riders": "Birlikte: {names}",
   "exportTrip": "Yolculuğu dışa aktar",
   "exportDay": "Günü dışa aktar",
-  "exportDays": "{count} günü dışa aktar"
+  "exportDays": "{count} günü dışa aktar",
+  "importOlder": "Daha eski geçmişi içe aktar…",
+  "staleArchive": "Eski ayarlarla hesaplandı"
 }

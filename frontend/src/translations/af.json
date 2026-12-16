@@ -75,5 +75,7 @@
   "riders": "Saam met {names}",
   "exportTrip": "Voer rit uit",
   "exportDay": "Voer dag uit",
-  "exportDays": "Voer {count} dae uit"
+  "exportDays": "Voer {count} dae uit",
+  "importOlder": "Voer ouer geskiedenis in…",
+  "staleArchive": "Met ouer instellings bereken"
 }

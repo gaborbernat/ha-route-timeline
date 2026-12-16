@@ -75,5 +75,7 @@
   "riders": "{names} के साथ",
   "exportTrip": "यात्रा निर्यात करें",
   "exportDay": "दिन निर्यात करें",
-  "exportDays": "{count} दिन निर्यात करें"
+  "exportDays": "{count} दिन निर्यात करें",
+  "importOlder": "पुराना इतिहास आयात करें…",
+  "staleArchive": "पुरानी सेटिंग्स से गणना की गई"
 }

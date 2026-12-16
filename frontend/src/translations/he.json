@@ -75,5 +75,7 @@
   "riders": "עם {names}",
   "exportTrip": "ייצוא נסיעה",
   "exportDay": "ייצוא יום",
-  "exportDays": "ייצוא {count} ימים"
+  "exportDays": "ייצוא {count} ימים",
+  "importOlder": "ייבוא היסטוריה ישנה יותר…",
+  "staleArchive": "חושב עם הגדרות ישנות יותר"
 }

@@ -8,6 +8,8 @@ import type { formatters, Messages } from "./locale";
 // Meters traveled on each day of a range, or nothing when the request failed and is worth trying again.
 export type Distances = (start: string, end: string) => Promise<Record<string, number> | undefined>;
 
+const integration = "/config/integrations/integration/route_timeline";
+
 // Fewer meters than this are GPS drift, not a trip worth marking.
 const moved = 50;
 
@@ -126,8 +128,18 @@ export class MonthPicker extends LitElement {
     .grid button[aria-pressed="true"] small {
       color: inherit;
     }
+    .import {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px 2px;
+      color: var(--subtle);
+      font-size: 12px;
+      text-align: center;
+    }
     @media (pointer: coarse) {
-      button {
+      button,
+      .import {
         min-height: 44px;
         min-width: 44px;
       }
@@ -143,6 +155,7 @@ export class MonthPicker extends LitElement {
     min: { attribute: false },
     max: { attribute: false },
     label: { attribute: false },
+    importable: { attribute: false },
     format: { attribute: false },
     text: { attribute: false },
   };
@@ -150,6 +163,7 @@ export class MonthPicker extends LitElement {
   declare min: string;
   declare max: string;
   declare label: string;
+  declare importable: boolean;
   declare format: ReturnType<typeof formatters>;
   declare text: Messages;
   private distances!: Distances;
@@ -251,6 +265,15 @@ export class MonthPicker extends LitElement {
     this.show(months(this.focused, count));
   }
 
+  // A month button the move disables drops focus to the page, where Escape no longer reaches the calendar.
+  private page(count: number, button: EventTarget | null) {
+    this.move(count);
+    void this.updateComplete.then(() => {
+      if (button instanceof HTMLButtonElement && button.disabled)
+        this.renderRoot.querySelectorAll<HTMLElement>('.grid [tabindex="0"]')[0].focus();
+    });
+  }
+
   // The keys of the ARIA date grid pattern; the arrows follow the reading direction.
   private readonly keys = (event: KeyboardEvent) => {
     const back = document.documentElement.dir === "rtl" ? 1 : -1;
@@ -301,8 +324,8 @@ export class MonthPicker extends LitElement {
         <button
           aria-label=${this.text.previousMonth}
           ?disabled=${this.month <= this.min}
-          @click=${() => {
-            this.move(-1);
+          @click=${({ currentTarget }: MouseEvent) => {
+            this.page(-1, currentTarget);
           }}
         >
           ${icon(mdiChevronLeft)}
@@ -311,8 +334,8 @@ export class MonthPicker extends LitElement {
         <button
           aria-label=${this.text.nextMonth}
           ?disabled=${this.month.slice(0, 7) >= this.max.slice(0, 7)}
-          @click=${() => {
-            this.move(1);
+          @click=${({ currentTarget }: MouseEvent) => {
+            this.page(1, currentTarget);
           }}
         >
           ${icon(mdiChevronRight)}
@@ -342,6 +365,24 @@ export class MonthPicker extends LitElement {
           </button>`;
         })}
       </div>
+      ${
+        // The start of history is where someone looks for older days, so that is where importing them is offered.
+        this.importable && this.month.slice(0, 7) === this.min.slice(0, 7)
+          ? html`<a
+              class="import"
+              href=${integration}
+              @click=${(event: MouseEvent) => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+                event.preventDefault();
+                this.toggle(false);
+                // Home Assistant's router follows this event, so the dashboard switches pages without a reload.
+                window.history.pushState(null, "", integration);
+                window.dispatchEvent(new CustomEvent("location-changed"));
+              }}
+              >${this.text.importOlder}</a
+            >`
+          : null
+      }
     </div>`;
   }
 }

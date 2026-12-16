@@ -15,6 +15,8 @@ export type Visit = Interval & {
   charging_s?: number;
   charged_kwh?: number;
   battery?: [number, number];
+  // An archived day saved under other settings or an older engine than the one running now.
+  archived?: "stale";
 };
 export type Trip = Interval & {
   path: Position[];
@@ -30,6 +32,7 @@ export type Trip = Interval & {
   energy_kwh?: number;
   battery?: [number, number];
   odometer_m?: number;
+  archived?: "stale";
 };
 export type Segment = Visit | Trip;
 type Tracks = Partial<Record<string, Segment[]>>;

@@ -75,5 +75,7 @@
   "riders": "Med {names}",
   "exportTrip": "Eksporter tur",
   "exportDay": "Eksporter dag",
-  "exportDays": "Eksporter {count} dager"
+  "exportDays": "Eksporter {count} dager",
+  "importOlder": "Importer eldre historikk…",
+  "staleArchive": "Beregnet med eldre innstillinger"
 }

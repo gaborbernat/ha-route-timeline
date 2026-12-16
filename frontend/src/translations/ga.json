@@ -75,5 +75,7 @@
   "riders": "Le {names}",
   "exportTrip": "Easpórtáil an turas",
   "exportDay": "Easpórtáil an lá",
-  "exportDays": "Easpórtáil {count} lá"
+  "exportDays": "Easpórtáil {count} lá",
+  "importOlder": "Iompórtáil stair níos sine…",
+  "staleArchive": "Ríofa le socruithe níos sine"
 }

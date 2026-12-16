@@ -75,5 +75,7 @@
   "riders": "Z: {names}",
   "exportTrip": "Eksportuj przejazd",
   "exportDay": "Eksportuj dzień",
-  "exportDays": "Eksportuj dni: {count}"
+  "exportDays": "Eksportuj dni: {count}",
+  "importOlder": "Importuj starszą historię…",
+  "staleArchive": "Obliczono przy starszych ustawieniach"
 }

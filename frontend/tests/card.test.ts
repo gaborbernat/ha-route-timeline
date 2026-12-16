@@ -127,8 +127,11 @@ function setup() {
   const unsubscribe = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const subscribeMessage = vi.fn<Hass["connection"]["subscribeMessage"]>().mockResolvedValue(unsubscribe);
   const callWS = vi.fn<Hass["callWS"]>();
+  // Most tests run against a backend from before bounds, which keeps their own answers in order.
+  const bounds = vi.fn<Hass["callWS"]>().mockRejectedValue({ code: "unknown_command", message: "Unknown command." });
   // Like the integration, answer a range from the same per-day results.
   const requests = vi.fn((request: Parameters<Hass["callWS"]>[0]) => {
+    if (request.type === "route_timeline/bounds") return bounds(request);
     if (request.type !== "route_timeline/days") return callWS(request);
     const days = dates(
       String(request.end),
@@ -151,7 +154,7 @@ function setup() {
   };
   card.hass = hass;
   document.body.append(card);
-  return { card, hass, unsubscribe, subscribeMessage, callWS, requests };
+  return { card, hass, unsubscribe, subscribeMessage, callWS, requests, bounds };
 }
 
 function find(root: ParentNode, selector: string) {
@@ -926,8 +929,11 @@ it("renders completed days while updates keep arriving", async () => {
   });
   expect(card.renderRoot.textContent).toContain("Loading history");
   const range = { type: "route_timeline/days", start: "2025-03-07", end: "2025-03-09" };
+  // The refresh of every day also asks where history starts again, since an import can move it.
   expect(requests.mock.calls.filter(([request]) => String(request.type).startsWith("route_timeline/"))).toEqual([
+    [{ type: "route_timeline/bounds" }],
     [range],
+    [{ type: "route_timeline/bounds" }],
     [range],
   ]);
   card.remove();
@@ -3193,4 +3199,180 @@ it("counts miles in the month picker and lets an unexpected failure through", as
   const load = (month as unknown as { distances: Distances }).distances;
   callWS.mockRejectedValueOnce(new TypeError("Broken"));
   await expect(load("2025-01-01", "2025-01-02")).rejects.toThrow("Broken");
+});
+
+it.each([
+  ["at the start of history", { earliest: "2025-01-15" }, ["2025-01"]],
+  ["from today without any history", { earliest: null }, ["2025-03"]],
+])("stops the calendar and offers older history %s", async (_, answer, linked) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS, bounds } = setup();
+  bounds.mockResolvedValue(answer);
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  const month = await vi.waitFor(() => picker(card));
+  await vi.waitFor(() => {
+    expect(month.min).toBe(answer.earliest ?? "2025-03-12");
+  });
+  const shown = [];
+  const [previous] = await open(month);
+  for (let step = 0; step < 3; step++) {
+    await month.updateComplete;
+    if (month.renderRoot.querySelector(".import"))
+      shown.push(month.renderRoot.querySelector("header span")?.textContent);
+    if (previous.disabled) break;
+    previous.focus();
+    previous.click();
+  }
+  await month.updateComplete;
+  expect(month.shadowRoot?.activeElement?.closest(".grid")).not.toBeNull();
+  expect(shown).toEqual(
+    linked.map((key) =>
+      new Date(key + "-01").toLocaleString("en", { month: "long", year: "numeric", timeZone: "UTC" }),
+    ),
+  );
+  expect(month.renderRoot.querySelector(".import")?.getAttribute("href")).toBe(
+    "/config/integrations/integration/route_timeline",
+  );
+  expect(card.renderRoot.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.disabled).toBe(
+    answer.earliest === null,
+  );
+});
+
+it("keeps the calendar open-ended and quiet when the integration has no bounds", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, hass, callWS, bounds } = setup();
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  const month = await vi.waitFor(() => picker(card));
+  await vi.waitFor(() => {
+    expect(bounds).toHaveBeenCalled();
+  });
+  await open(month);
+  expect([month.min, month.renderRoot.querySelector(".import")]).toEqual(["0002-01-01", null]);
+  bounds.mockRejectedValueOnce(new TypeError("Broken"));
+  const internal = card as unknown as { bound: (hass: Hass, history: unknown) => Promise<void> };
+  await expect(internal.bound(hass, undefined)).rejects.toThrow("Broken");
+});
+
+it("asks for the start of history again once the integration is back and keeps only the latest answer", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, hass, callWS, bounds } = setup();
+  const late = Promise.withResolvers<unknown>();
+  bounds
+    .mockRejectedValueOnce({ code: "home_assistant_error", message: "Not loaded" })
+    .mockReturnValueOnce(late.promise)
+    .mockResolvedValue({ earliest: "2025-02-01" });
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  const month = await vi.waitFor(() => picker(card));
+  await vi.waitFor(() => {
+    expect(bounds).toHaveBeenCalledOnce();
+  });
+  const loading = (components: string[]) => ({ ...hass, config: { ...hass.config, components } });
+  const started = loading(["route_timeline", "zone"]);
+  card.hass = started;
+  card.hass = { ...started, connected: false };
+  card.hass = started;
+  await vi.waitFor(() => {
+    expect(month.min).toBe("2025-02-01");
+  });
+  late.resolve({ earliest: "2024-01-01" });
+  await late.promise;
+  await card.updateComplete;
+  // Once the start is known, a further integration loading elsewhere does not ask again.
+  const asked = bounds.mock.calls.length;
+  card.hass = loading(["route_timeline", "sun"]);
+  expect([month.min, bounds.mock.calls.length]).toEqual(["2025-02-01", asked]);
+});
+
+it.each([
+  ["shrinks a range inside history", 7, "2025-03-08", ["2025-03-07", "2025-03-06", "2025-03-08"]],
+  ["shrinks a range that began before history", 30, "2025-02-20", ["2025-02-12", "2025-02-11", "2025-02-20"]],
+])("lets the end field %s", async (_, days, picked, [min, start, end]) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS, bounds } = setup();
+  bounds.mockResolvedValue({ earliest: "2025-03-05" });
+  callWS.mockResolvedValue({});
+  card.setConfig({ days });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("input")[1].min).toBe(min);
+  });
+  const field = card.renderRoot.querySelectorAll("input")[1];
+  field.value = picked;
+  field.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  expect([...card.renderRoot.querySelectorAll("input")].map(({ value }) => value)).toEqual([start, end]);
+});
+
+it("moves the start of history after an import and opens the integration in place", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS, bounds, subscribeMessage } = setup();
+  const late = Promise.withResolvers<unknown>();
+  bounds.mockReturnValueOnce(late.promise).mockResolvedValue({ earliest: "2025-03-01" });
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  const month = await vi.waitFor(() => picker(card));
+  // An answer for a card that has restarted since is dropped.
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(picker(card).min).toBe("2025-03-01");
+  });
+  late.resolve({ earliest: "2024-01-01" });
+  await late.promise;
+  await card.updateComplete;
+  expect(picker(card).min).toBe("2025-03-01");
+  bounds.mockResolvedValue({ earliest: "2025-02-01" });
+  await vi.waitFor(() => {
+    expect(subscribeMessage.mock.calls.length).toBeGreaterThan(1);
+  });
+  subscribeMessage.mock.calls.at(-1)?.[0]("*");
+  await vi.waitFor(() => {
+    expect(picker(card).min).toBe("2025-02-01");
+  });
+  const navigated = vi.fn();
+  window.addEventListener("location-changed", navigated);
+  const push = vi.spyOn(window.history, "pushState").mockImplementation(() => undefined);
+  onTestFinished(() => {
+    window.removeEventListener("location-changed", navigated);
+    push.mockRestore();
+  });
+  await open(month);
+  find(month.renderRoot, "header button").dispatchEvent(new MouseEvent("click"));
+  await month.updateComplete;
+  const link = find(month.renderRoot, ".import");
+  const modified = new MouseEvent("click", { ctrlKey: true, cancelable: true });
+  link.dispatchEvent(modified);
+  expect([modified.defaultPrevented, navigated.mock.calls.length]).toEqual([false, 0]);
+  link.dispatchEvent(new MouseEvent("click", { cancelable: true }));
+  await month.updateComplete;
+  expect([push.mock.calls, navigated.mock.calls.length]).toEqual([
+    [[null, "", "/config/integrations/integration/route_timeline"]],
+    1,
+  ]);
+  expect(month.renderRoot.querySelector('[role="dialog"]')).toBeNull();
+});
+
+it("notes on a selected row that an archived day was computed with older settings", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [{ ...trip, archived: "stale" }, stop],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const [stale, current] = card.renderRoot.querySelectorAll<HTMLButtonElement>(".row");
+  expect(stale.querySelector(".badge")).toBeNull();
+  stale.click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details")?.textContent).toContain("Computed with older settings");
+  current.click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details")?.textContent).not.toContain("Computed with older settings");
 });

@@ -75,5 +75,7 @@
   "riders": "Honekin: {names}",
   "exportTrip": "Esportatu bidaia",
   "exportDay": "Esportatu eguna",
-  "exportDays": "Esportatu {count} egun"
+  "exportDays": "Esportatu {count} egun",
+  "importOlder": "Inportatu historia zaharragoa…",
+  "staleArchive": "Ezarpen zaharragoekin kalkulatua"
 }

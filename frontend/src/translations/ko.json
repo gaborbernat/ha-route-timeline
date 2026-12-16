@@ -75,5 +75,7 @@
   "riders": "함께: {names}",
   "exportTrip": "이동 내보내기",
   "exportDay": "하루 내보내기",
-  "exportDays": "{count}일 내보내기"
+  "exportDays": "{count}일 내보내기",
+  "importOlder": "이전 기록 가져오기…",
+  "staleArchive": "이전 설정으로 계산됨"
 }

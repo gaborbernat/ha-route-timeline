@@ -75,5 +75,7 @@
   "riders": "Mei {names}",
   "exportTrip": "Rit eksportearje",
   "exportDay": "Dei eksportearje",
-  "exportDays": "{count} dagen eksportearje"
+  "exportDays": "{count} dagen eksportearje",
+  "importOlder": "Âldere skiednis ymportearje…",
+  "staleArchive": "Berekkene mei âldere ynstellings"
 }

@@ -75,5 +75,7 @@
   "riders": "Mukana {names}",
   "exportTrip": "Vie matka",
   "exportDay": "Vie päivä",
-  "exportDays": "Vie {count} päivää"
+  "exportDays": "Vie {count} päivää",
+  "importOlder": "Tuo vanhempi historia…",
+  "staleArchive": "Laskettu vanhemmilla asetuksilla"
 }

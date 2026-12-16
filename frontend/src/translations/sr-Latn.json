@@ -75,5 +75,7 @@
   "riders": "Sa: {names}",
   "exportTrip": "Izvezi vožnju",
   "exportDay": "Izvezi dan",
-  "exportDays": "Izvezi dane: {count}"
+  "exportDays": "Izvezi dane: {count}",
+  "importOlder": "Uvezi stariju istoriju…",
+  "staleArchive": "Izračunato sa starijim podešavanjima"
 }

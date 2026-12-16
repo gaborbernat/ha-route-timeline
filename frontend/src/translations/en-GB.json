@@ -75,5 +75,7 @@
   "riders": "With {names}",
   "exportTrip": "Export trip",
   "exportDay": "Export day",
-  "exportDays": "Export {count} days"
+  "exportDays": "Export {count} days",
+  "importOlder": "Import older history…",
+  "staleArchive": "Computed with older settings"
 }

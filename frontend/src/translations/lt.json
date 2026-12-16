@@ -75,5 +75,7 @@
   "riders": "Su {names}",
   "exportTrip": "Eksportuoti kelionę",
   "exportDay": "Eksportuoti dieną",
-  "exportDays": "Eksportuoti dienas: {count}"
+  "exportDays": "Eksportuoti dienas: {count}",
+  "importOlder": "Importuoti senesnę istoriją…",
+  "staleArchive": "Apskaičiuota pagal senesnius nustatymus"
 }

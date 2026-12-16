@@ -75,5 +75,7 @@
   "riders": "თანამგზავრები: {names}",
   "exportTrip": "მგზავრობის ექსპორტი",
   "exportDay": "დღის ექსპორტი",
-  "exportDays": "{count} დღის ექსპორტი"
+  "exportDays": "{count} დღის ექსპორტი",
+  "importOlder": "ძველი ისტორიის იმპორტი…",
+  "staleArchive": "გამოთვლილია ძველი პარამეტრებით"
 }

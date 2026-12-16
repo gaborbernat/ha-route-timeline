@@ -75,5 +75,7 @@
   "riders": "Со {names}",
   "exportTrip": "Извези патување",
   "exportDay": "Извези ден",
-  "exportDays": "Извези {count} дена"
+  "exportDays": "Извези {count} дена",
+  "importOlder": "Увези постара историја…",
+  "staleArchive": "Пресметано со постари поставки"
 }

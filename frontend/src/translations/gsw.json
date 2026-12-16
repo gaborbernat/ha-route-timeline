@@ -75,5 +75,7 @@
   "riders": "Mit {names}",
   "exportTrip": "Fahrt exportiere",
   "exportDay": "Tag exportiere",
-  "exportDays": "{count} Täg exportiere"
+  "exportDays": "{count} Täg exportiere",
+  "importOlder": "Älteri Verläuf importiere…",
+  "staleArchive": "Mit ältere Iistellige berächnet"
 }

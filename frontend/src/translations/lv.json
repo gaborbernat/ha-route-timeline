@@ -75,5 +75,7 @@
   "riders": "Kopā ar {names}",
   "exportTrip": "Eksportēt braucienu",
   "exportDay": "Eksportēt dienu",
-  "exportDays": "Eksportēt dienas: {count}"
+  "exportDays": "Eksportēt dienas: {count}",
+  "importOlder": "Importēt vecāku vēsturi…",
+  "staleArchive": "Aprēķināts ar vecākiem iestatījumiem"
 }

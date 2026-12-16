@@ -75,5 +75,7 @@
   "riders": "{names}-ի հետ",
   "exportTrip": "Արտահանել ուղևորությունը",
   "exportDay": "Արտահանել օրը",
-  "exportDays": "Արտահանել {count} օր"
+  "exportDays": "Արտահանել {count} օր",
+  "importOlder": "Ներմուծել ավելի հին պատմություն…",
+  "staleArchive": "Հաշվարկված ավելի հին կարգավորումներով"
 }

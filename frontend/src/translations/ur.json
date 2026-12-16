@@ -75,5 +75,7 @@
   "riders": "ہمراہ: {names}",
   "exportTrip": "سفر برآمد کریں",
   "exportDay": "دن برآمد کریں",
-  "exportDays": "{count} دن برآمد کریں"
+  "exportDays": "{count} دن برآمد کریں",
+  "importOlder": "پرانی تاریخ درآمد کریں…",
+  "staleArchive": "پرانی ترتیبات سے حساب لگایا گیا"
 }

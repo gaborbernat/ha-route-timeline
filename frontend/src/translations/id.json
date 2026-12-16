@@ -75,5 +75,7 @@
   "riders": "Bersama {names}",
   "exportTrip": "Ekspor perjalanan",
   "exportDay": "Ekspor hari",
-  "exportDays": "Ekspor {count} hari"
+  "exportDays": "Ekspor {count} hari",
+  "importOlder": "Impor riwayat lama…",
+  "staleArchive": "Dihitung dengan pengaturan lama"
 }

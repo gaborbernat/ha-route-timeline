@@ -75,5 +75,7 @@
   "riders": "ร่วมกับ {names}",
   "exportTrip": "ส่งออกการเดินทาง",
   "exportDay": "ส่งออกวัน",
-  "exportDays": "ส่งออก {count} วัน"
+  "exportDays": "ส่งออก {count} วัน",
+  "importOlder": "นำเข้าประวัติที่เก่ากว่า…",
+  "staleArchive": "คำนวณด้วยการตั้งค่าเดิม"
 }

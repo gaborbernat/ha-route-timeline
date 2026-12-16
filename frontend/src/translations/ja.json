@@ -75,5 +75,7 @@
   "riders": "同乗: {names}",
   "exportTrip": "移動をエクスポート",
   "exportDay": "この日をエクスポート",
-  "exportDays": "{count}日分をエクスポート"
+  "exportDays": "{count}日分をエクスポート",
+  "importOlder": "以前の履歴をインポート…",
+  "staleArchive": "以前の設定で計算"
 }

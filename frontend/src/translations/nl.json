@@ -75,5 +75,7 @@
   "riders": "Met {names}",
   "exportTrip": "Rit exporteren",
   "exportDay": "Dag exporteren",
-  "exportDays": "{count} dagen exporteren"
+  "exportDays": "{count} dagen exporteren",
+  "importOlder": "Oudere geschiedenis importeren…",
+  "staleArchive": "Berekend met oudere instellingen"
 }

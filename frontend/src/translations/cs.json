@@ -75,5 +75,7 @@
   "riders": "S {names}",
   "exportTrip": "Exportovat cestu",
   "exportDay": "Exportovat den",
-  "exportDays": "Exportovat dny: {count}"
+  "exportDays": "Exportovat dny: {count}",
+  "importOlder": "Importovat starší historii…",
+  "staleArchive": "Vypočteno se staršími nastaveními"
 }
