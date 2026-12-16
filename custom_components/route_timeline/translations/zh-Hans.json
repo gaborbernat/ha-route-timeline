@@ -58,6 +58,14 @@
           "name": "最短停留时间"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "驾车",
+        "walking": "步行",
+        "running": "跑步",
+        "bike": "骑行"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "充电状态",
                 "charge_added": "充电时增加的能量"
               }
+            },
+            "stops": {
+              "name": "轨迹规则 (可选)",
+              "description": "留空的字段使用集成的设置。",
+              "data": {
+                "radius_m": "停留半径",
+                "minimum_minutes": "最短停留时间",
+                "default_activity": "无传感器时的活动"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "里程表",
                 "charging": "充电状态",
                 "charge_added": "充电时增加的能量"
+              }
+            },
+            "stops": {
+              "name": "轨迹规则 (可选)",
+              "description": "留空的字段使用集成的设置。",
+              "data": {
+                "radius_m": "停留半径",
+                "minimum_minutes": "最短停留时间",
+                "default_activity": "无传感器时的活动"
               }
             }
           }

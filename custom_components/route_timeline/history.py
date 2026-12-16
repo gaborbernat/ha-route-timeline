@@ -27,11 +27,12 @@ from homeassistant.util import dt as dt_util
 from lru import LRU
 from sqlalchemy import select
 
-from .engine.day import Route, Samples, Visit, Zone, day
+from .engine.day import Route, Samples, Visit, Zone, day, link
 from .engine.timeline import MAX_GAP_S, Fix, Settings
 from .vehicle import annotate
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from datetime import datetime
 
 
@@ -47,7 +48,7 @@ class ServiceCalled(TypedDict):
 
 
 class Days:
-    def __init__(self, hass: HomeAssistant, tracks: Tracks, settings: Settings, vehicles: Tracks) -> None:
+    def __init__(self, hass: HomeAssistant, tracks: Tracks, settings: Mapping[str, Settings], vehicles: Tracks) -> None:
         self.hass = hass
         self.tracks = tracks
         # Read with the history but not watched: a battery ticks often, and the tracker reports when the car moves.
@@ -143,6 +144,16 @@ class Days:
         async_dispatcher_send(self.hass, CHANGED, "*")
 
     async def read(self, selected: list[date]) -> dict[date, Snapshot]:
+        # Rides are matched on every read, so a cached day picks up a car's day computed later. A car has vehicle
+        # sensors or trips that default to driving.
+        # Reports drop entities from the cached days on the event loop while the executor matches, so it gets copies.
+        recorded = {when: dict(snapshot) for when, snapshot in (await self._recorded(selected)).items()}
+        cars = {entity for entity in self.tracks if self.vehicles.get(entity) or self.settings[entity].driving}
+        # Matching dense tracks over a month takes too long for the event loop.
+        defaulted = {entity for entity in self.tracks if self.settings[entity].default_activity}
+        return await self.hass.async_add_executor_job(_linked, recorded, cars, defaulted)
+
+    async def _recorded(self, selected: list[date]) -> dict[date, Snapshot]:
         async with self.lock:
             zones = tuple(
                 Zone(
@@ -216,7 +227,7 @@ class Days:
             samples = _samples(recorded, tracks, (start.timestamp(), end.timestamp()))
             result[selected] = {
                 entity: annotate(
-                    day(track, self.settings, zones, start.timestamp(), end.timestamp()),
+                    day(track, self.settings[entity], zones, start.timestamp(), end.timestamp()),
                     recorded.rows,
                     self.vehicles.get(entity, {}),
                 )
@@ -285,6 +296,10 @@ def _nearby(timestamp: datetime) -> list[date]:
         first + timedelta(days=offset)
         for offset in range((dt_util.as_local(timestamp + _PADDING).date() - first).days + 1)
     ]
+
+
+def _linked(recorded: dict[date, Snapshot], cars: set[str], defaulted: set[str]) -> dict[date, Snapshot]:
+    return {when: link(snapshot, cars, defaulted=defaulted) for when, snapshot in recorded.items()}
 
 
 def _history(

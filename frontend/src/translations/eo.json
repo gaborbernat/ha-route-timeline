@@ -70,5 +70,6 @@
   "month": "Lastaj 30 tagoj",
   "custom": "Propra periodo",
   "previousMonth": "Antaŭa monato",
-  "nextMonth": "Sekva monato"
+  "nextMonth": "Sekva monato",
+  "riders": "Kun {names}"
 }

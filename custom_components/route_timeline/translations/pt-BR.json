@@ -58,6 +58,14 @@
           "name": "Parada mínima"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Dirigindo",
+        "walking": "Caminhando",
+        "running": "Correndo",
+        "bike": "Bicicleta"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Estado de carregamento",
                 "charge_added": "Energia adicionada ao carregar"
               }
+            },
+            "stops": {
+              "name": "Regras do percurso (opcional)",
+              "description": "Os campos vazios usam as configurações da integração.",
+              "data": {
+                "radius_m": "Raio da parada",
+                "minimum_minutes": "Parada mínima",
+                "default_activity": "Atividade sem sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Hodômetro",
                 "charging": "Estado de carregamento",
                 "charge_added": "Energia adicionada ao carregar"
+              }
+            },
+            "stops": {
+              "name": "Regras do percurso (opcional)",
+              "description": "Os campos vazios usam as configurações da integração.",
+              "data": {
+                "radius_m": "Raio da parada",
+                "minimum_minutes": "Parada mínima",
+                "default_activity": "Atividade sem sensor"
               }
             }
           }

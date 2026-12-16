@@ -70,5 +70,6 @@
   "month": "Lescht 30 Deeg",
   "custom": "Eegene Zäitraum",
   "previousMonth": "Viregte Mount",
-  "nextMonth": "Nächste Mount"
+  "nextMonth": "Nächste Mount",
+  "riders": "Mat {names}"
 }

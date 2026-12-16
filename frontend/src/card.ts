@@ -1,6 +1,7 @@
 import "./map";
 import "./editor";
 import "./sparse";
+import "./rides";
 import "./energy";
 import "./immich";
 

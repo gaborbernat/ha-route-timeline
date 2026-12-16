@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 from types import MappingProxyType
@@ -189,25 +190,31 @@ async def async_setup_entry(
     entry: RouteTimelineEntry,
 ) -> bool:
     data = entry.data
+    subentries = [track.data for track in entry.subentries.values() if track.subentry_type == TRACK]
     tracks = {
-        track.data["entity"]: {key: track.data[key] for key in ("activity", "places") if track.data.get(key)}
-        for track in entry.subentries.values()
-        if track.subentry_type == TRACK
+        track["entity"]: {key: track[key] for key in ("activity", "places") if track.get(key)} for track in subentries
     }
     # Sensors a track sets explicitly win over the ones found on a Tesla tracker's device.
     vehicles = {
-        track.data["entity"]: detect(hass, track.data["entity"])
-        | {key: track.data[key] for key in SENSORS if track.data.get(key)}
-        for track in entry.subentries.values()
-        if track.subentry_type == TRACK
+        track["entity"]: detect(hass, track["entity"]) | {key: track[key] for key in SENSORS if track.get(key)}
+        for track in subentries
     }
-    settings = Settings(
+    defaults = Settings(
         radius_m=data["radius_m"],
         minimum_s=data["minimum_minutes"] * 60,
         activity_minimum_s={row["name"]: float(row["minutes"]) * 60 for row in data.get("activity_minutes", [])},
         accuracy_m=data["accuracy_m"],
         speed_kmh=data["speed_kmh"],
     )
+    settings = {
+        track["entity"]: replace(
+            defaults,
+            radius_m=track.get("radius_m", defaults.radius_m),
+            minimum_s=track["minimum_minutes"] * 60 if "minimum_minutes" in track else defaults.minimum_s,
+            default_activity=track.get("default_activity") or None,
+        )
+        for track in subentries
+    }
     days = entry.runtime_data = Days(hass, tracks, settings, vehicles)
     await days.spans.load()
     # Adding, editing or removing a track changes the entry, and a reload applies it.

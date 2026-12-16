@@ -70,5 +70,6 @@
   "month": "30 วันที่ผ่านมา",
   "custom": "กำหนดช่วงเอง",
   "previousMonth": "เดือนก่อนหน้า",
-  "nextMonth": "เดือนถัดไป"
+  "nextMonth": "เดือนถัดไป",
+  "riders": "ร่วมกับ {names}"
 }

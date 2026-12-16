@@ -70,5 +70,6 @@
   "month": "پچھلے 30 دن",
   "custom": "حسب ضرورت مدت",
   "previousMonth": "پچھلا مہینہ",
-  "nextMonth": "اگلا مہینہ"
+  "nextMonth": "اگلا مہینہ",
+  "riders": "ہمراہ: {names}"
 }

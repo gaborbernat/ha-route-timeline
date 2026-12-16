@@ -22,6 +22,9 @@ from homeassistant.helpers.selector import (
     NumberSelectorMode,
     ObjectSelector,
     Selector,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
 )
 
@@ -32,7 +35,7 @@ if TYPE_CHECKING:
 
 Input = Mapping[str, float | list[dict[str, str | float]]]
 Track = Mapping[str, str]
-_Form = Mapping[str, str | Mapping[str, str]]
+_Form = Mapping[str, str | float | Mapping[str, str | float]]
 TRACK: Final[str] = "track"
 
 
@@ -99,14 +102,16 @@ class _TrackFlow(ConfigSubentryFlow):
         errors = {}
         if user_input is not None:
             track = _flat(user_input)
-            if any(existing.unique_id == track["entity"] for existing in entry.subentries.values()):
+            # The entity selector returns the entity ID as text; only the optional numbers are not.
+            entity = str(track["entity"])
+            if any(existing.unique_id == entity for existing in entry.subentries.values()):
                 errors["base"] = "duplicate_track"
             else:
-                return self.async_create_entry(title=track["entity"], data=track, unique_id=track["entity"])
+                return self.async_create_entry(title=entity, data=track, unique_id=entity)
         return self._form("user", vol.Required("entity"), _flat(user_input or {}), errors)
 
     def _form(
-        self, step: str, entity: vol.Marker | None, values: Mapping[str, str], errors: dict[str, str]
+        self, step: str, entity: vol.Marker | None, values: Mapping[str, str | float], errors: dict[str, str]
     ) -> SubentryFlowResult:
         schema = vol.Schema({
             **({entity: _TRACKERS} if entity else {}),
@@ -117,10 +122,21 @@ class _TrackFlow(ConfigSubentryFlow):
                 vol.Schema({vol.Optional(key): _CHARGING if key == "charging" else _SENSOR for key in SENSORS}),
                 {"collapsed": True},
             ),
+            vol.Optional("stops"): section(
+                vol.Schema({
+                    vol.Optional("radius_m"): _number(10, "m"),
+                    vol.Optional("minimum_minutes"): _number(1, "min"),
+                    vol.Optional("default_activity"): _ACTIVITY,
+                }),
+                {"collapsed": True},
+            ),
         })
+        # A track can override how its own stops are found, for example a tighter radius for a car.
+        stops = ("radius_m", "minimum_minutes", "default_activity")
         suggested = {
-            **{key: value for key, value in values.items() if key not in SENSORS},
+            **{key: value for key, value in values.items() if key not in {*SENSORS, *stops}},
             "vehicle": {key: values[key] for key in SENSORS if key in values},
+            "stops": {key: values[key] for key in stops if key in values},
         }
         return self.async_show_form(
             step_id=step, data_schema=self.add_suggested_values_to_schema(schema, suggested), errors=errors
@@ -135,12 +151,19 @@ class _TrackFlow(ConfigSubentryFlow):
         return self._form("reconfigure", None, track.data, {})
 
 
-def _flat(user_input: _Form) -> dict[str, str]:
-    # The form nests the vehicle sensors in their section; a track stores them next to the others.
-    return {
-        **{key: value for key, value in user_input.items() if isinstance(value, str)},
-        **(vehicle if isinstance(vehicle := user_input.get("vehicle"), Mapping) else {}),
-    }
+def _flat(user_input: _Form) -> dict[str, str | float]:
+    # The form nests optional fields in sections; a track stores them next to the others.
+    flat: dict[str, str | float] = {}
+    for key, value in user_input.items():
+        if isinstance(value, Mapping):
+            flat.update(value)
+        else:
+            flat[key] = value
+    return flat
+
+
+def _number(minimum: int, unit: str) -> Selector[NumberSelectorConfig]:
+    return NumberSelector({"min": minimum, "mode": NumberSelectorMode.BOX, "unit_of_measurement": unit})
 
 
 def _invalid(settings: Input) -> str | None:
@@ -169,13 +192,16 @@ def _settings() -> dict[vol.Marker, Selector]:
     }
 
 
-def _number(minimum: int, unit: str) -> Selector[NumberSelectorConfig]:
-    return NumberSelector({"min": minimum, "mode": NumberSelectorMode.BOX, "unit_of_measurement": unit})
-
-
 _TRACKERS: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": ["person", "device_tracker"]})
 _SENSOR: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": "sensor"})
 _CHARGING: Final[Selector[EntitySelectorConfig]] = EntitySelector({"domain": ["sensor", "binary_sensor"]})
+# A typed value such as Train names trips too.
+_ACTIVITY: Final[Selector[SelectSelectorConfig]] = SelectSelector({
+    "options": ["driving", "walking", "running", "bike"],
+    "custom_value": True,
+    "mode": SelectSelectorMode.DROPDOWN,
+    "translation_key": "default_activity",
+})
 
 __all__ = [
     "TRACK",

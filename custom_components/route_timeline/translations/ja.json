@@ -58,6 +58,14 @@
           "name": "最短滞在時間"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "車",
+        "walking": "徒歩",
+        "running": "ランニング",
+        "bike": "自転車"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "充電状態",
                 "charge_added": "充電で追加されたエネルギー"
               }
+            },
+            "stops": {
+              "name": "経路のルール (任意)",
+              "description": "空欄の項目は統合の設定を使います。",
+              "data": {
+                "radius_m": "滞在半径",
+                "minimum_minutes": "最短滞在時間",
+                "default_activity": "センサーがない場合のアクティビティ"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "走行距離計",
                 "charging": "充電状態",
                 "charge_added": "充電で追加されたエネルギー"
+              }
+            },
+            "stops": {
+              "name": "経路のルール (任意)",
+              "description": "空欄の項目は統合の設定を使います。",
+              "data": {
+                "radius_m": "滞在半径",
+                "minimum_minutes": "最短滞在時間",
+                "default_activity": "センサーがない場合のアクティビティ"
               }
             }
           }

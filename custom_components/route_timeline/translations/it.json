@@ -58,6 +58,14 @@
           "name": "Sosta minima"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "In auto",
+        "walking": "A piedi",
+        "running": "Corsa",
+        "bike": "Bici"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Stato di ricarica",
                 "charge_added": "Energia aggiunta durante la ricarica"
               }
+            },
+            "stops": {
+              "name": "Regole del percorso (facoltativo)",
+              "description": "I campi vuoti usano le impostazioni dell'integrazione.",
+              "data": {
+                "radius_m": "Raggio di sosta",
+                "minimum_minutes": "Sosta minima",
+                "default_activity": "Attività senza sensore"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Contachilometri",
                 "charging": "Stato di ricarica",
                 "charge_added": "Energia aggiunta durante la ricarica"
+              }
+            },
+            "stops": {
+              "name": "Regole del percorso (facoltativo)",
+              "description": "I campi vuoti usano le impostazioni dell'integrazione.",
+              "data": {
+                "radius_m": "Raggio di sosta",
+                "minimum_minutes": "Sosta minima",
+                "default_activity": "Attività senza sensore"
               }
             }
           }

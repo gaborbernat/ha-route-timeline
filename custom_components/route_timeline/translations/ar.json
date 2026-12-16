@@ -58,6 +58,14 @@
           "name": "أقصر مدة توقف"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "قيادة",
+        "walking": "مشي",
+        "running": "جري",
+        "bike": "دراجة"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "حالة الشحن",
                 "charge_added": "الطاقة المضافة أثناء الشحن"
               }
+            },
+            "stops": {
+              "name": "قواعد المسار (اختياري)",
+              "description": "تستخدم الحقول الفارغة إعدادات التكامل.",
+              "data": {
+                "radius_m": "نصف قطر التوقف",
+                "minimum_minutes": "أقصر مدة توقف",
+                "default_activity": "النشاط بدون مستشعر"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "عداد المسافات",
                 "charging": "حالة الشحن",
                 "charge_added": "الطاقة المضافة أثناء الشحن"
+              }
+            },
+            "stops": {
+              "name": "قواعد المسار (اختياري)",
+              "description": "تستخدم الحقول الفارغة إعدادات التكامل.",
+              "data": {
+                "radius_m": "نصف قطر التوقف",
+                "minimum_minutes": "أقصر مدة توقف",
+                "default_activity": "النشاط بدون مستشعر"
               }
             }
           }

@@ -58,6 +58,14 @@
           "name": "Minimum stay"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Driving",
+        "walking": "Walking",
+        "running": "Running",
+        "bike": "Bike"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Charging state",
                 "charge_added": "Energy added while charging"
               }
+            },
+            "stops": {
+              "name": "Track rules (optional)",
+              "description": "Empty fields use the integration's settings.",
+              "data": {
+                "radius_m": "Stay radius",
+                "minimum_minutes": "Minimum stay",
+                "default_activity": "Activity without a sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odometer",
                 "charging": "Charging state",
                 "charge_added": "Energy added while charging"
+              }
+            },
+            "stops": {
+              "name": "Track rules (optional)",
+              "description": "Empty fields use the integration's settings.",
+              "data": {
+                "radius_m": "Stay radius",
+                "minimum_minutes": "Minimum stay",
+                "default_activity": "Activity without a sensor"
               }
             }
           }

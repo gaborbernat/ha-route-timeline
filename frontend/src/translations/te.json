@@ -70,5 +70,6 @@
   "month": "గత 30 రోజులు",
   "custom": "అనుకూల పరిధి",
   "previousMonth": "మునుపటి నెల",
-  "nextMonth": "తదుపరి నెల"
+  "nextMonth": "తదుపరి నెల",
+  "riders": "తోడు: {names}"
 }

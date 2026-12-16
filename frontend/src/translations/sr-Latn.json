@@ -70,5 +70,6 @@
   "month": "Poslednjih 30 dana",
   "custom": "Prilagođeni period",
   "previousMonth": "Prethodni mesec",
-  "nextMonth": "Sledeći mesec"
+  "nextMonth": "Sledeći mesec",
+  "riders": "Sa: {names}"
 }

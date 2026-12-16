@@ -70,5 +70,6 @@
   "month": "Viimeiset 30 päivää",
   "custom": "Mukautettu aikaväli",
   "previousMonth": "Edellinen kuukausi",
-  "nextMonth": "Seuraava kuukausi"
+  "nextMonth": "Seuraava kuukausi",
+  "riders": "Mukana {names}"
 }

@@ -58,6 +58,14 @@
           "name": "کم از کم قیام"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "ڈرائیونگ",
+        "walking": "پیدل",
+        "running": "دوڑ",
+        "bike": "سائیکل"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "چارجنگ کی حالت",
                 "charge_added": "چارجنگ میں شامل توانائی"
               }
+            },
+            "stops": {
+              "name": "راستے کے اصول (اختیاری)",
+              "description": "خالی خانے انضمام کی ترتیبات استعمال کرتے ہیں۔",
+              "data": {
+                "radius_m": "قیام کا رداس",
+                "minimum_minutes": "کم از کم قیام",
+                "default_activity": "سینسر کے بغیر سرگرمی"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "اوڈومیٹر",
                 "charging": "چارجنگ کی حالت",
                 "charge_added": "چارجنگ میں شامل توانائی"
+              }
+            },
+            "stops": {
+              "name": "راستے کے اصول (اختیاری)",
+              "description": "خالی خانے انضمام کی ترتیبات استعمال کرتے ہیں۔",
+              "data": {
+                "radius_m": "قیام کا رداس",
+                "minimum_minutes": "کم از کم قیام",
+                "default_activity": "سینسر کے بغیر سرگرمی"
               }
             }
           }

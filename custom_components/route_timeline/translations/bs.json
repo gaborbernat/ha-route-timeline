@@ -58,6 +58,14 @@
           "name": "Najkraće zadržavanje"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Vožnja",
+        "walking": "Hodanje",
+        "running": "Trčanje",
+        "bike": "Bicikl"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Stanje punjenja",
                 "charge_added": "Energija dodana tokom punjenja"
               }
+            },
+            "stops": {
+              "name": "Pravila rute (opcionalno)",
+              "description": "Prazna polja koriste postavke integracije.",
+              "data": {
+                "radius_m": "Poluprečnik zaustavljanja",
+                "minimum_minutes": "Najkraće zadržavanje",
+                "default_activity": "Aktivnost bez senzora"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odometar",
                 "charging": "Stanje punjenja",
                 "charge_added": "Energija dodana tokom punjenja"
+              }
+            },
+            "stops": {
+              "name": "Pravila rute (opcionalno)",
+              "description": "Prazna polja koriste postavke integracije.",
+              "data": {
+                "radius_m": "Poluprečnik zaustavljanja",
+                "minimum_minutes": "Najkraće zadržavanje",
+                "default_activity": "Aktivnost bez senzora"
               }
             }
           }

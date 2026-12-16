@@ -58,6 +58,14 @@
           "name": "Tempoh berhenti minimum"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Memandu",
+        "walking": "Berjalan",
+        "running": "Berlari",
+        "bike": "Basikal"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Keadaan pengecasan",
                 "charge_added": "Tenaga ditambah semasa mengecas"
               }
+            },
+            "stops": {
+              "name": "Peraturan laluan (pilihan)",
+              "description": "Medan kosong menggunakan tetapan integrasi.",
+              "data": {
+                "radius_m": "Jejari hentian",
+                "minimum_minutes": "Tempoh berhenti minimum",
+                "default_activity": "Aktiviti tanpa penderia"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odometer",
                 "charging": "Keadaan pengecasan",
                 "charge_added": "Tenaga ditambah semasa mengecas"
+              }
+            },
+            "stops": {
+              "name": "Peraturan laluan (pilihan)",
+              "description": "Medan kosong menggunakan tetapan integrasi.",
+              "data": {
+                "radius_m": "Jejari hentian",
+                "minimum_minutes": "Tempoh berhenti minimum",
+                "default_activity": "Aktiviti tanpa penderia"
               }
             }
           }

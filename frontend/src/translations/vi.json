@@ -70,5 +70,6 @@
   "month": "30 ngày qua",
   "custom": "Khoảng tùy chỉnh",
   "previousMonth": "Tháng trước",
-  "nextMonth": "Tháng sau"
+  "nextMonth": "Tháng sau",
+  "riders": "Cùng {names}"
 }

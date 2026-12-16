@@ -58,6 +58,14 @@
           "name": "Íosfhad stad"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Ag tiomáint",
+        "walking": "Ag siúl",
+        "running": "Ag rith",
+        "bike": "Rothar"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Staid luchtaithe",
                 "charge_added": "Fuinneamh curtha leis le linn luchtaithe"
               }
+            },
+            "stops": {
+              "name": "Rialacha an bhealaigh (roghnach)",
+              "description": "Úsáideann réimsí folmha socruithe an chomhtháthaithe.",
+              "data": {
+                "radius_m": "Ga stad",
+                "minimum_minutes": "Íosfhad stad",
+                "default_activity": "Gníomhaíocht gan braiteoir"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Odaiméadar",
                 "charging": "Staid luchtaithe",
                 "charge_added": "Fuinneamh curtha leis le linn luchtaithe"
+              }
+            },
+            "stops": {
+              "name": "Rialacha an bhealaigh (roghnach)",
+              "description": "Úsáideann réimsí folmha socruithe an chomhtháthaithe.",
+              "data": {
+                "radius_m": "Ga stad",
+                "minimum_minutes": "Íosfhad stad",
+                "default_activity": "Gníomhaíocht gan braiteoir"
               }
             }
           }

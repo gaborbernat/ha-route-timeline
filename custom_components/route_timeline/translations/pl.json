@@ -58,6 +58,14 @@
           "name": "Minimalny czas postoju"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Jazda",
+        "walking": "Chód",
+        "running": "Bieg",
+        "bike": "Rower"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Stan ładowania",
                 "charge_added": "Energia dodana podczas ładowania"
               }
+            },
+            "stops": {
+              "name": "Reguły trasy (opcjonalnie)",
+              "description": "Puste pola używają ustawień integracji.",
+              "data": {
+                "radius_m": "Promień postoju",
+                "minimum_minutes": "Minimalny czas postoju",
+                "default_activity": "Aktywność bez czujnika"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Licznik przebiegu",
                 "charging": "Stan ładowania",
                 "charge_added": "Energia dodana podczas ładowania"
+              }
+            },
+            "stops": {
+              "name": "Reguły trasy (opcjonalnie)",
+              "description": "Puste pola używają ustawień integracji.",
+              "data": {
+                "radius_m": "Promień postoju",
+                "minimum_minutes": "Minimalny czas postoju",
+                "default_activity": "Aktywność bez czujnika"
               }
             }
           }

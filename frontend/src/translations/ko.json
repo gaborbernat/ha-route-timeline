@@ -70,5 +70,6 @@
   "month": "최근 30일",
   "custom": "사용자 지정 기간",
   "previousMonth": "이전 달",
-  "nextMonth": "다음 달"
+  "nextMonth": "다음 달",
+  "riders": "함께: {names}"
 }

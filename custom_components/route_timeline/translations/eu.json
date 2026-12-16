@@ -58,6 +58,14 @@
           "name": "Gutxieneko geldialdia"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Gidatzen",
+        "walking": "Oinez",
+        "running": "Korrika",
+        "bike": "Bizikleta"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Kargaren egoera",
                 "charge_added": "Kargatzean gehitutako energia"
               }
+            },
+            "stops": {
+              "name": "Ibilbidearen arauak (aukerakoa)",
+              "description": "Eremu hutsek integrazioaren ezarpenak erabiltzen dituzte.",
+              "data": {
+                "radius_m": "Geldialdiaren erradioa",
+                "minimum_minutes": "Gutxieneko geldialdia",
+                "default_activity": "Jarduera sentsorerik gabe"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometro-kontagailua",
                 "charging": "Kargaren egoera",
                 "charge_added": "Kargatzean gehitutako energia"
+              }
+            },
+            "stops": {
+              "name": "Ibilbidearen arauak (aukerakoa)",
+              "description": "Eremu hutsek integrazioaren ezarpenak erabiltzen dituzte.",
+              "data": {
+                "radius_m": "Geldialdiaren erradioa",
+                "minimum_minutes": "Gutxieneko geldialdia",
+                "default_activity": "Jarduera sentsorerik gabe"
               }
             }
           }

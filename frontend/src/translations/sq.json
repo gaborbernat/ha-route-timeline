@@ -70,5 +70,6 @@
   "month": "30 ditët e fundit",
   "custom": "Periudhë e personalizuar",
   "previousMonth": "Muaji i mëparshëm",
-  "nextMonth": "Muaji tjetër"
+  "nextMonth": "Muaji tjetër",
+  "riders": "Me {names}"
 }

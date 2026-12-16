@@ -2266,6 +2266,33 @@ it("returns focus to the ⋮ button on Escape and closes when focus leaves", asy
   expect(card.renderRoot.querySelector("#options")).toBeNull();
 });
 
+it("names who rode along on a selected drive", async () => {
+  const { card, hass, callWS } = setup();
+  hass.states["person.lisa"] = { attributes: { friendly_name: "Lisa" } };
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "device_tracker.car": [
+      { ...trip, riders: ["person.example", "person.lisa", "person.gone"] },
+      { ...trip, start: 30, end: 40 },
+    ],
+    "person.example": [{ ...trip, vehicle: "device_tracker.car" }],
+  });
+  card.setConfig({ entities: [{ entity: "person.example", name: "Sam B" }, { entity: "device_tracker.car" }] });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row").length).toBeGreaterThan(1);
+  });
+  const drive = () =>
+    [...card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")].filter(
+      (row) => !row.textContent.includes("Sam B"),
+    );
+  expect(card.renderRoot.textContent).not.toContain("With ");
+  drive()[0].click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details .line")?.textContent.trim()).toBe("With Sam B, Lisa, and person.gone");
+  drive()[1].click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details")).toBeNull();
+});
+
 it("adds up distance per tracker, since a person and their car record the same drive", async () => {
   const { card, callWS } = setup();
   callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({

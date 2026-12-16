@@ -58,6 +58,14 @@
           "name": "Lühim peatus"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Sõit",
+        "walking": "Kõnd",
+        "running": "Jooks",
+        "bike": "Jalgratas"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Laadimise olek",
                 "charge_added": "Laadimisel lisatud energia"
               }
+            },
+            "stops": {
+              "name": "Marsruudi reeglid (valikuline)",
+              "description": "Tühjad väljad kasutavad sidumise seadeid.",
+              "data": {
+                "radius_m": "Peatuse raadius",
+                "minimum_minutes": "Lühim peatus",
+                "default_activity": "Tegevus ilma andurita"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Läbisõidumõõdik",
                 "charging": "Laadimise olek",
                 "charge_added": "Laadimisel lisatud energia"
+              }
+            },
+            "stops": {
+              "name": "Marsruudi reeglid (valikuline)",
+              "description": "Tühjad väljad kasutavad sidumise seadeid.",
+              "data": {
+                "radius_m": "Peatuse raadius",
+                "minimum_minutes": "Lühim peatus",
+                "default_activity": "Tegevus ilma andurita"
               }
             }
           }

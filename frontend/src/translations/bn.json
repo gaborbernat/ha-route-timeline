@@ -70,5 +70,6 @@
   "month": "শেষ ৩০ দিন",
   "custom": "কাস্টম পরিসর",
   "previousMonth": "আগের মাস",
-  "nextMonth": "পরের মাস"
+  "nextMonth": "পরের মাস",
+  "riders": "{names}-এর সঙ্গে"
 }

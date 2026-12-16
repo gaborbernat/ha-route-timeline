@@ -70,5 +70,6 @@
   "month": "Viimased 30 päeva",
   "custom": "Kohandatud vahemik",
   "previousMonth": "Eelmine kuu",
-  "nextMonth": "Järgmine kuu"
+  "nextMonth": "Järgmine kuu",
+  "riders": "Koos: {names}"
 }

@@ -58,6 +58,14 @@
           "name": "Koartste stop"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Riden",
+        "walking": "Rinnen",
+        "running": "Hurdrinnen",
+        "bike": "Fyts"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Laadsteat",
                 "charge_added": "Enerzjy tafoege by it laden"
               }
+            },
+            "stops": {
+              "name": "Rûteregels (opsjoneel)",
+              "description": "Lege fjilden brûke de ynstellings fan de yntegraasje.",
+              "data": {
+                "radius_m": "Striel fan in stop",
+                "minimum_minutes": "Koartste stop",
+                "default_activity": "Aktiviteit sûnder sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometerteller",
                 "charging": "Laadsteat",
                 "charge_added": "Enerzjy tafoege by it laden"
+              }
+            },
+            "stops": {
+              "name": "Rûteregels (opsjoneel)",
+              "description": "Lege fjilden brûke de ynstellings fan de yntegraasje.",
+              "data": {
+                "radius_m": "Striel fan in stop",
+                "minimum_minutes": "Koartste stop",
+                "default_activity": "Aktiviteit sûnder sensor"
               }
             }
           }

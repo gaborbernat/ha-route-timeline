@@ -70,5 +70,6 @@
   "month": "Ultimele 30 de zile",
   "custom": "Interval personalizat",
   "previousMonth": "Luna anterioară",
-  "nextMonth": "Luna următoare"
+  "nextMonth": "Luna următoare",
+  "riders": "Cu {names}"
 }

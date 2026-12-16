@@ -70,5 +70,6 @@
   "month": "पिछले 30 दिन",
   "custom": "कस्टम अवधि",
   "previousMonth": "पिछला महीना",
-  "nextMonth": "अगला महीना"
+  "nextMonth": "अगला महीना",
+  "riders": "{names} के साथ"
 }

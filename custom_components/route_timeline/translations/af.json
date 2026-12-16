@@ -58,6 +58,14 @@
           "name": "Minimum stoptyd"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Bestuur",
+        "walking": "Stap",
+        "running": "Hardloop",
+        "bike": "Fiets"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Laaistatus",
                 "charge_added": "Energie bygevoeg tydens laai"
               }
+            },
+            "stops": {
+              "name": "Roetereëls (opsioneel)",
+              "description": "Leë velde gebruik die integrasie se instellings.",
+              "data": {
+                "radius_m": "Stopradius",
+                "minimum_minutes": "Minimum stoptyd",
+                "default_activity": "Aktiwiteit sonder sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Afstandmeter",
                 "charging": "Laaistatus",
                 "charge_added": "Energie bygevoeg tydens laai"
+              }
+            },
+            "stops": {
+              "name": "Roetereëls (opsioneel)",
+              "description": "Leë velde gebruik die integrasie se instellings.",
+              "data": {
+                "radius_m": "Stopradius",
+                "minimum_minutes": "Minimum stoptyd",
+                "default_activity": "Aktiwiteit sonder sensor"
               }
             }
           }

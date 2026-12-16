@@ -70,5 +70,6 @@
   "month": "Afgelopen 30 dagen",
   "custom": "Aangepaste periode",
   "previousMonth": "Vorige maand",
-  "nextMonth": "Volgende maand"
+  "nextMonth": "Volgende maand",
+  "riders": "Met {names}"
 }

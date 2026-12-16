@@ -58,6 +58,14 @@
           "name": "Kierzten Arrêt"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Fueren",
+        "walking": "Goen",
+        "running": "Lafen",
+        "bike": "Vëlo"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Ladezoustand",
                 "charge_added": "Beim Lueden derbäigesate Energie"
               }
+            },
+            "stops": {
+              "name": "Reegele fir d'Strecke (fakultativ)",
+              "description": "Eidel Felder benotzen d'Astellunge vun der Integratioun.",
+              "data": {
+                "radius_m": "Radius vum Arrêt",
+                "minimum_minutes": "Kierzten Arrêt",
+                "default_activity": "Aktivitéit ouni Sensor"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilometerzieler",
                 "charging": "Ladezoustand",
                 "charge_added": "Beim Lueden derbäigesate Energie"
+              }
+            },
+            "stops": {
+              "name": "Reegele fir d'Strecke (fakultativ)",
+              "description": "Eidel Felder benotzen d'Astellunge vun der Integratioun.",
+              "data": {
+                "radius_m": "Radius vum Arrêt",
+                "minimum_minutes": "Kierzten Arrêt",
+                "default_activity": "Aktivitéit ouni Sensor"
               }
             }
           }

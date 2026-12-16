@@ -58,6 +58,14 @@
           "name": "Legrövidebb megállás"
         }
       }
+    },
+    "default_activity": {
+      "options": {
+        "driving": "Autózás",
+        "walking": "Gyaloglás",
+        "running": "Futás",
+        "bike": "Kerékpár"
+      }
     }
   },
   "config_subentries": {
@@ -86,6 +94,15 @@
                 "charging": "Töltési állapot",
                 "charge_added": "Töltéskor hozzáadott energia"
               }
+            },
+            "stops": {
+              "name": "Útvonal szabályai (nem kötelező)",
+              "description": "Az üres mezők az integráció beállításait használják.",
+              "data": {
+                "radius_m": "Megállás sugara",
+                "minimum_minutes": "Legrövidebb megállás",
+                "default_activity": "Tevékenység érzékelő nélkül"
+              }
             }
           }
         },
@@ -105,6 +122,15 @@
                 "odometer": "Kilométer-számláló",
                 "charging": "Töltési állapot",
                 "charge_added": "Töltéskor hozzáadott energia"
+              }
+            },
+            "stops": {
+              "name": "Útvonal szabályai (nem kötelező)",
+              "description": "Az üres mezők az integráció beállításait használják.",
+              "data": {
+                "radius_m": "Megállás sugara",
+                "minimum_minutes": "Legrövidebb megállás",
+                "default_activity": "Tevékenység érzékelő nélkül"
               }
             }
           }

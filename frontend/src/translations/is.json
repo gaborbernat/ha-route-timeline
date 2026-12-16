@@ -70,5 +70,6 @@
   "month": "Síðustu 30 dagar",
   "custom": "Sérsniðið tímabil",
   "previousMonth": "Fyrri mánuður",
-  "nextMonth": "Næsti mánuður"
+  "nextMonth": "Næsti mánuður",
+  "riders": "Með {names}"
 }
