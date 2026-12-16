@@ -37,7 +37,6 @@
   "fit": "تنظیم نقشه",
   "wheelZoom": "برای بزرگ‌نمایی نقشه از Ctrl + پیمایش استفاده کنید",
   "twoFingers": "برای جابه‌جایی نقشه از دو انگشت استفاده کنید",
-  "visits": "{count} بازدید، به‌طور میانگین {average}",
   "previousVisit": "قبلی {date}",
   "sparse": "نقاط GPS کم است، ممکن است توقف‌ها جا افتاده باشند",
   "driving": "رانندگی",
@@ -85,5 +84,11 @@
   "levels": "از {start} تا {end}",
   "zoneArea": "{radius} در اطراف این توقف",
   "retry": "تلاش دوباره",
-  "mapAttribution": "منبع نقشه"
+  "mapAttribution": "منبع نقشه",
+  "visitOf": "بازدید {index} از {count}، به‌طور میانگین {average}",
+  "showCar": "نمایش خودرو",
+  "carDrive": "{name}: {distance} رانندگی",
+  "stops": "توقف‌ها",
+  "firstVisit": "تنها بازدید در این بازه",
+  "reportedAs": "گزارش‌شده به‌عنوان {activity}"
 }

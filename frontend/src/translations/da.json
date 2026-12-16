@@ -37,7 +37,6 @@
   "fit": "Tilpas kort",
   "wheelZoom": "Brug Ctrl + rul for at zoome på kortet",
   "twoFingers": "Brug to fingre til at flytte kortet",
-  "visits": "{count} besøg, i gennemsnit {average}",
   "previousVisit": "forrige {date}",
   "sparse": "Få GPS-punkter, stop kan mangle",
   "driving": "Kørsel",
@@ -85,5 +84,11 @@
   "levels": "{start} til {end}",
   "zoneArea": "{radius} omkring dette stop",
   "retry": "Prøv igen",
-  "mapAttribution": "Kilde til kortet"
+  "mapAttribution": "Kilde til kortet",
+  "visitOf": "Besøg {index} af {count}, i gennemsnit {average}",
+  "showCar": "Vis bil",
+  "carDrive": "{name} kørte {distance}",
+  "stops": "Stop",
+  "firstVisit": "Eneste besøg i perioden",
+  "reportedAs": "Rapporteret som {activity}"
 }

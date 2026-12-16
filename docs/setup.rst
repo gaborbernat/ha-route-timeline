@@ -122,18 +122,19 @@ If you picked a past date, it stays selected.
 
 Select a trip or stop in the timeline, or tap it on the map, to zoom in. Where routes overlap, a tap picks the one
 closest to your finger, and tapping the same spot again steps to the next one; a tap also unfolds the timeline and opens
-the day it belongs to. A selected stop visited more than once in the range shows how often, the average stay and the
-previous visit. Select it again or press **Fit map** to see the full route. Use the map button to read the timeline
-on its own. The chevron beside it folds the timeline to give the map more room.
+the day it belongs to. A selected stop shows which visit to that place in the range it was, such as **Visit 2 of 3**,
+with the average stay and the previous visit, or that it was the only one. Select it again or press **Fit map** to see
+the full route. Use the map button to read the timeline on its own. The chevron beside it folds the timeline to give the
+map more room.
 
 **Summary** above the timeline opens the totals for the shown range, per tracker: distance, trips, time at home and
-away, time without data when the tracker stopped reporting, distance and time per activity when there is more than one,
-and the three named places stopped at most, with visits, total and average stay, and the last visit. Select a place to
-select its last visit. A stay across midnight counts once. Set **Summary** in the card's appearance settings to start it
-open or to hide it. With several trackers in one list, each tracker's distance shows on its own, since a person and the
-car they ride in record the same drive; a narrow card shows only the farthest, as the calendar does. One day shows these
-distances in the **Summary** row; a range gives each day a header with its date and distances, which stays in view
-while its rows scroll. With one tracker shown, rows leave out the tracker's name.
+away, stops, time without data when the tracker stopped reporting, distance and time per activity when there is more
+than one, and the three named places stopped at most, with visits, total and average stay, and the last visit. Select a
+place to select its last visit. A stay across midnight counts once. Set **Summary** in the card's appearance settings to
+start it open or to hide it. With several trackers in one list, each tracker's distance shows on its own, since a person
+and the car they ride in record the same drive; a narrow card shows only the farthest, as the calendar does. One day
+shows these distances in the **Summary** row; a range gives each day a header with its date, its stop count and
+distances, which stays in view while its rows scroll. With one tracker shown, rows leave out the tracker's name.
 
 The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent their time in the range: each position
 weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks
@@ -171,12 +172,13 @@ part and its speed name it as they would any trip, since the phone's label for t
 unless the tracker has an **Activity without a sensor**. The car's drives within one trip count together, so a phone
 that missed a stop still links.
 
-A trip linked to a car shows as **Driving** with a car icon, whatever the phone reported, and so does a car's drive
-with riders or energy use. With every tracker shown, a shared drive appears once, on the person's trip: selecting it
-names who else rode along and shows the car's energy use, and the car's own drive and the stop where it parked
-afterwards stay out of the list and off the map. When the car logged a short stop that the phone did not, the person's
-trip carries both drives, and their energy use adds up. Pick the car's chip to see its drives and stops; selecting a drive
-there names who rode along.
+A trip linked to a car shows as **Driving** with a car icon, whatever the phone reported, and so does a car's drive with
+riders or energy use. With every tracker shown, a shared drive appears once, on the person's trip: selecting it names
+who else rode along and shows the car's energy use, and the car's own drive and the stop where it parked afterwards stay
+out of the list and off the map. When the car logged a short stop that the phone did not, the person's trip carries both
+drives, and their energy use adds up. A stop where the car charged stays in the list. The person's trip also says how
+far the car drove and what the phone itself reported, and **Show car** picks the car's chip and selects its drive. Pick
+the car's chip to see its drives and stops; selecting a drive there names who rode along.
 
 Photos from Immich
 ~~~~~~~~~~~~~~~~~~
@@ -230,9 +232,9 @@ calendar.
 Each day is saved with the stop detection settings and the track's activity, place and vehicle sensors in effect at the
 time. Changing any of them later recalculates days the recorder still holds; a saved copy from older settings shows only
 where the recorder has nothing left, and such a day carries one line saying it was computed with older settings, under
-its header or, for one day, under the **Summary** row. For an administrator the line links to the integration's page,
-where **Configure** changes them. Saved stops match the zones you have now, so a renamed, moved or new zone shows up in
-old days too.
+its header or, for one day, under the **Summary** row, and each of its stops and trips says so once selected. For an
+administrator the line links to the integration's page, where **Configure** changes them. Saved stops match the zones
+you have now, so a renamed, moved or new zone shows up in old days too.
 
 Open **Settings → Devices & services → Route Timeline → Configure → Archive limits** to change how much is kept. The
 defaults keep five years and at most 200 MB of files. When the archive passes either limit, the oldest months go first.

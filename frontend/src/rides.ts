@@ -1,20 +1,55 @@
-import { mdiAccountMultiple } from "@mdi/js";
+import { mdiAccountMultiple, mdiCar, mdiCellphone } from "@mdi/js";
+import { html } from "lit";
 
 import { extend, line } from "./extensions";
 import type { Row, Segment, Trip } from "./history";
+import { mode, modeName } from "./modes";
 
 extend({
-  details(row, { hass, all, text, ride }) {
-    const segment = carried(row.segment, ride(row));
+  details(row, { hass, all, text, format, ride }) {
+    const drives = ride(row);
+    const segment = carried(row.segment, drives);
     if (!("path" in segment)) return null;
+    const name = (entity: string) =>
+      all.find((known) => known.entity === entity)?.name ?? hass.states[entity]?.attributes.friendly_name ?? entity;
+    // The car's own drive is left out of the list, so the rider's trip says how far the car went.
+    const car = drives.length
+      ? line(
+          mdiCar,
+          text.carDrive
+            .replace("{name}", name(drives[0].entity))
+            .replace("{distance}", format.distance(segment.distance_m)),
+        )
+      : null;
     // A person's row shows the car's drive, where the person is already named.
     const others = segment.riders?.filter((entity) => entity !== row.entity) ?? [];
-    if (!others.length) return null;
-    const names = others.map(
-      (entity) =>
-        all.find((known) => known.entity === entity)?.name ?? hass.states[entity]?.attributes.friendly_name ?? entity,
-    );
-    return line(mdiAccountMultiple, text.riders.replace("{names}", new Intl.ListFormat(hass.language).format(names)));
+    const riders = others.length
+      ? line(
+          mdiAccountMultiple,
+          text.riders.replace("{names}", new Intl.ListFormat(hass.language).format(others.map(name))),
+        )
+      : null;
+    // A ride counts as driving, so what the phone itself reported says so here.
+    const own = row.segment;
+    const reported =
+      "path" in own && own.activity && own.activity !== mode(own)
+        ? line(mdiCellphone, text.reportedAs.replace("{activity}", modeName(own.activity, text)))
+        : null;
+    return car || riders || reported ? html`${car}${riders}${reported}` : null;
+  },
+  actions(row, { ride, text, show }) {
+    const drive = ride(row).at(0);
+    return drive
+      ? [
+          html`<button
+            @click=${() => {
+              show(drive);
+            }}
+          >
+            ${text.showCar}
+          </button>`,
+        ]
+      : [];
   },
 });
 
@@ -39,7 +74,8 @@ export function shared(rows: Row[]) {
     const parked = rows.find(
       ({ entity, segment }) => entity === car.entity && "center" in segment && segment.start === drive.end,
     );
-    if (parked) hidden.add(parked);
+    // A stop where the car charged has news of its own, so it stays in the list.
+    if (parked && "center" in parked.segment && !parked.segment.charging_s) hidden.add(parked);
     for (const trips of Map.groupBy(riders, ({ entity }) => entity).values()) {
       const trip = trips.reduce((best, candidate) => (overlap(candidate) > overlap(best) ? candidate : best));
       rides.set(trip, [...(rides.get(trip) ?? []), car]);

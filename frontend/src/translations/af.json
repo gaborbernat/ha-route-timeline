@@ -37,7 +37,6 @@
   "fit": "Pas kaart aan",
   "wheelZoom": "Gebruik Ctrl + rol om op die kaart in te zoem",
   "twoFingers": "Gebruik twee vingers om die kaart te skuif",
-  "visits": "{count} besoeke, gemiddeld {average}",
   "previousVisit": "vorige {date}",
   "sparse": "Min GPS-punte, stilstande kan ontbreek",
   "driving": "Bestuur",
@@ -85,5 +84,11 @@
   "levels": "{start} tot {end}",
   "zoneArea": "{radius} rondom hierdie stilhouplek",
   "retry": "Probeer weer",
-  "mapAttribution": "Bron van die kaart"
+  "mapAttribution": "Bron van die kaart",
+  "visitOf": "Besoek {index} van {count}, gemiddeld {average}",
+  "showCar": "Wys motor",
+  "carDrive": "{name} het {distance} gery",
+  "stops": "Stilhouplekke",
+  "firstVisit": "Enigste besoek in hierdie tydperk",
+  "reportedAs": "Aangemeld as {activity}"
 }

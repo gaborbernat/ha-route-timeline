@@ -37,7 +37,6 @@
   "fit": "Fit map",
   "wheelZoom": "Use Ctrl + scroll to zoom the map",
   "twoFingers": "Use two fingers to move the map",
-  "visits": "{count} visits, {average} on average",
   "previousVisit": "previous {date}",
   "sparse": "Few GPS points, stops may be missing",
   "driving": "Driving",
@@ -85,5 +84,11 @@
   "levels": "{start} to {end}",
   "zoneArea": "{radius} around this stop",
   "retry": "Retry",
-  "mapAttribution": "Map attribution"
+  "mapAttribution": "Map attribution",
+  "visitOf": "Visit {index} of {count}, {average} on average",
+  "showCar": "Show car",
+  "carDrive": "{name} drove {distance}",
+  "stops": "Stops",
+  "firstVisit": "Only visit in this period",
+  "reportedAs": "Reported as {activity}"
 }

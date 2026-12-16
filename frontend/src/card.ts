@@ -3,6 +3,7 @@ import "./editor";
 import "./sparse";
 import "./energy";
 import "./immich";
+import "./archive";
 
 import {
   mdiAccountMultiple,
@@ -489,9 +490,9 @@ class RouteTimeline extends LitElement {
     const order = [...this.trackers.keys()];
     const all = range.flatMap((date) => groups.get(date)?.rows ?? []);
     this.all = order.flatMap((entity) => all.filter((row) => row.entity === entity));
-    const shares = range.map((date) => shared(this.visible(date)));
-    this.left = new Set(shares.flatMap(({ hidden }) => [...hidden]));
-    this.rides = new Map(shares.flatMap(({ rides }) => [...rides]));
+    this.left = new Set(range.flatMap((date) => [...shared(this.visible(date)).hidden]));
+    // A rider's trip names the car's drive even while a tracker filter hides the car.
+    this.rides = new Map(range.flatMap((date) => [...shared(groups.get(date)?.rows ?? []).rides]));
     this.expandable = new WeakMap();
     const rows = range.flatMap((date) => this.shown(date));
     this.highlight = rows.find(
@@ -546,6 +547,10 @@ class RouteTimeline extends LitElement {
       rows: this.rows,
       all: this.all,
       ride: (row) => this.rides.get(row) ?? [],
+      show: (row) => {
+        this.filter = row.entity;
+        void this.select(row);
+      },
       refresh: this.refresh,
       placeName: (visit) => this.placeName(visit),
     };
@@ -712,9 +717,12 @@ class RouteTimeline extends LitElement {
     const stale = this.stale(rows);
     return html`<details open>
       <summary>
-        <time datetime=${day}>${this.format.day.format(new Date(day))}</time>${this.travelled(rows)}${icon(
-          mdiChevronDown,
-        )}
+        <time datetime=${day}>${this.format.day.format(new Date(day))}</time
+        ><span class="count" title=${this.text.stops}
+          >${icon(mdiMapMarker)}<span class="spoken">${this.text.stops} </span>${
+            listed.filter(({ segment }) => "center" in segment).length
+          }</span
+        >${this.travelled(rows)}${icon(mdiChevronDown)}
       </summary>
       ${stale ? html`<p class="figures">${stale}</p>` : null} ${body}
     </details>`;
@@ -802,7 +810,7 @@ class RouteTimeline extends LitElement {
     const home = this.instance?.states["zone.home"]?.attributes.friendly_name;
     const groups = Map.groupBy(context.rows, ({ entity }) => entity);
     return html`${[...groups.values()].map((rows) => {
-      const { distance, trips, home: atHome, away, missing, activities, places: all } = totals(rows, home);
+      const { distance, trips, stops, home: atHome, away, missing, activities, places: all } = totals(rows, home);
       // Home already has its own figure, and an unnamed stop says nothing on its own.
       const places = all.flatMap((place) => {
         const name = this.placeName(place.visit);
@@ -812,6 +820,7 @@ class RouteTimeline extends LitElement {
       const figures = [
         [text.distance, format.distance(distance)],
         [text.trips, String(trips)],
+        [text.stops, String(stops)],
         ...(home === undefined
           ? []
           : [

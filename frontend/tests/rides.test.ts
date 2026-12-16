@@ -61,3 +61,15 @@ it("counts the drives of one ride that the car split at a short stop as one driv
   expect(carried(ride.segment, [first, unmetered])).toMatchObject({ energy_kwh: undefined, battery: undefined });
   expect([carried(ride.segment, []), carried(ride.segment, [first])]).toEqual([ride.segment, first.segment]);
 });
+
+it("keeps the stop where the car charged after a shared drive", () => {
+  const drive = row("device_tracker.car", { ...trip, start: 10, end: 20, riders: ["person.a"] });
+  const ride = row("person.a", { ...trip, start: 10, end: 20, vehicle: "device_tracker.car" });
+  const parked = { start: 20, end: 90, center: [0, 0] as [number, number], zone: null, place: null };
+  const charged = row("device_tracker.car", { ...parked, charging_s: 60 });
+  const idle = row("device_tracker.car", parked);
+  expect([shared([ride, drive, charged]).hidden, shared([ride, drive, idle]).hidden]).toEqual([
+    new Set([drive]),
+    new Set([drive, idle]),
+  ]);
+});

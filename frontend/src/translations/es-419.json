@@ -37,7 +37,6 @@
   "fit": "Ajustar mapa",
   "wheelZoom": "Usa Ctrl + desplazamiento para hacer zoom en el mapa",
   "twoFingers": "Usa dos dedos para mover el mapa",
-  "visits": "{count} visitas, {average} de media",
   "previousVisit": "anterior {date}",
   "sparse": "Pocos puntos GPS, pueden faltar paradas",
   "driving": "Manejando",
@@ -85,5 +84,11 @@
   "levels": "de {start} a {end}",
   "zoneArea": "{radius} alrededor de esta parada",
   "retry": "Reintentar",
-  "mapAttribution": "Créditos del mapa"
+  "mapAttribution": "Créditos del mapa",
+  "visitOf": "Visita {index} de {count}, {average} de media",
+  "showCar": "Mostrar auto",
+  "carDrive": "{name}: {distance} recorridos",
+  "stops": "Paradas",
+  "firstVisit": "Única visita en este periodo",
+  "reportedAs": "Registrado como {activity}"
 }

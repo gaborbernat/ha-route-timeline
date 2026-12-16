@@ -37,7 +37,6 @@
   "fit": "Egokitu mapa",
   "wheelZoom": "Erabili Ctrl + korritu mapa zoomatzeko",
   "twoFingers": "Erabili bi hatz mapa mugitzeko",
-  "visits": "{count} bisita, batez beste {average}",
   "previousVisit": "aurrekoa {date}",
   "sparse": "GPS puntu gutxi, geldialdiak falta daitezke",
   "driving": "Gidatzen",
@@ -85,5 +84,11 @@
   "levels": "{start} eta {end} artean",
   "zoneArea": "{radius} geldialdi honen inguruan",
   "retry": "Saiatu berriro",
-  "mapAttribution": "Maparen iturria"
+  "mapAttribution": "Maparen iturria",
+  "visitOf": "{count} bisitatik {index}.a, batez beste {average}",
+  "showCar": "Erakutsi autoa",
+  "carDrive": "{name}: {distance} gidatuta",
+  "stops": "Geldialdiak",
+  "firstVisit": "Aldi honetako bisita bakarra",
+  "reportedAs": "{activity} gisa jakinarazia"
 }

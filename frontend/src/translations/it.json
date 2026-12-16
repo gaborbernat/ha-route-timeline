@@ -37,7 +37,6 @@
   "fit": "Adatta mappa",
   "wheelZoom": "Usa Ctrl + scorrimento per ingrandire la mappa",
   "twoFingers": "Usa due dita per spostare la mappa",
-  "visits": "{count} visite, in media {average}",
   "previousVisit": "precedente {date}",
   "sparse": "Pochi punti GPS, potrebbero mancare delle soste",
   "driving": "In auto",
@@ -85,5 +84,11 @@
   "levels": "da {start} a {end}",
   "zoneArea": "{radius} intorno a questa sosta",
   "retry": "Riprova",
-  "mapAttribution": "Crediti della mappa"
+  "mapAttribution": "Crediti della mappa",
+  "visitOf": "Visita {index} di {count}, in media {average}",
+  "showCar": "Mostra auto",
+  "carDrive": "{name}: {distance} percorsi",
+  "stops": "Soste",
+  "firstVisit": "Unica visita in questo periodo",
+  "reportedAs": "Rilevato come {activity}"
 }

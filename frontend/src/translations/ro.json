@@ -37,7 +37,6 @@
   "fit": "Ajustează harta",
   "wheelZoom": "Folosiți Ctrl + derulare pentru a mări harta",
   "twoFingers": "Folosiți două degete pentru a muta harta",
-  "visits": "{count} vizite, în medie {average}",
   "previousVisit": "anterioara {date}",
   "sparse": "Puține puncte GPS, pot lipsi opriri",
   "driving": "Condus",
@@ -85,5 +84,11 @@
   "levels": "de la {start} la {end}",
   "zoneArea": "{radius} în jurul acestei opriri",
   "retry": "Reîncearcă",
-  "mapAttribution": "Sursa hărții"
+  "mapAttribution": "Sursa hărții",
+  "visitOf": "Vizita {index} din {count}, în medie {average}",
+  "showCar": "Arată mașina",
+  "carDrive": "{name} a parcurs {distance}",
+  "stops": "Opriri",
+  "firstVisit": "Singura vizită în această perioadă",
+  "reportedAs": "Raportat ca {activity}"
 }

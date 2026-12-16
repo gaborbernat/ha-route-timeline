@@ -37,7 +37,6 @@
   "fit": "Προσαρμογή χάρτη",
   "wheelZoom": "Χρησιμοποιήστε Ctrl + κύλιση για εστίαση στον χάρτη",
   "twoFingers": "Χρησιμοποιήστε δύο δάχτυλα για να μετακινήσετε τον χάρτη",
-  "visits": "{count} επισκέψεις, κατά μέσο όρο {average}",
   "previousVisit": "προηγούμενη {date}",
   "sparse": "Λίγα σημεία GPS, μπορεί να λείπουν στάσεις",
   "driving": "Οδήγηση",
@@ -85,5 +84,11 @@
   "levels": "από {start} σε {end}",
   "zoneArea": "{radius} γύρω από αυτή τη στάση",
   "retry": "Επανάληψη",
-  "mapAttribution": "Πηγή χάρτη"
+  "mapAttribution": "Πηγή χάρτη",
+  "visitOf": "Επίσκεψη {index} από {count}, κατά μέσο όρο {average}",
+  "showCar": "Εμφάνιση αυτοκινήτου",
+  "carDrive": "{name}: οδήγηση {distance}",
+  "stops": "Στάσεις",
+  "firstVisit": "Μοναδική επίσκεψη σε αυτή την περίοδο",
+  "reportedAs": "Αναφέρθηκε ως {activity}"
 }

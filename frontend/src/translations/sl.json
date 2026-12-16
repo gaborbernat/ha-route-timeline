@@ -37,7 +37,6 @@
   "fit": "Prilagodi zemljevid",
   "wheelZoom": "Za povečavo zemljevida uporabite Ctrl + drsenje",
   "twoFingers": "Za premikanje zemljevida uporabite dva prsta",
-  "visits": "Obiski: {count}, povprečno {average}",
   "previousVisit": "prejšnji {date}",
   "sparse": "Malo točk GPS, postanki morda manjkajo",
   "driving": "Vožnja",
@@ -85,5 +84,11 @@
   "levels": "z {start} na {end}",
   "zoneArea": "{radius} okoli tega postanka",
   "retry": "Poskusi znova",
-  "mapAttribution": "Vir zemljevida"
+  "mapAttribution": "Vir zemljevida",
+  "visitOf": "Obisk {index} od {count}, povprečno {average}",
+  "showCar": "Prikaži avto",
+  "carDrive": "{name}: prevoženih {distance}",
+  "stops": "Postanki",
+  "firstVisit": "Edini obisk v tem obdobju",
+  "reportedAs": "Zabeleženo kot {activity}"
 }

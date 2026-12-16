@@ -37,7 +37,6 @@
   "fit": "Ajusta el mapa",
   "wheelZoom": "Utilitzeu Ctrl + desplaçament per ampliar el mapa",
   "twoFingers": "Utilitzeu dos dits per moure el mapa",
-  "visits": "{count} visites, {average} de mitjana",
   "previousVisit": "anterior {date}",
   "sparse": "Pocs punts GPS, poden faltar parades",
   "driving": "Conduint",
@@ -85,5 +84,11 @@
   "levels": "de {start} a {end}",
   "zoneArea": "{radius} al voltant d'aquesta parada",
   "retry": "Torna-ho a provar",
-  "mapAttribution": "Crèdits del mapa"
+  "mapAttribution": "Crèdits del mapa",
+  "visitOf": "Visita {index} de {count}, {average} de mitjana",
+  "showCar": "Mostra el cotxe",
+  "carDrive": "{name}: {distance} conduïts",
+  "stops": "Parades",
+  "firstVisit": "Única visita en aquest període",
+  "reportedAs": "Registrat com a {activity}"
 }

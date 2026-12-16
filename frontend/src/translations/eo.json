@@ -37,7 +37,6 @@
   "fit": "Alĝustigi mapon",
   "wheelZoom": "Uzu Ctrl + rulumon por zomi la mapon",
   "twoFingers": "Uzu du fingrojn por movi la mapon",
-  "visits": "{count} vizitoj, averaĝe {average}",
   "previousVisit": "antaŭa {date}",
   "sparse": "Malmultaj GPS-punktoj, haltoj eble mankas",
   "driving": "Veturado",
@@ -85,5 +84,11 @@
   "levels": "{start} ĝis {end}",
   "zoneArea": "{radius} ĉirkaŭ ĉi tiu halto",
   "retry": "Reprovi",
-  "mapAttribution": "Fonto de la mapo"
+  "mapAttribution": "Fonto de la mapo",
+  "visitOf": "Vizito {index} el {count}, averaĝe {average}",
+  "showCar": "Montri aŭton",
+  "carDrive": "{name} veturis {distance}",
+  "stops": "Haltoj",
+  "firstVisit": "Sola vizito en ĉi tiu periodo",
+  "reportedAs": "Raportita kiel {activity}"
 }

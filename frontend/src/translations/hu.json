@@ -37,7 +37,6 @@
   "fit": "Térkép igazítása",
   "wheelZoom": "A térkép nagyításához használja a Ctrl + görgetést",
   "twoFingers": "A térkép mozgatásához használjon két ujjat",
-  "visits": "{count} látogatás, átlagosan {average}",
   "previousVisit": "előző {date}",
   "sparse": "Kevés GPS-pont, megállók hiányozhatnak",
   "driving": "Autózás",
@@ -85,5 +84,11 @@
   "levels": "{start}–{end}",
   "zoneArea": "{radius} e megállás körül",
   "retry": "Újra",
-  "mapAttribution": "A térkép forrása"
+  "mapAttribution": "A térkép forrása",
+  "visitOf": "{index}. látogatás a(z) {count} közül, átlagosan {average}",
+  "showCar": "Autó megjelenítése",
+  "carDrive": "{name}: {distance} vezetés",
+  "stops": "Megállások",
+  "firstVisit": "Egyetlen látogatás ebben az időszakban",
+  "reportedAs": "Jelentett tevékenység: {activity}"
 }

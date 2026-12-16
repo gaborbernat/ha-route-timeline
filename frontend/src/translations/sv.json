@@ -37,7 +37,6 @@
   "fit": "Anpassa karta",
   "wheelZoom": "Använd Ctrl + rullning för att zooma kartan",
   "twoFingers": "Använd två fingrar för att flytta kartan",
-  "visits": "{count} besök, i snitt {average}",
   "previousVisit": "föregående {date}",
   "sparse": "Få GPS-punkter, stopp kan saknas",
   "driving": "Bilkörning",
@@ -85,5 +84,11 @@
   "levels": "{start} till {end}",
   "zoneArea": "{radius} runt detta stopp",
   "retry": "Försök igen",
-  "mapAttribution": "Källa för kartan"
+  "mapAttribution": "Källa för kartan",
+  "visitOf": "Besök {index} av {count}, i snitt {average}",
+  "showCar": "Visa bil",
+  "carDrive": "{name} körde {distance}",
+  "stops": "Stopp",
+  "firstVisit": "Enda besöket under perioden",
+  "reportedAs": "Rapporterat som {activity}"
 }

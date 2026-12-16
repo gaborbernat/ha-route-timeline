@@ -37,7 +37,6 @@
   "fit": "調整地圖範圍",
   "wheelZoom": "使用 Ctrl + 捲動來縮放地圖",
   "twoFingers": "使用兩根手指移動地圖",
-  "visits": "到訪 {count} 次，平均 {average}",
   "previousVisit": "上次 {date}",
   "sparse": "GPS 點較少，可能缺少停留點",
   "driving": "開車",
@@ -85,5 +84,11 @@
   "levels": "從 {start} 到 {end}",
   "zoneArea": "此停留點周圍 {radius}",
   "retry": "重試",
-  "mapAttribution": "地圖來源"
+  "mapAttribution": "地圖來源",
+  "visitOf": "第 {index} 次到訪（共 {count} 次），平均 {average}",
+  "showCar": "顯示車輛",
+  "carDrive": "{name} 行駛 {distance}",
+  "stops": "停留次數",
+  "firstVisit": "此期間唯一一次到訪",
+  "reportedAs": "記錄為{activity}"
 }

@@ -37,7 +37,6 @@
   "fit": "Haritayı sığdır",
   "wheelZoom": "Haritayı yakınlaştırmak için Ctrl + kaydırmayı kullanın",
   "twoFingers": "Haritayı taşımak için iki parmağınızı kullanın",
-  "visits": "{count} ziyaret, ortalama {average}",
   "previousVisit": "önceki {date}",
   "sparse": "Az GPS noktası, duraklar eksik olabilir",
   "driving": "Araç",
@@ -85,5 +84,11 @@
   "levels": "{start} – {end}",
   "zoneArea": "bu duraklamanın çevresinde {radius}",
   "retry": "Yeniden dene",
-  "mapAttribution": "Harita kaynağı"
+  "mapAttribution": "Harita kaynağı",
+  "visitOf": "{count} ziyaretten {index}. ziyaret, ortalama {average}",
+  "showCar": "Aracı göster",
+  "carDrive": "{name}: {distance} sürüş",
+  "stops": "Duraklamalar",
+  "firstVisit": "Bu dönemdeki tek ziyaret",
+  "reportedAs": "{activity} olarak bildirildi"
 }

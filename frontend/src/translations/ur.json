@@ -37,7 +37,6 @@
   "fit": "نقشہ ایڈجسٹ کریں",
   "wheelZoom": "نقشہ زوم کرنے کے لیے Ctrl + اسکرول استعمال کریں",
   "twoFingers": "نقشہ ہلانے کے لیے دو انگلیاں استعمال کریں",
-  "visits": "{count} دورے، اوسطاً {average}",
   "previousVisit": "پچھلا {date}",
   "sparse": "GPS پوائنٹس کم ہیں، کچھ رکنے کی جگہیں غائب ہو سکتی ہیں",
   "driving": "ڈرائیونگ",
@@ -85,5 +84,11 @@
   "levels": "{start} سے {end} تک",
   "zoneArea": "اس قیام کے گرد {radius}",
   "retry": "دوبارہ کوشش کریں",
-  "mapAttribution": "نقشے کا ماخذ"
+  "mapAttribution": "نقشے کا ماخذ",
+  "visitOf": "{count} میں سے دورہ {index}، اوسطاً {average}",
+  "showCar": "گاڑی دکھائیں",
+  "carDrive": "{name} نے {distance} طے کیا",
+  "stops": "قیام",
+  "firstVisit": "اس مدت میں واحد دورہ",
+  "reportedAs": "{activity} کے طور پر درج"
 }

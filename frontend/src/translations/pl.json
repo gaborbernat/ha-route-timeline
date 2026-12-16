@@ -37,7 +37,6 @@
   "fit": "Dopasuj mapę",
   "wheelZoom": "Użyj Ctrl + przewijania, aby powiększyć mapę",
   "twoFingers": "Użyj dwóch palców, aby przesunąć mapę",
-  "visits": "Wizyty: {count}, średnio {average}",
   "previousVisit": "poprzednia {date}",
   "sparse": "Mało punktów GPS, może brakować postojów",
   "driving": "Jazda",
@@ -85,5 +84,11 @@
   "levels": "z {start} do {end}",
   "zoneArea": "{radius} wokół tego postoju",
   "retry": "Ponów",
-  "mapAttribution": "Źródło mapy"
+  "mapAttribution": "Źródło mapy",
+  "visitOf": "Wizyta {index} z {count}, średnio {average}",
+  "showCar": "Pokaż samochód",
+  "carDrive": "{name}: przejechano {distance}",
+  "stops": "Postoje",
+  "firstVisit": "Jedyna wizyta w tym okresie",
+  "reportedAs": "Zgłoszono jako {activity}"
 }

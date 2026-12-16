@@ -37,7 +37,6 @@
   "fit": "మ్యాప్‌ను సర్దుబాటు చేయండి",
   "wheelZoom": "మ్యాప్‌ను జూమ్ చేయడానికి Ctrl + స్క్రోల్ ఉపయోగించండి",
   "twoFingers": "మ్యాప్‌ను కదిలించడానికి రెండు వేళ్లను ఉపయోగించండి",
-  "visits": "{count} సందర్శనలు, సగటున {average}",
   "previousVisit": "మునుపటి {date}",
   "sparse": "GPS పాయింట్లు తక్కువ, కొన్ని ఆగిన చోట్లు లేకపోవచ్చు",
   "driving": "డ్రైవింగ్",
@@ -85,5 +84,11 @@
   "levels": "{start} నుండి {end} వరకు",
   "zoneArea": "ఈ విరామం చుట్టూ {radius}",
   "retry": "మళ్లీ ప్రయత్నించండి",
-  "mapAttribution": "మ్యాప్ మూలం"
+  "mapAttribution": "మ్యాప్ మూలం",
+  "visitOf": "{count} సందర్శనలలో {index}వది, సగటున {average}",
+  "showCar": "కారును చూపు",
+  "carDrive": "{name} నడిచింది {distance}",
+  "stops": "విరామాలు",
+  "firstVisit": "ఈ కాలంలో ఏకైక సందర్శన",
+  "reportedAs": "{activity}గా నమోదైంది"
 }

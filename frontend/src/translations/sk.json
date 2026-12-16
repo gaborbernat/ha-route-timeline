@@ -37,7 +37,6 @@
   "fit": "Prispôsobiť mapu",
   "wheelZoom": "Mapu priblížite pomocou Ctrl + posúvania",
   "twoFingers": "Mapu posuniete dvoma prstami",
-  "visits": "Návštevy: {count}, priemerne {average}",
   "previousVisit": "predchádzajúca {date}",
   "sparse": "Málo bodov GPS, niektoré zastávky môžu chýbať",
   "driving": "Jazda autom",
@@ -85,5 +84,11 @@
   "levels": "z {start} na {end}",
   "zoneArea": "{radius} okolo tejto zastávky",
   "retry": "Skúsiť znova",
-  "mapAttribution": "Zdroj mapy"
+  "mapAttribution": "Zdroj mapy",
+  "visitOf": "Návšteva {index} z {count}, priemerne {average}",
+  "showCar": "Zobraziť auto",
+  "carDrive": "{name}: najazdené {distance}",
+  "stops": "Zastávky",
+  "firstVisit": "Jediná návšteva v tomto období",
+  "reportedAs": "Hlásené ako {activity}"
 }

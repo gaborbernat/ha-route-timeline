@@ -16,6 +16,7 @@ export interface Activity {
 export interface Totals {
   distance: number;
   trips: number;
+  stops: number;
   home: number;
   away: number;
   missing: number;
@@ -59,6 +60,7 @@ export function totals(rows: Row[], home: string | undefined): Totals {
   return {
     distance: [...activities.values()].reduce((sum, { distance }) => sum + distance, 0),
     trips,
+    stops: visits.length,
     home: homeTime,
     away: recorded - homeTime,
     missing: span - recorded,

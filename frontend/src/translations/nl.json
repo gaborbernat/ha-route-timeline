@@ -37,7 +37,6 @@
   "fit": "Kaart aanpassen",
   "wheelZoom": "Gebruik Ctrl + scrollen om in te zoomen op de kaart",
   "twoFingers": "Gebruik twee vingers om de kaart te verplaatsen",
-  "visits": "{count} bezoeken, gemiddeld {average}",
   "previousVisit": "vorige {date}",
   "sparse": "Weinig GPS-punten, stops kunnen ontbreken",
   "driving": "Rijden",
@@ -85,5 +84,11 @@
   "levels": "van {start} naar {end}",
   "zoneArea": "{radius} rond deze stop",
   "retry": "Opnieuw proberen",
-  "mapAttribution": "Bron van de kaart"
+  "mapAttribution": "Bron van de kaart",
+  "visitOf": "Bezoek {index} van {count}, gemiddeld {average}",
+  "showCar": "Auto tonen",
+  "carDrive": "{name} reed {distance}",
+  "stops": "Stops",
+  "firstVisit": "Enige bezoek in deze periode",
+  "reportedAs": "Gemeld als {activity}"
 }

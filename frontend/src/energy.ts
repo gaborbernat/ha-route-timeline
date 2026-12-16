@@ -45,12 +45,12 @@ function efficiency(segment: Trip, energy: number, { hass, config }: RowContext)
   return new Intl.NumberFormat(hass.language, { maximumFractionDigits: 0 }).format(per) + (miles ? " Wh/mi" : " Wh/km");
 }
 
-// A level that did not change says nothing, and the pair never breaks across lines.
+// A level that did not change shows once, and the pair never breaks across lines.
 function levels([start, end]: [number, number], { hass, text }: RowContext) {
   const percent = new Intl.NumberFormat(hass.language, { style: "percent", maximumFractionDigits: 0 });
-  if (percent.format(start / 100) === percent.format(end / 100)) return null;
+  const [from, to] = [percent.format(start / 100), percent.format(end / 100)];
   return html`<span class="pair"
-    >${text.levels.replace("{start}", percent.format(start / 100)).replace("{end}", percent.format(end / 100))}</span
+    >${from === to ? from : text.levels.replace("{start}", from).replace("{end}", to)}</span
   >`;
 }
 

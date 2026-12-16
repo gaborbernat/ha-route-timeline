@@ -37,7 +37,6 @@
   "fit": "Побиране в картата",
   "wheelZoom": "Използвайте Ctrl + превъртане, за да мащабирате картата",
   "twoFingers": "Използвайте два пръста, за да местите картата",
-  "visits": "{count} посещения, средно {average}",
   "previousVisit": "предишно {date}",
   "sparse": "Малко GPS точки, може да липсват спирки",
   "driving": "Шофиране",
@@ -85,5 +84,11 @@
   "levels": "от {start} до {end}",
   "zoneArea": "{radius} около този престой",
   "retry": "Опитай отново",
-  "mapAttribution": "Източник на картата"
+  "mapAttribution": "Източник на картата",
+  "visitOf": "Посещение {index} от {count}, средно {average}",
+  "showCar": "Покажи колата",
+  "carDrive": "{name}: {distance} шофиране",
+  "stops": "Престои",
+  "firstVisit": "Единствено посещение за периода",
+  "reportedAs": "Отчетено като {activity}"
 }

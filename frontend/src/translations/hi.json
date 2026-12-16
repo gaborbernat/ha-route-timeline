@@ -37,7 +37,6 @@
   "fit": "मानचित्र समायोजित करें",
   "wheelZoom": "मानचित्र ज़ूम करने के लिए Ctrl + स्क्रॉल का उपयोग करें",
   "twoFingers": "मानचित्र खिसकाने के लिए दो उंगलियों का उपयोग करें",
-  "visits": "{count} यात्राएँ, औसतन {average}",
   "previousVisit": "पिछली {date}",
   "sparse": "कम GPS बिंदु, कुछ ठहराव छूट सकते हैं",
   "driving": "ड्राइविंग",
@@ -85,5 +84,11 @@
   "levels": "{start} से {end} तक",
   "zoneArea": "इस ठहराव के आसपास {radius}",
   "retry": "फिर से कोशिश करें",
-  "mapAttribution": "मानचित्र का स्रोत"
+  "mapAttribution": "मानचित्र का स्रोत",
+  "visitOf": "{count} में से {index}वीं विज़िट, औसतन {average}",
+  "showCar": "कार दिखाएँ",
+  "carDrive": "{name} ने {distance} चलाया",
+  "stops": "ठहराव",
+  "firstVisit": "इस अवधि में एकमात्र यात्रा",
+  "reportedAs": "{activity} के रूप में दर्ज"
 }

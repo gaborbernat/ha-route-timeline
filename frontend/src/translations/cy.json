@@ -37,7 +37,6 @@
   "fit": "Addasu'r map",
   "wheelZoom": "Defnyddiwch Ctrl + sgrolio i chwyddo'r map",
   "twoFingers": "Defnyddiwch ddau fys i symud y map",
-  "visits": "{count} ymweliad, {average} ar gyfartaledd",
   "previousVisit": "blaenorol {date}",
   "sparse": "Ychydig o bwyntiau GPS, gall arosfannau fod ar goll",
   "driving": "Gyrru",
@@ -85,5 +84,11 @@
   "levels": "{start} i {end}",
   "zoneArea": "{radius} o amgylch yr arhosiad hwn",
   "retry": "Ceisio eto",
-  "mapAttribution": "Ffynhonnell y map"
+  "mapAttribution": "Ffynhonnell y map",
+  "visitOf": "Ymweliad {index} o {count}, {average} ar gyfartaledd",
+  "showCar": "Dangos y car",
+  "carDrive": "{name}: gyrrwyd {distance}",
+  "stops": "Arosiadau",
+  "firstVisit": "Yr unig ymweliad yn y cyfnod hwn",
+  "reportedAs": "Adroddwyd fel {activity}"
 }

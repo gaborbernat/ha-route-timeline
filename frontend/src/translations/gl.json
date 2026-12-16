@@ -37,7 +37,6 @@
   "fit": "Axustar mapa",
   "wheelZoom": "Usa Ctrl + desprazamento para achegar o mapa",
   "twoFingers": "Usa dous dedos para mover o mapa",
-  "visits": "{count} visitas, {average} de media",
   "previousVisit": "anterior {date}",
   "sparse": "Poucos puntos GPS, poden faltar paradas",
   "driving": "Conducindo",
@@ -85,5 +84,11 @@
   "levels": "de {start} a {end}",
   "zoneArea": "{radius} arredor desta parada",
   "retry": "Tentar de novo",
-  "mapAttribution": "Créditos do mapa"
+  "mapAttribution": "Créditos do mapa",
+  "visitOf": "Visita {index} de {count}, {average} de media",
+  "showCar": "Mostrar o coche",
+  "carDrive": "{name}: {distance} conducidos",
+  "stops": "Paradas",
+  "firstVisit": "Única visita neste período",
+  "reportedAs": "Rexistrado como {activity}"
 }
