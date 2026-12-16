@@ -44,5 +44,8 @@
   "driving": "Akstur",
   "walking": "Ganga",
   "running": "Hlaup",
-  "bike": "Hjól"
+  "bike": "Hjól",
+  "charging": "Hlaðið hér",
+  "charged": "{energy} bætt við á {duration}",
+  "used": "{energy} notuð"
 }

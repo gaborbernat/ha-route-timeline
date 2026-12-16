@@ -74,6 +74,19 @@
             "entity": "Osoba alebo lokátor",
             "activity": "Aktivita",
             "places": "Miesto"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vozidlo (voliteľné)",
+              "description": "Sledovače Tesla tieto senzory nájdu samy. Pri inom aute vyberte senzory, ktoré ich hlásia.",
+              "data": {
+                "energy": "Zostávajúca energia",
+                "battery": "Úroveň batérie",
+                "odometer": "Počítadlo kilometrov",
+                "charging": "Stav nabíjania",
+                "charge_added": "Energia pridaná pri nabíjaní"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivita",
             "places": "Miesto"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vozidlo (voliteľné)",
+              "description": "Sledovače Tesla tieto senzory nájdu samy. Pri inom aute vyberte senzory, ktoré ich hlásia.",
+              "data": {
+                "energy": "Zostávajúca energia",
+                "battery": "Úroveň batérie",
+                "odometer": "Počítadlo kilometrov",
+                "charging": "Stav nabíjania",
+                "charge_added": "Energia pridaná pri nabíjaní"
+              }
+            }
           }
         }
       },

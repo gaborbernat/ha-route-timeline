@@ -74,6 +74,19 @@
             "entity": "Person oder Tracker",
             "activity": "Aktivität",
             "places": "Ort"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Fahrzeug (optional)",
+              "description": "Tesla-Tracker finden diese Sensoren selbst. Wähle für ein anderes Auto die Sensoren, die sie melden.",
+              "data": {
+                "energy": "Verbleibende Energie",
+                "battery": "Akkustand",
+                "odometer": "Kilometerstand",
+                "charging": "Ladezustand",
+                "charge_added": "Beim Laden hinzugefügte Energie"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivität",
             "places": "Ort"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Fahrzeug (optional)",
+              "description": "Tesla-Tracker finden diese Sensoren selbst. Wähle für ein anderes Auto die Sensoren, die sie melden.",
+              "data": {
+                "energy": "Verbleibende Energie",
+                "battery": "Akkustand",
+                "odometer": "Kilometerstand",
+                "charging": "Ladezustand",
+                "charge_added": "Beim Laden hinzugefügte Energie"
+              }
+            }
           }
         }
       },

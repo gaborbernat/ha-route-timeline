@@ -74,6 +74,19 @@
             "entity": "Person eller spårare",
             "activity": "Aktivitet",
             "places": "Plats"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Fordon (valfritt)",
+              "description": "Tesla-spårare hittar dessa sensorer själva. För en annan bil väljer du sensorerna som rapporterar dem.",
+              "data": {
+                "energy": "Återstående energi",
+                "battery": "Batterinivå",
+                "odometer": "Mätarställning",
+                "charging": "Laddningsstatus",
+                "charge_added": "Energi tillförd vid laddning"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivitet",
             "places": "Plats"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Fordon (valfritt)",
+              "description": "Tesla-spårare hittar dessa sensorer själva. För en annan bil väljer du sensorerna som rapporterar dem.",
+              "data": {
+                "energy": "Återstående energi",
+                "battery": "Batterinivå",
+                "odometer": "Mätarställning",
+                "charging": "Laddningsstatus",
+                "charge_added": "Energi tillförd vid laddning"
+              }
+            }
           }
         }
       },

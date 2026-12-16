@@ -74,6 +74,19 @@
             "entity": "人員或追蹤器",
             "activity": "活動",
             "places": "地點"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "車輛（選填）",
+              "description": "Tesla 追蹤器會自行找到這些感測器。其他車輛請選擇回報這些資料的感測器。",
+              "data": {
+                "energy": "剩餘能量",
+                "battery": "電池電量",
+                "odometer": "里程表",
+                "charging": "充電狀態",
+                "charge_added": "充電時增加的能量"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "活動",
             "places": "地點"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "車輛（選填）",
+              "description": "Tesla 追蹤器會自行找到這些感測器。其他車輛請選擇回報這些資料的感測器。",
+              "data": {
+                "energy": "剩餘能量",
+                "battery": "電池電量",
+                "odometer": "里程表",
+                "charging": "充電狀態",
+                "charge_added": "充電時增加的能量"
+              }
+            }
           }
         }
       },

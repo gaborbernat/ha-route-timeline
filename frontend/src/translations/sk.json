@@ -44,5 +44,8 @@
   "driving": "Jazda autom",
   "walking": "Chôdza",
   "running": "Beh",
-  "bike": "Bicykel"
+  "bike": "Bicykel",
+  "charging": "Nabíjané tu",
+  "charged": "Pridané {energy} za {duration}",
+  "used": "Spotrebované {energy}"
 }

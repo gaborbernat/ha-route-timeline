@@ -44,5 +44,8 @@
   "driving": "Araç",
   "walking": "Yürüyüş",
   "running": "Koşu",
-  "bike": "Bisiklet"
+  "bike": "Bisiklet",
+  "charging": "Burada şarj edildi",
+  "charged": "{duration} içinde {energy} eklendi",
+  "used": "{energy} kullanıldı"
 }

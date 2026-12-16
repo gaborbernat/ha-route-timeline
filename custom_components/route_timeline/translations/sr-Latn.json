@@ -74,6 +74,19 @@
             "entity": "Osoba ili uređaj za praćenje",
             "activity": "Aktivnost",
             "places": "Mesto"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vozilo (opciono)",
+              "description": "Tesla trekeri sami pronalaze ove senzore. Za drugi automobil izaberite senzore koji ih prijavljuju.",
+              "data": {
+                "energy": "Preostala energija",
+                "battery": "Nivo baterije",
+                "odometer": "Odometar",
+                "charging": "Stanje punjenja",
+                "charge_added": "Energija dodata tokom punjenja"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivnost",
             "places": "Mesto"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vozilo (opciono)",
+              "description": "Tesla trekeri sami pronalaze ove senzore. Za drugi automobil izaberite senzore koji ih prijavljuju.",
+              "data": {
+                "energy": "Preostala energija",
+                "battery": "Nivo baterije",
+                "odometer": "Odometar",
+                "charging": "Stanje punjenja",
+                "charge_added": "Energija dodata tokom punjenja"
+              }
+            }
           }
         }
       },

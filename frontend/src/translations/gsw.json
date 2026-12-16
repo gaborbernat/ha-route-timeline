@@ -44,5 +44,8 @@
   "driving": "Fahre",
   "walking": "Laufe",
   "running": "Renne",
-  "bike": "Velo"
+  "bike": "Velo",
+  "charging": "Do glade",
+  "charged": "{energy} in {duration} glade",
+  "used": "{energy} verbrucht"
 }

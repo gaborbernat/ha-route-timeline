@@ -44,5 +44,8 @@
   "driving": "Driving",
   "walking": "Walking",
   "running": "Running",
-  "bike": "Bike"
+  "bike": "Bike",
+  "charging": "Charged here",
+  "charged": "{energy} added in {duration}",
+  "used": "{energy} used"
 }

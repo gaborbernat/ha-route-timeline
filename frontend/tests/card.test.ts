@@ -1612,3 +1612,64 @@ it.each([
     expect(card.renderRoot.querySelector(".row time")?.textContent).toContain(expected);
   });
 });
+
+it.each([
+  ["km", 20000, "1.5 kWh used · 75 Wh/km · 70% → 68%"],
+  ["mi", 20000, "1.5 kWh used · 121 Wh/mi · 70% → 68%"],
+  ["km", 2414, "1.5 kWh used · 1,500 Wh/km · 70% → 68%"],
+])("shows a car trip's battery use in %s after %d m on the odometer", async (length, odometer, expected) => {
+  const { card, hass, callWS } = setup();
+  card.hass = { ...hass, language: "en", config: { ...hass.config, unit_system: { length } } };
+  const drive = { ...trip, energy_kwh: 1.5, battery: [70, 68], odometer_m: odometer };
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "device_tracker.car": [drive] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const row = card.renderRoot.querySelector<HTMLButtonElement>(".row");
+  expect(row?.querySelector(".badges")).toBeNull();
+  row?.click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details .line")?.textContent).toBe(expected);
+});
+
+it.each([
+  ["a trip with only the battery level", { ...trip, battery: [70, 68] }, "70% → 68%"],
+  ["a trip without a distance", { ...trip, distance_m: 0, energy_kwh: 2 }, "2 kWh used"],
+  [
+    "a charge with the energy added",
+    { ...stop, charging_s: 3600, charged_kwh: 15, battery: [50, 70] },
+    "15 kWh added in 1 hr · 50% → 70%",
+  ],
+  ["a charge with only its duration", { ...stop, charging_s: 1800 }, "30 min"],
+])("details %s", async (_, segment, expected) => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "device_tracker.car": [segment] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  card.renderRoot.querySelector<HTMLButtonElement>(".row")?.click();
+  await card.updateComplete;
+  expect([...card.renderRoot.querySelectorAll(".details .line")].map((item) => item.textContent)).toContain(expected);
+});
+
+it("marks only the stops where the car charged", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "device_tracker.car": [
+      { ...stop, charging_s: 600 },
+      { ...stop, start: 400, end: 500 },
+    ],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const rows = card.renderRoot.querySelectorAll(".row");
+  expect(rows[0].querySelector(".badge")?.getAttribute("aria-label")).toBe("Charged here");
+  expect(rows[1].querySelector(".badges")).toBeNull();
+  rows[1].dispatchEvent(new MouseEvent("click"));
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details")?.textContent).not.toContain("min ·");
+});

@@ -74,6 +74,19 @@
             "entity": "Kişi veya takip cihazı",
             "activity": "Etkinlik",
             "places": "Yer"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Araç (isteğe bağlı)",
+              "description": "Tesla izleyicileri bu sensörleri kendileri bulur. Başka bir araç için bunları bildiren sensörleri seçin.",
+              "data": {
+                "energy": "Kalan enerji",
+                "battery": "Pil seviyesi",
+                "odometer": "Kilometre sayacı",
+                "charging": "Şarj durumu",
+                "charge_added": "Şarjda eklenen enerji"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Etkinlik",
             "places": "Yer"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Araç (isteğe bağlı)",
+              "description": "Tesla izleyicileri bu sensörleri kendileri bulur. Başka bir araç için bunları bildiren sensörleri seçin.",
+              "data": {
+                "energy": "Kalan enerji",
+                "battery": "Pil seviyesi",
+                "odometer": "Kilometre sayacı",
+                "charging": "Şarj durumu",
+                "charge_added": "Şarjda eklenen enerji"
+              }
+            }
           }
         }
       },

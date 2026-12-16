@@ -44,5 +44,8 @@
   "driving": "Rijden",
   "walking": "Lopen",
   "running": "Hardlopen",
-  "bike": "Fiets"
+  "bike": "Fiets",
+  "charging": "Hier opgeladen",
+  "charged": "{energy} toegevoegd in {duration}",
+  "used": "{energy} verbruikt"
 }

@@ -44,5 +44,8 @@
   "driving": "Fueren",
   "walking": "Goen",
   "running": "Lafen",
-  "bike": "Vëlo"
+  "bike": "Vëlo",
+  "charging": "Hei gelueden",
+  "charged": "{energy} an {duration} gelueden",
+  "used": "{energy} verbraucht"
 }

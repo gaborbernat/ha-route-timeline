@@ -74,6 +74,19 @@
             "entity": "Person ose gjurmues",
             "activity": "Aktiviteti",
             "places": "Vendi"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Automjeti (opsional)",
+              "description": "Gjurmuesit e Tesla i gjejnë vetë këta sensorë. Për një makinë tjetër, zgjidh sensorët që i raportojnë.",
+              "data": {
+                "energy": "Energjia e mbetur",
+                "battery": "Niveli i baterisë",
+                "odometer": "Kilometrazhi",
+                "charging": "Gjendja e karikimit",
+                "charge_added": "Energjia e shtuar gjatë karikimit"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktiviteti",
             "places": "Vendi"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Automjeti (opsional)",
+              "description": "Gjurmuesit e Tesla i gjejnë vetë këta sensorë. Për një makinë tjetër, zgjidh sensorët që i raportojnë.",
+              "data": {
+                "energy": "Energjia e mbetur",
+                "battery": "Niveli i baterisë",
+                "odometer": "Kilometrazhi",
+                "charging": "Gjendja e karikimit",
+                "charge_added": "Energjia e shtuar gjatë karikimit"
+              }
+            }
           }
         }
       },

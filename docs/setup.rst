@@ -109,6 +109,23 @@ the map more room.
 A dashed route has too few recorded positions to follow the roads. When a person rides in a car that has its own
 tracker, the trip names the car, and selecting it also highlights the car's route.
 
+Car battery and charging
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Track an electric car to see what each drive cost. A lightning badge marks the stops where the car charged. Select a
+drive to see the energy it used, its efficiency in Wh/km or Wh/mi, and the battery level before and after. Select a
+charging stop to see the energy added, the charging time and the battery levels.
+
+Tesla trackers from Teslemetry, Tesla Fleet and Tessie need no setup: Route Timeline finds the battery, odometer and
+charging sensors on the tracker's own device. For another car, open the track in **Settings → Devices & services →
+Route Timeline**, expand **Vehicle (optional)** and pick the sensors for energy remaining, battery level, odometer,
+charging state and energy added while charging. A sensor you pick there replaces the one found on a Tesla.
+
+A drive shows its energy only when the energy sensor reports during the drive or within a minute of parking. A sensor
+that only updates every half hour leaves short drives without a figure instead of showing zero. The efficiency uses
+the odometer on drives of 16 km (10 mi) or more, and the tracked distance on shorter ones, because a Tesla reports its
+odometer only about once a mile.
+
 .. _tune-stop-detection:
 
 Tune stop detection

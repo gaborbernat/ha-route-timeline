@@ -74,6 +74,19 @@
             "entity": "Persoon of tracker",
             "activity": "Activiteit",
             "places": "Plaats"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Voertuig (optioneel)",
+              "description": "Tesla-trackers vinden deze sensoren zelf. Kies voor een andere auto de sensoren die ze melden.",
+              "data": {
+                "energy": "Resterende energie",
+                "battery": "Batterijniveau",
+                "odometer": "Kilometerteller",
+                "charging": "Laadstatus",
+                "charge_added": "Energie toegevoegd tijdens het laden"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Activiteit",
             "places": "Plaats"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Voertuig (optioneel)",
+              "description": "Tesla-trackers vinden deze sensoren zelf. Kies voor een andere auto de sensoren die ze melden.",
+              "data": {
+                "energy": "Resterende energie",
+                "battery": "Batterijniveau",
+                "odometer": "Kilometerteller",
+                "charging": "Laadstatus",
+                "charge_added": "Energie toegevoegd tijdens het laden"
+              }
+            }
           }
         }
       },

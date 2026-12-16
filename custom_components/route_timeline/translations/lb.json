@@ -74,6 +74,19 @@
             "entity": "Persoun oder Tracker",
             "activity": "Aktivitéit",
             "places": "Plaz"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Gefier (optional)",
+              "description": "Tesla-Tracker fannen dës Sensoren selwer. Fir en aneren Auto wiel d'Sensoren, déi se mellen.",
+              "data": {
+                "energy": "Verbleiwend Energie",
+                "battery": "Batterieniveau",
+                "odometer": "Kilometerzieler",
+                "charging": "Ladezoustand",
+                "charge_added": "Beim Lueden derbäigesate Energie"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivitéit",
             "places": "Plaz"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Gefier (optional)",
+              "description": "Tesla-Tracker fannen dës Sensoren selwer. Fir en aneren Auto wiel d'Sensoren, déi se mellen.",
+              "data": {
+                "energy": "Verbleiwend Energie",
+                "battery": "Batterieniveau",
+                "odometer": "Kilometerzieler",
+                "charging": "Ladezoustand",
+                "charge_added": "Beim Lueden derbäigesate Energie"
+              }
+            }
           }
         }
       },

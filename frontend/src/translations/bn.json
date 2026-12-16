@@ -44,5 +44,8 @@
   "driving": "গাড়ি চালানো",
   "walking": "হাঁটা",
   "running": "দৌড়",
-  "bike": "সাইকেল"
+  "bike": "সাইকেল",
+  "charging": "এখানে চার্জ হয়েছে",
+  "charged": "{duration}-এ {energy} যোগ হয়েছে",
+  "used": "{energy} খরচ হয়েছে"
 }

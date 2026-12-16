@@ -74,6 +74,19 @@
             "entity": "Inimene või jälgija",
             "activity": "Tegevus",
             "places": "Koht"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Sõiduk (valikuline)",
+              "description": "Tesla jälgijad leiavad need andurid ise. Muu auto puhul vali andurid, mis neid edastavad.",
+              "data": {
+                "energy": "Järelejäänud energia",
+                "battery": "Aku tase",
+                "odometer": "Läbisõidumõõdik",
+                "charging": "Laadimise olek",
+                "charge_added": "Laadimisel lisatud energia"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Tegevus",
             "places": "Koht"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Sõiduk (valikuline)",
+              "description": "Tesla jälgijad leiavad need andurid ise. Muu auto puhul vali andurid, mis neid edastavad.",
+              "data": {
+                "energy": "Järelejäänud energia",
+                "battery": "Aku tase",
+                "odometer": "Läbisõidumõõdik",
+                "charging": "Laadimise olek",
+                "charge_added": "Laadimisel lisatud energia"
+              }
+            }
           }
         }
       },

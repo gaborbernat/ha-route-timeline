@@ -74,6 +74,19 @@
             "entity": "Persoon of spoorder",
             "activity": "Aktiwiteit",
             "places": "Plek"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Voertuig (opsioneel)",
+              "description": "Tesla-volgers vind hierdie sensors self. Kies vir 'n ander motor die sensors wat dit rapporteer.",
+              "data": {
+                "energy": "Oorblywende energie",
+                "battery": "Batteryvlak",
+                "odometer": "Afstandmeter",
+                "charging": "Laaistatus",
+                "charge_added": "Energie bygevoeg tydens laai"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktiwiteit",
             "places": "Plek"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Voertuig (opsioneel)",
+              "description": "Tesla-volgers vind hierdie sensors self. Kies vir 'n ander motor die sensors wat dit rapporteer.",
+              "data": {
+                "energy": "Oorblywende energie",
+                "battery": "Batteryvlak",
+                "odometer": "Afstandmeter",
+                "charging": "Laaistatus",
+                "charge_added": "Energie bygevoeg tydens laai"
+              }
+            }
           }
         }
       },

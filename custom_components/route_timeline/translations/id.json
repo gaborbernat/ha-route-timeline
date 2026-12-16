@@ -74,6 +74,19 @@
             "entity": "Orang atau pelacak",
             "activity": "Aktivitas",
             "places": "Tempat"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Kendaraan (opsional)",
+              "description": "Pelacak Tesla menemukan sensor ini sendiri. Untuk mobil lain, pilih sensor yang melaporkannya.",
+              "data": {
+                "energy": "Energi tersisa",
+                "battery": "Level baterai",
+                "odometer": "Odometer",
+                "charging": "Status pengisian",
+                "charge_added": "Energi yang ditambahkan saat mengisi"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivitas",
             "places": "Tempat"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Kendaraan (opsional)",
+              "description": "Pelacak Tesla menemukan sensor ini sendiri. Untuk mobil lain, pilih sensor yang melaporkannya.",
+              "data": {
+                "energy": "Energi tersisa",
+                "battery": "Level baterai",
+                "odometer": "Odometer",
+                "charging": "Status pengisian",
+                "charge_added": "Energi yang ditambahkan saat mengisi"
+              }
+            }
           }
         }
       },

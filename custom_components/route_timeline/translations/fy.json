@@ -74,6 +74,19 @@
             "entity": "Persoan of tracker",
             "activity": "Aktiviteit",
             "places": "Plak"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Auto (opsjoneel)",
+              "description": "Tesla-trackers fine dizze sensors sels. Kies foar in oare auto de sensors dy't se melde.",
+              "data": {
+                "energy": "Oerbleaune enerzjy",
+                "battery": "Batterynivo",
+                "odometer": "Kilometerteller",
+                "charging": "Laadsteat",
+                "charge_added": "Enerzjy tafoege by it laden"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktiviteit",
             "places": "Plak"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Auto (opsjoneel)",
+              "description": "Tesla-trackers fine dizze sensors sels. Kies foar in oare auto de sensors dy't se melde.",
+              "data": {
+                "energy": "Oerbleaune enerzjy",
+                "battery": "Batterynivo",
+                "odometer": "Kilometerteller",
+                "charging": "Laadsteat",
+                "charge_added": "Enerzjy tafoege by it laden"
+              }
+            }
           }
         }
       },

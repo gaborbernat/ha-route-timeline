@@ -44,5 +44,8 @@
   "driving": "ขับรถ",
   "walking": "เดิน",
   "running": "วิ่ง",
-  "bike": "จักรยาน"
+  "bike": "จักรยาน",
+  "charging": "ชาร์จที่นี่",
+  "charged": "เพิ่ม {energy} ใน {duration}",
+  "used": "ใช้ไป {energy}"
 }

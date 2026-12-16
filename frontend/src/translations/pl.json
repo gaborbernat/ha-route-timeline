@@ -44,5 +44,8 @@
   "driving": "Jazda",
   "walking": "Chód",
   "running": "Bieg",
-  "bike": "Rower"
+  "bike": "Rower",
+  "charging": "Ładowano tutaj",
+  "charged": "Dodano {energy} w {duration}",
+  "used": "Zużyto {energy}"
 }

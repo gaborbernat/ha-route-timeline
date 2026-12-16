@@ -74,6 +74,19 @@
             "entity": "Henkilö tai paikannin",
             "activity": "Toiminto",
             "places": "Paikka"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Ajoneuvo (valinnainen)",
+              "description": "Tesla-seurantalaitteet löytävät nämä anturit itse. Valitse muulle autolle anturit, jotka raportoivat ne.",
+              "data": {
+                "energy": "Jäljellä oleva energia",
+                "battery": "Akun varaus",
+                "odometer": "Matkamittari",
+                "charging": "Lataustila",
+                "charge_added": "Latauksessa lisätty energia"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Toiminto",
             "places": "Paikka"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Ajoneuvo (valinnainen)",
+              "description": "Tesla-seurantalaitteet löytävät nämä anturit itse. Valitse muulle autolle anturit, jotka raportoivat ne.",
+              "data": {
+                "energy": "Jäljellä oleva energia",
+                "battery": "Akun varaus",
+                "odometer": "Matkamittari",
+                "charging": "Lataustila",
+                "charge_added": "Latauksessa lisätty energia"
+              }
+            }
           }
         }
       },

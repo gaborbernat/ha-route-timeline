@@ -44,5 +44,8 @@
   "driving": "Bilkörning",
   "walking": "Promenad",
   "running": "Löpning",
-  "bike": "Cykel"
+  "bike": "Cykel",
+  "charging": "Laddad här",
+  "charged": "{energy} tillfört på {duration}",
+  "used": "{energy} förbrukat"
 }

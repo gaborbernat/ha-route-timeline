@@ -44,5 +44,8 @@
   "driving": "Veturado",
   "walking": "Piedirado",
   "running": "Kurado",
-  "bike": "Biciklo"
+  "bike": "Biciklo",
+  "charging": "Ŝargita ĉi tie",
+  "charged": "{energy} aldonitaj en {duration}",
+  "used": "{energy} uzitaj"
 }

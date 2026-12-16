@@ -74,6 +74,19 @@
             "entity": "Person or tracker",
             "activity": "Activity",
             "places": "Place"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vehicle (optional)",
+              "description": "Tesla trackers find these sensors on their own. For another car, pick the sensors that report them.",
+              "data": {
+                "energy": "Energy remaining",
+                "battery": "Battery level",
+                "odometer": "Odometer",
+                "charging": "Charging state",
+                "charge_added": "Energy added while charging"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Activity",
             "places": "Place"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vehicle (optional)",
+              "description": "Tesla trackers find these sensors on their own. For another car, pick the sensors that report them.",
+              "data": {
+                "energy": "Energy remaining",
+                "battery": "Battery level",
+                "odometer": "Odometer",
+                "charging": "Charging state",
+                "charge_added": "Energy added while charging"
+              }
+            }
           }
         }
       },

@@ -74,6 +74,19 @@
             "entity": "Személy vagy nyomkövető",
             "activity": "Tevékenység",
             "places": "Hely"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Jármű (nem kötelező)",
+              "description": "A Tesla nyomkövetők maguk találják meg ezeket az érzékelőket. Más autónál válaszd ki az ezeket jelentő érzékelőket.",
+              "data": {
+                "energy": "Hátralévő energia",
+                "battery": "Akkumulátorszint",
+                "odometer": "Kilométer-számláló",
+                "charging": "Töltési állapot",
+                "charge_added": "Töltéskor hozzáadott energia"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Tevékenység",
             "places": "Hely"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Jármű (nem kötelező)",
+              "description": "A Tesla nyomkövetők maguk találják meg ezeket az érzékelőket. Más autónál válaszd ki az ezeket jelentő érzékelőket.",
+              "data": {
+                "energy": "Hátralévő energia",
+                "battery": "Akkumulátorszint",
+                "odometer": "Kilométer-számláló",
+                "charging": "Töltési állapot",
+                "charge_added": "Töltéskor hozzáadott energia"
+              }
+            }
           }
         }
       },

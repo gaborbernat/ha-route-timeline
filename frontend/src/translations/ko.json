@@ -44,5 +44,8 @@
   "driving": "운전",
   "walking": "걷기",
   "running": "달리기",
-  "bike": "자전거"
+  "bike": "자전거",
+  "charging": "여기서 충전함",
+  "charged": "{duration} 동안 {energy} 충전",
+  "used": "{energy} 사용"
 }

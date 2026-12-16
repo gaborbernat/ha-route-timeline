@@ -44,5 +44,8 @@
   "driving": "డ్రైవింగ్",
   "walking": "నడక",
   "running": "పరుగు",
-  "bike": "సైకిల్"
+  "bike": "సైకిల్",
+  "charging": "ఇక్కడ ఛార్జ్ అయింది",
+  "charged": "{duration}లో {energy} జోడించబడింది",
+  "used": "{energy} వాడబడింది"
 }

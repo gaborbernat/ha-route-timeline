@@ -74,6 +74,19 @@
             "entity": "Persona vai izsekotājs",
             "activity": "Aktivitāte",
             "places": "Vieta"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Transportlīdzeklis (neobligāti)",
+              "description": "Tesla izsekotāji šos sensorus atrod paši. Citam auto izvēlieties sensorus, kas tos ziņo.",
+              "data": {
+                "energy": "Atlikusī enerģija",
+                "battery": "Akumulatora līmenis",
+                "odometer": "Odometrs",
+                "charging": "Uzlādes stāvoklis",
+                "charge_added": "Uzlādē pievienotā enerģija"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivitāte",
             "places": "Vieta"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Transportlīdzeklis (neobligāti)",
+              "description": "Tesla izsekotāji šos sensorus atrod paši. Citam auto izvēlieties sensorus, kas tos ziņo.",
+              "data": {
+                "energy": "Atlikusī enerģija",
+                "battery": "Akumulatora līmenis",
+                "odometer": "Odometrs",
+                "charging": "Uzlādes stāvoklis",
+                "charge_added": "Uzlādē pievienotā enerģija"
+              }
+            }
           }
         }
       },

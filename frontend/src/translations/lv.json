@@ -44,5 +44,8 @@
   "driving": "Braukšana",
   "walking": "Iešana",
   "running": "Skriešana",
-  "bike": "Velosipēds"
+  "bike": "Velosipēds",
+  "charging": "Uzlādēts šeit",
+  "charged": "Pievienotas {energy} {duration} laikā",
+  "used": "Patērētas {energy}"
 }

@@ -74,6 +74,19 @@
             "entity": "Pessoa ou localizador",
             "activity": "Atividade",
             "places": "Local"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Veículo (opcional)",
+              "description": "Os rastreadores Tesla encontram estes sensores sozinhos. Para outro carro, escolha os sensores que os reportam.",
+              "data": {
+                "energy": "Energia restante",
+                "battery": "Nível da bateria",
+                "odometer": "Conta-quilómetros",
+                "charging": "Estado de carregamento",
+                "charge_added": "Energia adicionada ao carregar"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Atividade",
             "places": "Local"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Veículo (opcional)",
+              "description": "Os rastreadores Tesla encontram estes sensores sozinhos. Para outro carro, escolha os sensores que os reportam.",
+              "data": {
+                "energy": "Energia restante",
+                "battery": "Nível da bateria",
+                "odometer": "Conta-quilómetros",
+                "charging": "Estado de carregamento",
+                "charge_added": "Energia adicionada ao carregar"
+              }
+            }
           }
         }
       },

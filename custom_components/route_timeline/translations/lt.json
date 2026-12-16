@@ -74,6 +74,19 @@
             "entity": "Asmuo arba sekiklis",
             "activity": "Veikla",
             "places": "Vieta"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Transporto priemonė (neprivaloma)",
+              "description": "Tesla sekikliai šiuos jutiklius randa patys. Kitam automobiliui pasirinkite jutiklius, kurie apie tai praneša.",
+              "data": {
+                "energy": "Likusi energija",
+                "battery": "Akumuliatoriaus lygis",
+                "odometer": "Odometras",
+                "charging": "Įkrovimo būsena",
+                "charge_added": "Įkraunant pridėta energija"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Veikla",
             "places": "Vieta"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Transporto priemonė (neprivaloma)",
+              "description": "Tesla sekikliai šiuos jutiklius randa patys. Kitam automobiliui pasirinkite jutiklius, kurie apie tai praneša.",
+              "data": {
+                "energy": "Likusi energija",
+                "battery": "Akumuliatoriaus lygis",
+                "odometer": "Odometras",
+                "charging": "Įkrovimo būsena",
+                "charge_added": "Įkraunant pridėta energija"
+              }
+            }
           }
         }
       },

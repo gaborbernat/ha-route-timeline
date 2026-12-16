@@ -44,5 +44,8 @@
   "driving": "Vairavimas",
   "walking": "Ėjimas",
   "running": "Bėgimas",
-  "bike": "Dviratis"
+  "bike": "Dviratis",
+  "charging": "Įkrauta čia",
+  "charged": "Pridėta {energy} per {duration}",
+  "used": "Sunaudota {energy}"
 }

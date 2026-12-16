@@ -74,6 +74,19 @@
             "entity": "Duine nó lorgaire",
             "activity": "Gníomhaíocht",
             "places": "Áit"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Feithicil (roghnach)",
+              "description": "Aimsíonn rianaitheoirí Tesla na braiteoirí seo iad féin. I gcás cairr eile, roghnaigh na braiteoirí a thuairiscíonn iad.",
+              "data": {
+                "energy": "Fuinneamh fágtha",
+                "battery": "Leibhéal ceallraí",
+                "odometer": "Odaiméadar",
+                "charging": "Staid luchtaithe",
+                "charge_added": "Fuinneamh curtha leis le linn luchtaithe"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Gníomhaíocht",
             "places": "Áit"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Feithicil (roghnach)",
+              "description": "Aimsíonn rianaitheoirí Tesla na braiteoirí seo iad féin. I gcás cairr eile, roghnaigh na braiteoirí a thuairiscíonn iad.",
+              "data": {
+                "energy": "Fuinneamh fágtha",
+                "battery": "Leibhéal ceallraí",
+                "odometer": "Odaiméadar",
+                "charging": "Staid luchtaithe",
+                "charge_added": "Fuinneamh curtha leis le linn luchtaithe"
+              }
+            }
           }
         }
       },

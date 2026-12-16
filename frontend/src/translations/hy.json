@@ -44,5 +44,8 @@
   "driving": "Վարում",
   "walking": "Քայլք",
   "running": "Վազք",
-  "bike": "Հեծանիվ"
+  "bike": "Հեծանիվ",
+  "charging": "Լիցքավորվել է այստեղ",
+  "charged": "Ավելացվել է {energy} {duration}-ում",
+  "used": "Ծախսվել է {energy}"
 }

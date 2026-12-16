@@ -44,5 +44,8 @@
   "driving": "車",
   "walking": "徒歩",
   "running": "ランニング",
-  "bike": "自転車"
+  "bike": "自転車",
+  "charging": "ここで充電",
+  "charged": "{duration}で{energy}充電",
+  "used": "{energy}消費"
 }

@@ -74,6 +74,19 @@
             "entity": "Persona o localitzador",
             "activity": "Activitat",
             "places": "Lloc"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vehicle (opcional)",
+              "description": "Els rastrejadors de Tesla troben aquests sensors pel seu compte. Per a un altre cotxe, tria els sensors que els informen.",
+              "data": {
+                "energy": "Energia restant",
+                "battery": "Nivell de bateria",
+                "odometer": "Comptaquilòmetres",
+                "charging": "Estat de càrrega",
+                "charge_added": "Energia afegida en carregar"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Activitat",
             "places": "Lloc"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Vehicle (opcional)",
+              "description": "Els rastrejadors de Tesla troben aquests sensors pel seu compte. Per a un altre cotxe, tria els sensors que els informen.",
+              "data": {
+                "energy": "Energia restant",
+                "battery": "Nivell de bateria",
+                "odometer": "Comptaquilòmetres",
+                "charging": "Estat de càrrega",
+                "charge_added": "Energia afegida en carregar"
+              }
+            }
           }
         }
       },

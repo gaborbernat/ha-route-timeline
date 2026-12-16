@@ -44,5 +44,8 @@
   "driving": "Ag tiomáint",
   "walking": "Ag siúl",
   "running": "Ag rith",
-  "bike": "Rothar"
+  "bike": "Rothar",
+  "charging": "Luchtaithe anseo",
+  "charged": "{energy} curtha leis i {duration}",
+  "used": "{energy} úsáidte"
 }

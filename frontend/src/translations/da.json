@@ -44,5 +44,8 @@
   "driving": "Kørsel",
   "walking": "Gang",
   "running": "Løb",
-  "bike": "Cykel"
+  "bike": "Cykel",
+  "charging": "Opladet her",
+  "charged": "{energy} tilføjet på {duration}",
+  "used": "{energy} brugt"
 }

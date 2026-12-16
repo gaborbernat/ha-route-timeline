@@ -74,6 +74,19 @@
             "entity": "Người hoặc thiết bị định vị",
             "activity": "Hoạt động",
             "places": "Địa điểm"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Phương tiện (tùy chọn)",
+              "description": "Trình theo dõi Tesla tự tìm các cảm biến này. Với xe khác, hãy chọn các cảm biến báo các giá trị này.",
+              "data": {
+                "energy": "Năng lượng còn lại",
+                "battery": "Mức pin",
+                "odometer": "Đồng hồ công-tơ-mét",
+                "charging": "Trạng thái sạc",
+                "charge_added": "Năng lượng nạp thêm khi sạc"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Hoạt động",
             "places": "Địa điểm"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Phương tiện (tùy chọn)",
+              "description": "Trình theo dõi Tesla tự tìm các cảm biến này. Với xe khác, hãy chọn các cảm biến báo các giá trị này.",
+              "data": {
+                "energy": "Năng lượng còn lại",
+                "battery": "Mức pin",
+                "odometer": "Đồng hồ công-tơ-mét",
+                "charging": "Trạng thái sạc",
+                "charge_added": "Năng lượng nạp thêm khi sạc"
+              }
+            }
           }
         }
       },

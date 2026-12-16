@@ -74,6 +74,19 @@
             "entity": "Person oder Tracker",
             "activity": "Aktivität",
             "places": "Ort"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Fahrzüüg (optional)",
+              "description": "Tesla-Tracker finde die Sensore sälber. Für es anders Auto wähl d Sensore, wo si mälde.",
+              "data": {
+                "energy": "Verbliibendi Energie",
+                "battery": "Akkustand",
+                "odometer": "Kilometerstand",
+                "charging": "Ladezuestand",
+                "charge_added": "Bim Lade dezuegfüegti Energie"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktivität",
             "places": "Ort"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Fahrzüüg (optional)",
+              "description": "Tesla-Tracker finde die Sensore sälber. Für es anders Auto wähl d Sensore, wo si mälde.",
+              "data": {
+                "energy": "Verbliibendi Energie",
+                "battery": "Akkustand",
+                "odometer": "Kilometerstand",
+                "charging": "Ladezuestand",
+                "charge_added": "Bim Lade dezuegfüegti Energie"
+              }
+            }
           }
         }
       },

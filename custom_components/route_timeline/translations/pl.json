@@ -74,6 +74,19 @@
             "entity": "Osoba lub lokalizator",
             "activity": "Aktywność",
             "places": "Miejsce"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Pojazd (opcjonalnie)",
+              "description": "Lokalizatory Tesla same znajdują te czujniki. Dla innego auta wybierz czujniki, które je zgłaszają.",
+              "data": {
+                "energy": "Pozostała energia",
+                "battery": "Poziom baterii",
+                "odometer": "Licznik przebiegu",
+                "charging": "Stan ładowania",
+                "charge_added": "Energia dodana podczas ładowania"
+              }
+            }
           }
         },
         "reconfigure": {
@@ -81,6 +94,19 @@
           "data": {
             "activity": "Aktywność",
             "places": "Miejsce"
+          },
+          "sections": {
+            "vehicle": {
+              "name": "Pojazd (opcjonalnie)",
+              "description": "Lokalizatory Tesla same znajdują te czujniki. Dla innego auta wybierz czujniki, które je zgłaszają.",
+              "data": {
+                "energy": "Pozostała energia",
+                "battery": "Poziom baterii",
+                "odometer": "Licznik przebiegu",
+                "charging": "Stan ładowania",
+                "charge_added": "Energia dodana podczas ładowania"
+              }
+            }
           }
         }
       },

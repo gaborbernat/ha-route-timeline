@@ -12,6 +12,9 @@ export type Visit = Interval & {
   zone: string | null;
   place_id?: string;
   visits?: number;
+  charging_s?: number;
+  charged_kwh?: number;
+  battery?: [number, number];
 };
 export type Trip = Interval & {
   path: Position[];
@@ -19,6 +22,9 @@ export type Trip = Interval & {
   activity: string | null;
   sparse?: boolean;
   vehicle?: string;
+  energy_kwh?: number;
+  battery?: [number, number];
+  odometer_m?: number;
 };
 export type Segment = Visit | Trip;
 type Tracks = Partial<Record<string, Segment[]>>;

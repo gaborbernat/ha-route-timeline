@@ -44,5 +44,8 @@
   "driving": "Sõit",
   "walking": "Kõnd",
   "running": "Jooks",
-  "bike": "Jalgratas"
+  "bike": "Jalgratas",
+  "charging": "Siin laetud",
+  "charged": "Lisatud {energy} ajaga {duration}",
+  "used": "Kasutatud {energy}"
 }
