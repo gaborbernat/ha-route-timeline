@@ -81,7 +81,8 @@
           "data": {
             "entity": "ব্যক্তি বা ট্র্যাকার",
             "activity": "কাজ",
-            "places": "স্থান"
+            "places": "স্থান",
+            "expose": "সেন্সর ও ইভেন্ট তৈরি করুন"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "সেন্সর ছাড়া কার্যকলাপ"
               }
             }
+          },
+          "data_description": {
+            "expose": "আজকের দূরত্ব ও গাড়ি চালানোর সময়, বর্তমান অবস্থান, শেষ যাত্রা এবং যাত্রা ও অবস্থানের ইভেন্ট যোগ করে। কার্ডের বিপরীতে, এই এন্টিটিগুলো সব ব্যবহারকারী দেখতে পান এবং ভয়েস সহকারীর সঙ্গে শেয়ার করা যায়।"
           }
         },
         "reconfigure": {
           "title": "পথ সম্পাদনা করুন",
           "data": {
             "activity": "কাজ",
-            "places": "স্থান"
+            "places": "স্থান",
+            "expose": "সেন্সর ও ইভেন্ট তৈরি করুন"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "সেন্সর ছাড়া কার্যকলাপ"
               }
             }
+          },
+          "data_description": {
+            "expose": "আজকের দূরত্ব ও গাড়ি চালানোর সময়, বর্তমান অবস্থান, শেষ যাত্রা এবং যাত্রা ও অবস্থানের ইভেন্ট যোগ করে। কার্ডের বিপরীতে, এই এন্টিটিগুলো সব ব্যবহারকারী দেখতে পান এবং ভয়েস সহকারীর সঙ্গে শেয়ার করা যায়।"
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "পথ আপডেট হয়েছে।"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "আজকের দূরত্ব"
+      },
+      "driving_time_today": {
+        "name": "আজকের ড্রাইভিং সময়"
+      },
+      "stay_started": {
+        "name": "অবস্থান শুরু",
+        "state_attributes": {
+          "zone": {
+            "name": "জোন"
+          },
+          "place": {
+            "name": "স্থান"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "শেষ যাত্রা",
+        "state_attributes": {
+          "start": {
+            "name": "শুরু"
+          },
+          "distance_km": {
+            "name": "দূরত্ব"
+          },
+          "activity": {
+            "name": "কাজ"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "চলাচল",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "যাত্রা শেষ",
+              "stay_started": "অবস্থান শুরু"
+            }
+          },
+          "start": {
+            "name": "শুরু"
+          },
+          "end": {
+            "name": "শেষ"
+          },
+          "distance_km": {
+            "name": "দূরত্ব"
+          },
+          "activity": {
+            "name": "কাজ"
+          },
+          "zone": {
+            "name": "জোন"
+          },
+          "place": {
+            "name": "স্থান"
+          }
+        }
       }
     }
   }

@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persoon of tracker",
             "activity": "Activiteit",
-            "places": "Plaats"
+            "places": "Plaats",
+            "expose": "Sensoren en gebeurtenissen maken"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Activiteit zonder sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Voegt de afstand en rijtijd van vandaag, het huidige verblijf, de laatste rit en gebeurtenissen voor ritten en verblijven toe. Anders dan de kaart zijn deze entiteiten zichtbaar voor alle gebruikers en kunnen ze met spraakassistenten worden gedeeld."
           }
         },
         "reconfigure": {
           "title": "Route bewerken",
           "data": {
             "activity": "Activiteit",
-            "places": "Plaats"
+            "places": "Plaats",
+            "expose": "Sensoren en gebeurtenissen maken"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Activiteit zonder sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Voegt de afstand en rijtijd van vandaag, het huidige verblijf, de laatste rit en gebeurtenissen voor ritten en verblijven toe. Anders dan de kaart zijn deze entiteiten zichtbaar voor alle gebruikers en kunnen ze met spraakassistenten worden gedeeld."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Route bijgewerkt."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Afstand vandaag"
+      },
+      "driving_time_today": {
+        "name": "Rijtijd vandaag"
+      },
+      "stay_started": {
+        "name": "Verblijf begonnen",
+        "state_attributes": {
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Plaats"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Laatste rit",
+        "state_attributes": {
+          "start": {
+            "name": "Begin"
+          },
+          "distance_km": {
+            "name": "Afstand"
+          },
+          "activity": {
+            "name": "Activiteit"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Beweging",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Rit beëindigd",
+              "stay_started": "Verblijf begonnen"
+            }
+          },
+          "start": {
+            "name": "Begin"
+          },
+          "end": {
+            "name": "Einde"
+          },
+          "distance_km": {
+            "name": "Afstand"
+          },
+          "activity": {
+            "name": "Activiteit"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Plaats"
+          }
+        }
       }
     }
   }

@@ -81,7 +81,8 @@
           "data": {
             "entity": "Oseba ali sledilnik",
             "activity": "Dejavnost",
-            "places": "Kraj"
+            "places": "Kraj",
+            "expose": "Ustvari senzorje in dogodke"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Dejavnost brez senzorja"
               }
             }
+          },
+          "data_description": {
+            "expose": "Doda današnjo razdaljo in čas vožnje, trenutni postanek, zadnjo vožnjo ter dogodke voženj in postankov. Za razliko od kartice te entitete vidijo vsi uporabniki in jih je mogoče deliti z glasovnimi pomočniki."
           }
         },
         "reconfigure": {
           "title": "Uredi pot",
           "data": {
             "activity": "Dejavnost",
-            "places": "Kraj"
+            "places": "Kraj",
+            "expose": "Ustvari senzorje in dogodke"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Dejavnost brez senzorja"
               }
             }
+          },
+          "data_description": {
+            "expose": "Doda današnjo razdaljo in čas vožnje, trenutni postanek, zadnjo vožnjo ter dogodke voženj in postankov. Za razliko od kartice te entitete vidijo vsi uporabniki in jih je mogoče deliti z glasovnimi pomočniki."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Pot je posodobljena."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Razdalja danes"
+      },
+      "driving_time_today": {
+        "name": "Čas vožnje danes"
+      },
+      "stay_started": {
+        "name": "Začetek postanka",
+        "state_attributes": {
+          "zone": {
+            "name": "Območje"
+          },
+          "place": {
+            "name": "Kraj"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Zadnja vožnja",
+        "state_attributes": {
+          "start": {
+            "name": "Začetek"
+          },
+          "distance_km": {
+            "name": "Razdalja"
+          },
+          "activity": {
+            "name": "Dejavnost"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Gibanje",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Vožnja končana",
+              "stay_started": "Začetek postanka"
+            }
+          },
+          "start": {
+            "name": "Začetek"
+          },
+          "end": {
+            "name": "Konec"
+          },
+          "distance_km": {
+            "name": "Razdalja"
+          },
+          "activity": {
+            "name": "Dejavnost"
+          },
+          "zone": {
+            "name": "Območje"
+          },
+          "place": {
+            "name": "Kraj"
+          }
+        }
       }
     }
   }

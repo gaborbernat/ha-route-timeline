@@ -15,6 +15,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     NumberSelector,
@@ -35,7 +36,7 @@ if TYPE_CHECKING:
 
 Input = Mapping[str, float | list[dict[str, str | float]]]
 Track = Mapping[str, str]
-_Form = Mapping[str, str | float | Mapping[str, str | float]]
+_Form = Mapping[str, str | float | bool | Mapping[str, str | float]]
 TRACK: Final[str] = "track"
 
 
@@ -111,12 +112,13 @@ class _TrackFlow(ConfigSubentryFlow):
         return self._form("user", vol.Required("entity"), _flat(user_input or {}), errors)
 
     def _form(
-        self, step: str, entity: vol.Marker | None, values: Mapping[str, str | float], errors: dict[str, str]
+        self, step: str, entity: vol.Marker | None, values: Mapping[str, str | float | bool], errors: dict[str, str]
     ) -> SubentryFlowResult:
         schema = vol.Schema({
             **({entity: _TRACKERS} if entity else {}),
             vol.Optional("activity"): _SENSOR,
             vol.Optional("places"): _SENSOR,
+            vol.Required("expose", default=False): BooleanSelector(),
             # Tesla trackers find these on their own device, so the section stays folded for everyone else.
             vol.Optional("vehicle"): section(
                 vol.Schema({vol.Optional(key): _CHARGING if key == "charging" else _SENSOR for key in SENSORS}),
@@ -146,14 +148,14 @@ class _TrackFlow(ConfigSubentryFlow):
         track = self._get_reconfigure_subentry()
         if user_input is not None:
             data = {**_flat(user_input), "entity": track.unique_id}
-            return self.async_update_and_abort(self._get_entry(), track, data=data)
+            return self.async_update_and_abort(self._get_entry(), track, data=data, reason="reconfigure_successful")
         # The entity names the track and its entities, so changing it means adding a new track.
         return self._form("reconfigure", None, track.data, {})
 
 
-def _flat(user_input: _Form) -> dict[str, str | float]:
+def _flat(user_input: _Form) -> dict[str, str | float | bool]:
     # The form nests optional fields in sections; a track stores them next to the others.
-    flat: dict[str, str | float] = {}
+    flat: dict[str, str | float | bool] = {}
     for key, value in user_input.items():
         if isinstance(value, Mapping):
             flat.update(value)
@@ -170,7 +172,7 @@ def _invalid(settings: Input) -> str | None:
     return None if isinstance(settings.get("activity_minutes", []), list) else "invalid_activity"
 
 
-def subentry(track: Track) -> ConfigSubentryData:
+def subentry(track: Mapping[str, str]) -> ConfigSubentryData:
     return ConfigSubentryData(data=dict(track), subentry_type=TRACK, title=track["entity"], unique_id=track["entity"])
 
 
@@ -205,6 +207,5 @@ _ACTIVITY: Final[Selector[SelectSelectorConfig]] = SelectSelector({
 
 __all__ = [
     "TRACK",
-    "Track",
     "subentry",
 ]

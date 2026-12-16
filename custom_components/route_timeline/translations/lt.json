@@ -81,7 +81,8 @@
           "data": {
             "entity": "Asmuo arba sekiklis",
             "activity": "Veikla",
-            "places": "Vieta"
+            "places": "Vieta",
+            "expose": "Sukurti jutiklius ir įvykius"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Veikla be jutiklio"
               }
             }
+          },
+          "data_description": {
+            "expose": "Prideda šiandienos atstumą ir vairavimo laiką, dabartinį sustojimą, paskutinę kelionę bei kelionių ir sustojimų įvykius. Kitaip nei kortelė, šiuos objektus mato visi naudotojai, ir juos galima bendrinti su balso asistentais."
           }
         },
         "reconfigure": {
           "title": "Redaguoti maršrutą",
           "data": {
             "activity": "Veikla",
-            "places": "Vieta"
+            "places": "Vieta",
+            "expose": "Sukurti jutiklius ir įvykius"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Veikla be jutiklio"
               }
             }
+          },
+          "data_description": {
+            "expose": "Prideda šiandienos atstumą ir vairavimo laiką, dabartinį sustojimą, paskutinę kelionę bei kelionių ir sustojimų įvykius. Kitaip nei kortelė, šiuos objektus mato visi naudotojai, ir juos galima bendrinti su balso asistentais."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Maršrutas atnaujintas."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Atstumas šiandien"
+      },
+      "driving_time_today": {
+        "name": "Vairavimo laikas šiandien"
+      },
+      "stay_started": {
+        "name": "Sustojimo pradžia",
+        "state_attributes": {
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Vieta"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Paskutinė kelionė",
+        "state_attributes": {
+          "start": {
+            "name": "Pradžia"
+          },
+          "distance_km": {
+            "name": "Atstumas"
+          },
+          "activity": {
+            "name": "Veikla"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Judėjimas",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Kelionė baigta",
+              "stay_started": "Sustojimo pradžia"
+            }
+          },
+          "start": {
+            "name": "Pradžia"
+          },
+          "end": {
+            "name": "Pabaiga"
+          },
+          "distance_km": {
+            "name": "Atstumas"
+          },
+          "activity": {
+            "name": "Veikla"
+          },
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Vieta"
+          }
+        }
       }
     }
   }

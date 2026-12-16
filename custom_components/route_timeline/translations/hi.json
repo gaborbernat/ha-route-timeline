@@ -81,7 +81,8 @@
           "data": {
             "entity": "व्यक्ति या ट्रैकर",
             "activity": "गतिविधि",
-            "places": "स्थान"
+            "places": "स्थान",
+            "expose": "सेंसर और इवेंट बनाएँ"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "सेंसर के बिना गतिविधि"
               }
             }
+          },
+          "data_description": {
+            "expose": "आज की दूरी और ड्राइविंग समय, मौजूदा ठहराव, आख़िरी यात्रा, और यात्रा व ठहराव के इवेंट जोड़ता है। कार्ड के विपरीत, ये एंटिटी हर उपयोगकर्ता को दिखती हैं और वॉइस असिस्टेंट के साथ साझा की जा सकती हैं।"
           }
         },
         "reconfigure": {
           "title": "मार्ग संपादित करें",
           "data": {
             "activity": "गतिविधि",
-            "places": "स्थान"
+            "places": "स्थान",
+            "expose": "सेंसर और इवेंट बनाएँ"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "सेंसर के बिना गतिविधि"
               }
             }
+          },
+          "data_description": {
+            "expose": "आज की दूरी और ड्राइविंग समय, मौजूदा ठहराव, आख़िरी यात्रा, और यात्रा व ठहराव के इवेंट जोड़ता है। कार्ड के विपरीत, ये एंटिटी हर उपयोगकर्ता को दिखती हैं और वॉइस असिस्टेंट के साथ साझा की जा सकती हैं।"
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "मार्ग अपडेट हो गया।"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "आज की दूरी"
+      },
+      "driving_time_today": {
+        "name": "आज का ड्राइविंग समय"
+      },
+      "stay_started": {
+        "name": "ठहराव शुरू",
+        "state_attributes": {
+          "zone": {
+            "name": "ज़ोन"
+          },
+          "place": {
+            "name": "स्थान"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "आख़िरी यात्रा",
+        "state_attributes": {
+          "start": {
+            "name": "शुरुआत"
+          },
+          "distance_km": {
+            "name": "दूरी"
+          },
+          "activity": {
+            "name": "गतिविधि"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "आवाजाही",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "यात्रा समाप्त",
+              "stay_started": "ठहराव शुरू"
+            }
+          },
+          "start": {
+            "name": "शुरुआत"
+          },
+          "end": {
+            "name": "अंत"
+          },
+          "distance_km": {
+            "name": "दूरी"
+          },
+          "activity": {
+            "name": "गतिविधि"
+          },
+          "zone": {
+            "name": "ज़ोन"
+          },
+          "place": {
+            "name": "स्थान"
+          }
+        }
       }
     }
   }

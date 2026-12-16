@@ -81,7 +81,8 @@
           "data": {
             "entity": "Person or tracker",
             "activity": "Activity",
-            "places": "Place"
+            "places": "Place",
+            "expose": "Create sensors and events"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Activity without a sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Adds today's distance and driving time, the current stay, the last trip, and trip and stay events. Unlike the card, these entities are visible to every user and can be shared with voice assistants."
           }
         },
         "reconfigure": {
           "title": "Edit track",
           "data": {
             "activity": "Activity",
-            "places": "Place"
+            "places": "Place",
+            "expose": "Create sensors and events"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Activity without a sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Adds today's distance and driving time, the current stay, the last trip, and trip and stay events. Unlike the card, these entities are visible to every user and can be shared with voice assistants."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Track updated."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distance today"
+      },
+      "driving_time_today": {
+        "name": "Driving time today"
+      },
+      "stay_started": {
+        "name": "Stay started",
+        "state_attributes": {
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Place"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Last trip",
+        "state_attributes": {
+          "start": {
+            "name": "Start"
+          },
+          "distance_km": {
+            "name": "Distance"
+          },
+          "activity": {
+            "name": "Activity"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Movement",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Trip ended",
+              "stay_started": "Stay started"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "End"
+          },
+          "distance_km": {
+            "name": "Distance"
+          },
+          "activity": {
+            "name": "Activity"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Place"
+          }
+        }
       }
     }
   }

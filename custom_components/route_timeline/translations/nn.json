@@ -81,7 +81,8 @@
           "data": {
             "entity": "Person eller sporar",
             "activity": "Aktivitet",
-            "places": "Stad"
+            "places": "Stad",
+            "expose": "Opprett sensorar og hendingar"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivitet utan sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Legg til distansen og køyretida i dag, gjeldande opphald, siste tur og hendingar for turar og opphald. I motsetnad til kortet er desse einingane synlege for alle brukarar og kan delast med taleassistentar."
           }
         },
         "reconfigure": {
           "title": "Rediger rute",
           "data": {
             "activity": "Aktivitet",
-            "places": "Stad"
+            "places": "Stad",
+            "expose": "Opprett sensorar og hendingar"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivitet utan sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Legg til distansen og køyretida i dag, gjeldande opphald, siste tur og hendingar for turar og opphald. I motsetnad til kortet er desse einingane synlege for alle brukarar og kan delast med taleassistentar."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Ruta er oppdatert."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distanse i dag"
+      },
+      "driving_time_today": {
+        "name": "Køyretid i dag"
+      },
+      "stay_started": {
+        "name": "Opphald starta",
+        "state_attributes": {
+          "zone": {
+            "name": "Sone"
+          },
+          "place": {
+            "name": "Stad"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Siste tur",
+        "state_attributes": {
+          "start": {
+            "name": "Start"
+          },
+          "distance_km": {
+            "name": "Distanse"
+          },
+          "activity": {
+            "name": "Aktivitet"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Rørsle",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Tur avslutta",
+              "stay_started": "Opphald starta"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "Slutt"
+          },
+          "distance_km": {
+            "name": "Distanse"
+          },
+          "activity": {
+            "name": "Aktivitet"
+          },
+          "zone": {
+            "name": "Sone"
+          },
+          "place": {
+            "name": "Stad"
+          }
+        }
       }
     }
   }

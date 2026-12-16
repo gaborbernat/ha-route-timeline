@@ -81,7 +81,8 @@
           "data": {
             "entity": "Kişi veya takip cihazı",
             "activity": "Etkinlik",
-            "places": "Yer"
+            "places": "Yer",
+            "expose": "Sensörler ve olaylar oluştur"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Sensörsüz etkinlik"
               }
             }
+          },
+          "data_description": {
+            "expose": "Bugünkü mesafeyi ve sürüş süresini, mevcut durağı, son yolculuğu ve yolculuk ile durak olaylarını ekler. Karttan farklı olarak bu varlıkları tüm kullanıcılar görebilir ve sesli asistanlarla paylaşılabilir."
           }
         },
         "reconfigure": {
           "title": "Rotayı düzenle",
           "data": {
             "activity": "Etkinlik",
-            "places": "Yer"
+            "places": "Yer",
+            "expose": "Sensörler ve olaylar oluştur"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Sensörsüz etkinlik"
               }
             }
+          },
+          "data_description": {
+            "expose": "Bugünkü mesafeyi ve sürüş süresini, mevcut durağı, son yolculuğu ve yolculuk ile durak olaylarını ekler. Karttan farklı olarak bu varlıkları tüm kullanıcılar görebilir ve sesli asistanlarla paylaşılabilir."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Rota güncellendi."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Bugünkü mesafe"
+      },
+      "driving_time_today": {
+        "name": "Bugünkü sürüş süresi"
+      },
+      "stay_started": {
+        "name": "Durak başladı",
+        "state_attributes": {
+          "zone": {
+            "name": "Bölge"
+          },
+          "place": {
+            "name": "Yer"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Son yolculuk",
+        "state_attributes": {
+          "start": {
+            "name": "Başlangıç"
+          },
+          "distance_km": {
+            "name": "Mesafe"
+          },
+          "activity": {
+            "name": "Etkinlik"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Hareket",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Yolculuk bitti",
+              "stay_started": "Durak başladı"
+            }
+          },
+          "start": {
+            "name": "Başlangıç"
+          },
+          "end": {
+            "name": "Bitiş"
+          },
+          "distance_km": {
+            "name": "Mesafe"
+          },
+          "activity": {
+            "name": "Etkinlik"
+          },
+          "zone": {
+            "name": "Bölge"
+          },
+          "place": {
+            "name": "Yer"
+          }
+        }
       }
     }
   }

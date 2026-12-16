@@ -81,7 +81,8 @@
           "data": {
             "entity": "Person oder Tracker",
             "activity": "Aktivität",
-            "places": "Ort"
+            "places": "Ort",
+            "expose": "Sensoren und Ereignisse erstellen"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivität ohne Sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Fügt die heutige Strecke und Fahrzeit, den aktuellen Aufenthalt, die letzte Fahrt sowie Ereignisse für Fahrten und Aufenthalte hinzu. Anders als die Karte sind diese Entitäten für alle Benutzer sichtbar und können mit Sprachassistenten geteilt werden."
           }
         },
         "reconfigure": {
           "title": "Route bearbeiten",
           "data": {
             "activity": "Aktivität",
-            "places": "Ort"
+            "places": "Ort",
+            "expose": "Sensoren und Ereignisse erstellen"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivität ohne Sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Fügt die heutige Strecke und Fahrzeit, den aktuellen Aufenthalt, die letzte Fahrt sowie Ereignisse für Fahrten und Aufenthalte hinzu. Anders als die Karte sind diese Entitäten für alle Benutzer sichtbar und können mit Sprachassistenten geteilt werden."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Route aktualisiert."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Strecke heute"
+      },
+      "driving_time_today": {
+        "name": "Fahrzeit heute"
+      },
+      "stay_started": {
+        "name": "Aufenthalt begonnen",
+        "state_attributes": {
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Ort"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Letzte Fahrt",
+        "state_attributes": {
+          "start": {
+            "name": "Beginn"
+          },
+          "distance_km": {
+            "name": "Strecke"
+          },
+          "activity": {
+            "name": "Aktivität"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Bewegung",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Fahrt beendet",
+              "stay_started": "Aufenthalt begonnen"
+            }
+          },
+          "start": {
+            "name": "Beginn"
+          },
+          "end": {
+            "name": "Ende"
+          },
+          "distance_km": {
+            "name": "Strecke"
+          },
+          "activity": {
+            "name": "Aktivität"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Ort"
+          }
+        }
       }
     }
   }

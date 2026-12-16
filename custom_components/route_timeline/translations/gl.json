@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persoa ou localizador",
             "activity": "Actividade",
-            "places": "Lugar"
+            "places": "Lugar",
+            "expose": "Crear sensores e eventos"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Actividade sen sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Engade a distancia e o tempo de condución de hoxe, a parada actual, a última viaxe e eventos de viaxes e paradas. A diferenza da tarxeta, todos os usuarios ven estas entidades e pódense compartir cos asistentes de voz."
           }
         },
         "reconfigure": {
           "title": "Editar percorrido",
           "data": {
             "activity": "Actividade",
-            "places": "Lugar"
+            "places": "Lugar",
+            "expose": "Crear sensores e eventos"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Actividade sen sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Engade a distancia e o tempo de condución de hoxe, a parada actual, a última viaxe e eventos de viaxes e paradas. A diferenza da tarxeta, todos os usuarios ven estas entidades e pódense compartir cos asistentes de voz."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Percorrido actualizado."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distancia de hoxe"
+      },
+      "driving_time_today": {
+        "name": "Tempo de condución de hoxe"
+      },
+      "stay_started": {
+        "name": "Inicio da parada",
+        "state_attributes": {
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Lugar"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Última viaxe",
+        "state_attributes": {
+          "start": {
+            "name": "Inicio"
+          },
+          "distance_km": {
+            "name": "Distancia"
+          },
+          "activity": {
+            "name": "Actividade"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Movemento",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Viaxe rematada",
+              "stay_started": "Inicio da parada"
+            }
+          },
+          "start": {
+            "name": "Inicio"
+          },
+          "end": {
+            "name": "Fin"
+          },
+          "distance_km": {
+            "name": "Distancia"
+          },
+          "activity": {
+            "name": "Actividade"
+          },
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Lugar"
+          }
+        }
       }
     }
   }

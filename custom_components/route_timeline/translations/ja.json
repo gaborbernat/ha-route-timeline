@@ -81,7 +81,8 @@
           "data": {
             "entity": "人またはトラッカー",
             "activity": "アクティビティ",
-            "places": "場所"
+            "places": "場所",
+            "expose": "センサーとイベントを作成"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "センサーがない場合のアクティビティ"
               }
             }
+          },
+          "data_description": {
+            "expose": "今日の距離と運転時間、現在の滞在、最後の移動、移動と滞在のイベントを追加します。カードとは異なり、これらのエンティティはすべてのユーザーに表示され、音声アシスタントと共有できます。"
           }
         },
         "reconfigure": {
           "title": "経路を編集",
           "data": {
             "activity": "アクティビティ",
-            "places": "場所"
+            "places": "場所",
+            "expose": "センサーとイベントを作成"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "センサーがない場合のアクティビティ"
               }
             }
+          },
+          "data_description": {
+            "expose": "今日の距離と運転時間、現在の滞在、最後の移動、移動と滞在のイベントを追加します。カードとは異なり、これらのエンティティはすべてのユーザーに表示され、音声アシスタントと共有できます。"
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "経路を更新しました。"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "今日の距離"
+      },
+      "driving_time_today": {
+        "name": "今日の運転時間"
+      },
+      "stay_started": {
+        "name": "滞在開始",
+        "state_attributes": {
+          "zone": {
+            "name": "ゾーン"
+          },
+          "place": {
+            "name": "場所"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "最後の移動",
+        "state_attributes": {
+          "start": {
+            "name": "開始"
+          },
+          "distance_km": {
+            "name": "距離"
+          },
+          "activity": {
+            "name": "アクティビティ"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "移動状況",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "移動終了",
+              "stay_started": "滞在開始"
+            }
+          },
+          "start": {
+            "name": "開始"
+          },
+          "end": {
+            "name": "終了"
+          },
+          "distance_km": {
+            "name": "距離"
+          },
+          "activity": {
+            "name": "アクティビティ"
+          },
+          "zone": {
+            "name": "ゾーン"
+          },
+          "place": {
+            "name": "場所"
+          }
+        }
       }
     }
   }

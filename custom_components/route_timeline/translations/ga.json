@@ -81,7 +81,8 @@
           "data": {
             "entity": "Duine nó lorgaire",
             "activity": "Gníomhaíocht",
-            "places": "Áit"
+            "places": "Áit",
+            "expose": "Cruthaigh braiteoirí agus imeachtaí"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Gníomhaíocht gan braiteoir"
               }
             }
+          },
+          "data_description": {
+            "expose": "Cuireann sé fad agus am tiomána an lae inniu, an stad reatha, an turas deireanach, agus imeachtaí turais agus stad leis. Murab ionann agus an cárta, feiceann gach úsáideoir na haonáin seo agus is féidir iad a roinnt le cúntóirí gutha."
           }
         },
         "reconfigure": {
           "title": "Cuir an bealach in eagar",
           "data": {
             "activity": "Gníomhaíocht",
-            "places": "Áit"
+            "places": "Áit",
+            "expose": "Cruthaigh braiteoirí agus imeachtaí"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Gníomhaíocht gan braiteoir"
               }
             }
+          },
+          "data_description": {
+            "expose": "Cuireann sé fad agus am tiomána an lae inniu, an stad reatha, an turas deireanach, agus imeachtaí turais agus stad leis. Murab ionann agus an cárta, feiceann gach úsáideoir na haonáin seo agus is féidir iad a roinnt le cúntóirí gutha."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Nuashonraíodh an bealach."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Fad inniu"
+      },
+      "driving_time_today": {
+        "name": "Am tiomána inniu"
+      },
+      "stay_started": {
+        "name": "Thosaigh an stad",
+        "state_attributes": {
+          "zone": {
+            "name": "Crios"
+          },
+          "place": {
+            "name": "Áit"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Turas deireanach",
+        "state_attributes": {
+          "start": {
+            "name": "Tús"
+          },
+          "distance_km": {
+            "name": "Fad"
+          },
+          "activity": {
+            "name": "Gníomhaíocht"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Gluaiseacht",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Críochnaíodh an turas",
+              "stay_started": "Thosaigh an stad"
+            }
+          },
+          "start": {
+            "name": "Tús"
+          },
+          "end": {
+            "name": "Deireadh"
+          },
+          "distance_km": {
+            "name": "Fad"
+          },
+          "activity": {
+            "name": "Gníomhaíocht"
+          },
+          "zone": {
+            "name": "Crios"
+          },
+          "place": {
+            "name": "Áit"
+          }
+        }
       }
     }
   }

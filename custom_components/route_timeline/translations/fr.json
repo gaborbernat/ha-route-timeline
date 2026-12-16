@@ -81,7 +81,8 @@
           "data": {
             "entity": "Personne ou traceur",
             "activity": "Activité",
-            "places": "Lieu"
+            "places": "Lieu",
+            "expose": "Créer des capteurs et des événements"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Activité sans capteur"
               }
             }
+          },
+          "data_description": {
+            "expose": "Ajoute la distance et le temps de conduite du jour, l’arrêt en cours, le dernier trajet ainsi que des événements de trajet et d’arrêt. Contrairement à la carte, ces entités sont visibles par tous les utilisateurs et peuvent être partagées avec les assistants vocaux."
           }
         },
         "reconfigure": {
           "title": "Modifier le parcours",
           "data": {
             "activity": "Activité",
-            "places": "Lieu"
+            "places": "Lieu",
+            "expose": "Créer des capteurs et des événements"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Activité sans capteur"
               }
             }
+          },
+          "data_description": {
+            "expose": "Ajoute la distance et le temps de conduite du jour, l’arrêt en cours, le dernier trajet ainsi que des événements de trajet et d’arrêt. Contrairement à la carte, ces entités sont visibles par tous les utilisateurs et peuvent être partagées avec les assistants vocaux."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Parcours mis à jour."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distance aujourd’hui"
+      },
+      "driving_time_today": {
+        "name": "Temps de conduite aujourd’hui"
+      },
+      "stay_started": {
+        "name": "Début de l’arrêt",
+        "state_attributes": {
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Lieu"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Dernier trajet",
+        "state_attributes": {
+          "start": {
+            "name": "Début"
+          },
+          "distance_km": {
+            "name": "Distance"
+          },
+          "activity": {
+            "name": "Activité"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Déplacement",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Trajet terminé",
+              "stay_started": "Début de l’arrêt"
+            }
+          },
+          "start": {
+            "name": "Début"
+          },
+          "end": {
+            "name": "Fin"
+          },
+          "distance_km": {
+            "name": "Distance"
+          },
+          "activity": {
+            "name": "Activité"
+          },
+          "zone": {
+            "name": "Zone"
+          },
+          "place": {
+            "name": "Lieu"
+          }
+        }
       }
     }
   }

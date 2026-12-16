@@ -219,7 +219,7 @@ async def test_sensors_set_on_the_track(
     await drive(hass, freezer)
     charged, trip, *_ = await timeline(client)
     assert (dict(track.data), suggested, charged["charged_kwh"], trip["energy_kwh"]) == (
-        {"entity": _CAR, **sensors},
+        {"entity": _CAR, "expose": False, **sensors},
         sensors,
         14,
         1.5,
@@ -277,7 +277,7 @@ async def test_sensor_set_on_a_tesla_track_wins(
     trip = (await timeline(client))[1]
     assert (result["reason"], dict(track.data), "energy_kwh" in trip, trip["battery"]) == (
         "reconfigure_successful",
-        {"entity": _CAR, "energy": "sensor.car_battery"},
+        {"entity": _CAR, "expose": False, "energy": "sensor.car_battery"},
         False,
         [70, 68],
     )

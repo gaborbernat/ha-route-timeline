@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persona o localitzador",
             "activity": "Activitat",
-            "places": "Lloc"
+            "places": "Lloc",
+            "expose": "Crea sensors i esdeveniments"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Activitat sense sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Afegeix la distància i el temps de conducció d’avui, l’aturada actual, l’últim trajecte i esdeveniments de trajectes i aturades. A diferència de la targeta, aquestes entitats són visibles per a tots els usuaris i es poden compartir amb assistents de veu."
           }
         },
         "reconfigure": {
           "title": "Edita el recorregut",
           "data": {
             "activity": "Activitat",
-            "places": "Lloc"
+            "places": "Lloc",
+            "expose": "Crea sensors i esdeveniments"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Activitat sense sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Afegeix la distància i el temps de conducció d’avui, l’aturada actual, l’últim trajecte i esdeveniments de trajectes i aturades. A diferència de la targeta, aquestes entitats són visibles per a tots els usuaris i es poden compartir amb assistents de veu."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "S’ha actualitzat el recorregut."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Distància d’avui"
+      },
+      "driving_time_today": {
+        "name": "Temps de conducció d’avui"
+      },
+      "stay_started": {
+        "name": "Inici de l’aturada",
+        "state_attributes": {
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Lloc"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Últim trajecte",
+        "state_attributes": {
+          "start": {
+            "name": "Inici"
+          },
+          "distance_km": {
+            "name": "Distància"
+          },
+          "activity": {
+            "name": "Activitat"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Moviment",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Trajecte acabat",
+              "stay_started": "Inici de l’aturada"
+            }
+          },
+          "start": {
+            "name": "Inici"
+          },
+          "end": {
+            "name": "Final"
+          },
+          "distance_km": {
+            "name": "Distància"
+          },
+          "activity": {
+            "name": "Activitat"
+          },
+          "zone": {
+            "name": "Zona"
+          },
+          "place": {
+            "name": "Lloc"
+          }
+        }
       }
     }
   }

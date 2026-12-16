@@ -81,7 +81,8 @@
           "data": {
             "entity": "Person eller spårare",
             "activity": "Aktivitet",
-            "places": "Plats"
+            "places": "Plats",
+            "expose": "Skapa sensorer och händelser"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktivitet utan sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Lägger till dagens sträcka och körtid, den aktuella vistelsen, den senaste resan samt händelser för resor och vistelser. Till skillnad från kortet syns dessa entiteter för alla användare och kan delas med röstassistenter."
           }
         },
         "reconfigure": {
           "title": "Redigera rutt",
           "data": {
             "activity": "Aktivitet",
-            "places": "Plats"
+            "places": "Plats",
+            "expose": "Skapa sensorer och händelser"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktivitet utan sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Lägger till dagens sträcka och körtid, den aktuella vistelsen, den senaste resan samt händelser för resor och vistelser. Till skillnad från kortet syns dessa entiteter för alla användare och kan delas med röstassistenter."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Rutten har uppdaterats."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Sträcka i dag"
+      },
+      "driving_time_today": {
+        "name": "Körtid i dag"
+      },
+      "stay_started": {
+        "name": "Vistelse startade",
+        "state_attributes": {
+          "zone": {
+            "name": "Zon"
+          },
+          "place": {
+            "name": "Plats"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Senaste resa",
+        "state_attributes": {
+          "start": {
+            "name": "Start"
+          },
+          "distance_km": {
+            "name": "Sträcka"
+          },
+          "activity": {
+            "name": "Aktivitet"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Rörelse",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Resa avslutad",
+              "stay_started": "Vistelse startade"
+            }
+          },
+          "start": {
+            "name": "Start"
+          },
+          "end": {
+            "name": "Slut"
+          },
+          "distance_km": {
+            "name": "Sträcka"
+          },
+          "activity": {
+            "name": "Aktivitet"
+          },
+          "zone": {
+            "name": "Zon"
+          },
+          "place": {
+            "name": "Plats"
+          }
+        }
       }
     }
   }

@@ -81,7 +81,8 @@
           "data": {
             "entity": "Persoan of tracker",
             "activity": "Aktiviteit",
-            "places": "Plak"
+            "places": "Plak",
+            "expose": "Sensors en barrens oanmeitsje"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "Aktiviteit sûnder sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Foeget de ôfstân en riidtiid fan hjoed, it hjoeddeistige ferbliuw, de lêste rit en barrens foar ritten en ferbliuwen ta. Oars as de kaart binne dizze entiteiten foar alle brûkers sichtber en kinne se mei spraakassistinten dield wurde."
           }
         },
         "reconfigure": {
           "title": "Rûte bewurkje",
           "data": {
             "activity": "Aktiviteit",
-            "places": "Plak"
+            "places": "Plak",
+            "expose": "Sensors en barrens oanmeitsje"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "Aktiviteit sûnder sensor"
               }
             }
+          },
+          "data_description": {
+            "expose": "Foeget de ôfstân en riidtiid fan hjoed, it hjoeddeistige ferbliuw, de lêste rit en barrens foar ritten en ferbliuwen ta. Oars as de kaart binne dizze entiteiten foar alle brûkers sichtber en kinne se mei spraakassistinten dield wurde."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "Rûte bywurke."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "Ôfstân hjoed"
+      },
+      "driving_time_today": {
+        "name": "Riidtiid hjoed"
+      },
+      "stay_started": {
+        "name": "Ferbliuw begûn",
+        "state_attributes": {
+          "zone": {
+            "name": "Sône"
+          },
+          "place": {
+            "name": "Plak"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "Lêste rit",
+        "state_attributes": {
+          "start": {
+            "name": "Begjin"
+          },
+          "distance_km": {
+            "name": "Ôfstân"
+          },
+          "activity": {
+            "name": "Aktiviteit"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "Beweging",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "Rit einige",
+              "stay_started": "Ferbliuw begûn"
+            }
+          },
+          "start": {
+            "name": "Begjin"
+          },
+          "end": {
+            "name": "Ein"
+          },
+          "distance_km": {
+            "name": "Ôfstân"
+          },
+          "activity": {
+            "name": "Aktiviteit"
+          },
+          "zone": {
+            "name": "Sône"
+          },
+          "place": {
+            "name": "Plak"
+          }
+        }
       }
     }
   }

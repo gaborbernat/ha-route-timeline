@@ -81,7 +81,8 @@
           "data": {
             "entity": "사람 또는 추적기",
             "activity": "활동",
-            "places": "장소"
+            "places": "장소",
+            "expose": "센서와 이벤트 만들기"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "센서가 없을 때의 활동"
               }
             }
+          },
+          "data_description": {
+            "expose": "오늘의 이동 거리와 운전 시간, 현재 머문 곳, 마지막 이동, 이동 및 머묾 이벤트를 추가합니다. 카드와 달리 이 엔티티는 모든 사용자에게 보이며 음성 비서와 공유할 수 있습니다."
           }
         },
         "reconfigure": {
           "title": "경로 편집",
           "data": {
             "activity": "활동",
-            "places": "장소"
+            "places": "장소",
+            "expose": "센서와 이벤트 만들기"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "센서가 없을 때의 활동"
               }
             }
+          },
+          "data_description": {
+            "expose": "오늘의 이동 거리와 운전 시간, 현재 머문 곳, 마지막 이동, 이동 및 머묾 이벤트를 추가합니다. 카드와 달리 이 엔티티는 모든 사용자에게 보이며 음성 비서와 공유할 수 있습니다."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "경로를 업데이트했습니다."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "오늘 이동 거리"
+      },
+      "driving_time_today": {
+        "name": "오늘 운전 시간"
+      },
+      "stay_started": {
+        "name": "머묾 시작",
+        "state_attributes": {
+          "zone": {
+            "name": "구역"
+          },
+          "place": {
+            "name": "장소"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "마지막 이동",
+        "state_attributes": {
+          "start": {
+            "name": "시작"
+          },
+          "distance_km": {
+            "name": "거리"
+          },
+          "activity": {
+            "name": "활동"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "움직임",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "이동 종료",
+              "stay_started": "머묾 시작"
+            }
+          },
+          "start": {
+            "name": "시작"
+          },
+          "end": {
+            "name": "종료"
+          },
+          "distance_km": {
+            "name": "거리"
+          },
+          "activity": {
+            "name": "활동"
+          },
+          "zone": {
+            "name": "구역"
+          },
+          "place": {
+            "name": "장소"
+          }
+        }
       }
     }
   }

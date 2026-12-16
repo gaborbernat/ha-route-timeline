@@ -81,7 +81,8 @@
           "data": {
             "entity": "شخص أو جهاز تتبع",
             "activity": "النشاط",
-            "places": "المكان"
+            "places": "المكان",
+            "expose": "إنشاء مستشعرات وأحداث"
           },
           "sections": {
             "vehicle": {
@@ -104,13 +105,17 @@
                 "default_activity": "النشاط بدون مستشعر"
               }
             }
+          },
+          "data_description": {
+            "expose": "يضيف مسافة اليوم ووقت القيادة والتوقف الحالي وآخر رحلة وأحداث الرحلات والتوقفات. بخلاف البطاقة، تظهر هذه الكيانات لكل المستخدمين ويمكن مشاركتها مع المساعدات الصوتية."
           }
         },
         "reconfigure": {
           "title": "تعديل المسار",
           "data": {
             "activity": "النشاط",
-            "places": "المكان"
+            "places": "المكان",
+            "expose": "إنشاء مستشعرات وأحداث"
           },
           "sections": {
             "vehicle": {
@@ -133,6 +138,9 @@
                 "default_activity": "النشاط بدون مستشعر"
               }
             }
+          },
+          "data_description": {
+            "expose": "يضيف مسافة اليوم ووقت القيادة والتوقف الحالي وآخر رحلة وأحداث الرحلات والتوقفات. بخلاف البطاقة، تظهر هذه الكيانات لكل المستخدمين ويمكن مشاركتها مع المساعدات الصوتية."
           }
         }
       },
@@ -141,6 +149,72 @@
       },
       "abort": {
         "reconfigure_successful": "تم تحديث المسار."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "distance_today": {
+        "name": "مسافة اليوم"
+      },
+      "driving_time_today": {
+        "name": "وقت القيادة اليوم"
+      },
+      "stay_started": {
+        "name": "بداية التوقف",
+        "state_attributes": {
+          "zone": {
+            "name": "المنطقة"
+          },
+          "place": {
+            "name": "المكان"
+          }
+        }
+      },
+      "last_trip": {
+        "name": "آخر رحلة",
+        "state_attributes": {
+          "start": {
+            "name": "البداية"
+          },
+          "distance_km": {
+            "name": "المسافة"
+          },
+          "activity": {
+            "name": "النشاط"
+          }
+        }
+      }
+    },
+    "event": {
+      "movement": {
+        "name": "الحركة",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "trip_ended": "انتهت الرحلة",
+              "stay_started": "بداية التوقف"
+            }
+          },
+          "start": {
+            "name": "البداية"
+          },
+          "end": {
+            "name": "النهاية"
+          },
+          "distance_km": {
+            "name": "المسافة"
+          },
+          "activity": {
+            "name": "النشاط"
+          },
+          "zone": {
+            "name": "المنطقة"
+          },
+          "place": {
+            "name": "المكان"
+          }
+        }
       }
     }
   }
