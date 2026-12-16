@@ -36,5 +36,8 @@
   "direction": "Richtung",
   "fit": "Karte einpassen",
   "wheelZoom": "Verwenden Sie Ctrl + Scrollen, um die Karte zu zoomen",
-  "twoFingers": "Verwenden Sie zwei Finger, um die Karte zu verschieben"
+  "twoFingers": "Verwenden Sie zwei Finger, um die Karte zu verschieben",
+  "firstVisit": "Einziger Besuch in diesem Zeitraum",
+  "visits": "{count} Besuche, im Schnitt {average}",
+  "previousVisit": "zuletzt {date}"
 }

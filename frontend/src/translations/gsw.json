@@ -36,5 +36,8 @@
   "direction": "Richtig",
   "fit": "Charte aapasse",
   "wheelZoom": "Bruuch Ctrl + Scrolle zum d Charte zoome",
-  "twoFingers": "Bruuch zwei Finger zum d Charte verschiebe"
+  "twoFingers": "Bruuch zwei Finger zum d Charte verschiebe",
+  "firstVisit": "Einzige Bsuech i däm Zitruum",
+  "visits": "{count} Bsüech, im Schnitt {average}",
+  "previousVisit": "zletscht {date}"
 }

@@ -36,5 +36,8 @@
   "direction": "Riktning",
   "fit": "Anpassa karta",
   "wheelZoom": "Använd Ctrl + rullning för att zooma kartan",
-  "twoFingers": "Använd två fingrar för att flytta kartan"
+  "twoFingers": "Använd två fingrar för att flytta kartan",
+  "firstVisit": "Enda besöket under perioden",
+  "visits": "{count} besök, i snitt {average}",
+  "previousVisit": "föregående {date}"
 }

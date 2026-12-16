@@ -36,5 +36,8 @@
   "direction": "Smer",
   "fit": "Prilagodi zemljevid",
   "wheelZoom": "Za povečavo zemljevida uporabite Ctrl + drsenje",
-  "twoFingers": "Za premikanje zemljevida uporabite dva prsta"
+  "twoFingers": "Za premikanje zemljevida uporabite dva prsta",
+  "firstVisit": "Edini obisk v tem obdobju",
+  "visits": "Obiski: {count}, povprečno {average}",
+  "previousVisit": "prejšnji {date}"
 }

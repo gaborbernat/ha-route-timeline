@@ -36,5 +36,8 @@
   "direction": "Direcció",
   "fit": "Ajusta el mapa",
   "wheelZoom": "Utilitzeu Ctrl + desplaçament per ampliar el mapa",
-  "twoFingers": "Utilitzeu dos dits per moure el mapa"
+  "twoFingers": "Utilitzeu dos dits per moure el mapa",
+  "firstVisit": "Única visita en aquest període",
+  "visits": "{count} visites, {average} de mitjana",
+  "previousVisit": "anterior {date}"
 }

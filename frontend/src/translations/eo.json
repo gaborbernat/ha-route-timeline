@@ -36,5 +36,8 @@
   "direction": "Direkto",
   "fit": "Alĝustigi mapon",
   "wheelZoom": "Uzu Ctrl + rulumon por zomi la mapon",
-  "twoFingers": "Uzu du fingrojn por movi la mapon"
+  "twoFingers": "Uzu du fingrojn por movi la mapon",
+  "firstVisit": "Sola vizito en ĉi tiu periodo",
+  "visits": "{count} vizitoj, averaĝe {average}",
+  "previousVisit": "antaŭa {date}"
 }

@@ -36,5 +36,8 @@
   "direction": "Suund",
   "fit": "Sobita kaart",
   "wheelZoom": "Kaardi suumimiseks kasuta Ctrl + kerimist",
-  "twoFingers": "Kaardi liigutamiseks kasuta kahte sõrme"
+  "twoFingers": "Kaardi liigutamiseks kasuta kahte sõrme",
+  "firstVisit": "Ainus külastus sel perioodil",
+  "visits": "{count} külastust, keskmiselt {average}",
+  "previousVisit": "eelmine {date}"
 }

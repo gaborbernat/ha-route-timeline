@@ -36,5 +36,8 @@
   "direction": "Irány",
   "fit": "Térkép igazítása",
   "wheelZoom": "A térkép nagyításához használja a Ctrl + görgetést",
-  "twoFingers": "A térkép mozgatásához használjon két ujjat"
+  "twoFingers": "A térkép mozgatásához használjon két ujjat",
+  "firstVisit": "Egyetlen látogatás ebben az időszakban",
+  "visits": "{count} látogatás, átlagosan {average}",
+  "previousVisit": "előző {date}"
 }

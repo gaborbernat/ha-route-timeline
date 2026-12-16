@@ -36,5 +36,8 @@
   "direction": "Direction",
   "fit": "Fit map",
   "wheelZoom": "Use Ctrl + scroll to zoom the map",
-  "twoFingers": "Use two fingers to move the map"
+  "twoFingers": "Use two fingers to move the map",
+  "firstVisit": "Only visit in this period",
+  "visits": "{count} visits, {average} on average",
+  "previousVisit": "previous {date}"
 }

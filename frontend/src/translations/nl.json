@@ -36,5 +36,8 @@
   "direction": "Richting",
   "fit": "Kaart aanpassen",
   "wheelZoom": "Gebruik Ctrl + scrollen om in te zoomen op de kaart",
-  "twoFingers": "Gebruik twee vingers om de kaart te verplaatsen"
+  "twoFingers": "Gebruik twee vingers om de kaart te verplaatsen",
+  "firstVisit": "Enige bezoek in deze periode",
+  "visits": "{count} bezoeken, gemiddeld {average}",
+  "previousVisit": "vorige {date}"
 }

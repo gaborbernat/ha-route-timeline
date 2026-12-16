@@ -82,8 +82,13 @@ When the range includes today, the initials on the map mark current positions. T
 show recorded positions alone. A card showing today follows the Home Assistant clock into the next day.
 If you picked a past date, it stays selected.
 
-Select a trip or stop to zoom in. Select it again or press **Fit map** to see the full route. Use the map button to
-read the timeline on its own. The chevron beside it folds the timeline to give the map more room.
+Select a trip or stop in the timeline, or tap it on the map, to zoom in. A selected stop shows how often the tracker
+visited that place in the range, its average stay and the previous visit. Select it again or press **Fit map** to see
+the full route. Use the map button to read the timeline on its own. The chevron beside it folds the timeline to give
+the map more room.
+
+A dashed route has too few recorded positions to follow the roads. When a person rides in a car that has its own
+tracker, the trip names the car, and selecting it also highlights the car's route.
 
 .. _tune-stop-detection:
 

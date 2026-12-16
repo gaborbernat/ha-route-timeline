@@ -36,5 +36,8 @@
   "direction": "Suunta",
   "fit": "Sovita kartta",
   "wheelZoom": "Zoomaa karttaa painamalla Ctrl ja vierittämällä",
-  "twoFingers": "Siirrä karttaa kahdella sormella"
+  "twoFingers": "Siirrä karttaa kahdella sormella",
+  "firstVisit": "Ainoa käynti tällä jaksolla",
+  "visits": "{count} käyntiä, keskimäärin {average}",
+  "previousVisit": "edellinen {date}"
 }

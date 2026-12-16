@@ -1,11 +1,14 @@
 import "../src/card";
 
+import { mdiCar, mdiWalk } from "@mdi/js";
 import type { FeatureCollection } from "geojson";
+import { html } from "lit";
 import type * as MapLibre from "maplibre-gl";
 import type { MapOptions } from "maplibre-gl";
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { Config } from "../src/editor";
+import { badge, extend, line } from "../src/extensions";
 import { dates, type Hass } from "../src/history";
 
 // The map loads MapLibre on demand. Loading it up front keeps each test's map start as quick as before.
@@ -24,6 +27,9 @@ const map = vi.hoisted(() => ({
   resize: vi.fn(),
   observe: vi.fn<(callback: ResizeObserverCallback) => void>(),
   gestures: vi.fn<(enabled: boolean) => void>(),
+  handlers: new Map<string, (event: { point: { x: number; y: number } }) => void>(),
+  query: vi.fn<() => { layer: { id: string }; properties: Record<string, unknown> }[]>(() => []),
+  canvas: document.createElement("canvas"),
 }));
 vi.mock("maplibre-gl", async (original) => {
   const { LngLatBounds } = await original<typeof MapLibre>();
@@ -65,8 +71,11 @@ vi.mock("maplibre-gl", async (original) => {
           map.gestures(false);
         },
       };
-      on(_event: string, callback: () => void) {
-        map.load.mockImplementation(callback);
+      queryRenderedFeatures = map.query;
+      getCanvas = () => map.canvas;
+      on(event: string, callback: () => void) {
+        if (event === "load") map.load.mockImplementation(callback);
+        else map.handlers.set(event, callback);
       }
     },
   };
@@ -78,6 +87,8 @@ afterEach(() => {
   vi.useRealTimers();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
+  map.handlers.clear();
+  map.query.mockReturnValue([]);
 });
 
 function setup() {
@@ -1380,4 +1391,174 @@ it.each([
     details,
     error,
   ]);
+});
+
+it("selects what a tap on the map hits, preferring stops, and reveals its details", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [trip, stop, { ...trip, start: 320, end: 330 }, { ...stop, start: 330, end: 900 }],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(4);
+  });
+  map.load();
+  const reveal = vi.fn();
+  Element.prototype.scrollIntoView = reveal;
+  map.query.mockReturnValue([
+    { layer: { id: "paths" }, properties: { index: 2 } },
+    { layer: { id: "stops" }, properties: { index: 1 } },
+  ]);
+  map.handlers.get("click")?.({ point: { x: 4, y: 4 } });
+  await card.updateComplete;
+  await card.updateComplete;
+  const rows = card.renderRoot.querySelectorAll(".row");
+  expect(rows[1].getAttribute("aria-pressed")).toBe("true");
+  expect(reveal).toHaveBeenCalledWith({ block: "nearest" });
+  expect(card.renderRoot.querySelector(".details")?.textContent.trim()).toBe("2 visits, 7 min on average");
+  rows[3].dispatchEvent(new MouseEvent("click"));
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details")?.textContent).toContain("previous Jan 1, 00:00");
+  expect(reveal).toHaveBeenCalledOnce();
+  map.handlers.get("mousemove")?.({ point: { x: 4, y: 4 } });
+  expect(map.canvas.style.cursor).toBe("pointer");
+  map.query.mockReturnValue([]);
+  map.handlers.get("mousemove")?.({ point: { x: 4, y: 4 } });
+  expect(map.canvas.style.cursor).toBe("");
+  map.handlers.get("click")?.({ point: { x: 4, y: 4 } });
+  await card.updateComplete;
+  expect(card.renderRoot.querySelectorAll('.row[aria-pressed="true"]')).toHaveLength(1);
+});
+
+it.each([
+  ["a shared place", { place_id: "cafe", center: [5, 5] }, "2 visits"],
+  ["another place", { place_id: "shop" }, "Only visit in this period"],
+  ["the same zone", { zone: "Gym" }, "2 visits"],
+  ["a nearby unnamed spot", { center: [1.0005, 2] }, "2 visits"],
+  ["a distant unnamed spot", { center: [1.01, 2] }, "Only visit in this period"],
+])("counts visits at %s", async (_, other, expected) => {
+  const { card, callWS } = setup();
+  const first = { ...stop, place_id: "cafe", zone: "zone" in other ? "Gym" : null };
+  const second = { ...stop, place_id: undefined, ...other, start: 400, end: 500 };
+  if (!("place_id" in other)) Object.assign(first, { place_id: undefined });
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [first, second] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[0].click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details")?.textContent).toContain(expected);
+});
+
+it.each([
+  ["dims", {}, [1, 1, 0.22], [0, 1, 2]],
+  ["hides", { hide_unselected_on_map: true }, [1, 1], [0, 1]],
+])("dashes sparse routes and %s what is not part of a selected car ride", async (_, config, opacity, indexes) => {
+  const { card, hass, callWS } = setup();
+  hass.states["device_tracker.car"] = { attributes: { friendly_name: "Car" } };
+  const ride = { ...trip, activity: "Walking", sparse: true, vehicle: "device_tracker.car" };
+  const drive = {
+    ...trip,
+    start: 5,
+    end: 25,
+    path: [
+      [1, 1],
+      [1, 1.5],
+      [1, 2.5],
+    ],
+  };
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValue({ "person.example": [ride], "device_tracker.car": [drive, { ...trip, start: 400, end: 500 }] });
+  card.setConfig(config);
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(3);
+  });
+  map.load();
+  const row = card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[1];
+  expect(row.textContent).toContain("Sam · Car");
+  const drawn = () => (map.data.mock.calls.at(-1)?.[0].features ?? []).map(({ properties }) => properties);
+  expect(drawn()).toMatchObject([{ sparse: false }, { sparse: true }, { sparse: false }]);
+  row.click();
+  expect(drawn()).toEqual(
+    indexes.map((index, position): unknown => expect.objectContaining({ index, opacity: opacity[position] })),
+  );
+  expect(map.fit.mock.calls.at(-1)?.[0].getNorth()).toBe(2.5);
+});
+
+it("shows car rides with the car icon unless the activity says otherwise", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      { ...trip, vehicle: "device_tracker.unnamed" },
+      { ...trip, start: 30, end: 40, activity: "Walking", vehicle: "device_tracker.unnamed" },
+    ],
+  });
+  card.setConfig({ group_by_tracker: true });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const rows = card.renderRoot.querySelectorAll(".row");
+  expect(rows[0].textContent).toContain("Sam · device_tracker.unnamed");
+  expect(rows[0].querySelector("i path")?.getAttribute("d")).toBe(mdiCar);
+  expect(rows[1].querySelector("i path")?.getAttribute("d")).toBe(mdiWalk);
+});
+
+it("plugs extra badges, details and actions into rows", async () => {
+  const { card, callWS } = setup();
+  const act = vi.fn();
+  extend({
+    badges: ({ segment }) =>
+      "path" in segment && segment.activity === "Ferry"
+        ? [badge(mdiCar, "One", 3), badge(mdiCar, "Two"), badge(mdiCar, "Three")]
+        : [],
+    details: ({ segment }) => ("path" in segment && segment.activity === "Ferry" ? line(mdiCar, "Deck 2") : null),
+    actions: ({ segment }) =>
+      "path" in segment && segment.activity === "Ferry" ? [html`<button @click=${act}>Act</button>`] : [],
+  });
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      { ...trip, activity: "Ferry" },
+      { ...trip, start: 30, end: 40 },
+    ],
+  });
+  card.setConfig({ timeline_use_entity_color: false });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  const rows = card.renderRoot.querySelectorAll<HTMLButtonElement>(".row");
+  expect([...rows[0].querySelectorAll(".badge")].map((item) => item.getAttribute("aria-label"))).toEqual([
+    "One",
+    "Two",
+  ]);
+  expect(rows[0].querySelector(".badge")?.textContent).toBe("3");
+  expect(rows[1].querySelector(".badges")).toBeNull();
+  rows[1].click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details")).toBeNull();
+  rows[0].click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details .line")?.textContent).toBe("Deck 2");
+  expect(card.renderRoot.querySelector<HTMLElement>(".details")?.style.getPropertyValue("--track")).toBe("");
+  card.renderRoot.querySelector<HTMLButtonElement>(".actions button")?.click();
+  expect(act).toHaveBeenCalledOnce();
+  rows[0].click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".details")).toBeNull();
+});
+
+it.each([
+  ["12", "9:05 AM"],
+  ["24", "09:05"],
+] as const)("pads hours only on a 24-hour clock (%s)", async (time_format, expected) => {
+  const { card, hass, callWS } = setup();
+  callWS
+    .mockResolvedValueOnce({ token: "demo" })
+    .mockResolvedValue({ "person.example": [{ ...trip, start: 32700, end: 32760 }] });
+  card.hass = { ...hass, language: "en-US", locale: { time_format } };
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector(".row time")?.textContent).toContain(expected);
+  });
 });

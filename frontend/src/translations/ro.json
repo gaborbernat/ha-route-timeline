@@ -36,5 +36,8 @@
   "direction": "Direcție",
   "fit": "Ajustează harta",
   "wheelZoom": "Folosiți Ctrl + derulare pentru a mări harta",
-  "twoFingers": "Folosiți două degete pentru a muta harta"
+  "twoFingers": "Folosiți două degete pentru a muta harta",
+  "firstVisit": "Singura vizită în această perioadă",
+  "visits": "{count} vizite, în medie {average}",
+  "previousVisit": "anterioara {date}"
 }
