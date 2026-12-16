@@ -79,7 +79,7 @@ def _clip(
                 Visit(
                     start=left,
                     end=right,
-                    center=segment.center,
+                    center=(round(segment.center[0], 5), round(segment.center[1], 5)),
                     zone=nearest[1].name if nearest else None,
                     place=_place(places, segment),
                 )
@@ -180,7 +180,8 @@ class Route(TypedDict):
     end: float
     path: list[Position]
     # Path points are rounded to about a meter, times are whole seconds since the previous point (the first one since
-    # start), and accuracy is in whole meters: small numbers keep a 30-day payload small.
+    # start), and accuracy is in whole meters, where 0 means the tracker did not report it: small numbers keep a 30-day
+    # payload small.
     times: list[int]
     accuracy: list[int]
     distance_m: float
