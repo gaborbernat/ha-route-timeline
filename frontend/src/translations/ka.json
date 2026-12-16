@@ -47,5 +47,9 @@
   "bike": "ველოსიპედი",
   "charging": "აქ დაიტენა",
   "charged": "{duration}-ში დაემატა {energy}",
-  "used": "დაიხარჯა {energy}"
+  "used": "დაიხარჯა {energy}",
+  "photos": "ფოტოები: {count}",
+  "openPhoto": "Immich-ში გახსნა",
+  "immich": "Immich-ის ფოტოები",
+  "immichUrl": "Immich-ის მისამართი ბმულებისთვის"
 }

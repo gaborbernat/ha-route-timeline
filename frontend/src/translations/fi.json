@@ -47,5 +47,9 @@
   "bike": "Pyörä",
   "charging": "Ladattu tässä",
   "charged": "{energy} lisätty ajassa {duration}",
-  "used": "{energy} kulutettu"
+  "used": "{energy} kulutettu",
+  "photos": "Kuvat: {count}",
+  "openPhoto": "Avaa Immichissä",
+  "immich": "Immich-kuvat",
+  "immichUrl": "Immich-osoite linkeille"
 }

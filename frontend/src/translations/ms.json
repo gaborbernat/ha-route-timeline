@@ -47,5 +47,9 @@
   "bike": "Basikal",
   "charging": "Dicas di sini",
   "charged": "{energy} ditambah dalam {duration}",
-  "used": "{energy} digunakan"
+  "used": "{energy} digunakan",
+  "photos": "Foto: {count}",
+  "openPhoto": "Buka dalam Immich",
+  "immich": "Foto Immich",
+  "immichUrl": "Alamat Immich untuk pautan"
 }

@@ -46,6 +46,25 @@ test("browse synthetic history", async ({ page }) => {
       });
     if (path.startsWith("/route_timeline/"))
       return route.fulfill({ path: path.replace("/route_timeline/", "dist/"), contentType: "text/javascript" });
+    if (path.startsWith("/immich/")) {
+      const photo = await renderer.evaluate(
+        (hue) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 112;
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Missing canvas");
+          context.fillStyle = `hsl(${String(hue)} 45% 62%)`;
+          context.fillRect(0, 0, 112, 112);
+          context.fillStyle = `hsl(${String(hue)} 40% 38%)`;
+          context.beginPath();
+          context.arc(56, 70, 34, 0, Math.PI * 2);
+          context.fill();
+          return canvas.toDataURL().split(",")[1];
+        },
+        Number(path.split("/")[3].slice(1)) * 47,
+      );
+      return route.fulfill({ contentType: "image/png", body: Buffer.from(photo, "base64") });
+    }
     if (path.startsWith("/api/map_tiles/") || path.startsWith("/imagery/")) {
       tiles.push(path);
       if ((request.headers()["x-map-tiles-token"] === "synthetic") !== path.startsWith("/api/"))
@@ -118,7 +137,7 @@ test("browse synthetic history", async ({ page }) => {
           attributes: { friendly_name: "River", longitude: arcadeLon, latitude: arcadeLat },
         },
       },
-      config: { time_zone: "UTC", unit_system: { length: "km" }, components: ["route_timeline"] },
+      config: { time_zone: "UTC", unit_system: { length: "km" }, components: ["route_timeline", "immich"] },
       connection: {
         subscribeMessage: (callback: (date: string) => void) => {
           window.addEventListener("refresh", () => {
@@ -132,6 +151,18 @@ test("browse synthetic history", async ({ page }) => {
       },
       callWS: ({ date, type, start, end }: { date: string; type: string; start: string; end: string }) => {
         if (type === "map_tiles/access_token") return Promise.resolve({ token: "synthetic" });
+        if (type === "route_timeline/photos") {
+          const taken = Date.parse("2025-03-01T09:20Z") / 1000;
+          return Promise.resolve({
+            photos: Array.from({ length: 5 }, (_, index) => ({
+              id: "p" + String(index),
+              taken: taken + index * 300,
+              video: index === 2,
+              link: "https://photos.example.test/photos/p" + String(index),
+              thumbnail: "/immich/owner/p" + String(index) + "/thumbnail/image/jpeg",
+            })),
+          });
+        }
         if (type === "route_timeline/days") {
           const days: string[] = [];
           for (let day = new Date(end); day >= new Date(start); day.setUTCDate(day.getUTCDate() - 1))
@@ -238,6 +269,7 @@ test("browse synthetic history", async ({ page }) => {
   const card = page.locator("route-timeline-card");
   if (phone) await expect(card).toHaveScreenshot("timeline.png");
   for (const [name, row] of [
+    ["photos", page.getByRole("button", { name: /Museum/ })],
     ["charge", page.getByRole("button", { name: /Station Café/ })],
     ["drive", page.getByRole("button", { name: /Driving/ })],
   ] as const) {

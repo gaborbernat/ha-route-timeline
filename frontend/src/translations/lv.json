@@ -47,5 +47,9 @@
   "bike": "Velosipēds",
   "charging": "Uzlādēts šeit",
   "charged": "Pievienotas {energy} {duration} laikā",
-  "used": "Patērētas {energy}"
+  "used": "Patērētas {energy}",
+  "photos": "Fotoattēli: {count}",
+  "openPhoto": "Atvērt Immich",
+  "immich": "Immich fotoattēli",
+  "immichUrl": "Immich adrese saitēm"
 }

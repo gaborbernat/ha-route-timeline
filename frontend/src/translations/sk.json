@@ -47,5 +47,9 @@
   "bike": "Bicykel",
   "charging": "Nabíjané tu",
   "charged": "Pridané {energy} za {duration}",
-  "used": "Spotrebované {energy}"
+  "used": "Spotrebované {energy}",
+  "photos": "Fotky: {count}",
+  "openPhoto": "Otvoriť v Immichu",
+  "immich": "Fotky z Immichu",
+  "immichUrl": "Adresa Immichu pre odkazy"
 }

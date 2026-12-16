@@ -47,5 +47,9 @@
   "bike": "Dviratis",
   "charging": "Įkrauta čia",
   "charged": "Pridėta {energy} per {duration}",
-  "used": "Sunaudota {energy}"
+  "used": "Sunaudota {energy}",
+  "photos": "Nuotraukos: {count}",
+  "openPhoto": "Atidaryti Immich",
+  "immich": "Immich nuotraukos",
+  "immichUrl": "Immich adresas nuorodoms"
 }

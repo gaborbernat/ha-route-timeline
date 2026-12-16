@@ -455,7 +455,7 @@ it("validates the range and forwards visual editor updates", async () => {
     getConfigElement(): HTMLElementTagNameMap["route-timeline-editor"];
   };
   expect(Card.getStubConfig()).toEqual({ days: 1 });
-  const { card } = setup();
+  const { card, hass } = setup();
   expect(() => {
     card.setConfig({ days: 31 });
   }).toThrow("Choose 1 to 30 days");
@@ -465,12 +465,20 @@ it("validates the range and forwards visual editor updates", async () => {
   await editor.updateComplete;
   const change = vi.fn<(event: Event) => void>();
   editor.addEventListener("config-changed", change);
-  const form = editor.renderRoot.querySelectorAll<HTMLElement & { computeLabel: (item: { label: string }) => string }>(
-    "ha-form",
-  )[0];
+  const form = editor.renderRoot.querySelectorAll<
+    HTMLElement & { computeLabel: (item: { label: string }) => string; schema: { name?: string }[]; data: Config }
+  >("ha-form")[0];
   expect(form.computeLabel({ label: "Tracks" })).toBe("Tracks");
   form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { show_zones: true } } }));
   expect(change.mock.calls[0][0]).toMatchObject({ detail: { config: { days: 7, show_zones: true } } });
+  const names = (schema: { name?: string; schema?: unknown[] }[]): string[] =>
+    schema.flatMap((item) => [item.name ?? "", ...names((item.schema ?? []) as typeof schema)]);
+  const fields = () => names(form.schema);
+  expect(fields()).not.toContain("immich");
+  editor.hass = { ...hass, config: { ...hass.config, components: ["immich"] } };
+  await editor.updateComplete;
+  expect(fields()).toEqual(expect.arrayContaining(["immich", "immich_url"]));
+  expect(form.data.immich).toBe(true);
 });
 
 it("drops queued days and ignores failures for a previous date", async () => {
@@ -1676,4 +1684,209 @@ it("marks only the stops where the car charged", async () => {
   };
   const [charged, plain] = [await details(rows[0]), await details(rows[1])];
   expect([charged.includes("10 min"), plain.includes("10 min"), plain.length > 0]).toEqual([true, false, true]);
+});
+
+function photo(id: string, taken: number, position?: [number, number], video = false) {
+  return {
+    id,
+    taken,
+    video,
+    link: "http://immich.local:2283/photos/" + id,
+    thumbnail: "/immich/owner/" + id + "/thumbnail/image/jpeg?authSig=x",
+    ...(position ? { longitude: position[0], latitude: position[1] } : {}),
+  };
+}
+
+function immich(hass: Hass) {
+  return { ...hass, config: { ...hass.config, components: ["route_timeline", "immich"] } };
+}
+
+it.each([
+  ["the address set on the card", { immich_url: "https://photos.example/" }, "https://photos.example"],
+  ["the Immich server address", {}, "http://immich.local:2283"],
+  ["the server address instead of a script URL", { immich_url: "javascript:alert(1)//" }, "http://immich.local:2283"],
+  ["the server address instead of an empty one", { immich_url: "" }, "http://immich.local:2283"],
+])("shows Immich photos near a stop or trip, linked to %s", async (_, config, base) => {
+  const { card, hass, callWS } = setup();
+  card.hass = immich(hass);
+  const day = 86400 * 100;
+  const visit = { ...stop, start: day + 100, end: day + 3700 };
+  const ride = { ...trip, start: day + 3700, end: day + 3800 };
+  const photos = [
+    ...Array.from({ length: 22 }, (_, index) => photo("s" + String(index), day + 200 + index, [1, 2], index === 1)),
+    photo("far", day + 300, [5, 5]),
+    photo("untagged", day + 3750),
+    photo("between-fixes", day + 3760, [1, 1.5]),
+    photo("beside-the-road", day + 3770, [1.5, 1.5]),
+  ];
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(
+      type === "route_timeline/photos"
+        ? { photos }
+        : { "person.example": [visit, ride, { ...stop, start: day + 3800, end: day + 3900 }] },
+    ),
+  );
+  card.setConfig(config);
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row .badge")).toHaveLength(2);
+  });
+  expect(callWS).toHaveBeenCalledWith({
+    type: "route_timeline/photos",
+    start: new Date(day * 1000).toISOString(),
+    end: new Date((day + 86400) * 1000).toISOString(),
+  });
+  const rows = card.renderRoot.querySelectorAll<HTMLButtonElement>(".row");
+  expect([...rows].map((row) => row.querySelector(".badge")?.textContent ?? null)).toEqual(["22", "2", null]);
+  expect(rows[0].querySelector(".badge")?.getAttribute("aria-label")).toBe("Photos: 22");
+  rows[0].click();
+  await card.updateComplete;
+  const links = [...card.renderRoot.querySelectorAll<HTMLAnchorElement>(".photos a")];
+  expect(links).toHaveLength(21);
+  expect([links[0].href, links[0].title]).toEqual([base + "/photos/s0", "00:03 · Open in Immich"]);
+  expect(links[0].querySelector("img")?.getAttribute("src")).toBe(photos[0].thumbnail);
+  expect(links.map((link) => link.querySelector("svg") !== null).slice(0, 3)).toEqual([false, true, false]);
+  expect([links[20].textContent.trim(), links[20].href, links[20].title]).toEqual([
+    "+2",
+    base + "/photos/s20",
+    "Photos: 2",
+  ]);
+  rows[1].click();
+  await card.updateComplete;
+  expect([...card.renderRoot.querySelectorAll<HTMLAnchorElement>(".photos a")].map((link) => link.href)).toEqual([
+    base + "/photos/untagged",
+    base + "/photos/between-fixes",
+  ]);
+  const requests = callWS.mock.calls.filter(([request]) => request.type === "route_timeline/photos");
+  expect(requests).toHaveLength(1);
+});
+
+it("leaves a photo without a position out when another tracker was elsewhere at that time", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = immich(hass);
+  const day = 86400 * 300;
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(
+      type === "route_timeline/photos"
+        ? { photos: [photo("alone", day + 150), photo("together", day + 450)] }
+        : {
+            "person.example": [{ ...stop, start: day + 100, end: day + 600 }],
+            "device_tracker.car": [{ ...stop, center: [5, 5], start: day + 400, end: day + 500 }],
+          },
+    ),
+  );
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row .badge")).toHaveLength(1);
+  });
+  const rows = [...card.renderRoot.querySelectorAll(".row")];
+  expect(
+    rows.map((row) => [row.querySelector("span > small")?.textContent, row.querySelector(".badge")?.textContent]),
+  ).toEqual(
+    expect.arrayContaining([
+      ["Sam", "1"],
+      ["device_tracker.car", undefined],
+    ]),
+  );
+});
+
+it("asks Immich again after a failure and before thumbnails expire", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = immich(hass);
+  const day = 86400 * 400;
+  const now = vi.spyOn(Date, "now").mockReturnValue(day * 1000);
+  const answers = [Promise.reject(new Error("offline")), Promise.resolve({ photos: [photo("a", day + 150)] })];
+  answers[0].catch(() => undefined);
+  callWS.mockImplementation(({ type }) =>
+    type === "route_timeline/photos"
+      ? (answers.shift() ?? Promise.withResolvers<never>().promise)
+      : Promise.resolve({ "person.example": [{ ...stop, start: day + 100, end: day + 200 }] }),
+  );
+  const asked = () => callWS.mock.calls.filter(([request]) => request.type === "route_timeline/photos").length;
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(asked()).toBe(1);
+  });
+  const row = card.renderRoot.querySelector<HTMLButtonElement>(".row");
+  now.mockReturnValue(day * 1000 + 60_000);
+  row?.click();
+  await card.updateComplete;
+  expect(asked()).toBe(1);
+  now.mockReturnValue(day * 1000 + 6 * 60_000);
+  row?.click();
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector(".row .badge")?.textContent).toBe("1");
+  });
+  now.mockReturnValue(day * 1000 + 13 * 3600_000);
+  row?.click();
+  await card.updateComplete;
+  expect([asked(), card.renderRoot.querySelector(".row .badge")?.textContent]).toEqual([3, "1"]);
+  now.mockRestore();
+});
+
+it.each([
+  ["turned off on the card", { immich: false }, ["route_timeline", "immich"]],
+  ["missing from Home Assistant", {}, ["route_timeline"]],
+])("leaves photos out when Immich is %s", async (_, config, components) => {
+  const { card, hass, callWS } = setup();
+  card.hass = { ...hass, config: { ...hass.config, components } };
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [{ ...stop, start: 7 }] });
+  card.setConfig(config);
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  expect(callWS.mock.calls.some(([request]) => request.type === "route_timeline/photos")).toBe(false);
+});
+
+it("ignores photos for a range the card has left", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = immich(hass);
+  const day = Date.parse("2020-02-15") / 1000;
+  const early = Promise.withResolvers<unknown>();
+  const starts: Partial<Record<string, number>> = { "2020-02-15": day + 100, "2020-02-14": day - 86300 };
+  callWS.mockImplementation(({ type, date }) => {
+    if (type === "route_timeline/photos") {
+      const asked = callWS.mock.calls.filter(([request]) => request.type === type).length;
+      return asked === 2 ? early.promise : Promise.withResolvers<never>().promise;
+    }
+    const start = starts[String(date)] ?? 100;
+    return Promise.resolve({ "person.example": [{ ...stop, start, end: start + 60 }] });
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const date = card.renderRoot.querySelectorAll("input")[0];
+  date.value = "2020-02-15";
+  date.dispatchEvent(new Event("change"));
+  await vi.waitFor(() => {
+    expect(callWS.mock.calls.filter(([request]) => request.type === "route_timeline/photos")).toHaveLength(2);
+  });
+  card.renderRoot.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.click();
+  await vi.waitFor(() => {
+    expect(callWS.mock.calls.filter(([request]) => request.type === "route_timeline/photos")).toHaveLength(3);
+  });
+  early.resolve({ photos: [photo("old", day + 120)] });
+  await early.promise;
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".badges")).toBeNull();
+});
+
+it("keeps rows plain when Immich does not answer", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = immich(hass);
+  const photos = Promise.withResolvers<never>();
+  callWS.mockImplementation(({ type }) =>
+    type === "route_timeline/photos"
+      ? photos.promise
+      : Promise.resolve({ "person.example": [{ ...stop, start: 86400 * 200, end: 86400 * 200 + 10 }] }),
+  );
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  photos.reject(new Error("not_found"));
+  card.renderRoot.querySelector<HTMLButtonElement>(".row")?.click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector(".badges")).toBeNull();
+  expect(card.renderRoot.querySelector(".photos")).toBeNull();
 });

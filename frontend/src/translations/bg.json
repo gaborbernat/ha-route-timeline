@@ -47,5 +47,9 @@
   "bike": "Колело",
   "charging": "Зареждане тук",
   "charged": "Добавени {energy} за {duration}",
-  "used": "Изразходвани {energy}"
+  "used": "Изразходвани {energy}",
+  "photos": "Снимки: {count}",
+  "openPhoto": "Отваряне в Immich",
+  "immich": "Снимки от Immich",
+  "immichUrl": "Адрес на Immich за връзките"
 }

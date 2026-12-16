@@ -21,6 +21,7 @@ from homeassistant.loader import async_get_integration
 from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
 from .history import CHANGED, Days, remove_reports
+from .photos import photos
 from .vehicle import SENSORS, detect
 
 if TYPE_CHECKING:
@@ -40,6 +41,7 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, _subscribe)
     websocket_api.async_register_command(hass, _fetch)
     websocket_api.async_register_command(hass, _fetch_range)
+    websocket_api.async_register_command(hass, photos)
     return True
 
 

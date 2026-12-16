@@ -29,6 +29,8 @@ export interface Config {
   reverse_timeline_order?: boolean;
   show_zones?: boolean;
   google_places?: boolean;
+  immich?: boolean;
+  immich_url?: string;
   satellite_tile_url?: string;
   satellite_attribution?: string;
   entities?: { entity: string; name?: string; color?: string }[];
@@ -166,6 +168,14 @@ function fields(text: Messages, hass?: Hass) {
       { name: "satellite_attribution", label: text.attribution, selector: { text: {} } },
     ]),
     { name: "google_places", label: text.places, selector: { boolean: {} } },
+    ...(hass?.config.components.includes("immich")
+      ? [
+          group(text.immich, "image-multiple-outline", [
+            { name: "immich", label: text.immich, selector: { boolean: {} } },
+            { name: "immich_url", label: text.immichUrl, selector: { text: { type: "url" } } },
+          ]),
+        ]
+      : []),
   ];
 }
 
@@ -183,8 +193,8 @@ class TimelineEditor extends LitElement {
     const text = messages(this.hass?.language);
     return html`<ha-form
       .hass=${this.hass}
-      .data=${{ auto_fit: true, show_direction: true, ...this.config }}
-      .schema=${guard([text, this.hass?.localize], () => fields(text, this.hass))}
+      .data=${{ auto_fit: true, show_direction: true, immich: true, ...this.config }}
+      .schema=${guard([text, this.hass?.localize, this.hass?.config.components], () => fields(text, this.hass))}
       .computeLabel=${(field: { label: string }) => field.label}
       @value-changed=${(event: CustomEvent<{ value: Config }>) => {
         this.dispatchEvent(

@@ -47,5 +47,9 @@
   "bike": "സൈക്കിൾ",
   "charging": "ഇവിടെ ചാർജ് ചെയ്തു",
   "charged": "{duration}-ൽ {energy} ചേർത്തു",
-  "used": "{energy} ഉപയോഗിച്ചു"
+  "used": "{energy} ഉപയോഗിച്ചു",
+  "photos": "ഫോട്ടോകൾ: {count}",
+  "openPhoto": "Immich-ൽ തുറക്കുക",
+  "immich": "Immich ഫോട്ടോകൾ",
+  "immichUrl": "ലിങ്കുകൾക്കുള്ള Immich വിലാസം"
 }

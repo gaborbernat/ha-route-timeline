@@ -47,5 +47,9 @@
   "bike": "Sepeda",
   "charging": "Diisi daya di sini",
   "charged": "{energy} ditambahkan dalam {duration}",
-  "used": "{energy} terpakai"
+  "used": "{energy} terpakai",
+  "photos": "Foto: {count}",
+  "openPhoto": "Buka di Immich",
+  "immich": "Foto Immich",
+  "immichUrl": "Alamat Immich untuk tautan"
 }

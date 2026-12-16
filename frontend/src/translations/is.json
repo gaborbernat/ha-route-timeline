@@ -47,5 +47,9 @@
   "bike": "Hjól",
   "charging": "Hlaðið hér",
   "charged": "{energy} bætt við á {duration}",
-  "used": "{energy} notuð"
+  "used": "{energy} notuð",
+  "photos": "Myndir: {count}",
+  "openPhoto": "Opna í Immich",
+  "immich": "Immich-myndir",
+  "immichUrl": "Immich-vistfang fyrir tengla"
 }

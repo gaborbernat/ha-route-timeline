@@ -47,5 +47,9 @@
   "bike": "Bizikleta",
   "charging": "Hemen kargatua",
   "charged": "{energy} gehitu dira {duration}(e)an",
-  "used": "{energy} kontsumitu dira"
+  "used": "{energy} kontsumitu dira",
+  "photos": "Argazkiak: {count}",
+  "openPhoto": "Ireki Immich-en",
+  "immich": "Immich argazkiak",
+  "immichUrl": "Esteketarako Immich helbidea"
 }

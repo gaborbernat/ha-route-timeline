@@ -47,5 +47,9 @@
   "bike": "จักรยาน",
   "charging": "ชาร์จที่นี่",
   "charged": "เพิ่ม {energy} ใน {duration}",
-  "used": "ใช้ไป {energy}"
+  "used": "ใช้ไป {energy}",
+  "photos": "รูปภาพ: {count}",
+  "openPhoto": "เปิดใน Immich",
+  "immich": "รูปภาพจาก Immich",
+  "immichUrl": "ที่อยู่ Immich สำหรับลิงก์"
 }

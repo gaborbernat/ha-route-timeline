@@ -47,5 +47,9 @@
   "bike": "Fyts",
   "charging": "Hjir opladen",
   "charged": "{energy} tafoege yn {duration}",
-  "used": "{energy} brûkt"
+  "used": "{energy} brûkt",
+  "photos": "Foto's: {count}",
+  "openPhoto": "Iepenje yn Immich",
+  "immich": "Immich-foto's",
+  "immichUrl": "Immich-adres foar keppelingen"
 }

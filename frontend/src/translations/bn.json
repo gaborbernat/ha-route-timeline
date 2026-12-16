@@ -47,5 +47,9 @@
   "bike": "সাইকেল",
   "charging": "এখানে চার্জ হয়েছে",
   "charged": "{duration}-এ {energy} যোগ হয়েছে",
-  "used": "{energy} খরচ হয়েছে"
+  "used": "{energy} খরচ হয়েছে",
+  "photos": "ছবি: {count}",
+  "openPhoto": "Immich-এ খুলুন",
+  "immich": "Immich ছবি",
+  "immichUrl": "লিঙ্কের জন্য Immich ঠিকানা"
 }

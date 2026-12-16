@@ -214,6 +214,7 @@ commands = [
     "--cov=custom_components.route_timeline.entry",
     "--cov=custom_components.route_timeline.config_flow",
     "--cov=custom_components.route_timeline.history",
+    "--cov=custom_components.route_timeline.photos",
     "--cov=custom_components.route_timeline.vehicle",
     "--cov={tox_root}/tests/ha",
     "--cov-config={tox_root}/pyproject.toml",

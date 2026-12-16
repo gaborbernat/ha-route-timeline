@@ -47,5 +47,9 @@
   "bike": "Xe đạp",
   "charging": "Đã sạc tại đây",
   "charged": "Đã thêm {energy} trong {duration}",
-  "used": "Đã dùng {energy}"
+  "used": "Đã dùng {energy}",
+  "photos": "Ảnh: {count}",
+  "openPhoto": "Mở trong Immich",
+  "immich": "Ảnh Immich",
+  "immichUrl": "Địa chỉ Immich cho liên kết"
 }

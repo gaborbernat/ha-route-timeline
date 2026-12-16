@@ -47,5 +47,9 @@
   "bike": "மிதிவண்டி",
   "charging": "இங்கே சார்ஜ் செய்யப்பட்டது",
   "charged": "{duration}இல் {energy} சேர்க்கப்பட்டது",
-  "used": "{energy} பயன்படுத்தப்பட்டது"
+  "used": "{energy} பயன்படுத்தப்பட்டது",
+  "photos": "படங்கள்: {count}",
+  "openPhoto": "Immich-இல் திற",
+  "immich": "Immich படங்கள்",
+  "immichUrl": "இணைப்புகளுக்கான Immich முகவரி"
 }

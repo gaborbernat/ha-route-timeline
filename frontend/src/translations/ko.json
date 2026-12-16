@@ -47,5 +47,9 @@
   "bike": "자전거",
   "charging": "여기서 충전함",
   "charged": "{duration} 동안 {energy} 충전",
-  "used": "{energy} 사용"
+  "used": "{energy} 사용",
+  "photos": "사진: {count}",
+  "openPhoto": "Immich에서 열기",
+  "immich": "Immich 사진",
+  "immichUrl": "링크용 Immich 주소"
 }

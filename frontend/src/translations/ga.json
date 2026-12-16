@@ -47,5 +47,9 @@
   "bike": "Rothar",
   "charging": "Luchtaithe anseo",
   "charged": "{energy} curtha leis i {duration}",
-  "used": "{energy} úsáidte"
+  "used": "{energy} úsáidte",
+  "photos": "Grianghraif: {count}",
+  "openPhoto": "Oscail in Immich",
+  "immich": "Grianghraif Immich",
+  "immichUrl": "Seoladh Immich do naisc"
 }

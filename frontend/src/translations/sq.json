@@ -47,5 +47,9 @@
   "bike": "Biçikletë",
   "charging": "U karikua këtu",
   "charged": "U shtuan {energy} për {duration}",
-  "used": "U përdorën {energy}"
+  "used": "U përdorën {energy}",
+  "photos": "Fotografi: {count}",
+  "openPhoto": "Hape në Immich",
+  "immich": "Fotografi nga Immich",
+  "immichUrl": "Adresa e Immich për lidhjet"
 }

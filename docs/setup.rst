@@ -109,6 +109,21 @@ the map more room.
 A dashed route has too few recorded positions to follow the roads. When a person rides in a car that has its own
 tracker, the trip names the car, and selecting it also highlights the car's route.
 
+Photos from Immich
+~~~~~~~~~~~~~~~~~~
+
+If Home Assistant's `Immich integration <https://www.home-assistant.io/integrations/immich>`_ is set up, a camera badge
+with a count marks the stops and trips where photos were taken. Select the row to see up to 20 thumbnails; tap one to
+open it in Immich. A geotagged photo counts only for a stop within 1 km of it, or a trip whose route passes within 1 km.
+A photo without a location counts for every stop or trip at that time, unless another tracker was somewhere else then;
+with two people out apart, the card cannot tell whose it is and leaves it out.
+
+Each Immich entry signs in with one user's API key and adds that user's own photos, so add an entry per person whose
+photos you want. Photos a partner shares into the timeline come from that partner's entry, not from yours. Archived
+photos and the video half of a live photo stay out. Links open the Immich server address the entry uses. Set **Immich
+address for links** in the card editor to open another address, such as the one you use away from home. Turn off
+**Immich photos** to hide them on one card.
+
 Car battery and charging
 ~~~~~~~~~~~~~~~~~~~~~~~~
 

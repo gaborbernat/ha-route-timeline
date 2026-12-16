@@ -47,5 +47,9 @@
   "bike": "Beic",
   "charging": "Wedi gwefru yma",
   "charged": "{energy} wedi'i ychwanegu mewn {duration}",
-  "used": "{energy} wedi'i ddefnyddio"
+  "used": "{energy} wedi'i ddefnyddio",
+  "photos": "Lluniau: {count}",
+  "openPhoto": "Agor yn Immich",
+  "immich": "Lluniau Immich",
+  "immichUrl": "Cyfeiriad Immich ar gyfer dolenni"
 }

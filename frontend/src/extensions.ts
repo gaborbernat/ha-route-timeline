@@ -11,6 +11,8 @@ export interface RowContext {
   text: Messages;
   format: ReturnType<typeof formatters>;
   rows: Row[];
+  // Extensions that load data after the first render ask the card to draw again once it arrives.
+  refresh: () => void;
 }
 
 // Optional details plug in here so a collapsed row stays calm: badges only when they apply, everything else once the

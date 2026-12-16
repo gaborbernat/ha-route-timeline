@@ -47,5 +47,9 @@
   "bike": "Bicicletă",
   "charging": "Încărcat aici",
   "charged": "{energy} adăugați în {duration}",
-  "used": "{energy} consumați"
+  "used": "{energy} consumați",
+  "photos": "Fotografii: {count}",
+  "openPhoto": "Deschide în Immich",
+  "immich": "Fotografii Immich",
+  "immichUrl": "Adresa Immich pentru linkuri"
 }
