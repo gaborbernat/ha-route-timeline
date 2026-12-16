@@ -101,10 +101,11 @@ When the range includes today, the initials on the map mark current positions. T
 show recorded positions alone. A card showing today follows the Home Assistant clock into the next day.
 If you picked a past date, it stays selected.
 
-Select a trip or stop in the timeline, or tap it on the map, to zoom in. A selected stop shows how often the tracker
-visited that place in the range, its average stay and the previous visit. Select it again or press **Fit map** to see
-the full route. Use the map button to read the timeline on its own. The chevron beside it folds the timeline to give
-the map more room.
+Select a trip or stop in the timeline, or tap it on the map, to zoom in. Where routes overlap, a tap picks the one
+closest to your finger, and tapping the same spot again steps to the next one; a tap also unfolds the timeline and opens
+the day it belongs to. A selected stop shows how often the tracker visited that place in the range, its average stay and
+the previous visit. Select it again or press **Fit map** to see the full route. Use the map button to read the timeline
+on its own. The chevron beside it folds the timeline to give the map more room.
 
 **Summary** above the timeline opens the totals for the shown range, per tracker: distance, trips, time at home and
 away, time without data when the tracker stopped reporting, distance and time per activity when there is more than one,

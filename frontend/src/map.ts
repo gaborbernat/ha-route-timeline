@@ -1,4 +1,4 @@
-import type { FeatureCollection } from "geojson";
+import type { FeatureCollection, Geometry, Point as GeoPoint } from "geojson";
 import { adoptStyles, css, type CSSResult, html, LitElement, unsafeCSS } from "lit";
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibre, Marker } from "maplibre-gl";
 
@@ -6,6 +6,7 @@ import type { Config } from "./editor";
 import type { Hass, Position, Row } from "./history";
 import { imperial, type Messages, messages } from "./locale";
 import type * as Library from "./maplibre";
+import { stays } from "./visits";
 
 // Home Assistant loads the card module on every page, so only pages that show a map load MapLibre.
 let maplibre: typeof Library;
@@ -381,20 +382,33 @@ export class RouteMap extends LitElement {
   // Routes are a few pixels wide, so a tap anywhere near one selects it; stops win over the routes under them.
   private pick(map: MapLibre) {
     const layers = ["stops", "paths", "sparse"];
+    // A trip the timeline hides has no row to select.
     const near = ({ x, y }: { x: number; y: number }) =>
       map.queryRenderedFeatures(
         [
           [x - 12, y - 12],
           [x + 12, y + 12],
         ],
-        { layers },
+        { layers: this.config.hide_moving ? ["stops"] : layers },
       );
     map.on("click", ({ point }) => {
-      const feature = near(point)
-        .sort((left, right) => layers.indexOf(left.layer.id) - layers.indexOf(right.layer.id))
-        .at(0);
-      const row = feature && this.selection.rows.at(feature.properties.index as number);
-      if (row) this.dispatchEvent(new CustomEvent<Row>("select", { detail: row }));
+      const found = near(point);
+      if (!found.length) return;
+      const layer = Math.min(...found.map((feature) => layers.indexOf(feature.layer.id)));
+      // Overlapping routes are told apart by how close each runs to the tap, then by their order in the timeline.
+      const ranked = found
+        .filter((feature) => layers.indexOf(feature.layer.id) === layer)
+        .map((feature) => ({
+          index: feature.properties.index as number,
+          gap: Math.round(reach(map, feature.geometry, point)),
+        }))
+        .sort((left, right) => left.gap - right.gap || left.index - right.index);
+      const closest = ranked
+        .filter(({ gap }) => gap <= ranked[0].gap + 2)
+        .map(({ index }) => this.selection.rows[index]);
+      // Tapping the same spot again steps to the next route under it.
+      const current = closest.findIndex((row) => row.segment === this.selection.highlight?.segment);
+      this.dispatchEvent(new CustomEvent<Row>("select", { detail: closest[(current + 1) % closest.length] }));
     });
     map.on("mousemove", ({ point }) => {
       map.getCanvas().style.cursor = near(point).length ? "pointer" : "";
@@ -425,19 +439,24 @@ export class RouteMap extends LitElement {
     const { heatmap, points } = this.layers;
     const { rows, highlight } = this.selection;
     const features: FeatureCollection["features"] = [];
-    for (const row of heatmap || points ? rows : []) {
-      const shown = !highlight || row.segment === highlight.segment;
+    const shown = heatmap || points ? rows : [];
+    // Midnight splits a stay into two rows, which weigh as the one stay they are.
+    const tracks = Map.groupBy(shown, ({ entity }) => entity);
+    for (const visit of [...tracks.values()].flatMap((track) =>
+      stays(track.map(({ segment }) => segment).sort((left, right) => left.start - right.start)),
+    ))
+      features.push({
+        type: "Feature",
+        properties: { weight: dwell(visit.end - visit.start) },
+        geometry: { type: "Point", coordinates: visit.center },
+      });
+    for (const row of shown) {
       const { segment } = row;
-      if ("center" in segment) {
-        features.push({
-          type: "Feature",
-          properties: { weight: dwell(segment.end - segment.start) },
-          geometry: { type: "Point", coordinates: segment.center },
-        });
-        continue;
-      }
+      if ("center" in segment) continue;
       // A backend older than the card sends no times, so its positions share the trip's duration evenly.
       const even = (segment.end - segment.start) / segment.path.length;
+      // A ride in a car that has its own tracker is already on the heatmap through the car.
+      const shared = rows.some((other) => linked(row, other));
       segment.path.forEach((position, index) => {
         // Pixels per meter of accuracy at zoom 0; MapLibre scales it by 2 for each zoom level.
         // A backend older than the card sends no accuracy, which reads as unknown.
@@ -445,7 +464,12 @@ export class RouteMap extends LitElement {
         const scale = (accuracy * 512) / (40075016.686 * Math.cos((position[1] * Math.PI) / 180));
         features.push({
           type: "Feature",
-          properties: { weight: dwell(segment.times?.[index] ?? even), scale, color: row.color, shown },
+          properties: {
+            weight: shared ? 0 : dwell(segment.times?.[index] ?? even),
+            scale,
+            color: row.color,
+            shown: !highlight || segment === highlight.segment,
+          },
           geometry: { type: "Point", coordinates: position },
         });
       });
@@ -560,12 +584,34 @@ export class RouteMap extends LitElement {
 }
 customElements.define("route-timeline-map", RouteMap);
 
-// A person's trip in a car is drawn with the car's denser track of the same drive.
+// The distance in pixels from a tap to a stop or to the nearest part of a route.
+function reach(map: MapLibre, geometry: Geometry, { x, y }: { x: number; y: number }) {
+  const lines =
+    geometry.type === "LineString"
+      ? [geometry.coordinates]
+      : geometry.type === "MultiLineString"
+        ? geometry.coordinates
+        : [[(geometry as GeoPoint).coordinates]];
+  return Math.min(
+    ...lines.flatMap((line) => {
+      const points = line.map((position) => map.project(position as [number, number]));
+      return points.map((start, index) => {
+        const end = points[index + 1] ?? start;
+        const [dx, dy] = [end.x - start.x, end.y - start.y];
+        const length = dx * dx + dy * dy;
+        const along = length ? Math.max(0, Math.min(1, ((x - start.x) * dx + (y - start.y) * dy) / length)) : 0;
+        return Math.hypot(x - start.x - along * dx, y - start.y - along * dy);
+      });
+    }),
+  );
+}
+
 // Weigh a position by the time it stands for, on a log scale so a night at home does not drown out everything else.
 function dwell(seconds: number) {
   return Math.log2(1 + seconds / 600);
 }
 
+// A person's trip in a car is drawn with the car's denser track of the same drive.
 function linked(selected: Row, row: Row) {
   const { segment } = selected;
   if (!("path" in segment) || !("path" in row.segment) || row.entity !== segment.vehicle) return false;

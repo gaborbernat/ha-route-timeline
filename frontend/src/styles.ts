@@ -581,10 +581,15 @@ export const styles = css`
   .details {
     display: grid;
     gap: 6px;
-    padding: 2px 17px 12px calc(var(--time, 45px) + 63px);
+    padding-block: 2px 12px;
+    padding-inline: calc(var(--time, 45px) + 63px) 17px;
     background: color-mix(in srgb, var(--track) 10%, var(--paper));
     box-shadow: inset 3px 0 var(--track);
     font-size: 13px;
+  }
+  .details:dir(rtl),
+  .row[aria-pressed="true"]:dir(rtl) {
+    box-shadow: inset -3px 0 var(--track);
   }
   .details .line {
     display: flex;

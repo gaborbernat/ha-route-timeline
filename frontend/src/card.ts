@@ -356,6 +356,7 @@ class RouteTimeline extends LitElement {
         .insets=${this.insets}
         .cooperative=${!this.hasAttribute("panel")}
         @select=${(event: CustomEvent<Row>) => {
+          this.folded = false;
           void this.select(event.detail, true);
         }}
       ></route-timeline-map>
@@ -699,7 +700,8 @@ class RouteTimeline extends LitElement {
     this.draw(true);
     if (!reveal || !row) return;
     await this.updateComplete;
-    this.renderRoot.querySelector('.row[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
+    this.renderRoot.querySelectorAll<HTMLDetailsElement>('details:has(.row[aria-pressed="true"])')[0].open = true;
+    this.renderRoot.querySelectorAll('.row[aria-pressed="true"]')[0].scrollIntoView({ block: "nearest" });
   }
 }
 
