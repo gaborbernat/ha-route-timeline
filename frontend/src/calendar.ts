@@ -94,15 +94,16 @@ export function dateControls(
       ${icon(mdiChevronRight)}
     </button>
     <label class="range">
-      ${icon(mdiCalendarRange)}<span>${text.range}</span>
+      ${icon(mdiCalendarRange)}<span>${range ? format.span(days.length) : text.range}</span>
       <select
         aria-label=${text.range}
         title=${text.range}
         @change=${(event: Event) => {
           const choice = (event.target as HTMLSelectElement).value;
-          // One day keeps the shown end date and a custom range adds the day before it; the presets end today.
+          // One day keeps the shown end date and a custom range keeps the shown days, or adds the day before one;
+          // the presets end today.
           if (choice === "1") navigate(end, 1);
-          else if (choice === "custom") navigate(end, 2);
+          else if (choice === "custom") navigate(end, range ? days.length : 2);
           else navigate(today, Number(choice));
         }}
       >

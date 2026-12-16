@@ -195,11 +195,19 @@ class RouteTimeline extends LitElement {
         })
       : undefined;
     let initial = true;
-    const history = new History(hass, config, this.today, () => {
-      const fit = initial && history.hasInitialRoutes;
-      if (fit) initial = false;
-      this.draw(fit);
-    });
+    const history = new History(
+      hass,
+      config,
+      this.today,
+      () => {
+        const fit = initial && history.hasInitialRoutes;
+        if (fit) initial = false;
+        this.draw(fit);
+      },
+      (date) => {
+        this.renderRoot.querySelector("route-timeline-month")?.forget(date);
+      },
+    );
     this.history = history;
     this.requestUpdate();
     void this.updateComplete.then(() => {
@@ -281,14 +289,28 @@ class RouteTimeline extends LitElement {
 
   private touched?: { x: number; y: number };
 
-  private readonly touch = ({ touches: [{ clientX: x, clientY: y }] }: TouchEvent) => {
-    this.touched = { x, y };
+  // A touch near either screen edge belongs to the system's back gesture, and a second finger means a pinch.
+  private readonly touch = {
+    passive: true,
+    handleEvent: ({ touches }: TouchEvent) => {
+      const [{ clientX: x, clientY: y }] = touches;
+      const edge = x < 24 || x > window.innerWidth - 24;
+      this.touched = touches.length === 1 && !edge ? { x, y } : undefined;
+    },
   };
 
   // A clearly sideways swipe over a single day's timeline moves a day, the way the arrows do; scrolling stays vertical.
-  private readonly swipe = ({ changedTouches: [{ clientX, clientY }] }: TouchEvent) => {
+  private readonly swipe = {
+    passive: true,
+    handleEvent: (event: TouchEvent) => {
+      this.swiped(event);
+    },
+  };
+
+  private swiped({ type, changedTouches: [{ clientX, clientY }] }: TouchEvent) {
     const { touched, history } = this;
-    if (!touched || !history || history.range.length > 1) return;
+    this.touched = undefined;
+    if (type === "touchcancel" || !touched || !history || history.range.length > 1) return;
     const x = clientX - touched.x;
     if (Math.abs(x) < 60 || Math.abs(x) < 2 * Math.abs(clientY - touched.y)) return;
     // In a right-to-left layout the next day lies to the left, so the same swipe goes the other way.
@@ -296,7 +318,7 @@ class RouteTimeline extends LitElement {
     const [day] = history.range;
     const target = shift(day, forward ? 1 : -1);
     if (target >= firstDay && target <= this.today) this.navigate(target, 1);
-  };
+  }
 
   // The calendar marks each day with the farthest a shown tracker went: a person and their car share one drive.
   private distances(hass: Hass) {
@@ -308,9 +330,9 @@ class RouteTimeline extends LitElement {
       try {
         days = await hass.callWS({ type: "route_timeline/summary", start, end });
       } catch (error) {
-        // The marks only help pick a day, so an older backend or a failed request leaves the calendar plain.
         if (typeof error !== "object" || error === null || !("code" in error)) throw error;
-        return undefined;
+        // The marks only help pick a day: an older backend leaves the calendar plain, a failure leaves it for later.
+        return error.code === "unknown_command" ? {} : undefined;
       }
       const shown = (entity: string) => (filter ? entity === filter : this.trackers.has(entity));
       return Object.fromEntries(
@@ -449,7 +471,7 @@ class RouteTimeline extends LitElement {
           ${this.chip("", text.all)}
           ${[...this.trackers.values()].map((row) => this.chip(row.entity, this.trackerName(row), row.color))}
         </nav>
-        <section @touchstart=${this.touch} @touchend=${this.swipe}>
+        <section @touchstart=${this.touch} @touchend=${this.swipe} @touchcancel=${this.swipe}>
           ${error ? html`<p role="alert">${error}</p>` : null} ${this.summary(context)}
           ${repeat(
             days,

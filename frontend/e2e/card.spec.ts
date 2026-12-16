@@ -282,8 +282,9 @@ test("browse synthetic history", async ({ page }) => {
   await page.getByRole("button", { name: "Date", exact: true }).click();
   const month = page.getByRole("dialog", { name: "Date" });
   await expect(month.getByRole("button", { name: "Fri, Feb 28, 2025, 3.2 km" })).toBeVisible();
-  await expect(month.getByRole("button", { name: "Sun, Mar 2, 2025" })).toBeDisabled();
-  if (test.info().project.name.startsWith("phone-")) await expect(month).toHaveScreenshot("month.png");
+  await expect(month.getByRole("button", { name: "Sun, Mar 2, 2025" })).toHaveCount(0);
+  if (test.info().project.name.startsWith("phone-"))
+    await expect(page.locator("route-timeline-card")).toHaveScreenshot("month.png");
   await page.keyboard.press("Escape");
   await page.evaluate(() => document.fonts.ready);
   const phone = test.info().project.name.startsWith("phone-");
@@ -353,6 +354,17 @@ test("browse synthetic history", async ({ page }) => {
   await range.selectOption("1");
   await expect(page.getByRole("button", { name: "Date", exact: true })).toContainText("Feb 27, 2025");
   await expect(page.locator("section details")).toHaveCount(1);
+  const timeline = page.locator("section").first();
+  await timeline.dispatchEvent("touchstart", { touches: [{ identifier: 0, clientX: 200, clientY: 300 }] });
+  await timeline.dispatchEvent("touchend", { changedTouches: [{ identifier: 0, clientX: 100, clientY: 310 }] });
+  await expect(page.getByRole("button", { name: "Date", exact: true })).toContainText("Feb 28, 2025");
+  for (const days of [7, 30]) {
+    await range.selectOption(String(days));
+    await expect(page.locator("section details")).toHaveCount(days);
+    await expect(page.getByLabel("End date")).toHaveValue("2025-03-01");
+    await expect(page.locator(".range span")).toHaveText(String(days) + " days");
+  }
+  await range.selectOption("1");
   await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
   await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
   await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();

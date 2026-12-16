@@ -1957,9 +1957,9 @@ it("ignores photos for a range the card has left", async () => {
   await vi.waitFor(() => {
     expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
   });
-  const date = card.renderRoot.querySelectorAll("input")[0];
-  date.value = "2020-02-15";
-  date.dispatchEvent(new Event("change"));
+  card.renderRoot
+    .querySelectorAll("route-timeline-month")[0]
+    .dispatchEvent(new CustomEvent("select", { detail: "2020-02-15" }));
   await vi.waitFor(() => {
     expect(callWS.mock.calls.filter(([request]) => request.type === "route_timeline/photos")).toHaveLength(2);
   });
@@ -2500,7 +2500,8 @@ it("marks days with movement in the month picker and moves between months", asyn
     expect(month.renderRoot.querySelectorAll(".moved")).toHaveLength(2);
   });
   const summaries = () => callWS.mock.calls.filter(([request]) => request.type === "route_timeline/summary");
-  expect(summaries()[0][0]).toEqual({ type: "route_timeline/summary", start: "2025-02-23", end: "2025-04-05" });
+  // The weeks after today hold nothing to pick, so the grid stops with the week of today.
+  expect(summaries()[0][0]).toEqual({ type: "route_timeline/summary", start: "2025-02-23", end: "2025-03-15" });
   const cells = [...month.renderRoot.querySelectorAll<HTMLButtonElement>(".grid button")];
   expect(month.renderRoot.querySelector("header span")?.textContent).toBe("March 2025");
   expect([...month.renderRoot.querySelectorAll("abbr")].map((day) => day.textContent)).toEqual([
@@ -2527,31 +2528,42 @@ it("marks days with movement in the month picker and moves between months", asyn
   });
   expect(summaries()[1][0]).toMatchObject({ start: "2025-01-26", end: "2025-03-08" });
   next.click();
+  // Today's month is asked again, since the trackers keep moving.
+  await vi.waitFor(() => {
+    expect(summaries()).toHaveLength(3);
+  });
+  previous.click();
   await month.updateComplete;
-  expect(summaries()).toHaveLength(2);
+  expect(summaries()).toHaveLength(3);
+  next.click();
+  await month.updateComplete;
   month.renderRoot.querySelectorAll<HTMLButtonElement>(".grid button")[10].click();
   await vi.waitFor(() => {
     expect(picker(card).value).toBe("2025-03-05");
   });
+  await month.updateComplete;
+  expect(month.shadowRoot?.activeElement).toBe(trigger);
   expect(month.renderRoot.querySelector('[role="dialog"]')).toBeNull();
   card.renderRoot.querySelectorAll<HTMLButtonElement>("nav button")[1].click();
   await card.updateComplete;
   trigger?.click();
   await vi.waitFor(() => {
-    expect(summaries()).toHaveLength(3);
-  });
-  await vi.waitFor(() => {
     expect(month.renderRoot.querySelector(".moved")?.getAttribute("aria-label")).toBe("Tue, Mar 4, 2025, 12.4 km");
   });
   window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   month.renderRoot
     .querySelector("header")
     ?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
   await month.updateComplete;
   expect(month.renderRoot.querySelector('[role="dialog"]')).not.toBeNull();
-  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  find(month.renderRoot, "header").dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }),
+  );
+  await month.updateComplete;
   await month.updateComplete;
   expect(month.renderRoot.querySelector('[role="dialog"]')).toBeNull();
+  expect(month.shadowRoot?.activeElement).toBe(trigger);
   trigger?.click();
   await month.updateComplete;
   expect(trigger?.getAttribute("aria-expanded")).toBe("true");
@@ -2562,9 +2574,11 @@ it("marks days with movement in the month picker and moves between months", asyn
 });
 
 it.each([
-  ["an older backend", { code: "unknown_command" }, 0],
-  ["a failed request", { code: "unknown_error", message: "Timeout" }, 0],
-])("shows the month without marks from %s", async (_, failure, marks) => {
+  ["an older backend", { code: "unknown_command" }, 1],
+  ["a failed request", { code: "unknown_error", message: "Timeout" }, 2],
+])("shows the month without marks from %s", async (_, failure, asked) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
   const { card, callWS } = setup();
   callWS.mockImplementation((request) =>
     request.type === "route_timeline/summary"
@@ -2576,24 +2590,167 @@ it.each([
     expect(card.renderRoot.querySelector("route-timeline-month")).not.toBeNull();
   });
   await card.updateComplete;
-  picker(card).renderRoot.querySelector<HTMLButtonElement>(".trigger")?.click();
-  await picker(card).updateComplete;
-  expect(picker(card).renderRoot.querySelectorAll(".grid button")).toHaveLength(42);
-  expect(picker(card).renderRoot.querySelectorAll(".moved")).toHaveLength(marks);
+  const month = picker(card);
+  const [previous, next] = await open(month);
+  expect(month.renderRoot.querySelectorAll(".grid button")).toHaveLength(21);
+  expect(month.renderRoot.querySelectorAll(".moved")).toHaveLength(0);
+  // An older backend has nothing to give, while a failed month is asked again when it shows again.
+  previous.click();
+  await month.updateComplete;
+  next.click();
+  previous.click();
+  await vi.waitFor(() => {
+    expect(callWS.mock.calls.filter(([{ type }]) => type === "route_timeline/summary").length).toBe(asked + 2);
+  });
 });
 
-it("starts the week on the locale's first day", async () => {
-  const { card, hass, callWS } = setup();
-  card.hass = { ...hass, language: "de" };
+async function open(month: MonthPicker) {
+  find(month.renderRoot, ".trigger").dispatchEvent(new MouseEvent("click"));
+  await month.updateComplete;
+  return [...month.renderRoot.querySelectorAll<HTMLButtonElement>("header button")];
+}
+
+it("leaves out short moves and loads a month again when the integration rebuilds its days", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS, subscribeMessage } = setup();
+  const answers = [Promise.withResolvers<unknown>(), Promise.withResolvers<unknown>()];
+  const marks = { "2025-02-04": { "person.example": { distance_m: 30, trips: 1, stays: 1 } } };
+  let asked = 0;
+  callWS.mockImplementation((request) => {
+    if (request.type === "route_timeline/summary") return answers[asked++]?.promise ?? Promise.resolve(marks);
+    return Promise.resolve(
+      request.type === "map_tiles/access_token" ? { token: "demo" } : { "person.example": [trip] },
+    );
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const month = picker(card);
+  const [previous, next] = await open(month);
+  const [changed] = subscribeMessage.mock.calls[0];
+  // A change while the month loads asks for it again, and the overtaken answer is dropped.
+  changed("2025-03-01");
+  answers[0].resolve({ "2025-03-04": { "person.example": { distance_m: 9000, trips: 1, stays: 1 } } });
+  await vi.waitFor(() => {
+    expect(asked).toBe(2);
+  });
+  expect(month.renderRoot.querySelectorAll(".moved")).toHaveLength(0);
+  // So is an answer for the tracker filter the card has left.
+  card.renderRoot.querySelectorAll<HTMLButtonElement>("nav button")[1].click();
+  await card.updateComplete;
+  answers[1].resolve(marks);
+  await vi.waitFor(() => {
+    expect(asked).toBe(3);
+  });
+  previous.click();
+  await vi.waitFor(() => {
+    expect(asked).toBe(4);
+  });
+  // Thirty meters is GPS drift, not a trip.
+  await month.updateComplete;
+  expect(month.renderRoot.querySelectorAll(".grid button small:not(:empty)")).toHaveLength(0);
+  changed("2025-04-02");
+  await month.updateComplete;
+  expect(asked).toBe(4);
+  changed("2025-03-31");
+  await vi.waitFor(() => {
+    expect(asked).toBe(5);
+  });
+  next.click();
+  await vi.waitFor(() => {
+    expect(asked).toBe(6);
+  });
+  find(month.renderRoot, ".trigger").dispatchEvent(new MouseEvent("click"));
+  changed("*");
+  await month.updateComplete;
+  expect(asked).toBe(6);
+});
+
+it("moves through the month grid with the keys of a date grid", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS } = setup();
   callWS.mockResolvedValue({});
   card.setConfig({});
   await vi.waitFor(() => {
     expect(card.renderRoot.querySelector("route-timeline-month")).not.toBeNull();
   });
   await card.updateComplete;
-  picker(card).renderRoot.querySelector<HTMLButtonElement>(".trigger")?.click();
-  await picker(card).updateComplete;
-  expect(picker(card).renderRoot.querySelector("abbr")?.getAttribute("title")).toBe("Montag");
+  const month = picker(card);
+  await open(month);
+  await month.updateComplete;
+  const focused = () => month.shadowRoot?.activeElement?.getAttribute("aria-label");
+  expect(focused()).toBe("Wed, Mar 12, 2025");
+  expect(month.renderRoot.querySelectorAll('.grid [tabindex="0"]')).toHaveLength(1);
+  const press = async (key: string, shiftKey = false) => {
+    find(month.renderRoot, ".grid").dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true }));
+    await month.updateComplete;
+    await month.updateComplete;
+    return focused();
+  };
+  expect(await press("ArrowLeft")).toBe("Tue, Mar 11, 2025");
+  expect(await press("ArrowUp")).toBe("Tue, Mar 4, 2025");
+  expect(await press("ArrowRight")).toBe("Wed, Mar 5, 2025");
+  expect(await press("ArrowDown")).toBe("Wed, Mar 12, 2025");
+  expect(await press("ArrowDown")).toBe("Wed, Mar 12, 2025");
+  expect(await press("PageUp")).toBe("Wed, Feb 12, 2025");
+  expect(await press("PageUp", true)).toBe("Mon, Feb 12, 2024");
+  expect(await press("PageDown")).toBe("Tue, Mar 12, 2024");
+  expect(await press("Home")).toBe("Tue, Mar 12, 2024");
+  document.documentElement.dir = "rtl";
+  expect(await press("ArrowRight")).toBe("Mon, Mar 11, 2024");
+  document.documentElement.dir = "";
+  expect(month.renderRoot.querySelector("header span")?.textContent).toBe("March 2024");
+  find(month.renderRoot, ".grid").dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }),
+  );
+  choose(card, "0002-01-01");
+  await card.updateComplete;
+  const [previous] = await open(month);
+  expect(previous.disabled).toBe(true);
+  expect(await press("PageUp")).toBe("Tue, Jan 1, 2");
+  expect(await press("PageDown", true)).toBe("Wed, Jan 1, 3");
+});
+
+it.each([
+  ["the language's week", { language: "de" }, "Montag"],
+  ["Home Assistant's setting", { locale: { time_format: "24", first_weekday: "saturday" } }, "Saturday"],
+  ["the language's week when set so", { locale: { time_format: "24", first_weekday: "language" } }, "Sunday"],
+] as const)("starts the week on %s", async (_, settings, first) => {
+  const { card, hass, callWS } = setup();
+  card.hass = { ...hass, ...settings };
+  callWS.mockResolvedValue({});
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector("route-timeline-month")).not.toBeNull();
+  });
+  await card.updateComplete;
+  await open(picker(card));
+  expect(picker(card).renderRoot.querySelector("abbr")?.getAttribute("title")).toBe(first);
+});
+
+it.each([
+  ["an older week property", { getWeekInfo: undefined }, "Sunday"],
+  ["no week data", { getWeekInfo: undefined, weekInfo: undefined }, "Monday"],
+])("starts the week from %s in browsers without getWeekInfo", async (_, missing, first) => {
+  const saved = Object.getOwnPropertyDescriptors(Intl.Locale.prototype);
+  for (const name of Object.keys(missing))
+    Object.defineProperty(Intl.Locale.prototype, name, { value: undefined, configurable: true });
+  try {
+    const { card, callWS } = setup();
+    callWS.mockResolvedValue({});
+    card.setConfig({});
+    await vi.waitFor(() => {
+      expect(card.renderRoot.querySelector("route-timeline-month")).not.toBeNull();
+    });
+    await card.updateComplete;
+    await open(picker(card));
+    expect(picker(card).renderRoot.querySelector("abbr")?.getAttribute("title")).toBe(first);
+  } finally {
+    Object.defineProperties(Intl.Locale.prototype, saved);
+  }
 });
 
 it.each([
@@ -2617,6 +2774,27 @@ it.each([
   });
   expect(card.renderRoot.querySelectorAll<HTMLInputElement>("input")[1].value).toBe(end);
   expect(card.renderRoot.querySelector<HTMLSelectElement>("select")?.value).toBe(value);
+  expect(card.renderRoot.querySelector(".range span")?.textContent).toBe(String(count) + " days");
+});
+
+it("names a range a preset only while it ends today, and keeps its length as a custom one", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValue({});
+  card.setConfig({ days: 7 });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("section > details")).toHaveLength(7);
+  });
+  const select = () => card.renderRoot.querySelector<HTMLSelectElement>("select")?.value;
+  expect(select()).toBe("7");
+  card.renderRoot.querySelector<HTMLButtonElement>('[aria-label="Previous day"]')?.click();
+  await card.updateComplete;
+  expect(select()).toBe("custom");
+  preset(card, "custom");
+  await card.updateComplete;
+  const [start, end] = card.renderRoot.querySelectorAll<HTMLInputElement>("input");
+  expect([start.value, end.value]).toEqual(["2025-03-05", "2025-03-11"]);
 });
 
 it("moves a day with a sideways swipe on a single day only", async () => {
@@ -2628,16 +2806,20 @@ it("moves a day with a sideways swipe on a single day only", async () => {
   await vi.waitFor(() => {
     expect(card.renderRoot.querySelector("section")).not.toBeNull();
   });
-  const section = find(card.renderRoot, "section");
-  const swipe = (dx: number, dy: number) => {
-    section.dispatchEvent(Object.assign(new Event("touchstart"), { touches: [{ clientX: 200, clientY: 100 }] }));
+  const swipe = (dx: number, dy: number, { from = 200, fingers = 1, end = "touchend" } = {}) => {
+    const touches = Array.from({ length: fingers }, () => ({ clientX: from, clientY: 100 }));
+    const section = find(card.renderRoot, "section");
+    section.dispatchEvent(Object.assign(new Event("touchstart"), { touches }));
     section.dispatchEvent(
-      Object.assign(new Event("touchend"), { changedTouches: [{ clientX: 200 + dx, clientY: 100 + dy }] }),
+      Object.assign(new Event(end), { changedTouches: [{ clientX: from + dx, clientY: 100 + dy }] }),
     );
   };
   const shown = () => picker(card).value;
-  section.dispatchEvent(Object.assign(new Event("touchend"), { changedTouches: [{ clientX: 0, clientY: 0 }] }));
+  find(card.renderRoot, "section").dispatchEvent(
+    Object.assign(new Event("touchend"), { changedTouches: [{ clientX: 0, clientY: 0 }] }),
+  );
   swipe(-80, 0);
+  await card.updateComplete;
   expect(shown()).toBe("2025-03-12");
   swipe(80, 0);
   await vi.waitFor(() => {
@@ -2645,6 +2827,10 @@ it("moves a day with a sideways swipe on a single day only", async () => {
   });
   swipe(80, 50);
   swipe(30, 0);
+  swipe(80, 0, { from: 10 });
+  swipe(80, 0, { from: window.innerWidth - 10 });
+  swipe(80, 0, { fingers: 2 });
+  swipe(80, 0, { end: "touchcancel" });
   await card.updateComplete;
   expect(shown()).toBe("2025-03-11");
   swipe(-80, 10);
@@ -2660,19 +2846,24 @@ it("moves a day with a sideways swipe on a single day only", async () => {
   await card.updateComplete;
   expect(shown()).toBe("0002-01-01");
   preset(card, "7");
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("section > details")).toHaveLength(7);
+  });
+  // Still right to left, so this swipe would step back into the past.
+  swipe(-80, 0);
   await card.updateComplete;
-  swipe(80, 0);
+  expect(card.renderRoot.querySelector(".calendar")?.hasAttribute("range")).toBe(true);
   expect(card.renderRoot.querySelectorAll<HTMLInputElement>("input")[1].value).toBe("2025-03-12");
 });
 
-it("starts the week on Monday and counts miles where the browser lacks week data", async () => {
+it("counts miles in the month picker and lets an unexpected failure through", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2025-03-12T12:00:00Z"));
   const { card, callWS } = setup();
-  const locale = Intl.Locale.prototype as Intl.Locale & { getWeekInfo?: () => unknown };
-  vi.spyOn(locale as Required<typeof locale>, "getWeekInfo").mockReturnValue(undefined);
   callWS.mockImplementation((request) =>
     Promise.resolve(
       request.type === "route_timeline/summary"
-        ? { [String(request.start)]: { "person.example": { distance_m: 16093.44, trips: 1, stays: 1 } } }
+        ? { "2025-03-03": { "person.example": { distance_m: 16093.44, trips: 1, stays: 1 } } }
         : request.type === "map_tiles/access_token"
           ? { token: "demo" }
           : { "person.example": [trip] },
@@ -2683,13 +2874,11 @@ it("starts the week on Monday and counts miles where the browser lacks week data
     expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
   });
   const month = picker(card);
-  month.renderRoot.querySelector<HTMLButtonElement>(".trigger")?.click();
+  await open(month);
   await vi.waitFor(() => {
     expect(month.renderRoot.querySelector(".moved small")?.textContent).toBe("10");
   });
-  expect(month.renderRoot.querySelector("abbr")?.getAttribute("title")).toBe("Monday");
   const load = (month as unknown as { distances: Distances }).distances;
   callWS.mockRejectedValueOnce(new TypeError("Broken"));
   await expect(load("2025-01-01", "2025-01-02")).rejects.toThrow("Broken");
-  vi.restoreAllMocks();
 });

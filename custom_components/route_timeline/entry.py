@@ -17,6 +17,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
+from homeassistant.util import dt as dt_util
 
 from .config_flow import TRACK, subentry
 from .engine.timeline import Settings
@@ -118,7 +119,11 @@ async def _read_range(
 })
 @websocket_api.async_response  # ty: ignore[invalid-argument-type]  # HA validates the message before dispatch.
 async def _summarize(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: _RangeRequest) -> None:
-    # A month view spans six weeks; it needs each day's totals, not its paths.
+    # A month view spans six weeks; it needs each day's totals, not its paths, and none for days still to come.
+    if msg["start"] > (today := dt_util.now().date()):
+        connection.send_result(msg["id"], {})
+        return
+    msg["end"] = min(msg["end"], today)
     if (snapshots := await _read_range(hass, connection, msg, 42)) is not None:
         connection.send_result(
             msg["id"],

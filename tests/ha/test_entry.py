@@ -207,11 +207,23 @@ async def test_live_update(hass: HomeAssistant, client: MockHAClientWebSocket, f
     assert (await client.receive_json())["success"]
 
 
+@pytest.mark.parametrize(
+    "request_",
+    [
+        pytest.param({"type": "route_timeline/day", "date": "2025-10-26"}, id="day"),
+        pytest.param({"type": "route_timeline/days", "start": "2025-10-25", "end": "2025-10-26"}, id="days"),
+        pytest.param({"type": "route_timeline/summary", "start": "2025-10-25", "end": "2025-10-26"}, id="summary"),
+        pytest.param({"type": "route_timeline/subscribe"}, id="subscribe"),
+    ],
+)
 async def test_permissions(
-    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, hass_read_only_access_token: str
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    hass_read_only_access_token: str,
+    request_: dict[str, str],
 ) -> None:
     client = await hass_ws_client(hass, hass_read_only_access_token)
-    await client.send_json_auto_id({"type": "route_timeline/day", "date": "2025-10-26"})
+    await client.send_json_auto_id(request_)
     assert (await client.receive_json())["error"]["code"] == "unauthorized"
 
 
@@ -630,7 +642,10 @@ async def test_summary_totals_each_day(
     days = (await client.receive_json())["result"]
     await client.send_json_auto_id({"type": "route_timeline/summary", "start": selected[0], "end": selected[-1]})
     summary = (await client.receive_json())["result"]
-    assert list(summary) == selected
+    today = dt_util.now().date().isoformat()
+    assert list(summary) == [when for when in selected if when <= today]
+    await client.send_json_auto_id({"type": "route_timeline/summary", "start": selected[-2], "end": selected[-1]})
+    assert (await client.receive_json())["result"] == {}
     assert summary[selected[0]] == {
         "person.demo": {"distance_m": 0, "trips": 0, "stays": 0},
         "device_tracker.demo_van": {"distance_m": 0, "trips": 0, "stays": 0},
@@ -643,7 +658,7 @@ async def test_summary_totals_each_day(
             "trips": len(routes),
             "stays": len(segments) - len(routes),
         }
-    assert sum(summary[when]["person.demo"]["trips"] for when in selected) > 0
+    assert sum(summary[when]["person.demo"]["trips"] for when in summary) > 0
 
 
 async def test_overnight_distance(

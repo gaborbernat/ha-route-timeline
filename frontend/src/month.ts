@@ -5,13 +5,15 @@ import { dates, shift } from "./history";
 import { icon } from "./icon";
 import type { formatters, Messages } from "./locale";
 
-// Meters traveled on each day of a range, or nothing when the integration cannot say.
+// Meters traveled on each day of a range, or nothing when the request failed and is worth trying again.
 export type Distances = (start: string, end: string) => Promise<Record<string, number> | undefined>;
+
+// Fewer meters than this are GPS drift, not a trip worth marking.
+const moved = 50;
 
 export class MonthPicker extends LitElement {
   static styles = css`
     :host {
-      position: relative;
       display: flex;
       flex: 1;
       min-width: 0;
@@ -59,18 +61,16 @@ export class MonthPicker extends LitElement {
       position: absolute;
       z-index: 3;
       top: calc(100% + 4px);
-      inset-inline-start: 50%;
-      translate: -50%;
-      width: min(320px, 92cqi);
+      inset-inline: 0;
+      margin-inline: auto;
+      width: min(320px, 100%);
+      box-sizing: border-box;
       padding: 8px;
       background: var(--paper);
       color: var(--primary-text-color, #192f40);
       border: 1px solid var(--border);
       border-radius: 14px;
       box-shadow: 0 6px 24px #0003;
-    }
-    :host(:dir(rtl)) [role="dialog"] {
-      translate: 50%;
     }
     header {
       display: flex;
@@ -155,23 +155,39 @@ export class MonthPicker extends LitElement {
   private distances!: Distances;
   private open = false;
   private month = "";
+  private focused = "";
   private known = new Map<string, number>();
   private loaded = new Set<string>();
+  private loading = new Set<string>();
+  // Counts the changes to the distances, so an answer that a change overtook is asked for again.
+  private version = 0;
 
-  // A new tracker filter or history changes the distances, so the card swaps in a new loader.
+  // Another tracker filter shows other distances, so the card hands over a loader for it.
   set loader(distances: Distances) {
     if (distances === this.distances) return;
     this.distances = distances;
     this.known.clear();
     this.loaded.clear();
+    this.version++;
+    if (this.open) void this.load();
+  }
+
+  // The integration rebuilt a day, or every day for "*", so the months showing it load again.
+  forget(day: string) {
+    if (day === "*") this.loaded.clear();
+    else
+      for (const month of [-1, 0, 1].map((count) => months(day.slice(0, 8) + "01", count))) this.loaded.delete(month);
+    this.version++;
+    if (this.open) void this.load();
   }
 
   private readonly close = (event: Event) => {
-    if (event instanceof KeyboardEvent ? event.key !== "Escape" : event.composedPath().includes(this)) return;
-    this.toggle(false);
+    const inside = event.composedPath().includes(this);
+    if (event instanceof KeyboardEvent ? event.key !== "Escape" || !inside : inside) return;
+    this.toggle(false, event instanceof KeyboardEvent);
   };
 
-  private toggle(open: boolean) {
+  private toggle(open: boolean, refocus = false) {
     this.open = open;
     for (const type of ["pointerdown", "keydown"]) {
       if (open) window.addEventListener(type, this.close);
@@ -179,9 +195,14 @@ export class MonthPicker extends LitElement {
     }
     if (open) {
       this.month = this.value.slice(0, 8) + "01";
+      this.focused = this.value;
       void this.load();
     }
     this.requestUpdate();
+    if (open || refocus)
+      void this.updateComplete.then(() => {
+        this.renderRoot.querySelectorAll<HTMLElement>(open ? '.grid [tabindex="0"]' : ".trigger")[0].focus();
+      });
   }
 
   disconnectedCallback() {
@@ -189,31 +210,60 @@ export class MonthPicker extends LitElement {
     this.toggle(false);
   }
 
-  // The grid always shows six weeks starting on the locale's first weekday.
+  // The grid shows six weeks from the first weekday Home Assistant is set to, less the weeks still to come.
   private get days() {
     const first = new Date(this.month);
-    const weekStart = firstWeekday(this.format.day.resolvedOptions().locale);
-    const start = shift(this.month, -((first.getUTCDay() - weekStart + 7) % 7));
-    return dates(shift(start, 41), 42).reverse();
+    const start = shift(this.month, -((first.getUTCDay() - this.format.weekStart + 7) % 7));
+    const days = dates(shift(start, 41), 42).reverse();
+    let count = days.length;
+    while (days[count - 7] > this.max) count -= 7;
+    return days.slice(0, count);
   }
 
   private async load() {
-    const month = this.month;
-    const days = this.days;
-    if (this.loaded.has(month)) return;
+    const { month, days, version } = this;
+    // Trackers keep moving today, so the month holding it is never taken as loaded.
+    if ((this.loaded.has(month) && !days.includes(this.max)) || this.loading.has(month)) return;
+    this.loading.add(month);
+    const found = await this.distances(days[0], days[days.length - 1]);
+    this.loading.delete(month);
+    if (version !== this.version) {
+      if (this.open) void this.load();
+      return;
+    }
+    if (!found) return;
     this.loaded.add(month);
-    const distances = await this.distances(days[0], days[41]);
-    for (const [day, meters] of Object.entries(distances ?? {})) this.known.set(day, meters);
+    for (const [day, meters] of Object.entries(found)) this.known.set(day, meters);
     this.requestUpdate();
   }
 
-  private move(months: number) {
-    const date = new Date(this.month);
-    date.setUTCMonth(date.getUTCMonth() + months);
-    this.month = date.toISOString().slice(0, 10);
-    void this.load();
+  private show(day: string) {
+    this.focused = day < this.min ? this.min : day > this.max ? this.max : day;
+    const month = this.focused.slice(0, 8) + "01";
+    if (month !== this.month) {
+      this.month = month;
+      void this.load();
+    }
     this.requestUpdate();
   }
+
+  private move(count: number) {
+    this.show(months(this.focused, count));
+  }
+
+  // The keys of the ARIA date grid pattern; the arrows follow the reading direction.
+  private readonly keys = (event: KeyboardEvent) => {
+    const back = document.documentElement.dir === "rtl" ? 1 : -1;
+    const steps: Record<string, number> = { ArrowLeft: back, ArrowRight: -back, ArrowUp: -7, ArrowDown: 7 };
+    const pages = event.key === "PageUp" ? -1 : event.key === "PageDown" ? 1 : 0;
+    if (!(event.key in steps) && !pages) return;
+    event.preventDefault();
+    if (pages) this.move(pages * (event.shiftKey ? 12 : 1));
+    else this.show(shift(this.focused, steps[event.key]));
+    void this.updateComplete.then(() => {
+      this.renderRoot.querySelectorAll<HTMLElement>('.grid [tabindex="0"]')[0].focus();
+    });
+  };
 
   protected render() {
     return html`<button
@@ -268,21 +318,23 @@ export class MonthPicker extends LitElement {
           ${icon(mdiChevronRight)}
         </button>
       </header>
-      <div class="grid">
+      <div class="grid" @keydown=${this.keys}>
         ${days.slice(0, 7).map((day) => {
           const date = new Date(day);
           return html`<abbr title=${long.format(date)}>${weekday.format(date)}</abbr>`;
         })}
         ${days.map((day) => {
-          const meters = this.known.get(day) ?? 0;
+          const known = this.known.get(day) ?? 0;
+          const meters = known < moved ? 0 : known;
           const name = this.format.day.format(new Date(day));
           return html`<button
             class=${(day.startsWith(month) ? "" : "outside ") + (meters ? "moved" : "")}
             aria-pressed=${day === this.value}
+            tabindex=${day === this.focused ? 0 : -1}
             aria-label=${meters ? name + ", " + this.format.distance(meters) : name}
             ?disabled=${day < this.min || day > this.max}
             @click=${() => {
-              this.toggle(false);
+              this.toggle(false, true);
               this.dispatchEvent(new CustomEvent("select", { detail: day }));
             }}
           >
@@ -295,8 +347,20 @@ export class MonthPicker extends LitElement {
 }
 customElements.define("route-timeline-month", MonthPicker);
 
-// Browsers without Intl week data fall back to Monday, the ISO 8601 first day.
-function firstWeekday(locale: string) {
-  const week = (new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number } }).getWeekInfo?.();
-  return (week?.firstDay ?? 1) % 7;
+declare global {
+  interface HTMLElementTagNameMap {
+    "route-timeline-month": MonthPicker;
+  }
+}
+
+// The same day a number of months away, or the month's last day when it is shorter.
+function months(day: string, count: number) {
+  const [year, month, date] = day.split("-").map(Number);
+  // Date.UTC reads years below 100 as 19xx, so the year is set on its own.
+  const target = new Date(0);
+  target.setUTCFullYear(year, month - 1 + count, 1);
+  const last = new Date(target);
+  last.setUTCMonth(last.getUTCMonth() + 1, 0);
+  target.setUTCDate(Math.min(date, last.getUTCDate()));
+  return target.toISOString().slice(0, 10);
 }

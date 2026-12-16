@@ -42,7 +42,7 @@ export interface Row extends Tracker {
 }
 export interface Hass {
   language?: string;
-  locale?: { time_format: "language" | "system" | "12" | "24" };
+  locale?: { time_format: "language" | "system" | "12" | "24"; first_weekday?: string };
   localize?: (key: string, values?: Record<string, string>) => string;
   themes?: { darkMode: boolean };
   connected: boolean;
@@ -105,6 +105,7 @@ export class History {
     private readonly config: Config,
     day: string,
     private readonly update: () => void,
+    private readonly changed: (date: string) => void,
   ) {
     this.range = dates(day, config.days ?? 1);
   }
@@ -146,6 +147,7 @@ export class History {
     try {
       const release = await this.hass.connection.subscribeMessage(
         (changed) => {
+          this.changed(changed);
           this.refresh(changed);
         },
         { type: "route_timeline/subscribe" },

@@ -194,6 +194,7 @@ export const styles = css`
     }
   }
   .calendar {
+    position: relative;
     container-type: inline-size;
     grid-column: 1/-1;
     justify-content: space-between;
@@ -220,6 +221,9 @@ export const styles = css`
     border-start-start-radius: 0;
     border-end-start-radius: 0;
     align-self: stretch;
+  }
+  .calendar[range] .range {
+    color: var(--accent);
   }
   .calendar[range] label:not(.range) {
     flex-direction: column;
