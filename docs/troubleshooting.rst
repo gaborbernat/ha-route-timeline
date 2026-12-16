@@ -44,16 +44,20 @@ straight line between them.
 A long stay is cut short or a day starts late
 ---------------------------------------------
 
-When a tracker sends nothing for 12 hours, the track ends at its last position and starts again with the next one. A
-phone that sits at home with location turned off, or a car that sleeps for a day, produces this gap. The time between
-the two positions shows as missing instead of as a stay.
+When a tracker sends nothing for 12 hours, the track ends at its last position and starts again with the next one, and
+the time between them shows as missing. A phone with location turned off or a car that sleeps for a day produces this
+gap. The stay stays whole when the next position is within the stop radius of the last one and the activity sensor
+reported no movement during the silence. Raise **Stay radius** if a parked tracker drifts further than that between
+reports.
 
-A stop shows odd text such as ``not_home, Ralphs, supermarket``
--------------------------------------------------------------------
+A stop shows the wrong part of the place name
+---------------------------------------------
 
-The stop label is the state of the place sensor you configured for the track. Some place integrations build that state
-from several fields. In the `Places <https://github.com/custom-components/places>`_ integration, set **Display Options**
-to the fields you want, for example ``name`` or ``name, street``, and the next recorded state uses them. Zones always
+The stop label comes from the place sensor you configured for the track. When the state lists several fields, such as
+``not_home, Ralphs, supermarket, 20060, Ventura Boulevard``, the card keeps the first name and skips the tracker state
+and lowercase map categories. If it picks the wrong field, set **Display Options** in the
+`Places <https://github.com/custom-components/places>`_ integration to the fields you want, for example ``name`` or
+``name, street``, and the next recorded state uses them. Zones always
 take precedence, so a stop inside a zone shows the zone name.
 
 Google Places names don't appear
@@ -67,9 +71,10 @@ stops outside zones are looked up.
 A trip shows the wrong activity
 -------------------------------
 
-The activity comes from the activity sensor you configured. A trip faster than 15 km/h while the sensor reports a slow
-state, such as ``Walking`` or ``Still``, shows as ``Driving``. A tracker without an activity sensor, such as a car,
-shows a generic trip.
+The activity comes from the activity sensor you configured; the activity it reported longest during the trip names the
+trip. When it reported nothing useful, such as ``Still``, or the tracker has no activity sensor, the speed names the
+trip: ``Driving`` above 15 km/h on average or 25 km/h over a minute, ``Walking`` up to 7 km/h, and no activity in
+between. A ``Walking`` trip that fast also shows as ``Driving``. See :doc:`setup` for the full rules.
 
 Known limitations
 -----------------
