@@ -7,6 +7,7 @@ import pytest
 from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import statistics_during_period, validate_statistics
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -78,8 +79,14 @@ async def test_day_totals_stay_and_events(
     _stay(hass, freezer, 1.0)
     await _expose(hass, integration, expose=True)
     events: list[Event] = []
+
+    # A listener that is not a callback runs in the executor, where two events written back to back can swap.
+    @callback
+    def fired_event(event: Event) -> None:
+        events.append(event)
+
     hass.bus.async_listen(
-        "state_changed", lambda event: events.append(event) if event.data["entity_id"].startswith("event.") else None
+        "state_changed", fired_event, event_filter=callback(lambda data: data["entity_id"].startswith("event."))
     )
     hass.states.async_set("sensor.mode", "Driving")
     for step in range(1, 11):
