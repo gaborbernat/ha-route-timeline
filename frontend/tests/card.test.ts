@@ -4129,6 +4129,13 @@ it("lets a viewer switch features off from the menu, over what the dashboard set
     features: { show_heatmap: false, show_export: true },
     hidden: [],
   });
+  // Going back to what the dashboard says leaves the choice to the dashboard again.
+  await flip(card, dialog, 0, "Export");
+  expect(JSON.parse(localStorage.getItem(settingsKey) ?? "")).toEqual({
+    features: { show_heatmap: false },
+    hidden: [],
+  });
+  await flip(card, dialog, 0, "Export");
   // The menu offers only what is on, and a layer kept on in the menu stays off while its feature is off.
   find(dialog, "footer button:last-child").dispatchEvent(new MouseEvent("click"));
   await vi.waitFor(() => {
@@ -4352,6 +4359,9 @@ it("hides a tracker the viewer switched off everywhere, and points to the settin
     card.renderRoot.querySelector('nav [aria-pressed="true"]')?.getAttribute("aria-label"),
   ]).toEqual([2, ["All", "Sam"], "All"]);
   await flip(card, dialog, 1, "Sam");
+  // A tracker with nothing on these days still counts as shown, so the card is not yet empty for want of trackers.
+  expect(card.renderRoot.querySelector("section .notice")).toBeNull();
+  await flip(card, dialog, 1, "person.away");
   const notice = find(card.renderRoot, "section .notice");
   expect(notice.textContent).toContain("Every tracker is hidden.");
   dialog.close();
@@ -4442,4 +4452,52 @@ it("drops an open settings panel when the card leaves the page", async () => {
   document.body.append(card);
   await card.updateComplete;
   expect([card.renderRoot.querySelector("dialog"), focus.mock.calls.length]).toEqual([null, 0]);
+});
+
+it("keeps a photo with the hidden tracker it was taken beside rather than the nearest one shown", async () => {
+  const { card, hass, callWS } = setup();
+  card.hass = immich(hass);
+  localStorage.setItem(
+    'route-timeline-settings:["",["person.example","person.alex"]]',
+    JSON.stringify({ features: {}, hidden: ["person.example"] }),
+  );
+  const day = 86400 * 200;
+  const visit = { ...stop, start: day + 100, end: day + 3700 };
+  callWS.mockImplementation(({ type }) =>
+    Promise.resolve(
+      type === "route_timeline/photos"
+        ? { photos: [photo("beside-sam", day + 200, [1, 2]), photo("beside-alex", day + 300, [1, 2.005])] }
+        : { "person.example": [visit], "person.alex": [{ ...visit, center: [1, 2.005] }] },
+    ),
+  );
+  card.setConfig({ entities: [{ entity: "person.example" }, { entity: "person.alex" }] });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelector(".row .badge")?.textContent).toBe("1");
+  });
+  expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+});
+
+it("lets go of a picked tracker as soon as the viewer hides it", async () => {
+  const { card, callWS } = setup();
+  const later = Promise.withResolvers<unknown>();
+  let answered = false;
+  callWS.mockImplementation(({ type }) => {
+    if (type !== "route_timeline/day") return Promise.resolve({ token: "demo" });
+    if (answered) return later.promise;
+    answered = true;
+    return Promise.resolve({ "person.example": [trip], "device_tracker.car": [{ ...stop, start: 30, end: 40 }] });
+  });
+  card.setConfig({ entities: [{ entity: "person.example" }, { entity: "device_tracker.car" }] });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll("nav button")).toHaveLength(3);
+  });
+  card.renderRoot.querySelectorAll<HTMLButtonElement>("nav button")[2].click();
+  await card.updateComplete;
+  // The day before is still on its way, so the card cannot yet tell the car is gone from the whole range.
+  const today = new Date().toISOString().slice(0, 10);
+  picker(card).dispatchEvent(new CustomEvent("range", { detail: { end: today, count: 2 } }));
+  const dialog = await settings(card);
+  await flip(card, dialog, 1, "device_tracker.car");
+  expect(card.renderRoot.querySelector('nav [aria-pressed="true"]')?.getAttribute("aria-label")).toBe("All");
+  later.resolve({});
 });

@@ -151,7 +151,7 @@ the current location, the heatmap, GPS points and **Export**. Under **Trackers**
 shows: its chip, rows, routes and position leave the card, and the **Summary** and the calendar leave out its distances.
 A rider's trip still names the car it took, since the integration links them whatever the card shows. With every
 tracker hidden, the card says so and offers **Settings…** to bring one back. **Reset to dashboard defaults** drops your
-choices. The browser keeps them for each card on this device; changing the card's title or track list starts them over.
+choices, and a box set back to what the dashboard says follows the dashboard again. The browser keeps them for each card on this device; changing the card's title or track list starts them over.
 You can hide only what the dashboard shows, never add to it, and hiding changes nothing for administrators-only actions
 such as saving a zone.
 

@@ -42,7 +42,17 @@ import { mode, modeIcon, modeName } from "./modes";
 import { type Distances, follow, integration } from "./month";
 import { Places } from "./places";
 import { shared } from "./rides";
-import { applied, type Feature, features, remember, remembered as viewed, shown, stored, type View } from "./settings";
+import {
+  applied,
+  dashboard as standard,
+  type Feature,
+  features,
+  remember,
+  remembered as viewed,
+  shown,
+  stored,
+  type View,
+} from "./settings";
 import { styles } from "./styles";
 import { totals } from "./summary";
 import { samePlace } from "./visits";
@@ -278,6 +288,16 @@ class RouteTimeline extends LitElement {
     };
   }
 
+  // A tracker the dashboard lists stays on offer on days it has nothing to show.
+  private offered(dashboard: Config, history: History) {
+    return [
+      ...new Map([
+        ...(dashboard.entities ?? []).map((track) => [track.entity, track] as const),
+        ...history.trackers,
+      ]).values(),
+    ];
+  }
+
   private opener?: HTMLElement;
 
   private readonly configure = async ({ currentTarget }: Event) => {
@@ -296,6 +316,7 @@ class RouteTimeline extends LitElement {
       this.view = view;
       remember(dashboard, view);
       this.config = applied(dashboard, view);
+      if (view.hidden.includes(this.filter)) this.filter = "";
       this.loaders.clear();
       // Zones are drawn when the map starts, so only switching them restarts it.
       if (zones !== this.config.show_zones) this.restyle(instance);
@@ -348,18 +369,15 @@ class RouteTimeline extends LitElement {
         <legend>${text.features}</legend>
         ${offered.map((feature) =>
           box(labels[feature], shown(dashboard, this.view, feature), (on) => {
-            settle({ ...this.view, features: { ...this.view.features, [feature]: on } });
+            // A choice that matches the dashboard is dropped, so the dashboard's later changes reach this viewer.
+            const rest = Object.fromEntries(Object.entries(this.view.features).filter(([name]) => name !== feature));
+            settle({ ...this.view, features: on === standard(dashboard, feature) ? rest : { ...rest, [feature]: on } });
           }),
         )}
       </fieldset>
       <fieldset>
         <legend>${text.trackers}</legend>
-        ${[
-          ...new Map([
-            ...(dashboard.entities ?? []).map((track) => [track.entity, track] as const),
-            ...history.trackers,
-          ]).values(),
-        ].map((tracker) =>
+        ${this.offered(dashboard, history).map((tracker) =>
           box(this.trackerName(tracker), !this.view.hidden.includes(tracker.entity), (on) => {
             const rest = this.view.hidden.filter((entity) => entity !== tracker.entity);
             settle({ ...this.view, hidden: on ? rest : [...rest, tracker.entity] });
@@ -615,8 +633,9 @@ class RouteTimeline extends LitElement {
     if (this.filter && arrived && !this.trackers.has(this.filter)) this.filter = "";
     const { range } = this.history;
     this.rows = range.flatMap((date) => this.visible(date));
-    const order = [...this.trackers.keys()];
-    const all = range.flatMap((date) => this.listed(date));
+    // Photos keep the row they belong to whoever the viewer hides, so ownership looks at every tracker.
+    const order = [...this.history.trackers.keys()];
+    const all = range.flatMap((date) => this.history?.groups.get(date)?.rows ?? []);
     this.all = order.flatMap((entity) => all.filter((row) => row.entity === entity));
     this.left = new Set(range.flatMap((date) => [...shared(this.visible(date)).hidden]));
     // A rider's trip names the car's drive even while a tracker filter hides the car.
@@ -648,6 +667,11 @@ class RouteTimeline extends LitElement {
     this.requestUpdate();
   }
 
+  private hidesAll(dashboard: Config, history: History) {
+    const offered = this.offered(dashboard, history);
+    return offered.length > 0 && offered.every(({ entity }) => this.view.hidden.includes(entity));
+  }
+
   private trackerName({ entity, name }: Pick<Tracker, "entity" | "name">) {
     return name ?? this.instance?.states[entity]?.attributes.friendly_name ?? entity;
   }
@@ -667,7 +691,8 @@ class RouteTimeline extends LitElement {
   }
   protected render() {
     const text = this.text;
-    if (!this.history || !this.config || !this.instance) return html`<article>${text.waiting}</article>`;
+    if (!this.history || !this.dashboard || !this.config || !this.instance)
+      return html`<article>${text.waiting}</article>`;
     const error = this.history.error(text, (day) => this.format.day.format(new Date(day)), this.instance.language);
     const days = [...this.history.range];
     if (!this.config.reverse_timeline_order) days.reverse();
@@ -767,7 +792,7 @@ class RouteTimeline extends LitElement {
               : null
           }
           ${
-            this.history.trackers.size && !this.trackers.size
+            this.hidesAll(this.dashboard, this.history)
               ? html`<p class="notice">
                   <span>${text.allHidden}</span
                   ><button aria-haspopup="dialog" @click=${this.configure}>${text.settings}</button>
