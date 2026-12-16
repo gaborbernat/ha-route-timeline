@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 from datetime import date, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 import pytest
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
-from homeassistant.components.recorder import get_instance, history
+from homeassistant.components.recorder import get_instance, history, purge
 from homeassistant.components.recorder.db_schema import States
 from homeassistant.components.recorder.util import session_scope
 from homeassistant.config_entries import ConfigEntryState
@@ -23,6 +24,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
 from sqlalchemy import update
+from test_archive import slowed
 
 from custom_components import route_timeline
 from custom_components.route_timeline import history as route_history
@@ -248,16 +250,15 @@ async def test_cache(
 
 
 async def test_change_during_read(hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture) -> None:
-    recorder = get_instance(hass)
-    sync = recorder.async_block_till_done
+    drained = route_history.drained
 
-    async def change_position() -> None:
-        block.side_effect = sync
+    async def change_position(instance: HomeAssistant) -> None:
+        block.side_effect = drained
         hass.states.async_set("person.demo", "away", {"latitude": 1, "longitude": 3})
-        await sync()
+        await drained(instance)
 
     reads = mocker.spy(history, "get_significant_states")
-    block = mocker.patch.object(recorder, "async_block_till_done", autospec=True, side_effect=change_position)
+    block = mocker.patch.object(route_history, "drained", autospec=True, side_effect=change_position)
     query = {"type": "route_timeline/day", "date": dt_util.now().date().isoformat()}
     await client.send_json_auto_id(dict(query))
     first = await client.receive_json()
@@ -273,16 +274,15 @@ async def test_change_during_read(hass: HomeAssistant, client: MockHAClientWebSo
 async def test_change_during_read_of_older_day(
     hass: HomeAssistant, client: MockHAClientWebSocket, mocker: MockerFixture
 ) -> None:
-    recorder = get_instance(hass)
-    sync = recorder.async_block_till_done
+    drained = route_history.drained
 
-    async def change_position() -> None:
-        block.side_effect = sync
+    async def change_position(instance: HomeAssistant) -> None:
+        block.side_effect = drained
         hass.states.async_set("person.demo", "away", {"latitude": 1, "longitude": 3})
-        await sync()
+        await drained(instance)
 
     reads = mocker.spy(history, "get_significant_states")
-    block = mocker.patch.object(recorder, "async_block_till_done", autospec=True, side_effect=change_position)
+    block = mocker.patch.object(route_history, "drained", autospec=True, side_effect=change_position)
     query = {"type": "route_timeline/day", "date": (dt_util.now().date() - timedelta(days=5)).isoformat()}
     for _ in range(2):
         await client.send_json_auto_id(dict(query))
@@ -888,7 +888,7 @@ async def test_overnight_departure(
 
 @pytest.mark.parametrize("enable_nightly_purge", [pytest.param(True, id="scheduled")])
 async def test_nightly_retention(
-    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, freezer: FrozenDateTimeFactory
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, freezer: FrozenDateTimeFactory, mocker: MockerFixture
 ) -> None:
     recorder = get_instance(hass)
     now = dt_util.now()
@@ -903,8 +903,11 @@ async def test_nightly_retention(
     query = {"type": "route_timeline/day", "date": start.date().isoformat()}
     await client.send_json_auto_id(dict(query))
     assert (await client.receive_json())["result"]["person.demo"][0]["distance_m"] == pytest.approx(1111.95, abs=0.1)
+    purging = threading.Event()
+    mocker.patch.object(purge, "purge_old_data", autospec=True, side_effect=slowed(purge.purge_old_data, purging, []))
     recorder.async_nightly_tasks(dt_util.now())
-    await recorder.async_block_till_done()
+    # The recorder thread took the purge off its queue, so the queue is empty while the purge still runs.
+    await hass.async_add_executor_job(purging.wait)
     await client.send_json_auto_id(dict(query))
     assert (await client.receive_json())["result"]["person.demo"] == []
 

@@ -11,6 +11,8 @@ from homeassistant.helpers.storage import STORAGE_DIR, Store
 from homeassistant.util import dt as dt_util
 
 if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
     from freezegun.api import FrozenDateTimeFactory
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
@@ -56,7 +58,7 @@ async def nightly_ran(hass: HomeAssistant) -> None:
 
 
 @pytest.fixture
-async def integration(hass: HomeAssistant, nightly_ran: None) -> ConfigEntry:  # ruff: ignore[unused-function-parameter]  # Requested so setup finds the run.
+async def integration(hass: HomeAssistant, nightly_ran: None) -> AsyncIterator[ConfigEntry]:  # ruff: ignore[unused-function-parameter]  # Requested so setup finds the run.
     flow = await hass.config_entries.flow.async_init("route_timeline", context={"source": "user"})
     assert flow["type"] == FlowResultType.FORM
     result = await hass.config_entries.flow.async_configure(
@@ -71,7 +73,10 @@ async def integration(hass: HomeAssistant, nightly_ran: None) -> ConfigEntry:  #
     )
     await hass.async_block_till_done()
     assert result["type"] == FlowResultType.CREATE_ENTRY
-    return result["result"]
+    yield result["result"]
+    # A test that moves the clock past 03:17 starts the nightly archive, and the recorder fixture shuts the recorder
+    # down before Home Assistant stops, so the run has to finish first.
+    await hass.async_block_till_done(wait_background_tasks=True)
 
 
 @pytest.fixture
