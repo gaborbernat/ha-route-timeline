@@ -51,5 +51,9 @@
   "photos": "Bilder: {count}",
   "openPhoto": "Öppna i Immich",
   "immich": "Immich-bilder",
-  "immichUrl": "Immich-adress för länkar"
+  "immichUrl": "Immich-adress för länkar",
+  "options": "Fler alternativ",
+  "layers": "Kartlager",
+  "heatmap": "Värmekarta",
+  "points": "GPS-punkter"
 }

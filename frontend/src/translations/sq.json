@@ -51,5 +51,9 @@
   "photos": "Fotografi: {count}",
   "openPhoto": "Hape në Immich",
   "immich": "Fotografi nga Immich",
-  "immichUrl": "Adresa e Immich për lidhjet"
+  "immichUrl": "Adresa e Immich për lidhjet",
+  "options": "Më shumë opsione",
+  "layers": "Shtresat e hartës",
+  "heatmap": "Hartë nxehtësie",
+  "points": "Pikat GPS"
 }

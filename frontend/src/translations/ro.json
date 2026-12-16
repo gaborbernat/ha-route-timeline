@@ -51,5 +51,9 @@
   "photos": "Fotografii: {count}",
   "openPhoto": "Deschide în Immich",
   "immich": "Fotografii Immich",
-  "immichUrl": "Adresa Immich pentru linkuri"
+  "immichUrl": "Adresa Immich pentru linkuri",
+  "options": "Mai multe opțiuni",
+  "layers": "Straturi hartă",
+  "heatmap": "Hartă termică",
+  "points": "Puncte GPS"
 }

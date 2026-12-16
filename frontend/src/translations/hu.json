@@ -51,5 +51,9 @@
   "photos": "Fotók: {count}",
   "openPhoto": "Megnyitás az Immichben",
   "immich": "Immich-fotók",
-  "immichUrl": "Immich-cím a hivatkozásokhoz"
+  "immichUrl": "Immich-cím a hivatkozásokhoz",
+  "options": "További lehetőségek",
+  "layers": "Térképrétegek",
+  "heatmap": "Hőtérkép",
+  "points": "GPS-pontok"
 }

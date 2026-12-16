@@ -51,5 +51,9 @@
   "photos": "{count} foto's",
   "openPhoto": "Maak oop in Immich",
   "immich": "Immich-foto's",
-  "immichUrl": "Immich-adres vir skakels"
+  "immichUrl": "Immich-adres vir skakels",
+  "options": "Meer opsies",
+  "layers": "Kaartlae",
+  "heatmap": "Hittekaart",
+  "points": "GPS-punte"
 }

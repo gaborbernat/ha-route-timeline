@@ -51,5 +51,9 @@
   "photos": "Foto's: {count}",
   "openPhoto": "Iepenje yn Immich",
   "immich": "Immich-foto's",
-  "immichUrl": "Immich-adres foar keppelingen"
+  "immichUrl": "Immich-adres foar keppelingen",
+  "options": "Mear opsjes",
+  "layers": "Kaartlagen",
+  "heatmap": "Waarmtekaart",
+  "points": "GPS-punten"
 }

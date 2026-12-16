@@ -1,5 +1,6 @@
 import "../src/card";
 
+import { featureFilter, type FilterSpecification } from "@maplibre/maplibre-gl-style-spec";
 import { mdiCar, mdiWalk } from "@mdi/js";
 import type { FeatureCollection } from "geojson";
 import { html } from "lit";
@@ -20,10 +21,12 @@ const map = vi.hoisted(() => ({
   load: vi.fn<() => void>(),
   options: vi.fn<(options: MapOptions) => void>(),
   data: vi.fn<(data: FeatureCollection) => void>(),
+  positions: vi.fn<(data: FeatureCollection) => void>(),
   fit: vi.fn<(bounds: MapLibre.LngLatBounds, options: MapLibre.FitBoundsOptions) => void>(),
   source: vi.fn(),
   layout: vi.fn(),
   remove: vi.fn(),
+  layer: vi.fn<(layer: { id: string; filter?: unknown }) => void>(),
   resize: vi.fn(),
   observe: vi.fn<(callback: ResizeObserverCallback) => void>(),
   gestures: vi.fn<(enabled: boolean) => void>(),
@@ -54,11 +57,11 @@ vi.mock("maplibre-gl", async (original) => {
         map.options(options);
       }
       addControl = vi.fn();
-      addLayer = vi.fn();
+      addLayer = map.layer;
       addImage = vi.fn();
       resize = map.resize;
       addSource = map.source;
-      getSource = () => ({ setData: map.data });
+      getSource = (id: string) => ({ setData: id === "positions" ? map.positions : map.data });
       fitBounds = map.fit;
       remove = map.remove;
       getLayer = () => map.source.mock.calls.some(([id]) => id === "satellite");
@@ -89,7 +92,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
   map.handlers.clear();
   map.query.mockReturnValue([]);
+  localStorage.clear();
 });
+
+const layersKey = 'route-timeline-layers:["",null]';
 
 function setup() {
   vi.stubGlobal(
@@ -142,6 +148,8 @@ const trip = {
     [1, 1],
     [1, 2],
   ],
+  times: [0, 10],
+  accuracy: [5, 20],
   distance_m: 1000,
   activity: null,
 };
@@ -178,7 +186,9 @@ it("renders tracks, maps a selection and switches imagery", async () => {
     coordinates: trip.path,
   });
   const root = card.renderRoot;
-  root.querySelectorAll<HTMLButtonElement>(".tools button")[0].click();
+  root.querySelector<HTMLButtonElement>(".options button")?.click();
+  await card.updateComplete;
+  root.querySelector<HTMLButtonElement>("#options button")?.click();
   expect(map.layout).toHaveBeenCalledWith("imagery", "visibility", "visible");
   root.querySelectorAll<HTMLButtonElement>("nav button")[2].click();
   await card.updateComplete;
@@ -1889,4 +1899,238 @@ it("keeps rows plain when Immich does not answer", async () => {
   await card.updateComplete;
   expect(card.renderRoot.querySelector(".badges")).toBeNull();
   expect(card.renderRoot.querySelector(".photos")).toBeNull();
+});
+
+async function menu(card: ReturnType<typeof setup>["card"]) {
+  card.renderRoot.querySelector<HTMLButtonElement>(".options button")?.click();
+  await card.updateComplete;
+  return [...card.renderRoot.querySelectorAll<HTMLElement>("#options > *")];
+}
+
+it("draws recorded positions as a heatmap and as accuracy circles of the selected trip", async () => {
+  localStorage.setItem(layersKey, JSON.stringify({ satellite: true }));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({
+    "person.example": [
+      trip,
+      stop,
+      { ...trip, start: 400, end: 410, path: [[3, 0]], times: undefined, accuracy: undefined },
+    ],
+  });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(3);
+  });
+  map.load();
+  expect(map.positions).toHaveBeenLastCalledWith({ type: "FeatureCollection", features: [] });
+  expect(map.layout).not.toHaveBeenCalledWith("imagery", "visibility", "visible");
+  const items = await menu(card);
+  expect(items.map((item) => item.textContent.trim())).toEqual(["Map layers", "Heatmap", "GPS points"]);
+  items[1].click();
+  expect(map.layout).toHaveBeenCalledWith("heat", "visibility", "visible");
+  const drawn = (name: string) =>
+    (map.positions.mock.calls.at(-1)?.[0].features ?? []).map(({ properties }): unknown => properties?.[name]);
+  const tenSeconds = Math.log2(1 + 10 / 600);
+  expect(drawn("weight")).toEqual([0, tenSeconds, Math.log2(1.5), tenSeconds]);
+  const [near, far, , unknown] = drawn("scale") as number[];
+  expect(unknown).toBe(0);
+  expect(far / near).toBeCloseTo((4 * Math.cos(Math.PI / 180)) / Math.cos(Math.PI / 90), 9);
+  await card.updateComplete;
+  card.renderRoot.querySelectorAll<HTMLElement>("#options button")[1].click();
+  expect(map.layout).toHaveBeenCalledWith("fixes", "visibility", "visible");
+  expect(JSON.parse(localStorage.getItem(layersKey) ?? "")).toEqual({
+    satellite: true,
+    heatmap: true,
+    points: true,
+  });
+  card.renderRoot.querySelectorAll<HTMLButtonElement>(".row")[2].click();
+  expect(drawn("shown")).toEqual([false, false, undefined, true]);
+});
+
+it("draws the routes even when an optional layer fails", async () => {
+  localStorage.setItem(layersKey, JSON.stringify({ points: true }));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.positions.mockImplementationOnce(() => {
+    throw new Error("Layer failed");
+  });
+  expect(() => {
+    map.load();
+  }).toThrow("Layer failed");
+  expect(map.data).toHaveBeenCalled();
+});
+
+it("sizes accuracy circles in meters and skips positions of unknown accuracy", async () => {
+  localStorage.setItem(layersKey, JSON.stringify({ points: true }));
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  const [first] = (map.positions.mock.calls.at(-1)?.[0].features ?? []).map(
+    ({ properties }): unknown => properties?.scale,
+  );
+  // 5 m at latitude 1° spans this many pixels at zoom 0, where the world is 512 pixels wide.
+  expect(first).toBeCloseTo((5 * 512) / (40075016.686 * Math.cos(Math.PI / 180)), 12);
+  const spec = map.layer.mock.calls.find(([{ id }]) => id === "accuracy")?.[0];
+  const circle = featureFilter(spec?.filter as FilterSpecification, "filter");
+  const drawn = (scale: number) => circle.filter({ zoom: 10 }, { type: 1, properties: { scale, shown: true } });
+  expect([drawn(0), drawn(first as number)]).toEqual([false, true]);
+});
+
+it("restores the remembered layers", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  card.setConfig({ satellite_tile_url: "https://example.test/{z}/{x}/{y}" });
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  const items = await menu(card);
+  expect(items.map((item) => item.getAttribute("aria-pressed"))).toEqual([null, "false", "false", "false"]);
+  localStorage.setItem(layersKey, JSON.stringify({ points: true }));
+  card.remove();
+  const again = setup();
+  again.callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  again.card.setConfig({});
+  await vi.waitFor(() => {
+    expect(again.card.renderRoot.querySelectorAll(".row")).toHaveLength(1);
+  });
+  map.load();
+  expect(map.layout).toHaveBeenCalledWith("fixes", "visibility", "visible");
+  expect(map.layout).toHaveBeenCalledWith("heat", "visibility", "none");
+});
+
+it("keeps each card's layers apart and survives a broken saved value", async () => {
+  localStorage.setItem(layersKey, "{");
+  const first = setup();
+  first.callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  first.card.setConfig({});
+  await first.card.updateComplete;
+  const second = setup();
+  second.callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip] });
+  second.card.setConfig({ title: "Car", entities: [{ entity: "person.example" }] });
+  await second.card.updateComplete;
+  (await menu(first.card))[1].click();
+  // The same card on another view turned on GPS points meanwhile, which this toggle must keep.
+  localStorage.setItem(layersKey, JSON.stringify({ points: true }));
+  (await menu(second.card))[2].click();
+  first.card.renderRoot.querySelectorAll<HTMLButtonElement>("#options button")[0].click();
+  expect(
+    Object.fromEntries(Object.keys(localStorage).map((key) => [key, JSON.parse(localStorage.getItem(key) ?? "")])),
+  ).toEqual({
+    [layersKey]: { satellite: false, heatmap: false, points: true },
+    'route-timeline-layers:["Car",["person.example"]]': { satellite: false, heatmap: false, points: true },
+  });
+});
+
+it("does not hide a storage the browser refuses to read", () => {
+  const { card } = setup();
+  const blocked = vi.spyOn(localStorage, "getItem").mockImplementation(() => {
+    throw new DOMException("Blocked", "SecurityError");
+  });
+  expect(() => {
+    card.setConfig({});
+  }).toThrow("Blocked");
+  blocked.mockRestore();
+});
+
+it.each([
+  ["Escape inside the card", "keydown", "Escape", "card", false],
+  ["Escape in another card", "keydown", "Escape", "other", true],
+  ["another key inside the card", "keydown", "Tab", "card", true],
+  ["a press inside the menu", "pointerdown", "", "menu", true],
+  ["a press elsewhere in the card", "pointerdown", "", "card", false],
+  ["a press in another card's menu", "pointerdown", "", "other", false],
+])("handles %s", async (_, type, key, where, open) => {
+  const first = setup();
+  first.callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  first.card.setConfig({});
+  const second = setup();
+  second.callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  second.card.setConfig({});
+  await Promise.all([first.card.updateComplete, second.card.updateComplete]);
+  await menu(second.card);
+  await menu(first.card);
+  const targets = {
+    card: first.card.renderRoot.querySelectorAll("header")[0],
+    menu: first.card.renderRoot.querySelectorAll("#options h4")[0],
+    other: second.card.renderRoot.querySelectorAll("#options h4")[0],
+  };
+  const init = { bubbles: true, composed: true, key };
+  targets[where as keyof typeof targets].dispatchEvent(
+    type === "keydown" ? new KeyboardEvent(type, init) : new PointerEvent(type, init),
+  );
+  await first.card.updateComplete;
+  expect(Boolean(first.card.renderRoot.querySelector("#options"))).toBe(open);
+});
+
+it("announces the layers as a labeled disclosure of pressed toggles", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({});
+  await card.updateComplete;
+  const trigger = card.renderRoot.querySelectorAll<HTMLButtonElement>(".options > button")[0];
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  const [heading, heatmap] = await menu(card);
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  const panel = card.renderRoot.querySelectorAll("#options")[0];
+  expect([trigger.getAttribute("aria-controls"), panel.getAttribute("role")]).toEqual([panel.id, "group"]);
+  expect(panel.getAttribute("aria-labelledby")).toBe(heading.id);
+  expect(heatmap.getAttribute("aria-pressed")).toBe("false");
+  heatmap.click();
+  await card.updateComplete;
+  expect(card.renderRoot.querySelectorAll("#options button")[0].getAttribute("aria-pressed")).toBe("true");
+});
+
+it("forgets an open menu when the card leaves the page", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({});
+  await card.updateComplete;
+  await menu(card);
+  card.remove();
+  document.body.append(card);
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector("#options")).toBeNull();
+});
+
+it("returns focus to the ⋮ button on Escape and closes when focus leaves", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({});
+  card.setConfig({});
+  await card.updateComplete;
+  await menu(card);
+  const trigger = card.renderRoot.querySelectorAll<HTMLButtonElement>(".options > button")[0];
+  card.renderRoot
+    .querySelectorAll("#options")[0]
+    .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
+  await card.updateComplete;
+  expect(card.shadowRoot?.activeElement).toBe(trigger);
+  // The panel itself takes focus when its heading or padding is pressed, which keeps it open.
+  await menu(card);
+  const panel = card.renderRoot.querySelectorAll<HTMLElement>("#options")[0];
+  expect(panel.getAttribute("tabindex")).toBe("-1");
+  trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: panel }));
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector("#options")).not.toBeNull();
+  trigger.click();
+  await card.updateComplete;
+  const [, heatmap] = await menu(card);
+  heatmap.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: trigger }));
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector("#options")).not.toBeNull();
+  trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: document.body }));
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector("#options")).toBeNull();
+  // Focus leaving the page entirely has no related target.
+  await menu(card);
+  trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+  await card.updateComplete;
+  expect(card.renderRoot.querySelector("#options")).toBeNull();
 });

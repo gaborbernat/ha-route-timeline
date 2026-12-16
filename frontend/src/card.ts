@@ -10,10 +10,11 @@ import {
   mdiBike,
   mdiBus,
   mdiCar,
+  mdiCheck,
   mdiChevronDown,
   mdiChevronUp,
   mdiCrosshairsGps,
-  mdiLayersOutline,
+  mdiDotsVertical,
   mdiMapMarker,
   mdiMapMarkerPath,
   mdiMapOutline,
@@ -30,11 +31,26 @@ import type { Config } from "./editor";
 import { actions, badges, details, type RowContext } from "./extensions";
 import { type Hass, History, type Row, type Tracker } from "./history";
 import { icon } from "./icon";
-import { formatters, messages } from "./locale";
-import type { LocationMarker, RouteMap } from "./map";
+import { formatters, type Messages, messages } from "./locale";
+import type { Layers, LocationMarker, RouteMap } from "./map";
 import { modeIcon, modeName } from "./modes";
 import { Places } from "./places";
 import { styles } from "./styles";
+
+// Each card remembers its own layers, told apart by what it shows.
+function storageKey(config: Config) {
+  return "route-timeline-layers:" + JSON.stringify([config.title ?? "", config.entities?.map(({ entity }) => entity)]);
+}
+
+function remembered(config: Config): Layers {
+  const layers = { satellite: false, heatmap: false, points: false };
+  try {
+    return { ...layers, ...(JSON.parse(localStorage.getItem(storageKey(config)) ?? "{}") as Partial<Layers>) };
+  } catch (error) {
+    if (error instanceof SyntaxError) return layers;
+    throw error;
+  }
+}
 
 class RouteTimeline extends LitElement {
   static getConfigElement() {
@@ -47,7 +63,8 @@ class RouteTimeline extends LitElement {
   private config?: Config;
   private instance?: Hass;
   private filter = "";
-  private satellite = false;
+  private layers: Layers = { satellite: false, heatmap: false, points: false };
+  private menu = false;
   private highlight?: Row;
   private folded = false;
   private mapHidden = false;
@@ -72,10 +89,10 @@ class RouteTimeline extends LitElement {
     const count = config.days ?? 1;
     if (!Number.isInteger(count) || count < 1 || count > 30) throw Error(this.text.invalidDays);
     this.config = config;
+    this.layers = remembered(config);
     this.filter = "";
     this.folded = config.collapsed === "timeline";
     this.mapHidden = config.collapsed === "map";
-    this.satellite = false;
     this.restart();
   }
 
@@ -112,7 +129,7 @@ class RouteTimeline extends LitElement {
     const map = this.renderRoot.querySelector("route-timeline-map");
     if (!this.history || !this.config || !map) return;
     void map.start(hass, this.config, this.text);
-    map.toggle(this.satellite);
+    map.toggle(this.layers);
     this.draw();
   }
 
@@ -134,6 +151,7 @@ class RouteTimeline extends LitElement {
   }
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.open(false);
     this.disconnect();
   }
 
@@ -180,9 +198,77 @@ class RouteTimeline extends LitElement {
       if (this.history !== history || !this.instance) return;
       // A theme or unit change before the first render has no map to restart yet.
       void this.routeMap.start(this.instance, config, this.text);
-      this.routeMap.toggle(this.satellite);
+      this.routeMap.toggle(this.layers);
       void history.start();
     });
+  }
+
+  private layer(config: Config, name: keyof Layers) {
+    // Another view may show the same card, so start from what it saved last.
+    this.layers = { ...remembered(config), [name]: !this.layers[name] };
+    localStorage.setItem(storageKey(config), JSON.stringify(this.layers));
+    this.routeMap.toggle(this.layers);
+    this.requestUpdate();
+  }
+
+  // Each card listens on the window, so it reacts only to presses outside its own menu and to Escape from within itself.
+  private readonly dismiss = (event: Event) => {
+    const path = event.composedPath();
+    const ignored =
+      event instanceof KeyboardEvent
+        ? event.key !== "Escape" || !path.includes(this)
+        : path.includes(this.renderRoot.querySelectorAll(".options")[0]);
+    if (ignored) return;
+    this.open(false);
+    if (event instanceof KeyboardEvent) this.renderRoot.querySelectorAll<HTMLElement>(".options > button")[0].focus();
+  };
+
+  private readonly leave = ({ relatedTarget }: FocusEvent) => {
+    if (!(relatedTarget instanceof Node && this.renderRoot.querySelectorAll(".options")[0].contains(relatedTarget)))
+      this.open(false);
+  };
+
+  private open(open: boolean) {
+    this.menu = open;
+    for (const type of ["pointerdown", "keydown"]) {
+      if (open) window.addEventListener(type, this.dismiss);
+      else window.removeEventListener(type, this.dismiss);
+    }
+    this.requestUpdate();
+  }
+
+  private options(config: Config, text: Messages) {
+    const toggle = (name: keyof Layers, label: string) =>
+      html`<button
+        aria-pressed=${this.layers[name]}
+        @click=${() => {
+          this.layer(config, name);
+        }}
+      >
+        ${icon(mdiCheck)}${label}
+      </button>`;
+    return html`<div class="options" @focusout=${this.leave}>
+      <button
+        aria-label=${text.options}
+        title=${text.options}
+        aria-expanded=${this.menu}
+        aria-controls="options"
+        @click=${() => {
+          this.open(!this.menu);
+        }}
+      >
+        ${icon(mdiDotsVertical)}
+      </button>
+      ${
+        this.menu
+          ? html`<div id="options" role="group" aria-labelledby="layers" tabindex="-1">
+              <h4 id="layers">${text.layers}</h4>
+              ${config.satellite_tile_url ? toggle("satellite", text.satellite) : null}
+              ${toggle("heatmap", text.heatmap)} ${toggle("points", text.points)}
+            </div>`
+          : null
+      }
+    </div>`;
   }
 
   private get routeMap() {
@@ -272,22 +358,7 @@ class RouteTimeline extends LitElement {
           <h2>${icon(mdiMapMarkerPath)}${config.title ?? text.title}</h2>
           ${dateControls(this.history.range, this.today, this.format, text, this.navigate)}
           <div class="tools">
-            ${
-              config.satellite_tile_url
-                ? html`<button
-                    aria-label=${text.satellite}
-                    title=${text.satellite}
-                    aria-pressed=${this.satellite}
-                    @click=${() => {
-                      this.satellite = !this.satellite;
-                      this.routeMap.toggle(this.satellite);
-                      this.requestUpdate();
-                    }}
-                  >
-                    ${icon(mdiLayersOutline)}
-                  </button>`
-                : null
-            }
+            ${this.options(config, text)}
             <button
               aria-label=${text.map}
               title=${text.map}

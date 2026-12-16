@@ -51,5 +51,9 @@
   "photos": "Myndir: {count}",
   "openPhoto": "Opna í Immich",
   "immich": "Immich-myndir",
-  "immichUrl": "Immich-vistfang fyrir tengla"
+  "immichUrl": "Immich-vistfang fyrir tengla",
+  "options": "Fleiri valkostir",
+  "layers": "Kortalög",
+  "heatmap": "Hitakort",
+  "points": "GPS-punktar"
 }

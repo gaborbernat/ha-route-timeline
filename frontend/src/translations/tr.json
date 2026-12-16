@@ -51,5 +51,9 @@
   "photos": "Fotoğraflar: {count}",
   "openPhoto": "Immich'te aç",
   "immich": "Immich fotoğrafları",
-  "immichUrl": "Bağlantılar için Immich adresi"
+  "immichUrl": "Bağlantılar için Immich adresi",
+  "options": "Diğer seçenekler",
+  "layers": "Harita katmanları",
+  "heatmap": "Isı haritası",
+  "points": "GPS noktaları"
 }

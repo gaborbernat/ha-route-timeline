@@ -51,5 +51,9 @@
   "photos": "照片：{count}",
   "openPhoto": "在 Immich 中打开",
   "immich": "Immich 照片",
-  "immichUrl": "链接使用的 Immich 地址"
+  "immichUrl": "链接使用的 Immich 地址",
+  "options": "更多选项",
+  "layers": "地图图层",
+  "heatmap": "热力图",
+  "points": "GPS 点"
 }

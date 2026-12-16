@@ -51,5 +51,9 @@
   "photos": "写真: {count}",
   "openPhoto": "Immichで開く",
   "immich": "Immichの写真",
-  "immichUrl": "リンク用のImmichアドレス"
+  "immichUrl": "リンク用のImmichアドレス",
+  "options": "その他のオプション",
+  "layers": "地図レイヤー",
+  "heatmap": "ヒートマップ",
+  "points": "GPS ポイント"
 }

@@ -51,5 +51,9 @@
   "photos": "Billeder: {count}",
   "openPhoto": "Åbn i Immich",
   "immich": "Immich-billeder",
-  "immichUrl": "Immich-adresse til links"
+  "immichUrl": "Immich-adresse til links",
+  "options": "Flere muligheder",
+  "layers": "Kortlag",
+  "heatmap": "Varmekort",
+  "points": "GPS-punkter"
 }

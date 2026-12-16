@@ -51,5 +51,9 @@
   "photos": "Fotos: {count}",
   "openPhoto": "Obre a Immich",
   "immich": "Fotos d'Immich",
-  "immichUrl": "Adreça d'Immich per als enllaços"
+  "immichUrl": "Adreça d'Immich per als enllaços",
+  "options": "Més opcions",
+  "layers": "Capes del mapa",
+  "heatmap": "Mapa de calor",
+  "points": "Punts GPS"
 }

@@ -142,10 +142,56 @@ export const styles = css`
     gap: 4px;
     color: var(--subtle);
   }
-  .tools button[aria-pressed="true"],
-  .tools button[aria-expanded="false"] {
+  .tools > button[aria-expanded="false"],
+  .options > button[aria-expanded="true"] {
     background: var(--tint);
     color: var(--accent);
+  }
+  .options {
+    position: relative;
+  }
+  #options {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 4px);
+    inset-inline-end: 0;
+    display: grid;
+    min-width: 200px;
+    padding: 6px;
+    background: var(--paper);
+    color: var(--primary-text-color, #192f40);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px #0003;
+  }
+  #options h4 {
+    margin: 6px 10px 4px;
+    color: var(--subtle);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #options button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  #options svg {
+    color: var(--accent);
+  }
+  #options [aria-pressed="false"] svg {
+    visibility: hidden;
+  }
+  @media (pointer: coarse) {
+    #options button {
+      min-height: 44px;
+    }
   }
   .calendar {
     container-type: inline-size;

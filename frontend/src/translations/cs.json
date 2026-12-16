@@ -51,5 +51,9 @@
   "photos": "Fotky: {count}",
   "openPhoto": "Otevřít v Immichi",
   "immich": "Fotky z Immiche",
-  "immichUrl": "Adresa Immiche pro odkazy"
+  "immichUrl": "Adresa Immiche pro odkazy",
+  "options": "Další možnosti",
+  "layers": "Vrstvy mapy",
+  "heatmap": "Teplotní mapa",
+  "points": "Body GPS"
 }

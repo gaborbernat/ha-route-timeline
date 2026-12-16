@@ -51,5 +51,9 @@
   "photos": "תמונות: {count}",
   "openPhoto": "פתיחה ב-Immich",
   "immich": "תמונות Immich",
-  "immichUrl": "כתובת Immich לקישורים"
+  "immichUrl": "כתובת Immich לקישורים",
+  "options": "אפשרויות נוספות",
+  "layers": "שכבות מפה",
+  "heatmap": "מפת חום",
+  "points": "נקודות GPS"
 }

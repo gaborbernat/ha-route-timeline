@@ -51,5 +51,9 @@
   "photos": "ছবি: {count}",
   "openPhoto": "Immich-এ খুলুন",
   "immich": "Immich ছবি",
-  "immichUrl": "লিঙ্কের জন্য Immich ঠিকানা"
+  "immichUrl": "লিঙ্কের জন্য Immich ঠিকানা",
+  "options": "আরও বিকল্প",
+  "layers": "মানচিত্রের স্তর",
+  "heatmap": "হিটম্যাপ",
+  "points": "জিপিএস পয়েন্ট"
 }

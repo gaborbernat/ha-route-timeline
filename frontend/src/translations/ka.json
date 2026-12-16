@@ -51,5 +51,9 @@
   "photos": "ფოტოები: {count}",
   "openPhoto": "Immich-ში გახსნა",
   "immich": "Immich-ის ფოტოები",
-  "immichUrl": "Immich-ის მისამართი ბმულებისთვის"
+  "immichUrl": "Immich-ის მისამართი ბმულებისთვის",
+  "options": "მეტი პარამეტრი",
+  "layers": "რუკის ფენები",
+  "heatmap": "სითბური რუკა",
+  "points": "GPS წერტილები"
 }

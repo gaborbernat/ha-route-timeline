@@ -51,5 +51,9 @@
   "photos": "Lluniau: {count}",
   "openPhoto": "Agor yn Immich",
   "immich": "Lluniau Immich",
-  "immichUrl": "Cyfeiriad Immich ar gyfer dolenni"
+  "immichUrl": "Cyfeiriad Immich ar gyfer dolenni",
+  "options": "Rhagor o ddewisiadau",
+  "layers": "Haenau map",
+  "heatmap": "Map gwres",
+  "points": "Pwyntiau GPS"
 }

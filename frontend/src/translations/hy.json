@@ -51,5 +51,9 @@
   "photos": "Լուսանկարներ՝ {count}",
   "openPhoto": "Բացել Immich-ում",
   "immich": "Immich լուսանկարներ",
-  "immichUrl": "Immich-ի հասցե հղումների համար"
+  "immichUrl": "Immich-ի հասցե հղումների համար",
+  "options": "Այլ ընտրանքներ",
+  "layers": "Քարտեզի շերտեր",
+  "heatmap": "Ջերմային քարտեզ",
+  "points": "GPS կետեր"
 }

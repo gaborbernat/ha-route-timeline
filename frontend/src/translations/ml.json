@@ -51,5 +51,9 @@
   "photos": "ഫോട്ടോകൾ: {count}",
   "openPhoto": "Immich-ൽ തുറക്കുക",
   "immich": "Immich ഫോട്ടോകൾ",
-  "immichUrl": "ലിങ്കുകൾക്കുള്ള Immich വിലാസം"
+  "immichUrl": "ലിങ്കുകൾക്കുള്ള Immich വിലാസം",
+  "options": "കൂടുതൽ ഓപ്ഷനുകൾ",
+  "layers": "മാപ്പ് ലെയറുകൾ",
+  "heatmap": "ഹീറ്റ്മാപ്പ്",
+  "points": "ജിപിഎസ് പോയിന്റുകൾ"
 }

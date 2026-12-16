@@ -51,5 +51,9 @@
   "photos": "Фото: {count}",
   "openPhoto": "Відкрити в Immich",
   "immich": "Фото з Immich",
-  "immichUrl": "Адреса Immich для посилань"
+  "immichUrl": "Адреса Immich для посилань",
+  "options": "Інші параметри",
+  "layers": "Шари карти",
+  "heatmap": "Теплова карта",
+  "points": "Точки GPS"
 }
