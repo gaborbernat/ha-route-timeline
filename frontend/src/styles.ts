@@ -283,8 +283,25 @@ export const styles = css`
   summary {
     flex-wrap: wrap;
   }
-  .distances {
+  .distances,
+  summary .count {
     margin-inline-start: auto;
+  }
+  summary .count {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  summary .count + .distances {
+    margin-inline-start: 0;
+  }
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .stale {
     display: flex;
@@ -314,9 +331,10 @@ export const styles = css`
     font-size: 13px;
   }
   summary svg {
+    flex: none;
     width: 17px;
   }
-  details[open] summary svg {
+  details[open] summary > svg {
     transform: rotate(180deg);
   }
   h3 small {

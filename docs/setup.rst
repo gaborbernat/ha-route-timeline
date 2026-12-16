@@ -133,8 +133,8 @@ than one, and the three named places stopped at most, with visits, total and ave
 place to select its last visit. A stay across midnight counts once. Set **Summary** in the card's appearance settings to
 start it open or to hide it. With several trackers in one list, each tracker's distance shows on its own, since a person
 and the car they ride in record the same drive; a narrow card shows only the farthest, as the calendar does. One day
-shows these distances in the **Summary** row; a range gives each day a header with its date and distances, which stays
-in view while its rows scroll. With one tracker shown, rows leave out the tracker's name.
+shows these distances in the **Summary** row; a range gives each day a header with its date, its stop count and
+distances, which stays in view while its rows scroll. With one tracker shown, rows leave out the tracker's name.
 
 The ⋮ menu holds the map layers. **Heatmap** shades where the trackers spent their time in the range: each position
 weighs as much as the time it stands for, softened so a long stay at home does not hide the rest. **GPS points** marks

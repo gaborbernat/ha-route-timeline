@@ -1601,6 +1601,11 @@ it("heads each day of a range with its date and reopens a folded day for a map p
   await vi.waitFor(() => {
     expect(root.querySelectorAll(".row")).toHaveLength(2);
   });
+  // Each day's header counts its stops.
+  expect([...root.querySelectorAll("summary .count")].map((count) => count.textContent.trim())).toEqual([
+    "Stops 1",
+    "Stops 1",
+  ]);
   expect([...root.querySelectorAll("summary time")].map((time) => time.textContent)).toEqual([
     "Tue, Mar 11, 2025",
     "Wed, Mar 12, 2025",
@@ -3860,6 +3865,10 @@ it.each([
       return card.renderRoot.querySelector(".details")?.textContent.includes("Computed with older settings");
     };
     if (days === 1) expect([await said(0), await said(1)]).toEqual([true, false]);
+    // A day of a range counts its stops, not its trips.
+    expect([...card.renderRoot.querySelectorAll("summary .count")].map((count) => count.textContent.trim())).toEqual(
+      days > 1 ? ["Stops 1", "Stops 1"] : [],
+    );
     // Only one day carries its distances in the summary.
     expect(card.renderRoot.querySelector(".summary")?.textContent).toEqual(
       days === 1 ? expect.stringContaining("km") : expect.not.stringContaining("km"),

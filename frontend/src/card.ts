@@ -717,9 +717,12 @@ class RouteTimeline extends LitElement {
     const stale = this.stale(rows);
     return html`<details open>
       <summary>
-        <time datetime=${day}>${this.format.day.format(new Date(day))}</time>${this.travelled(rows)}${icon(
-          mdiChevronDown,
-        )}
+        <time datetime=${day}>${this.format.day.format(new Date(day))}</time
+        ><span class="count" title=${this.text.stops}
+          >${icon(mdiMapMarker)}<span class="spoken">${this.text.stops} </span>${
+            listed.filter(({ segment }) => "center" in segment).length
+          }</span
+        >${this.travelled(rows)}${icon(mdiChevronDown)}
       </summary>
       ${stale ? html`<p class="figures">${stale}</p>` : null} ${body}
     </details>`;
