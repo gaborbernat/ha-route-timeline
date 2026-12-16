@@ -7,7 +7,7 @@ from route_timeline.timeline import Fix, Settings
 
 
 def test_clip_trip_at_calendar_boundaries(settings: Settings) -> None:
-    fixes = [Fix(time=t, position=(5, t / 1000), accuracy=1) for t in (0, 10, 20, 30, 40)]
+    fixes = [Fix(time=t, position=(5, t / 1000), accuracy=t / 10) for t in (0, 10, 20, 30, 40)]
     samples = Samples(fixes=fixes, activities=[], places=[])
     assert day(samples, settings, [], 15, 25) == [
         {
@@ -16,8 +16,48 @@ def test_clip_trip_at_calendar_boundaries(settings: Settings) -> None:
             "activity": "Driving",
             "distance_m": pytest.approx(1111.95, abs=0.1),
             "path": [(5, 0.015), (5, 0.02), (5, 0.025)],
+            "times": [0, 5, 5],
+            "accuracy": [2, 2, 3],
         }
     ]
+
+
+@pytest.mark.parametrize(
+    ("end", "path", "times", "accuracy"),
+    [
+        pytest.param(10, [(5, 0), (5, 0.01)], [0, 10], [8, 2], id="at-a-fix"),
+        pytest.param(15, [(5, 0), (5, 0.01), (5, 0.015)], [0, 10, 5], [8, 2, 6], id="between-fixes"),
+    ],
+)
+def test_clip_takes_accuracy_from_the_fixes_around_it(
+    settings: Settings, end: float, path: list[tuple[float, float]], times: list[int], accuracy: list[int]
+) -> None:
+    fixes = [Fix(time=t, position=(5, t / 1000), accuracy=a) for t, a in [(0, 8), (10, 2), (20, 6)]]
+    assert day(Samples(fixes=fixes, activities=[], places=[]), settings, [], 0, end) == [
+        {
+            "start": 0,
+            "end": end,
+            "activity": "Driving",
+            "distance_m": pytest.approx(end * 111.195, abs=0.1),
+            "path": path,
+            "times": times,
+            "accuracy": accuracy,
+        }
+    ]
+
+
+def test_clip_at_a_fix_keeps_its_accuracy(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(5, t / 1000), accuracy=t / 10) for t in (0, 10, 20, 30, 40)]
+    route = day(Samples(fixes=fixes, activities=[], places=[]), settings, [], 10, 30)[0]
+    assert route == {
+        "start": 10,
+        "end": 30,
+        "activity": "Driving",
+        "distance_m": pytest.approx(2223.9, abs=0.1),
+        "path": [(5, 0.01), (5, 0.02), (5, 0.03)],
+        "times": [0, 10, 10],
+        "accuracy": [1, 2, 3],
+    }
 
 
 def test_overlap(settings: Settings) -> None:
@@ -59,6 +99,23 @@ def test_whole_trip(settings: Settings) -> None:
             "activity": "Driving",
             "distance_m": pytest.approx(1111.95, abs=0.1),
             "path": [(5, 0), (5, 0.01)],
+            "times": [0, 10],
+            "accuracy": [1, 1],
+        }
+    ]
+
+
+def test_route_rounds_points_to_about_a_meter(settings: Settings) -> None:
+    fixes = [Fix(time=t, position=(5.123456789, t / 1000 + 0.000004), accuracy=7.6) for t in (0, 10.6)]
+    assert day(Samples(fixes=fixes, activities=[], places=[]), settings, [], 0, 60) == [
+        {
+            "start": 0,
+            "end": 10.6,
+            "activity": "Driving",
+            "distance_m": pytest.approx(1178.7, abs=0.1),
+            "path": [(5.12346, 0), (5.12346, 0.0106)],
+            "times": [0, 11],
+            "accuracy": [8, 8],
         }
     ]
 
@@ -72,6 +129,8 @@ def test_sparse_trip_between_stays(settings: Settings) -> None:
     assert trip["distance_m"] == pytest.approx(1111.95, abs=0.1)
     assert (before["end"], after["start"]) == (trip["start"], trip["end"])
     assert trip["end"] > trip["start"]
+    times = trip.get("times", [])
+    assert (times[0], sum(times)) == (0, round(trip["end"] - trip["start"]))
 
 
 def test_offline_activity_keeps_the_last_one(settings: Settings) -> None:

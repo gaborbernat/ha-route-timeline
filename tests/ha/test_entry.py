@@ -80,6 +80,8 @@ async def test_history(hass: HomeAssistant, client: MockHAClientWebSocket, freez
                 "end": dt_util.now().timestamp(),
                 "activity": "Bike",
                 "path": [[2, 1], [2, 1.01]],
+                "times": [0, 180],
+                "accuracy": [0, 0],
                 "distance_m": pytest.approx(1111.95, abs=0.1),
             }
         ],
@@ -804,3 +806,16 @@ async def test_purge_keeps_unaffected_days_cached(
         await client.send_json_auto_id(dict(query))
         assert (await client.receive_json())["success"]
     assert reads.call_count == 1
+
+
+async def test_unusable_accuracy_reads_as_unknown(
+    hass: HomeAssistant, client: MockHAClientWebSocket, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=8))
+    hass.states.async_set("person.demo", "away", {"longitude": 1, "latitude": 1, "gps_accuracy": float("inf")})
+    freezer.tick(3600)
+    hass.states.async_set("person.demo", "away", {"longitude": 1, "latitude": 1.01, "gps_accuracy": float("nan")})
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "route_timeline/day", "date": dt_util.now().date().isoformat()})
+    # The recorder stores an infinite or undefined accuracy as null, so it reads as unknown and rounds safely.
+    assert (await client.receive_json())["result"]["person.demo"][0]["accuracy"] == [0, 0]
