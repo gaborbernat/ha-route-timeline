@@ -28,7 +28,7 @@ html_theme: Final[str] = "furo"
 html_title: Final[str] = project
 html_favicon: Final[str] = "_static/brand/icon.svg"
 html_static_path: Final[list[str]] = ["_static"]
-html_css_files: Final[list[str]] = ["changelog-toc.css", "brand.css"]
+html_css_files: Final[list[str]] = ["changelog-toc.css", "brand.css", "layout.css"]
 html_theme_options: Final[dict[str, str | bool | dict[str, str]]] = {
     "source_repository": "https://github.com/gaborbernat/ha-route-timeline",
     "source_branch": "main",
