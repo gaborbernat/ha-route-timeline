@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Final
 
 from docutils import nodes
 from sphinx.util.osutil import relative_uri
+from sphinx_design.icons import sd_icon
 from sphinx_design.shared import PassthroughTextElement
 
 if TYPE_CHECKING:
@@ -28,7 +29,7 @@ html_theme: Final[str] = "furo"
 html_title: Final[str] = project
 html_favicon: Final[str] = "_static/brand/icon.svg"
 html_static_path: Final[list[str]] = ["_static"]
-html_css_files: Final[list[str]] = ["changelog-toc.css", "brand.css"]
+html_css_files: Final[list[str]] = ["changelog-toc.css", "brand.css", "layout.css"]
 html_theme_options: Final[dict[str, str | bool | dict[str, str]]] = {
     "source_repository": "https://github.com/gaborbernat/ha-route-timeline",
     "source_branch": "main",
@@ -63,8 +64,23 @@ def _render_markdown_nodes(app: Sphinx, tree: nodes.document, docname: str) -> N
     for label in tree.findall(nodes.label):
         if isinstance(label.parent, nodes.container) and label.parent.get("type") == "tab":
             label.replace_self(nodes.paragraph("", "", nodes.strong("", "", *label.children)))
-    for card in tree.findall(PassthroughTextElement):
-        card.replace_self(nodes.paragraph("", "", *card.children))
+    _flatten_design(tree)
+
+
+def _flatten_design(tree: nodes.document) -> None:
+    # An octicon renders as nothing in Markdown and would leave the space after it at the start of a card or button.
+    for icon in list(tree.findall(sd_icon)):
+        parent = icon.parent
+        index = parent.index(icon)
+        parent.remove(icon)
+        if index < len(parent) and isinstance(text := parent[index], nodes.Text):
+            parent.replace(text, nodes.Text(text.lstrip()))
+    for element in list(tree.findall(PassthroughTextElement)):
+        element.replace_self(nodes.paragraph("", "", *element.children))
+    # A dropdown title is a rubric, which the Markdown writer turns into a heading at the level of its section.
+    for container in list(tree.findall(nodes.container)):
+        if container.get("type") == "dropdown" and container.get("has_title"):
+            container[0].replace_self(nodes.paragraph("", "", nodes.strong("", "", *container[0].children)))
 
 
 def _include_unreleased(app: Sphinx, docname: str, source: list[str]) -> None:

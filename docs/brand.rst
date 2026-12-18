@@ -1,6 +1,8 @@
 Brand assets
 ============
 
+.. rst-class:: lead
+
 Use the square icon for a browser tab or a dashboard shortcut. The route traces an R from the starting point to the
 arrow. Keep both ends visible when you crop or resize it.
 
