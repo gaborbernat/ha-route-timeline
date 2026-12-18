@@ -30,6 +30,7 @@ const map = vi.hoisted(() => ({
   remove: vi.fn(),
   layer: vi.fn<(layer: { id: string; filter?: unknown }) => void>(),
   resize: vi.fn(),
+  tiles: vi.fn<(tiles: string[]) => void>(),
   observe: vi.fn<(callback: ResizeObserverCallback) => void>(),
   gestures: vi.fn<(enabled: boolean) => void>(),
   handlers: new Map<string, (event: { point?: { x: number; y: number }; originalEvent?: Event }) => void>(),
@@ -74,7 +75,11 @@ vi.mock("maplibre-gl", async (original) => {
       addImage = vi.fn();
       resize = map.resize;
       addSource = map.source;
-      getSource = (id: string) => ({ setData: id === "positions" ? map.positions : map.data });
+      getSource = (id: string) => ({ setData: id === "positions" ? map.positions : map.data, setTiles: map.tiles });
+      getCenter = () => ({ lng: 5, lat: 6 });
+      getZoom = () => 14;
+      getBearing = () => 30;
+      getPitch = () => 10;
       fitBounds = map.fit;
       remove = map.remove;
       getLayer = () => map.source.mock.calls.some(([id]) => id === "satellite");
@@ -1640,6 +1645,66 @@ it("follows live positions after a move the card made itself", async () => {
   map.fit.mockClear();
   await liveUpdate(context);
   expect(map.fit).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the map and the viewer's zoom when Home Assistant reconnects", async () => {
+  const { card, hass, callWS } = await zoomed();
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
+  await vi.waitFor(() => {
+    expect(map.tiles).toHaveBeenCalledWith([location.origin + "/api/map_tiles/raster/{z}/{x}/{y}.png"]);
+  });
+  expect(callWS.mock.calls.filter(([{ type }]) => type === "map_tiles/access_token")).toHaveLength(2);
+  expect(map.remove).not.toHaveBeenCalled();
+  expect(map.fit).not.toHaveBeenCalled();
+});
+
+it("waits for its configuration before drawing a map after a reconnect", async () => {
+  const { card, hass } = setup();
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
+  await card.updateComplete;
+  expect(map.options).not.toHaveBeenCalled();
+});
+
+it("shows the map error when the tile token fails on reconnect", async () => {
+  const { card, hass, callWS } = await zoomed();
+  callWS.mockRejectedValueOnce(new Error("Offline"));
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
+  const view = card.renderRoot.querySelectorAll("route-timeline-map")[0];
+  await vi.waitFor(() => {
+    expect(view.renderRoot.querySelector('[role="status"]')).not.toBeNull();
+  });
+  expect(map.tiles).not.toHaveBeenCalled();
+});
+
+it("keeps the viewer's view when the theme rebuilds the map", async () => {
+  const { card, hass } = await zoomed();
+  map.options.mockClear();
+  card.hass = { ...hass, themes: { darkMode: true } };
+  await vi.waitFor(() => {
+    expect(map.options).toHaveBeenCalledOnce();
+  });
+  expect(map.options.mock.calls[0][0]).toMatchObject({ center: { lng: 5, lat: 6 }, zoom: 14, bearing: 30, pitch: 10 });
+  map.load();
+  map.observe.mock.calls.at(-1)?.[0]([], new ResizeObserver(vi.fn()));
+  expect(map.fit).not.toHaveBeenCalled();
+});
+
+it("keeps the viewer's zoom when a failed refresh is followed by a good one", async () => {
+  const context = await zoomed();
+  const { subscribeMessage, callWS, card } = context;
+  callWS.mockRejectedValueOnce(new Error("Offline"));
+  subscribeMessage.mock.calls[0][0]("*");
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(0);
+  });
+  subscribeMessage.mock.calls[0][0]("*");
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  expect(map.fit).not.toHaveBeenCalled();
 });
 
 it.each([

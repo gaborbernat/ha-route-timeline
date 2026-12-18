@@ -155,7 +155,8 @@ class RouteTimeline extends LitElement {
       this.history?.reconnect();
       void this.bound(value, this.history);
     } else if (previous.config.components !== value.config.components) this.loaded(value);
-    if (restored || language || units || previous.themes?.darkMode !== value.themes?.darkMode) this.restyle(value);
+    if (language || units || previous.themes?.darkMode !== value.themes?.darkMode) this.restyle(value);
+    else if (restored) this.reconnect(value);
     else if (previous.states !== value.states) this.rename(previous.states, value.states);
   }
 
@@ -184,6 +185,11 @@ class RouteTimeline extends LitElement {
     void map.start(hass, this.config, this.text);
     map.toggle(this.mapLayers);
     this.draw();
+  }
+
+  private reconnect(hass: Hass) {
+    const map = this.renderRoot.querySelector("route-timeline-map");
+    if (this.config && map) void map.reconnect(hass, this.config, this.text);
   }
 
   // Redraw when a tracker's name or picture changes, not on every state update.

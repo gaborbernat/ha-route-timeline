@@ -1,2 +1,2 @@
-Keep the map where you panned or zoomed it when new positions arrive or the card resizes, until you pick another day,
-tracker or route, or press **Fit map**.
+Keep the map where you panned or zoomed it when new positions arrive, the card resizes, Home Assistant reconnects or the
+theme changes, until you pick another day, tracker or route, change the card's settings, or press **Fit map**.
