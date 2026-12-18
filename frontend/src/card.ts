@@ -155,7 +155,8 @@ class RouteTimeline extends LitElement {
       this.history?.reconnect();
       void this.bound(value, this.history);
     } else if (previous.config.components !== value.config.components) this.loaded(value);
-    if (restored || language || units || previous.themes?.darkMode !== value.themes?.darkMode) this.restyle(value);
+    if (language || units || previous.themes?.darkMode !== value.themes?.darkMode) this.restyle(value);
+    else if (restored) this.reconnect(value);
     else if (previous.states !== value.states) this.rename(previous.states, value.states);
   }
 
@@ -184,6 +185,11 @@ class RouteTimeline extends LitElement {
     void map.start(hass, this.config, this.text);
     map.toggle(this.mapLayers);
     this.draw();
+  }
+
+  private reconnect(hass: Hass) {
+    const map = this.renderRoot.querySelector("route-timeline-map");
+    if (this.config && map) void map.reconnect(hass, this.config, this.text);
   }
 
   // Redraw when a tracker's name or picture changes, not on every state update.
@@ -319,8 +325,11 @@ class RouteTimeline extends LitElement {
       if (view.hidden.includes(this.filter)) this.filter = "";
       this.loaders.clear();
       // Zones are drawn when the map starts, so only switching them restarts it.
-      if (zones !== this.config.show_zones) this.restyle(instance);
-      else {
+      if (zones !== this.config.show_zones) {
+        // A settings change fits the map again, unlike a theme change that also rebuilds it.
+        this.routeMap.followData();
+        this.restyle(instance);
+      } else {
         this.routeMap.toggle(this.mapLayers);
         this.draw(true);
       }
@@ -626,6 +635,7 @@ class RouteTimeline extends LitElement {
 
   private readonly navigate = (date: string, count: number) => {
     this.highlight = undefined;
+    this.routeMap.followData();
     this.allPlaces.clear();
     this.history?.navigate(date, count);
   };

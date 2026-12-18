@@ -1,6 +1,7 @@
 import type { FeatureCollection, Geometry, Point as GeoPoint } from "geojson";
 import { adoptStyles, css, type CSSResult, html, LitElement, unsafeCSS } from "lit";
-import type { ExpressionSpecification, GeoJSONSource, Map as MapLibre, Marker } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibre, Marker, RasterTileSource } from "maplibre-gl";
+import pRetry, { AbortError } from "p-retry";
 
 import type { Config } from "./editor";
 import type { Hass, Position, Row } from "./history";
@@ -101,6 +102,8 @@ export class RouteMap extends LitElement {
   private error = false;
   private ready = false;
   private fitted = false;
+  // A pan or zoom by the viewer holds the view until the selection changes or they ask to fit again.
+  private moved = false;
   private generation = 0;
   private layers: Layers = { satellite: false, heatmap: false, points: false };
   private gestures = true;
@@ -119,14 +122,22 @@ export class RouteMap extends LitElement {
 
   async start(hass: Hass, config: Config, text: Messages) {
     this.text = text;
+    // A new theme or language rebuilds the map, which keeps the view the viewer chose.
+    const camera =
+      this.moved && this.map
+        ? {
+            center: this.map.getCenter(),
+            zoom: this.map.getZoom(),
+            bearing: this.map.getBearing(),
+            pitch: this.map.getPitch(),
+          }
+        : undefined;
     this.stop();
+    this.moved = this.fitted = camera !== undefined;
     this.config = config;
     this.selection.states = hass.states;
     const current = this.generation;
-    const renew = async () => {
-      const data = await hass.callWS<{ token: string }>({ type: "map_tiles/access_token" });
-      if (current === this.generation) this.token = data.token;
-    };
+    const renew = () => this.renew(hass, current);
     const dark = config.theme_mode === "dark" || (config.theme_mode !== "light" && hass.themes?.darkMode);
     this.toggleAttribute("dark", Boolean(dark));
     this.toggleAttribute("scale", Boolean(config.scale_ruler));
@@ -152,8 +163,10 @@ export class RouteMap extends LitElement {
           "CooperativeGesturesHandler.MobileHelpText": this.text.twoFingers,
         },
         cooperativeGestures: this.gestures,
-        center: [0, 0],
-        zoom: 1,
+        center: camera?.center ?? [0, 0],
+        zoom: camera?.zoom ?? 1,
+        bearing: camera?.bearing ?? 0,
+        pitch: camera?.pitch ?? 0,
         attributionControl: { compact: true },
         transformRequest: (url) =>
           url.startsWith(location.origin + "/api/map_tiles/")
@@ -164,7 +177,7 @@ export class RouteMap extends LitElement {
           sources: {
             base: {
               type: "raster",
-              tiles: [location.origin + "/api/map_tiles/raster/{z}/{x}/{y}.png"],
+              tiles: [tiles()],
               tileSize: 256,
               maxzoom: 19,
               attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -208,6 +221,10 @@ export class RouteMap extends LitElement {
           }),
           rtl ? "bottom-left" : "bottom-right",
         );
+      // Only the viewer's own gestures and buttons carry an originalEvent; a fit does not.
+      map.on("movestart", ({ originalEvent }) => {
+        if (originalEvent) this.moved = true;
+      });
       this.resize = new ResizeObserver(() => {
         this.relayout();
       });
@@ -220,12 +237,56 @@ export class RouteMap extends LitElement {
         this.ready = true;
         this.toggleAttribute("ready", true);
         // The routes come first, so a failing optional layer cannot leave the map blank.
-        this.draw(this.selection, true);
+        // Only a view carried over from the previous map skips the first fit; a gesture before load does not.
+        this.draw(this.selection, !this.fitted);
         this.toggle(this.layers);
       });
     } catch {
       this.status(current, true);
     }
+  }
+
+  // Home Assistant drops its tile tokens when it restarts, so a reconnect needs a fresh one, not a new map.
+  async reconnect(hass: Hass, config: Config, text: Messages) {
+    if (!this.map) {
+      await this.start(hass, config, text);
+      return;
+    }
+    const current = this.generation;
+    const map = this.map;
+    try {
+      // Home Assistant can answer before its map tiles integration is back, so the token is asked for again shortly.
+      await pRetry(
+        async () => {
+          if (current !== this.generation) throw new AbortError("The map was replaced");
+          try {
+            await this.renew(hass, current);
+          } catch (error) {
+            // Home Assistant rejects with plain objects, which p-retry refuses to retry.
+            throw new Error((error as { message?: string }).message ?? String(error), { cause: error });
+          }
+        },
+        {
+          retries: 5,
+          minTimeout: 5000,
+          onFailedAttempt: () => {
+            this.status(current, true);
+          },
+        },
+      );
+    } catch {
+      return;
+    }
+    // A restyle or a view switch while the token was on its way replaced or removed this map.
+    if (current !== this.generation) return;
+    this.status(current, false);
+    // Tiles that failed while Home Assistant was away load again with the new token.
+    map.getSource<RasterTileSource>("base")?.setTiles([tiles()]);
+  }
+
+  private async renew(hass: Hass, current: number) {
+    const data = await hass.callWS<{ token: string }>({ type: "map_tiles/access_token" });
+    if (current === this.generation) this.token = data.token;
   }
 
   private background(map: MapLibre) {
@@ -486,11 +547,21 @@ export class RouteMap extends LitElement {
     this.style.setProperty("--covered-left", `${String(left)}px`);
     this.style.setProperty("--covered-right", `${String(right)}px`);
     // Without auto fit, still fit once a map that started hidden or unsized gets its size.
-    if (this.ready && (this.config.auto_fit !== false || !this.fitted)) this.fit();
+    if (this.ready && (this.follows() || !this.fitted)) this.fit();
+  }
+
+  // Start following the data again, as when another day or range is shown.
+  followData() {
+    this.moved = false;
+  }
+
+  private follows() {
+    return this.config.auto_fit !== false && !this.moved;
   }
 
   draw(selection: Selection, force: boolean) {
     const initial = !this.selection.rows.length;
+    if (force) this.moved = false;
     const previous = this.selection.states;
     this.selection = selection;
     const map = this.map;
@@ -533,7 +604,7 @@ export class RouteMap extends LitElement {
     };
     void map.getSource<GeoJSONSource>("routes")?.setData(data);
     this.spread();
-    if (initial || force || this.config.auto_fit !== false) this.fit();
+    if ((initial && !this.moved) || force || this.follows()) this.fit();
   }
 
   private fit() {
@@ -583,6 +654,10 @@ export class RouteMap extends LitElement {
   }
 }
 customElements.define("route-timeline-map", RouteMap);
+
+function tiles() {
+  return location.origin + "/api/map_tiles/raster/{z}/{x}/{y}.png";
+}
 
 // The distance in pixels from a tap to a stop or to the nearest part of a route.
 function reach(map: MapLibre, geometry: Geometry, { x, y }: { x: number; y: number }) {
