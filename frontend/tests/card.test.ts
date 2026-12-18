@@ -32,7 +32,7 @@ const map = vi.hoisted(() => ({
   resize: vi.fn(),
   observe: vi.fn<(callback: ResizeObserverCallback) => void>(),
   gestures: vi.fn<(enabled: boolean) => void>(),
-  handlers: new Map<string, (event: { point: { x: number; y: number } }) => void>(),
+  handlers: new Map<string, (event: { point?: { x: number; y: number }; originalEvent?: Event }) => void>(),
   query: vi.fn<
     (
       box: unknown,
@@ -1575,6 +1575,71 @@ it("keeps the view on resize with auto fit off once the map has been fitted at i
   resize([], new ResizeObserver(vi.fn()));
   resize([], new ResizeObserver(vi.fn()));
   expect(map.fit).toHaveBeenCalledTimes(2);
+});
+
+async function zoomed(config: Config = {}) {
+  const context = setup();
+  const { card, callWS } = context;
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig(config);
+  const root = card.renderRoot;
+  await vi.waitFor(() => {
+    expect(root.querySelectorAll(".row").length).toBeGreaterThanOrEqual(2);
+  });
+  const container = root.querySelectorAll("route-timeline-map")[0].renderRoot.querySelectorAll<HTMLElement>("#map")[0];
+  Object.defineProperties(container, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
+  map.load();
+  map.handlers.get("movestart")?.({ originalEvent: new WheelEvent("wheel") });
+  map.fit.mockClear();
+  return context;
+}
+
+async function liveUpdate({ subscribeMessage, callWS }: ReturnType<typeof setup>) {
+  const before = map.data.mock.calls.length;
+  subscribeMessage.mock.calls[0][0]("*");
+  await vi.waitFor(() => {
+    expect(callWS).toHaveBeenCalledTimes(3);
+  });
+  await vi.waitFor(() => {
+    expect(map.data.mock.calls.length).toBeGreaterThan(before);
+  });
+}
+
+it("keeps the viewer's zoom when live positions arrive", async () => {
+  const context = await zoomed();
+  await liveUpdate(context);
+  expect(map.fit).not.toHaveBeenCalled();
+});
+
+it("keeps the viewer's zoom when the map resizes", async () => {
+  await zoomed();
+  map.observe.mock.calls[0][0]([], new ResizeObserver(vi.fn()));
+  expect(map.fit).not.toHaveBeenCalled();
+});
+
+it("follows live positions again after fit map", async () => {
+  const context = await zoomed();
+  context.card.renderRoot.querySelectorAll<HTMLButtonElement>(".fit")[0].click();
+  await liveUpdate(context);
+  expect(map.fit).toHaveBeenCalledTimes(2);
+});
+
+it("fits one day picked from the shown range after the viewer zoomed", async () => {
+  const { card } = await zoomed({ days: 2 });
+  const month = card.renderRoot.querySelectorAll<HTMLElement & { value: string }>("route-timeline-month")[0];
+  month.dispatchEvent(new CustomEvent("select", { detail: month.value }));
+  await vi.waitFor(() => {
+    expect(map.fit).toHaveBeenCalled();
+  });
+});
+
+it("follows live positions after a move the card made itself", async () => {
+  const context = await zoomed();
+  context.card.renderRoot.querySelectorAll<HTMLButtonElement>(".fit")[0].click();
+  map.handlers.get("movestart")?.({});
+  map.fit.mockClear();
+  await liveUpdate(context);
+  expect(map.fit).toHaveBeenCalledTimes(1);
 });
 
 it.each([

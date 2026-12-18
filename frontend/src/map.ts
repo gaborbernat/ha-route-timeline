@@ -101,6 +101,8 @@ export class RouteMap extends LitElement {
   private error = false;
   private ready = false;
   private fitted = false;
+  // A pan or zoom by the viewer holds the view until the selection changes or they ask to fit again.
+  private moved = false;
   private generation = 0;
   private layers: Layers = { satellite: false, heatmap: false, points: false };
   private gestures = true;
@@ -208,6 +210,10 @@ export class RouteMap extends LitElement {
           }),
           rtl ? "bottom-left" : "bottom-right",
         );
+      // Only the viewer's own gestures and buttons carry an originalEvent; a fit does not.
+      map.on("movestart", ({ originalEvent }) => {
+        if (originalEvent) this.moved = true;
+      });
       this.resize = new ResizeObserver(() => {
         this.relayout();
       });
@@ -486,11 +492,21 @@ export class RouteMap extends LitElement {
     this.style.setProperty("--covered-left", `${String(left)}px`);
     this.style.setProperty("--covered-right", `${String(right)}px`);
     // Without auto fit, still fit once a map that started hidden or unsized gets its size.
-    if (this.ready && (this.config.auto_fit !== false || !this.fitted)) this.fit();
+    if (this.ready && (this.follows() || !this.fitted)) this.fit();
+  }
+
+  // Start following the data again, as when another day or range is shown.
+  followData() {
+    this.moved = false;
+  }
+
+  private follows() {
+    return this.config.auto_fit !== false && !this.moved;
   }
 
   draw(selection: Selection, force: boolean) {
     const initial = !this.selection.rows.length;
+    if (force) this.moved = false;
     const previous = this.selection.states;
     this.selection = selection;
     const map = this.map;
@@ -533,7 +549,7 @@ export class RouteMap extends LitElement {
     };
     void map.getSource<GeoJSONSource>("routes")?.setData(data);
     this.spread();
-    if (initial || force || this.config.auto_fit !== false) this.fit();
+    if (initial || force || this.follows()) this.fit();
   }
 
   private fit() {
@@ -571,6 +587,7 @@ export class RouteMap extends LitElement {
     this.ready = false;
     this.toggleAttribute("ready", false);
     this.fitted = false;
+    this.moved = false;
     this.selection = { rows: [], markers: [], states: {} };
     this.markers.splice(0).forEach((marker) => marker.remove());
     this.areas = [];

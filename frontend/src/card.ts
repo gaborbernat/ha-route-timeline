@@ -626,6 +626,7 @@ class RouteTimeline extends LitElement {
 
   private readonly navigate = (date: string, count: number) => {
     this.highlight = undefined;
+    this.routeMap.followData();
     this.allPlaces.clear();
     this.history?.navigate(date, count);
   };

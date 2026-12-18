@@ -445,7 +445,9 @@ on a phone and a month on a wall display.
 .. tab:: Map
 
    Try a **6 px** line with **Direction** enabled to follow a route across intersections. **Default zoom** limits
-   how far the map zooms in when it fits a route. Turn off **Auto fit** to keep your view as new positions arrive.
+   how far the map zooms in when it fits a route. **Auto fit** refits the map as new positions arrive, until you pan or
+   zoom it yourself; your view then stays until you pick another day, tracker or route, or press **Fit map**. Turn
+   off **Auto fit** to never follow new positions.
    Enable both **Zones** and **Fit zones** to include distant zones in the overview.
 
    **Theme mode** follows Home Assistant by default. Choose **Dark** for light street labels on a dark base map.
