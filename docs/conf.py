@@ -68,16 +68,19 @@ def _render_markdown_nodes(app: Sphinx, tree: nodes.document, docname: str) -> N
 
 
 def _flatten_design(tree: nodes.document) -> None:
-    for card in tree.findall(PassthroughTextElement):
-        # The octicon before a card title renders as nothing here, leaving the space after it at the start of the line.
-        first = next((child for child in card.children if not isinstance(child, sd_icon)), None)
-        if isinstance(first, nodes.Text):
-            card.replace(first, nodes.Text(first.lstrip()))
-        card.replace_self(nodes.paragraph("", "", *card.children))
+    # An octicon renders as nothing in Markdown and would leave the space after it at the start of a card or button.
+    for icon in list(tree.findall(sd_icon)):
+        parent = icon.parent
+        index = parent.index(icon)
+        parent.remove(icon)
+        if index < len(parent) and isinstance(text := parent[index], nodes.Text):
+            parent.replace(text, nodes.Text(text.lstrip()))
+    for element in list(tree.findall(PassthroughTextElement)):
+        element.replace_self(nodes.paragraph("", "", *element.children))
     # A dropdown title is a rubric, which the Markdown writer turns into a heading at the level of its section.
-    for dropdown in tree.findall(lambda node: isinstance(node, nodes.container) and node.get("type") == "dropdown"):
-        for rubric in [child for child in dropdown.children if isinstance(child, nodes.rubric)]:
-            rubric.replace_self(nodes.paragraph("", "", nodes.strong("", "", *rubric.children)))
+    for container in list(tree.findall(nodes.container)):
+        if container.get("type") == "dropdown" and container.get("has_title"):
+            container[0].replace_self(nodes.paragraph("", "", nodes.strong("", "", *container[0].children)))
 
 
 def _include_unreleased(app: Sphinx, docname: str, source: list[str]) -> None:

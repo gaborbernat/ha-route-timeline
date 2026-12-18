@@ -13,8 +13,7 @@ exports outside the checkout.
 
     :octicon:`mark-github` Source on GitHub
 
-You need `tox <https://tox.wiki/en/latest/>`_ with `tox-uv <https://github.com/tox-dev/tox-uv>`_ for Python, and
-`Node.js <https://nodejs.org/en>`_ 24 for the card.
+You need `tox <https://tox.wiki/en/latest/>`_ for Python and `Node.js <https://nodejs.org/en>`_ 24 for the card.
 
 Run the checks
 --------------

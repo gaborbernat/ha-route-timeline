@@ -7,28 +7,6 @@ Route Timeline turns the GPS history `Home Assistant <https://www.home-assistant
 a list of trips and stops. Install it, pick who to follow, add the card, and you are done. Everything after that is
 optional.
 
-.. grid:: 1
-   :gutter: 3
-   :class-container: feature-grid
-
-   .. grid-item-card:: :octicon:`location` Trips and stops
-      :link: use-the-card
-      :link-type: ref
-
-      See where each person or car went, how long they stayed and how far they traveled, for one day or up to 30.
-
-   .. grid-item-card:: :octicon:`history` Years of history
-      :link: keep-history
-      :link-type: ref
-
-      Keep days the recorder already deleted, and import your old Google Timeline or GPX tracks.
-
-   .. grid-item-card:: :octicon:`zap` Automations
-      :link: sensors-and-events
-      :link-type: ref
-
-      Turn a track into sensors, events, a script action and answers from Assist.
-
 .. _before-you-start:
 
 Before you start
@@ -186,7 +164,7 @@ Use the arrows to move one day at a time. On a touch screen you can also swipe t
 screen edge stays with the phone's back gesture.
 
 The date button opens a month calendar. Days with movement carry a dot and the distance of the tracker that moved
-most, so quiet days are easy to skip. You can't pick a future date, or a day before the earliest one the recorder or
+most, so you can jump past days without movement. You can't pick a future date, or a day before the earliest one the recorder or
 archive holds. Under the month where your history starts, **Import older history…** opens the integration page to
 :ref:`import <import-history>` what came before.
 
@@ -304,7 +282,7 @@ tracker. The browser keeps your choices per card on this device. **Reset to dash
    **Summary** and calendar drop its distances. A rider's trip still names the car, since the integration links them
    whatever the card shows. With every tracker hidden, the card says so and offers **Settings…** to bring one back.
 
-   After a reset, a box set back to the dashboard's value follows the dashboard again. Changing the card's title or
+   A box set back to the dashboard's value follows the dashboard again. Changing the card's title or
    track list starts your choices over. You can only hide what the dashboard shows, never add to it. Hiding changes
    nothing for administrator-only actions such as saving a zone.
 

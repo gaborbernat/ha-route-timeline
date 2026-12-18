@@ -2,7 +2,7 @@
    the space left after both 15em drawers and its own 3em side padding, centered the way Furo does it. */
 @media (min-width: 82.01em) {
   body {
-    --rt-content: min(80em, 100vw - 36em - 2rem);
+    --rt-content: max(46em, min(80em, 100vw - 36em - 2rem));
   }
   .content {
     width: var(--rt-content);

@@ -13,7 +13,8 @@ First checks
 
 #. Open **Settings → System →** `Repairs <https://www.home-assistant.io/integrations/repairs/>`_ and fix any Route
    Timeline issue.
-#. Sign in as an administrator. Only administrators see location history.
+#. Check you are signed in as an administrator. Only administrators see location history; see
+   :ref:`cannot-subscribe`.
 #. Refresh the browser so it loads the card from the installed version.
 
 Route Timeline raises a repair issue when a track cannot work: its tracker, or a sensor it reads, no longer exists, is
@@ -32,14 +33,14 @@ disabled, or the recorder excludes it.
 The integration listens for new positions and recalculates the affected days, and an open card refreshes on its own.
 Positions come from the recorder, so the timeline can only be as detailed as the history it keeps.
 
+.. _cannot-subscribe:
+
 The card stays empty or says it cannot subscribe
 ------------------------------------------------
 
-A user without administrator rights sees *Cannot subscribe*. Sign in as an administrator, or give the user
-administrator rights under **Settings → People**.
-
-If an administrator sees the message too, open **Settings → Devices & services** and check that Route Timeline is
-loaded. Then refresh the browser.
+A user without administrator rights sees *Cannot subscribe*. Give the user administrator rights under **Settings →
+People**. If an administrator sees the message too, open **Settings → Devices & services** and check that Route
+Timeline is loaded.
 
 Older days are empty
 --------------------
