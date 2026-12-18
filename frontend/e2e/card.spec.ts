@@ -1,284 +1,318 @@
 import { readFileSync } from "node:fs";
 
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, type Page, test as base } from "@playwright/test";
+
+// Each test starts on Sat, Mar 1, 2025 with the card loaded, and checks that it unsubscribed and logged no errors.
+const test = base.extend<{ history: { calls: string[]; tiles: string[] } }>({
+  history: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(message.text());
+      });
+      const renderer = await page.context().newPage();
+      await renderer.evaluate(
+        async (svg) => {
+          const district = new Image();
+          district.src = "data:image/svg+xml;base64," + svg;
+          await district.decode();
+          document.body.append(district);
+        },
+        readFileSync("e2e/district.svg", "base64"),
+      );
+      const calls: string[] = [];
+      const tiles: string[] = [];
+      await page.route("**/*", async (route) => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname;
+        if (path === "/noto.woff2")
+          return route.fulfill({
+            path: "node_modules/@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2",
+            contentType: "font/woff2",
+          });
+        if (path === "/")
+          return route.fulfill({
+            contentType: "text/html",
+            body: `<!doctype html>
+            <style>
+              @font-face { font-family: Noto; src: url(/noto.woff2); font-weight: 100 900 }
+              body { --ha-font-family-body: Noto; background: #e4ebee; margin:0;height:100vh }
+              @media (prefers-color-scheme: dark) {
+                body {
+                  --primary-text-color: #ebeff5;
+                  --secondary-text-color: #b8c0cb;
+                  --divider-color: #353b45;
+                  --primary-color: #51d5cb;
+                  --card-background-color: #1c2026;
+                }
+              }
+            </style>
+            <body><script type="module" src="/route_timeline/route-timeline-card.js"></script></body>`,
+          });
+        if (path.startsWith("/route_timeline/"))
+          return route.fulfill({ path: path.replace("/route_timeline/", "dist/"), contentType: "text/javascript" });
+        if (path.startsWith("/immich/")) {
+          const photo = await renderer.evaluate(
+            (hue) => {
+              const canvas = document.createElement("canvas");
+              canvas.width = canvas.height = 112;
+              const context = canvas.getContext("2d");
+              if (!context) throw new Error("Missing canvas");
+              context.fillStyle = `hsl(${String(hue)} 45% 62%)`;
+              context.fillRect(0, 0, 112, 112);
+              context.fillStyle = `hsl(${String(hue)} 40% 38%)`;
+              context.beginPath();
+              context.arc(56, 70, 34, 0, Math.PI * 2);
+              context.fill();
+              return canvas.toDataURL().split(",")[1];
+            },
+            Number(path.split("/")[3].slice(1)) * 47,
+          );
+          return route.fulfill({ contentType: "image/png", body: Buffer.from(photo, "base64") });
+        }
+        if (path.startsWith("/api/map_tiles/") || path.startsWith("/imagery/")) {
+          tiles.push(path);
+          if ((request.headers()["x-map-tiles-token"] === "synthetic") !== path.startsWith("/api/"))
+            errors.push("Unexpected tile headers");
+          const tile = await renderer.evaluate(([zoom, column, row]) => {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 512;
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Missing canvas");
+            context.fillStyle = "#eeece7";
+            context.fillRect(0, 0, 512, 512);
+            const scale = 2 ** (15 - zoom);
+            context.drawImage(
+              document.images[0],
+              (column * scale - 16566 + 4) * 512,
+              (row * scale - 16290 + 2) * 512,
+              512 * scale,
+              512 * scale,
+              0,
+              0,
+              512,
+              512,
+            );
+            return canvas.toDataURL().split(",")[1];
+          }, path.replace(".png", "").split("/").slice(-3).map(Number));
+          return route.fulfill({ contentType: "image/png", body: Buffer.from(tile, "base64") });
+        }
+        errors.push(path);
+        return route.abort();
+      });
+      await page.exposeFunction("record", (message: string) => calls.push(message));
+      await page.clock.setFixedTime(new Date("2025-03-01T12:00:00Z"));
+      await page.goto("https://example.test/");
+      await page.evaluate(async (grouped) => {
+        await customElements.whenDefined("route-timeline-card");
+        const record = (window as Window & typeof globalThis & { record: (value: string) => void }).record;
+        const card = document.createElement("route-timeline-card") as HTMLElement & {
+          layout: string;
+          setConfig(config: unknown): void;
+          hass: unknown;
+        };
+        card.layout = "panel";
+        card.setConfig({
+          group_by_tracker: grouped,
+          show_zones: true,
+          reverse_timeline_order: true,
+          satellite_tile_url: "https://example.test/imagery/{z}/{x}/{y}.png",
+          satellite_attribution: "Synthetic tiles",
+        });
+        function position([east, south]: number[]) {
+          return [
+            ((16566 + east / 256) / 32768) * 360 - 180,
+            (Math.atan(Math.sinh(Math.PI * (1 - (2 * (16290 + south / 256)) / 32768))) * 180) / Math.PI,
+          ];
+        }
+        // Recorded once a minute with 10 m accuracy.
+        function recorded(points: number[][]) {
+          return {
+            path: points.map(position),
+            times: points.map((_, index) => (index ? 60 : 0)),
+            accuracy: points.map(() => 10),
+          };
+        }
+        const museum = [520, 164];
+        const station = [132, 342];
+        const arcade = [220, 84];
+        const garden = [510, 52];
+        const [longitude, latitude] = position(museum);
+        const [gardenLon, gardenLat] = position(garden);
+        const [arcadeLon, arcadeLat] = position(arcade);
+        const hass = {
+          connected: true,
+          themes: { darkMode: matchMedia("(prefers-color-scheme: dark)").matches },
+          states: {
+            "zone.gallery": { attributes: { latitude, longitude, radius: 150 } },
+            "person.demo": { attributes: { friendly_name: "Sam", longitude: gardenLon, latitude: gardenLat } },
+            "device_tracker.demo_van": {
+              attributes: { friendly_name: "River", longitude: arcadeLon, latitude: arcadeLat },
+            },
+          },
+          config: { time_zone: "UTC", unit_system: { length: "km" }, components: ["route_timeline", "immich"] },
+          connection: {
+            subscribeMessage: (callback: (date: string) => void) => {
+              window.addEventListener("refresh", () => {
+                callback("*");
+              });
+              return Promise.resolve(() => {
+                record("disconnect");
+                return Promise.resolve();
+              });
+            },
+          },
+          callWS: ({ date, type, start, end }: { date: string; type: string; start: string; end: string }) => {
+            if (type === "map_tiles/access_token") return Promise.resolve({ token: "synthetic" });
+            if (type === "route_timeline/photos") {
+              const taken = Date.parse("2025-03-01T09:20Z") / 1000;
+              return Promise.resolve({
+                photos: Array.from({ length: 5 }, (_, index) => ({
+                  id: "p" + String(index),
+                  taken: taken + index * 300,
+                  video: index === 2,
+                  link: "https://photos.example.test/photos/p" + String(index),
+                  thumbnail: "/immich/owner/p" + String(index) + "/thumbnail/image/jpeg",
+                })),
+              });
+            }
+            if (type === "route_timeline/bounds") return Promise.resolve({ earliest: "2025-02-01" });
+            if (type === "route_timeline/summary")
+              return Promise.resolve({
+                "2025-02-28": { "device_tracker.demo_van": { distance_m: 3200, trips: 1, stays: 1 } },
+                "2025-03-01": { "person.demo": { distance_m: 2990, trips: 2, stays: 2 } },
+              });
+            if (type === "route_timeline/days") {
+              const days: string[] = [];
+              for (let day = new Date(end); day >= new Date(start); day.setUTCDate(day.getUTCDate() - 1))
+                days.push(day.toISOString().slice(0, 10));
+              return Object.fromEntries(days.map((day) => [day, tracks(day)]));
+            }
+            return tracks(date);
+          },
+        };
+        function tracks(date: string) {
+          record(date);
+          const start = Date.parse(date + "T09:00Z") / 1000;
+          if (date !== "2025-03-01")
+            return {
+              "device_tracker.demo_van": [
+                {
+                  start,
+                  end: start + 1800,
+                  activity: null,
+                  distance_m: 3200,
+                  ...recorded([garden, [541, 111], [520, 164], [490, 241], [450, 338], [555, 378]]),
+                },
+                {
+                  start: start + 1800,
+                  end: start + 7200,
+                  center: position([555, 378]),
+                  zone: "City Library",
+                  place: null,
+                },
+              ],
+            };
+          return {
+            "person.demo": [
+              {
+                start,
+                end: start + 840,
+                activity: "Bike",
+                distance_m: 2350,
+                ...recorded([station, [111, 244], [167, 234], [227, 227], [330, 164], museum]),
+              },
+              { start: start + 840, end: start + 3240, center: position(museum), zone: "Museum", place: null },
+              {
+                start: start + 3240,
+                end: start + 3840,
+                activity: "Walking",
+                distance_m: 640,
+                ...recorded([museum, [541, 111], garden]),
+              },
+              {
+                start: start + 3840,
+                end: start + 8100,
+                center: position(garden),
+                zone: "Botanic Gardens",
+                place: null,
+              },
+            ],
+            "device_tracker.demo_van": [
+              {
+                start: start - 3600,
+                end: start - 2700,
+                center: position([55, 374]),
+                place: "Station Café",
+                zone: null,
+                charging_s: 840,
+                charged_kwh: 7.4,
+                battery: [52, 63],
+              },
+              {
+                start: start - 2700,
+                end: start - 2100,
+                activity: "Driving",
+                distance_m: 2810,
+                energy_kwh: 0.5,
+                battery: [63, 62],
+                odometer_m: 2896,
+                ...recorded([
+                  [55, 374],
+                  [132, 342],
+                  [171, 328],
+                  [288, 303],
+                  [359, 303],
+                  [378, 243],
+                  [403, 191],
+                  [422, 164],
+                  [441, 111],
+                  [358, 111],
+                  arcade,
+                ]),
+              },
+              { start: start - 2100, end: start + 300, center: position(arcade), zone: "The Arcade", place: null },
+            ],
+          };
+        }
+        card.hass = hass;
+        document.body.append(card);
+        window.addEventListener("arabic", () => {
+          document.documentElement.dir = "rtl";
+          document.documentElement.lang = "ar";
+          card.hass = { ...hass, language: "ar" };
+        });
+      }, test.info().project.name.startsWith("grouped-"));
+      await expect(page.getByText("Museum")).toHaveCount(1);
+      await expect(page.locator("canvas")).toBeVisible();
+      await expect.poll(() => tiles.some((path) => path.startsWith("/api/map_tiles/raster/1"))).toBeTruthy();
+      expect(calls).toEqual(["2025-03-01"]);
+      await page.evaluate(() => document.fonts.ready);
+      await use({ calls, tiles });
+      await page.locator("route-timeline-card").evaluate((card) => {
+        card.remove();
+      });
+      await expect.poll(() => calls.at(-1)).toBe("disconnect");
+      await page.unrouteAll({ behavior: "wait" });
+      expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+async function twoDays(page: Page) {
+  await page.getByRole("button", { name: /^Date, / }).click();
+  await page
+    .getByRole("dialog", { name: "Date" })
+    .getByRole("group", { name: "Range" })
+    .getByRole("button", { name: "Custom range" })
+    .click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /^Date, / })).toContainText("Feb 28 – Mar 1, 2025");
+}
 
 test("browse synthetic history", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  const renderer = await page.context().newPage();
-  await renderer.evaluate(
-    async (svg) => {
-      const district = new Image();
-      district.src = "data:image/svg+xml;base64," + svg;
-      await district.decode();
-      document.body.append(district);
-    },
-    readFileSync("e2e/district.svg", "base64"),
-  );
-  const calls: string[] = [];
-  const tiles: string[] = [];
-  await page.route("**/*", async (route) => {
-    const request = route.request();
-    const path = new URL(request.url()).pathname;
-    if (path === "/noto.woff2")
-      return route.fulfill({
-        path: "node_modules/@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2",
-        contentType: "font/woff2",
-      });
-    if (path === "/")
-      return route.fulfill({
-        contentType: "text/html",
-        body: `<!doctype html>
-          <style>
-            @font-face { font-family: Noto; src: url(/noto.woff2); font-weight: 100 900 }
-            body { --ha-font-family-body: Noto; background: #e4ebee; margin:0;height:100vh }
-            @media (prefers-color-scheme: dark) {
-              body {
-                --primary-text-color: #ebeff5;
-                --secondary-text-color: #b8c0cb;
-                --divider-color: #353b45;
-                --primary-color: #51d5cb;
-                --card-background-color: #1c2026;
-              }
-            }
-          </style>
-          <body><script type="module" src="/route_timeline/route-timeline-card.js"></script></body>`,
-      });
-    if (path.startsWith("/route_timeline/"))
-      return route.fulfill({ path: path.replace("/route_timeline/", "dist/"), contentType: "text/javascript" });
-    if (path.startsWith("/immich/")) {
-      const photo = await renderer.evaluate(
-        (hue) => {
-          const canvas = document.createElement("canvas");
-          canvas.width = canvas.height = 112;
-          const context = canvas.getContext("2d");
-          if (!context) throw new Error("Missing canvas");
-          context.fillStyle = `hsl(${String(hue)} 45% 62%)`;
-          context.fillRect(0, 0, 112, 112);
-          context.fillStyle = `hsl(${String(hue)} 40% 38%)`;
-          context.beginPath();
-          context.arc(56, 70, 34, 0, Math.PI * 2);
-          context.fill();
-          return canvas.toDataURL().split(",")[1];
-        },
-        Number(path.split("/")[3].slice(1)) * 47,
-      );
-      return route.fulfill({ contentType: "image/png", body: Buffer.from(photo, "base64") });
-    }
-    if (path.startsWith("/api/map_tiles/") || path.startsWith("/imagery/")) {
-      tiles.push(path);
-      if ((request.headers()["x-map-tiles-token"] === "synthetic") !== path.startsWith("/api/"))
-        errors.push("Unexpected tile headers");
-      const tile = await renderer.evaluate(([zoom, column, row]) => {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 512;
-        const context = canvas.getContext("2d");
-        if (!context) throw new Error("Missing canvas");
-        context.fillStyle = "#eeece7";
-        context.fillRect(0, 0, 512, 512);
-        const scale = 2 ** (15 - zoom);
-        context.drawImage(
-          document.images[0],
-          (column * scale - 16566 + 4) * 512,
-          (row * scale - 16290 + 2) * 512,
-          512 * scale,
-          512 * scale,
-          0,
-          0,
-          512,
-          512,
-        );
-        return canvas.toDataURL().split(",")[1];
-      }, path.replace(".png", "").split("/").slice(-3).map(Number));
-      return route.fulfill({ contentType: "image/png", body: Buffer.from(tile, "base64") });
-    }
-    errors.push(path);
-    return route.abort();
-  });
-  await page.exposeFunction("record", (message: string) => calls.push(message));
-  await page.clock.setFixedTime(new Date("2025-03-01T12:00:00Z"));
-  await page.goto("https://example.test/");
-  await page.evaluate(async (grouped) => {
-    await customElements.whenDefined("route-timeline-card");
-    const record = (window as Window & typeof globalThis & { record: (value: string) => void }).record;
-    const card = document.createElement("route-timeline-card") as HTMLElement & {
-      layout: string;
-      setConfig(config: unknown): void;
-      hass: unknown;
-    };
-    card.layout = "panel";
-    card.setConfig({
-      group_by_tracker: grouped,
-      show_zones: true,
-      reverse_timeline_order: true,
-      satellite_tile_url: "https://example.test/imagery/{z}/{x}/{y}.png",
-      satellite_attribution: "Synthetic tiles",
-    });
-    function position([east, south]: number[]) {
-      return [
-        ((16566 + east / 256) / 32768) * 360 - 180,
-        (Math.atan(Math.sinh(Math.PI * (1 - (2 * (16290 + south / 256)) / 32768))) * 180) / Math.PI,
-      ];
-    }
-    // Recorded once a minute with 10 m accuracy.
-    function recorded(points: number[][]) {
-      return {
-        path: points.map(position),
-        times: points.map((_, index) => (index ? 60 : 0)),
-        accuracy: points.map(() => 10),
-      };
-    }
-    const museum = [520, 164];
-    const station = [132, 342];
-    const arcade = [220, 84];
-    const garden = [510, 52];
-    const [longitude, latitude] = position(museum);
-    const [gardenLon, gardenLat] = position(garden);
-    const [arcadeLon, arcadeLat] = position(arcade);
-    const hass = {
-      connected: true,
-      themes: { darkMode: matchMedia("(prefers-color-scheme: dark)").matches },
-      states: {
-        "zone.gallery": { attributes: { latitude, longitude, radius: 150 } },
-        "person.demo": { attributes: { friendly_name: "Sam", longitude: gardenLon, latitude: gardenLat } },
-        "device_tracker.demo_van": {
-          attributes: { friendly_name: "River", longitude: arcadeLon, latitude: arcadeLat },
-        },
-      },
-      config: { time_zone: "UTC", unit_system: { length: "km" }, components: ["route_timeline", "immich"] },
-      connection: {
-        subscribeMessage: (callback: (date: string) => void) => {
-          window.addEventListener("refresh", () => {
-            callback("*");
-          });
-          return Promise.resolve(() => {
-            record("disconnect");
-            return Promise.resolve();
-          });
-        },
-      },
-      callWS: ({ date, type, start, end }: { date: string; type: string; start: string; end: string }) => {
-        if (type === "map_tiles/access_token") return Promise.resolve({ token: "synthetic" });
-        if (type === "route_timeline/photos") {
-          const taken = Date.parse("2025-03-01T09:20Z") / 1000;
-          return Promise.resolve({
-            photos: Array.from({ length: 5 }, (_, index) => ({
-              id: "p" + String(index),
-              taken: taken + index * 300,
-              video: index === 2,
-              link: "https://photos.example.test/photos/p" + String(index),
-              thumbnail: "/immich/owner/p" + String(index) + "/thumbnail/image/jpeg",
-            })),
-          });
-        }
-        if (type === "route_timeline/bounds") return Promise.resolve({ earliest: "2025-02-01" });
-        if (type === "route_timeline/summary")
-          return Promise.resolve({
-            "2025-02-28": { "device_tracker.demo_van": { distance_m: 3200, trips: 1, stays: 1 } },
-            "2025-03-01": { "person.demo": { distance_m: 2990, trips: 2, stays: 2 } },
-          });
-        if (type === "route_timeline/days") {
-          const days: string[] = [];
-          for (let day = new Date(end); day >= new Date(start); day.setUTCDate(day.getUTCDate() - 1))
-            days.push(day.toISOString().slice(0, 10));
-          return Object.fromEntries(days.map((day) => [day, tracks(day)]));
-        }
-        return tracks(date);
-      },
-    };
-    function tracks(date: string) {
-      record(date);
-      const start = Date.parse(date + "T09:00Z") / 1000;
-      if (date !== "2025-03-01")
-        return {
-          "device_tracker.demo_van": [
-            {
-              start,
-              end: start + 1800,
-              activity: null,
-              distance_m: 3200,
-              ...recorded([garden, [541, 111], [520, 164], [490, 241], [450, 338], [555, 378]]),
-            },
-            {
-              start: start + 1800,
-              end: start + 7200,
-              center: position([555, 378]),
-              zone: "City Library",
-              place: null,
-            },
-          ],
-        };
-      return {
-        "person.demo": [
-          {
-            start,
-            end: start + 840,
-            activity: "Bike",
-            distance_m: 2350,
-            ...recorded([station, [111, 244], [167, 234], [227, 227], [330, 164], museum]),
-          },
-          { start: start + 840, end: start + 3240, center: position(museum), zone: "Museum", place: null },
-          {
-            start: start + 3240,
-            end: start + 3840,
-            activity: "Walking",
-            distance_m: 640,
-            ...recorded([museum, [541, 111], garden]),
-          },
-          { start: start + 3840, end: start + 8100, center: position(garden), zone: "Botanic Gardens", place: null },
-        ],
-        "device_tracker.demo_van": [
-          {
-            start: start - 3600,
-            end: start - 2700,
-            center: position([55, 374]),
-            place: "Station Café",
-            zone: null,
-            charging_s: 840,
-            charged_kwh: 7.4,
-            battery: [52, 63],
-          },
-          {
-            start: start - 2700,
-            end: start - 2100,
-            activity: "Driving",
-            distance_m: 2810,
-            energy_kwh: 0.5,
-            battery: [63, 62],
-            odometer_m: 2896,
-            ...recorded([
-              [55, 374],
-              [132, 342],
-              [171, 328],
-              [288, 303],
-              [359, 303],
-              [378, 243],
-              [403, 191],
-              [422, 164],
-              [441, 111],
-              [358, 111],
-              arcade,
-            ]),
-          },
-          { start: start - 2100, end: start + 300, center: position(arcade), zone: "The Arcade", place: null },
-        ],
-      };
-    }
-    card.hass = hass;
-    document.body.append(card);
-    window.addEventListener("arabic", () => {
-      document.documentElement.dir = "rtl";
-      document.documentElement.lang = "ar";
-      card.hass = { ...hass, language: "ar" };
-    });
-  }, test.info().project.name.startsWith("grouped-"));
-  await expect(page.getByText("Museum")).toHaveCount(1);
-  await expect(page.locator("canvas")).toBeVisible();
-  await expect.poll(() => tiles.some((path) => path.startsWith("/api/map_tiles/raster/1"))).toBeTruthy();
-  expect(calls).toEqual(["2025-03-01"]);
   await expect(page.getByLabel("Next day")).toBeDisabled();
   await page.getByRole("button", { name: /^Date, / }).click();
   const month = page.getByRole("dialog", { name: "Date" });
@@ -291,7 +325,6 @@ test("browse synthetic history", async ({ page }) => {
   await expect(month.getByRole("link", { name: "Import older history…" })).toBeVisible();
   await expect(month.getByRole("button", { name: "Previous month" })).toBeDisabled();
   await page.keyboard.press("Escape");
-  await page.evaluate(() => document.fonts.ready);
   const phone = test.info().project.name.startsWith("phone-");
   // The tools come first, then the dates, and the map after the timeline.
   await page.getByRole("button", { name: "More options" }).focus();
@@ -317,6 +350,12 @@ test("browse synthetic history", async ({ page }) => {
     await row.click();
   }
   await expect(page.locator(".details")).toHaveCount(0);
+});
+
+test("picks a custom range with day headers that stay in view", async ({ page, history: { calls } }) => {
+  const month = page.getByRole("dialog", { name: "Date" });
+  const phone = test.info().project.name.startsWith("phone-");
+  const card = page.locator("route-timeline-card");
   // The calendar's footer picks a range; Custom grows one day by the day before and shows the fields.
   const dates = page.getByRole("button", { name: /^Date, / });
   const presets = month.getByRole("group", { name: "Range" });
@@ -339,6 +378,12 @@ test("browse synthetic history", async ({ page }) => {
     .evaluate((list) => parseFloat(getComputedStyle(list).scrollPaddingTop));
   expect(padding).toBeGreaterThanOrEqual((await header.boundingBox())?.height ?? Infinity);
   if (!phone) await expect(card).toHaveScreenshot("timeline.png");
+});
+
+test("shows the summary, a selected stop and one tracker", async ({ page }) => {
+  await twoDays(page);
+  const phone = test.info().project.name.startsWith("phone-");
+  const card = page.locator("route-timeline-card");
   const summary = page.getByRole("button", { name: "Summary" });
   await summary.click();
   await expect(page.locator(".totals").first()).toBeVisible();
@@ -358,9 +403,14 @@ test("browse synthetic history", async ({ page }) => {
   await expect(page.getByText("Trip", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(page.getByText("Trip", { exact: true })).toHaveCount(1);
+});
+
+test("switches map layers and exports the shown days", async ({ page, history: { tiles } }) => {
+  await twoDays(page);
+  const phone = test.info().project.name.startsWith("phone-");
   const options = page.getByRole("button", { name: "More options" });
   await options.click();
-  if (phone) await expect(card).toHaveScreenshot("menu.png");
+  if (phone) await expect(page.locator("route-timeline-card")).toHaveScreenshot("menu.png");
   await page.getByRole("button", { name: "Satellite" }).click();
   await expect.poll(() => tiles.some((path) => path.startsWith("/imagery/"))).toBeTruthy();
   await page.getByRole("button", { name: "Heatmap" }).click();
@@ -403,6 +453,13 @@ test("browse synthetic history", async ({ page }) => {
   const starts = features.map(({ properties }) => properties.start);
   expect(starts).toEqual(starts.toSorted());
   expect(features.every(({ properties }) => properties.name && properties.desc)).toBe(true);
+});
+
+test("refreshes and moves through days and ranges", async ({ page, history: { calls } }) => {
+  await twoDays(page);
+  const month = page.getByRole("dialog", { name: "Date" });
+  const dates = page.getByRole("button", { name: /^Date, / });
+  const presets = month.getByRole("group", { name: "Range" });
   await page.evaluate(() => window.dispatchEvent(new Event("refresh")));
   await expect.poll(() => calls.length).toBe(4);
   // The arrow moves a two-day range by two days.
@@ -438,6 +495,11 @@ test("browse synthetic history", async ({ page }) => {
   await expect(presets.getByRole("button", { name: "Last 30 days" })).toHaveAttribute("aria-pressed", "true");
   await month.getByRole("button", { name: /^Sat, Mar 1, 2025/ }).click();
   await expect(page.locator("section details")).toHaveCount(0);
+});
+
+test("changes the card for one viewer in its settings", async ({ page }) => {
+  const card = page.locator("route-timeline-card");
+  const options = page.getByRole("button", { name: "More options" });
   // Settings… opens a modal panel for this viewer alone; the keyboard reaches every box and Escape returns to ⋮.
   const grouped = test.info().project.name.startsWith("grouped-");
   await options.click();
@@ -471,6 +533,9 @@ test("browse synthetic history", async ({ page }) => {
   await settings.getByRole("button", { name: "Reset to dashboard defaults" }).click();
   await settings.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "River", exact: true })).toBeVisible();
+});
+
+test("reads right to left in Arabic", async ({ page }) => {
   await page.evaluate(() => window.dispatchEvent(new Event("arabic")));
   await expect(page.getByRole("heading", { name: "سجل المسارات" })).toBeVisible();
   await expect(page.getByRole("button", { name: "تكبير", exact: true })).toBeVisible();
@@ -481,15 +546,9 @@ test("browse synthetic history", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "إعدادات البطاقة" })).toHaveCSS("direction", "rtl");
   if (test.info().project.name.startsWith("phone-")) await expect(page).toHaveScreenshot("settings-rtl.png");
   await page.keyboard.press("Escape");
-  await page.locator("route-timeline-card").evaluate((card) => {
-    card.remove();
-  });
-  await expect.poll(() => calls.at(-1)).toBe("disconnect");
-  await page.unrouteAll({ behavior: "wait" });
-  expect(errors).toEqual([]);
 });
 
-test("sets what every viewer starts with in the card editor", async ({ page }) => {
+base("sets what every viewer starts with in the card editor", async ({ page }) => {
   await page.route("**/*", (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/")
