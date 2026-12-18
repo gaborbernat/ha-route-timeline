@@ -1,6 +1,11 @@
 Changelog
 =========
 
+.. rst-class:: lead
+
+Changes in each release, newest first. HACS offers each new version as an update; the `GitHub releases
+<https://github.com/gaborbernat/ha-route-timeline/releases>`_ carry the same notes and the archive.
+
 .. towncrier release notes start
 
 .. _release-0-2-1:

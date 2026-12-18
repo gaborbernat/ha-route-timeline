@@ -158,8 +158,6 @@ browser, people and GPS device trackers get the suggestion. In a
    Leave the card's track list empty to show every configured track. Pick a subset to give each dashboard its own
    view. Filtering a card does not change who can access the configured history.
 
-The sections below explain what the card shows and how to change it.
-
 .. _use-the-card:
 
 Use the card
@@ -864,7 +862,7 @@ select its edit button, and turn on **Create sensors and events**. It is off for
 The track then gets a device with:
 
 - **Distance today** and **Driving time today**, which reset at local midnight and keep long-term
-  `statistics <https://developers.home-assistant.io/docs/core/entity/sensor/#long-term-statistics>`_. Driving time
+  `statistics <https://contributors.home-assistant.io/core/entities/sensor/#long-term-statistics>`_. Driving time
   counts the trips the timeline labels as driving.
 - **Stay started**, the time the current stay began, with its zone and place. It is empty while the track moves.
 - **Last trip**, the time the last finished trip ended, with its start, distance and activity.
