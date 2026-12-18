@@ -1670,12 +1670,12 @@ it("waits for its configuration before drawing a map after a reconnect", async (
 it("asks for the tile token again shortly when it fails on reconnect", async () => {
   const { card, hass, callWS } = await zoomed();
   vi.useFakeTimers();
-  const tokens = [Promise.reject(new Error("Offline")), Promise.resolve({ token: "again" })];
-  tokens[0].catch(() => undefined);
+  const token = vi
+    .fn<() => Promise<unknown>>()
+    .mockRejectedValueOnce({ code: "unknown_command", message: "Unknown command." })
+    .mockResolvedValue({ token: "again" });
   callWS.mockImplementation(({ type }) =>
-    type === "map_tiles/access_token"
-      ? (tokens.shift() ?? Promise.resolve({ token: "later" }))
-      : Promise.resolve({ "person.example": [trip, stop] }),
+    type === "map_tiles/access_token" ? token() : Promise.resolve({ "person.example": [trip, stop] }),
   );
   card.hass = { ...hass, connected: false };
   card.hass = hass;
@@ -1691,10 +1691,9 @@ it("asks for the tile token again shortly when it fails on reconnect", async () 
 it("stops asking for the tile token once the map is gone", async () => {
   const { card, hass, callWS } = await zoomed();
   vi.useFakeTimers();
+  const token = vi.fn<() => Promise<unknown>>().mockRejectedValue({ code: 3 });
   callWS.mockImplementation(({ type }) =>
-    type === "map_tiles/access_token"
-      ? Promise.reject(new Error("Offline"))
-      : Promise.resolve({ "person.example": [trip, stop] }),
+    type === "map_tiles/access_token" ? token() : Promise.resolve({ "person.example": [trip, stop] }),
   );
   const asked = () => callWS.mock.calls.filter(([{ type }]) => type === "map_tiles/access_token").length;
   card.hass = { ...hass, connected: false };

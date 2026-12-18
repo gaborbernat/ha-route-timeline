@@ -257,9 +257,14 @@ export class RouteMap extends LitElement {
     try {
       // Home Assistant can answer before its map tiles integration is back, so the token is asked for again shortly.
       await pRetry(
-        () => {
+        async () => {
           if (current !== this.generation) throw new AbortError("The map was replaced");
-          return this.renew(hass, current);
+          try {
+            await this.renew(hass, current);
+          } catch (error) {
+            // Home Assistant rejects with plain objects, which p-retry refuses to retry.
+            throw new Error((error as { message?: string }).message ?? String(error), { cause: error });
+          }
         },
         {
           retries: 5,
