@@ -1,6 +1,7 @@
 import type { FeatureCollection, Geometry, Point as GeoPoint } from "geojson";
 import { adoptStyles, css, type CSSResult, html, LitElement, unsafeCSS } from "lit";
 import type { ExpressionSpecification, GeoJSONSource, Map as MapLibre, Marker, RasterTileSource } from "maplibre-gl";
+import pRetry, { AbortError } from "p-retry";
 
 import type { Config } from "./editor";
 import type { Hass, Position, Row } from "./history";
@@ -236,7 +237,8 @@ export class RouteMap extends LitElement {
         this.ready = true;
         this.toggleAttribute("ready", true);
         // The routes come first, so a failing optional layer cannot leave the map blank.
-        this.draw(this.selection, !this.moved);
+        // Only a view carried over from the previous map skips the first fit; a gesture before load does not.
+        this.draw(this.selection, !this.fitted);
         this.toggle(this.layers);
       });
     } catch {
@@ -251,15 +253,30 @@ export class RouteMap extends LitElement {
       return;
     }
     const current = this.generation;
+    const map = this.map;
     try {
-      await this.renew(hass, current);
+      // Home Assistant can answer before its map tiles integration is back, so the token is asked for again shortly.
+      await pRetry(
+        () => {
+          if (current !== this.generation) throw new AbortError("The map was replaced");
+          return this.renew(hass, current);
+        },
+        {
+          retries: 5,
+          minTimeout: 5000,
+          onFailedAttempt: () => {
+            this.status(current, true);
+          },
+        },
+      );
     } catch {
-      this.status(current, true);
       return;
     }
+    // A restyle or a view switch while the token was on its way replaced or removed this map.
+    if (current !== this.generation) return;
     this.status(current, false);
     // Tiles that failed while Home Assistant was away load again with the new token.
-    this.map.getSource<RasterTileSource>("base")?.setTiles([tiles()]);
+    map.getSource<RasterTileSource>("base")?.setTiles([tiles()]);
   }
 
   private async renew(hass: Hass, current: number) {

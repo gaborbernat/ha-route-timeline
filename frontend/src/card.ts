@@ -325,8 +325,11 @@ class RouteTimeline extends LitElement {
       if (view.hidden.includes(this.filter)) this.filter = "";
       this.loaders.clear();
       // Zones are drawn when the map starts, so only switching them restarts it.
-      if (zones !== this.config.show_zones) this.restyle(instance);
-      else {
+      if (zones !== this.config.show_zones) {
+        // A settings change fits the map again, unlike a theme change that also rebuilds it.
+        this.routeMap.followData();
+        this.restyle(instance);
+      } else {
         this.routeMap.toggle(this.mapLayers);
         this.draw(true);
       }

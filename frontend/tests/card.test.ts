@@ -1667,16 +1667,81 @@ it("waits for its configuration before drawing a map after a reconnect", async (
   expect(map.options).not.toHaveBeenCalled();
 });
 
-it("shows the map error when the tile token fails on reconnect", async () => {
+it("asks for the tile token again shortly when it fails on reconnect", async () => {
   const { card, hass, callWS } = await zoomed();
-  callWS.mockRejectedValueOnce(new Error("Offline"));
+  vi.useFakeTimers();
+  const tokens = [Promise.reject(new Error("Offline")), Promise.resolve({ token: "again" })];
+  tokens[0].catch(() => undefined);
+  callWS.mockImplementation(({ type }) =>
+    type === "map_tiles/access_token"
+      ? (tokens.shift() ?? Promise.resolve({ token: "later" }))
+      : Promise.resolve({ "person.example": [trip, stop] }),
+  );
   card.hass = { ...hass, connected: false };
   card.hass = hass;
   const view = card.renderRoot.querySelectorAll("route-timeline-map")[0];
+  await vi.advanceTimersByTimeAsync(0);
+  await view.updateComplete;
+  expect([view.renderRoot.querySelector('[role="status"]') !== null, map.tiles.mock.calls.length]).toEqual([true, 0]);
+  await vi.advanceTimersByTimeAsync(5000);
+  await view.updateComplete;
+  expect([view.renderRoot.querySelector('[role="status"]'), map.tiles.mock.calls.length]).toEqual([null, 1]);
+});
+
+it("stops asking for the tile token once the map is gone", async () => {
+  const { card, hass, callWS } = await zoomed();
+  vi.useFakeTimers();
+  callWS.mockImplementation(({ type }) =>
+    type === "map_tiles/access_token"
+      ? Promise.reject(new Error("Offline"))
+      : Promise.resolve({ "person.example": [trip, stop] }),
+  );
+  const asked = () => callWS.mock.calls.filter(([{ type }]) => type === "map_tiles/access_token").length;
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
+  await vi.advanceTimersByTimeAsync(0);
+  card.remove();
+  const before = asked();
+  await vi.advanceTimersByTimeAsync(600000);
+  expect(asked()).toBe(before);
+});
+
+it("leaves a map torn down while its reconnect token was on the way", async () => {
+  const { card, hass, callWS } = await zoomed();
+  const token = Promise.withResolvers<unknown>();
+  callWS.mockReturnValueOnce(token.promise);
+  card.hass = { ...hass, connected: false };
+  card.hass = hass;
   await vi.waitFor(() => {
-    expect(view.renderRoot.querySelector('[role="status"]')).not.toBeNull();
+    expect(callWS.mock.calls.at(-1)?.[0].type).toBe("map_tiles/access_token");
   });
+  card.remove();
+  token.resolve({ token: "late" });
+  await new Promise((resolve) => setTimeout(resolve, 0));
   expect(map.tiles).not.toHaveBeenCalled();
+});
+
+it("fits the first routes even after a gesture before the map loaded", async () => {
+  const { card, callWS } = setup();
+  callWS.mockResolvedValueOnce({ token: "demo" }).mockResolvedValue({ "person.example": [trip, stop] });
+  card.setConfig({});
+  await vi.waitFor(() => {
+    expect(card.renderRoot.querySelectorAll(".row")).toHaveLength(2);
+  });
+  map.handlers.get("movestart")?.({ originalEvent: new WheelEvent("wheel") });
+  map.load();
+  expect(map.fit).toHaveBeenCalledOnce();
+});
+
+it("fits the map again when the viewer switches zones on", async () => {
+  const { card } = await zoomed();
+  const dialog = await settings(card);
+  await flip(card, dialog, 0, "Zones");
+  await vi.waitFor(() => {
+    expect(map.options).toHaveBeenCalledTimes(2);
+  });
+  map.load();
+  expect(map.fit).toHaveBeenCalledOnce();
 });
 
 it("keeps the viewer's view when the theme rebuilds the map", async () => {
