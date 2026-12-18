@@ -102,7 +102,7 @@ If the card picks the wrong field, set **Display Options** in the
 Google Places names don't appear
 --------------------------------
 
-The **Send unzoned stops to Google Places** card option calls the ``google_places/nearby`` service from the
+The **Send unzoned stops to Google Places** card option calls the ``google_places/nearby`` WebSocket command of the
 `Google Places integration <https://github.com/gaborbernat/ha-google-places>`_. Install and configure that integration
 first, with an API key that has the
 `Places API <https://developers.google.com/maps/documentation/places/web-service/overview>`_ enabled.

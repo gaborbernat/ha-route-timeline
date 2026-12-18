@@ -1,19 +1,27 @@
-/* Furo keeps the article at 46em at any window size, which leaves wide screens mostly empty. */
-@media (min-width: 90em) {
+/* Furo keeps the article at 46em at any window size. Once the table of contents sits beside it, grow the article into
+   the space left after both 15em drawers and its own 3em side padding, centered the way Furo does it. */
+@media (min-width: 82.01em) {
+  body {
+    --rt-content: min(80em, 100vw - 36em - 2rem);
+  }
   .content {
-    width: 54em;
+    width: var(--rt-content);
   }
   .sidebar-drawer {
-    width: calc(50% - 30em);
+    width: calc(50% - var(--rt-content) / 2 - 3em);
   }
 }
-@media (min-width: 100em) {
-  .content {
-    width: 60em;
-  }
-  .sidebar-drawer {
-    width: calc(50% - 33em);
-  }
+/* Long prose stays readable; tables, cards, tabs, code and images use the full article width. */
+article p,
+article li,
+article dd {
+  max-width: 85ch;
+}
+.sd-card p,
+.sd-card li,
+table p,
+table li {
+  max-width: none;
 }
 body {
   --sd-color-primary: var(--color-brand-primary);
@@ -24,13 +32,17 @@ article h1 {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
+@media (max-width: 30em) {
+  article h1 {
+    font-size: 2em;
+  }
+}
 article h2 {
   margin-top: 3rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--color-background-border);
   letter-spacing: -0.01em;
 }
-article h1 + p.lead,
 p.lead {
   font-size: 1.2em;
   line-height: 1.6;
@@ -64,6 +76,11 @@ ol.steps > li::before {
   font-size: 0.9rem;
   font-weight: 700;
 }
+/* sphinx-design pads grid containers, which indents cards past the text edge. */
+.sd-container-fluid {
+  padding-right: 0;
+  padding-left: 0;
+}
 .sd-card {
   border: 1px solid var(--color-background-border);
   border-radius: 0.75rem;
@@ -79,6 +96,25 @@ ol.steps > li::before {
 .sd-card-title .sd-octicon {
   margin-right: 0.35em;
   color: var(--color-brand-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-card {
+    transition: none;
+  }
+  .sd-card:hover {
+    transform: none;
+  }
+}
+/* sphinx-design's "1 2 3 3" column syntax trips proselint's repeated-word check, so lay the row out here. */
+@media (min-width: 40em) {
+  .feature-grid > .sd-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .feature-grid > .sd-row > .sd-col {
+    width: auto;
+    max-width: none;
+  }
 }
 details.sd-dropdown {
   border: 1px solid var(--color-background-border);
@@ -105,17 +141,6 @@ article img.only-dark {
 }
 table.settings-table {
   width: 100%;
-}
-/* sphinx-design's "1 2 3 3" column syntax trips proselint's repeated-word check, so lay the row out here. */
-@media (min-width: 40em) {
-  .feature-grid > .sd-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .feature-grid > .sd-row > .sd-col {
-    width: auto;
-    max-width: none;
-  }
 }
 table.settings-table th {
   text-align: left;

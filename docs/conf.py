@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Final
 
 from docutils import nodes
 from sphinx.util.osutil import relative_uri
+from sphinx_design.icons import sd_icon
 from sphinx_design.shared import PassthroughTextElement
 
 if TYPE_CHECKING:
@@ -63,8 +64,20 @@ def _render_markdown_nodes(app: Sphinx, tree: nodes.document, docname: str) -> N
     for label in tree.findall(nodes.label):
         if isinstance(label.parent, nodes.container) and label.parent.get("type") == "tab":
             label.replace_self(nodes.paragraph("", "", nodes.strong("", "", *label.children)))
+    _flatten_design(tree)
+
+
+def _flatten_design(tree: nodes.document) -> None:
     for card in tree.findall(PassthroughTextElement):
+        # The octicon before a card title renders as nothing here, leaving the space after it at the start of the line.
+        first = next((child for child in card.children if not isinstance(child, sd_icon)), None)
+        if isinstance(first, nodes.Text):
+            card.replace(first, nodes.Text(first.lstrip()))
         card.replace_self(nodes.paragraph("", "", *card.children))
+    # A dropdown title is a rubric, which the Markdown writer turns into a heading at the level of its section.
+    for dropdown in tree.findall(lambda node: isinstance(node, nodes.container) and node.get("type") == "dropdown"):
+        for rubric in [child for child in dropdown.children if isinstance(child, nodes.rubric)]:
+            rubric.replace_self(nodes.paragraph("", "", nodes.strong("", "", *rubric.children)))
 
 
 def _include_unreleased(app: Sphinx, docname: str, source: list[str]) -> None:

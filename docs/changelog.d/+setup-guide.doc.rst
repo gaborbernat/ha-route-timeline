@@ -1,2 +1,3 @@
-The setup guide walks through install, tracks and the card in three numbered steps, keeps the finer rules in expandable
-sections, and links to the Home Assistant docs it relies on. Pages use more of a wide screen.
+The docs are reorganized around tasks. The landing page routes to setup, use, reference and project pages; setup walks
+through install, tracks and the card in three numbered steps; and finer rules sit in expandable sections. Pages use
+more of a wide screen.
