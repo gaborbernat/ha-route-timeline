@@ -27,12 +27,12 @@ repos:
         exclude: ^(frontend/package-lock[.]json|.+/translations/(?!en[.]).+[.]json)$
         priority: 6
   - repo: https://github.com/tox-dev/tox-toml-fmt
-    rev: "e2578f973cdd3a2e2cee26c625b291843ea8562c" # frozen: v1.13.0
+    rev: "dedd7ec83c178bde8b924b12403650aa30384880" # frozen: v1.13.1
     hooks:
       - id: tox-toml-fmt
         priority: 2
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: "6047d757bd7d8cf96bb6abdad75b15edd93f489b" # frozen: v2.31.4
+    rev: "33b740b07329c1bfffaa2831e225b894eb61dccd" # frozen: v2.31.6
     hooks:
       - id: pyproject-fmt
         priority: 2
@@ -49,7 +49,7 @@ repos:
         priority: 2
         files: ^src/
   - repo: https://github.com/gaborbernat/simplint-pre-commit
-    rev: "6029b8bf79137b9b745060824ecb1ca538b86337" # frozen: v0.15.0
+    rev: "0f64858a9561c2e5df847d84ba3a5c52703ee093" # frozen: v0.15.1
     hooks:
       - id: simplint
         priority: 4
